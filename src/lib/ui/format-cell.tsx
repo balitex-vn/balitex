@@ -12,11 +12,11 @@ function statusBadge(value: string, t: Translator): ReactNode | null {
   }
   if (hasMessage(`enum.employment.${value}`)) {
     const variant = value === "active" ? "success" : value === "probation" ? "warning" : "outline";
-    return <Badge variant={variant}>{enumLabel(t, "employment", value)}</Badge>;
+    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "employment", value)}</Badge>;
   }
   if (hasMessage(`enum.workday.${value}`)) {
     const variant = value === "present" ? "success" : value === "absent" ? "danger" : "warning";
-    return <Badge variant={variant}>{enumLabel(t, "workday", value)}</Badge>;
+    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "workday", value)}</Badge>;
   }
   return null;
 }
@@ -49,12 +49,14 @@ export function formatCellValue(key: string, value: unknown, t: Translator): Rea
 
   if (key === "recommendation" && typeof value === "string" && hasMessage(`enum.recommendation.${value}`)) {
     const variant = value === "promote" ? "success" : value === "bonus" ? "warning" : "secondary";
-    return <Badge variant={variant}>{enumLabel(t, "recommendation", value)}</Badge>;
+    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "recommendation", value)}</Badge>;
   }
 
   if (key === "active" && typeof value === "boolean") {
     return (
-      <Badge variant={value ? "success" : "outline"}>{value ? t("common.inUse") : t("common.stopped")}</Badge>
+      <Badge variant={value ? "success" : "outline"} className="min-w-[88px]">
+        {value ? t("common.inUse") : t("common.stopped")}
+      </Badge>
     );
   }
 

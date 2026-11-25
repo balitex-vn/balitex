@@ -15,5 +15,5 @@ const variants: Record<DocumentStatus, "secondary" | "warning" | "success" | "da
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {
   const { t } = useI18n();
-  return <Badge variant={variants[status]}>{enumLabel(t, "document", status)}</Badge>;
+  return <Badge variant={variants[status]} className="min-w-[88px]">{enumLabel(t, "document", status)}</Badge>;
 }
