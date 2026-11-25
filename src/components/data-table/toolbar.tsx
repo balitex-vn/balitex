@@ -2,6 +2,8 @@
 
 import { X } from "lucide-react";
 import type { RowData } from "@tanstack/react-table";
+import { DataTableFacetedFilter } from "@/components/data-table/faceted-filter";
+import { DataTableViewOptions } from "@/components/data-table/view-options";
 import type { DataTableFilter, DataTableInstance } from "@/components/data-table/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +13,10 @@ export function DataTableToolbar<TData extends RowData>({
   table,
   searchPlaceholder,
   searchable = true,
-  filters: _filters = [],
-  columnLabels: _columnLabels,
+  filters = [],
+  columnLabels,
   actions,
-  showViewOptions: _showViewOptions = true,
+  showViewOptions = true,
 }: {
   table: DataTableInstance<TData>;
   searchPlaceholder?: string;
@@ -25,8 +27,8 @@ export function DataTableToolbar<TData extends RowData>({
   showViewOptions?: boolean;
 }) {
   const { t } = useI18n();
-  const isFiltered = Boolean(table.getState().globalFilter);
-  if (!searchable && !actions && !isFiltered) return null;
+  const isFiltered = table.getState().columnFilters.length > 0 || Boolean(table.getState().globalFilter);
+  if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -35,9 +37,21 @@ export function DataTableToolbar<TData extends RowData>({
           placeholder={searchPlaceholder ?? t("common.searchTable")}
           value={(table.getState().globalFilter as string) ?? ""}
           onChange={(event) => table.setGlobalFilter(event.target.value)}
-          className="h-8 w-full sm:w-52"
+          className="h-8 w-full sm:w-56"
         />
       ) : null}
+      {filters.map((filter) => {
+        const column = table.getColumn(filter.columnId);
+        if (!column) return null;
+        return (
+          <DataTableFacetedFilter
+            key={filter.columnId}
+            column={column}
+            title={filter.title}
+            options={filter.options}
+          />
+        );
+      })}
       {isFiltered ? (
         <Button
           type="button"
@@ -54,6 +68,7 @@ export function DataTableToolbar<TData extends RowData>({
         </Button>
       ) : null}
       <div className="ms-auto flex items-center gap-2">
+        {showViewOptions ? <DataTableViewOptions table={table} labels={columnLabels} /> : null}
         {actions}
       </div>
     </div>

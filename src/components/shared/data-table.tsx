@@ -262,7 +262,7 @@ export function DataTable({
         }
       />
 
-      <div className={cn("overflow-hidden rounded-md bg-card", embedded ? "" : "border")}>
+      <div className={cn("overflow-hidden rounded-xl bg-card", embedded ? "" : "border")}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
