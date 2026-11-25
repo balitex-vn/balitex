@@ -1,12 +1,14 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { useI18n } from "@/lib/i18n/use-i18n";
 
 export function DemoBanner() {
+  const { t } = useI18n();
+
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex max-w-[280px] items-center gap-2 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 text-xs text-muted-foreground shadow-elevated backdrop-blur-md">
-      <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" />
-      <span>Bản demo — dữ liệu mẫu, chưa kết nối ERP thật</span>
+    <div className="flex items-center justify-center gap-2 border-b border-amber-200/80 bg-amber-50 px-4 py-1.5 text-[12px] font-medium text-amber-900">
+      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+      <span>{t("common.demoBadge")}</span>
     </div>
   );
 }

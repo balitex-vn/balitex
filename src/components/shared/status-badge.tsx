@@ -1,13 +1,9 @@
-import { Badge } from "@/components/ui/badge";
-import type { DocumentStatus } from "@/lib/schemas/common";
+"use client";
 
-const labels: Record<DocumentStatus, string> = {
-  draft: "Nháp",
-  submitted: "Chờ duyệt",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
-  cancelled: "Đã huỷ",
-};
+import { Badge } from "@/components/ui/badge";
+import { enumLabel } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/use-i18n";
+import type { DocumentStatus } from "@/lib/schemas/common";
 
 const variants: Record<DocumentStatus, "secondary" | "warning" | "success" | "danger" | "outline"> = {
   draft: "secondary",
@@ -18,5 +14,6 @@ const variants: Record<DocumentStatus, "secondary" | "warning" | "success" | "da
 };
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {
-  return <Badge variant={variants[status]}>{labels[status]}</Badge>;
+  const { t } = useI18n();
+  return <Badge variant={variants[status]}>{enumLabel(t, "document", status)}</Badge>;
 }

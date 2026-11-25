@@ -7,20 +7,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { labelForField } from "@/lib/ui/field-labels";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 function NestedTable({ items }: { items: Record<string, unknown>[] }) {
+  const { t } = useI18n();
   if (!items.length) return null;
   const keys = Object.keys(items[0]);
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow>
             {keys.map((k) => (
-              <TableHead key={k}>{labelForField(k)}</TableHead>
+              <TableHead key={k}>{labelForField(k, t)}</TableHead>
             ))}
           </TableRow>
         </TableHeader>
@@ -28,7 +30,7 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
           {items.map((item, i) => (
             <TableRow key={i}>
               {keys.map((k) => (
-                <TableCell key={k}>{formatCellValue(k, item[k])}</TableCell>
+                <TableCell key={k}>{formatCellValue(k, item[k], t)}</TableCell>
               ))}
             </TableRow>
           ))}
@@ -45,50 +47,33 @@ export function RecordDetailDialog({
   record: Record<string, unknown> | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const code = record?.code ? String(record.code) : "Chi tiết bản ghi";
+  const { t } = useI18n();
+  const code = record?.code ? String(record.code) : t("crud.detailFallback");
 
   return (
     <Dialog open={!!record} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{code}</DialogTitle>
-          <DialogDescription>Thông tin đầy đủ — dữ liệu mô phỏng, thao tác như hệ thống thật.</DialogDescription>
+          <DialogDescription>{t("crud.detailHint")}</DialogDescription>
         </DialogHeader>
 
         {record ? (
-          <div className="space-y-5">
-            <dl className="grid gap-3 sm:grid-cols-2">
-              {Object.entries(record)
-                .filter(([, v]) => v == null || typeof v !== "object")
-                .map(([key, value]) => (
-                  <div key={key} className="rounded-lg border bg-muted/20 px-3 py-2">
-                    <dt className="text-xs font-medium text-muted-foreground">{labelForField(key)}</dt>
-                    <dd className="mt-1 text-sm">{formatCellValue(key, value)}</dd>
-                  </div>
-                ))}
-            </dl>
-
-            {Array.isArray(record.lines) ? (
-              <h4 className="text-sm font-semibold">Chi tiết dòng</h4>
-            ) : null}
-            {Array.isArray(record.lines) ? (
-              <NestedTable items={record.lines as Record<string, unknown>[]} />
-            ) : null}
-
-            {Array.isArray(record.items) ? (
-              <h4 className="text-sm font-semibold">Hàng hóa / nguyên liệu</h4>
-            ) : null}
-            {Array.isArray(record.items) ? (
-              <NestedTable items={record.items as Record<string, unknown>[]} />
-            ) : null}
-
-            {Array.isArray(record.defects) ? (
-              <h4 className="text-sm font-semibold">Lỗi ghi nhận</h4>
-            ) : null}
-            {Array.isArray(record.defects) ? (
-              <NestedTable items={record.defects as Record<string, unknown>[]} />
-            ) : null}
-          </div>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {Object.entries(record)
+              .filter(([, v]) => v == null || typeof v !== "object")
+              .map(([key, value]) => (
+                <div key={key} className="rounded-xl border border-border/80 bg-muted/30 px-3 py-2.5">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    {labelForField(key, t)}
+                  </dt>
+                  <dd className="mt-1 text-sm">{formatCellValue(key, value, t)}</dd>
+                </div>
+              ))}
+          </dl>
+        ) : null}
+        {record && Array.isArray(record.lines) ? (
+          <NestedTable items={record.lines as Record<string, unknown>[]} />
         ) : null}
       </DialogContent>
     </Dialog>

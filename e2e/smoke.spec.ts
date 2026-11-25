@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-test("đăng nhập demo và xem dashboard", async ({ page }) => {
+test("đăng nhập HCNS và xem hồ sơ", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: /Nguyễn Văn A/i }).click();
+  await page.getByRole("button", { name: /Hoàng Thu Hà/i }).click();
   await expect(page).toHaveURL(/dashboard/);
-  await expect(page.getByRole("heading", { name: "Tổng quan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tổng quan nhân sự" })).toBeVisible();
+  await page.goto("/hr");
+  await expect(page.getByRole("heading", { name: "Hồ sơ nhân sự" })).toBeVisible();
 });
 
 test("API mock health", async ({ request }) => {
@@ -12,11 +14,4 @@ test("API mock health", async ({ request }) => {
   expect(res.ok()).toBeTruthy();
   const json = await res.json();
   expect(json.mock).toBe(true);
-});
-
-test("luồng mua hàng — trang procurement", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByRole("button", { name: /Lê Mua Hàng/i }).click();
-  await page.goto("/procurement");
-  await expect(page.getByRole("heading", { name: "Mua hàng" })).toBeVisible();
 });

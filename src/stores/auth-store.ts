@@ -9,35 +9,70 @@ export type AuthUser = {
   name: string;
   email: string;
   role: Role;
+  employeeId?: string;
+  orgUnitId?: string;
+  orgUnitName?: string;
 };
 
 type AuthState = {
   user: AuthUser | null;
+  hasHydrated: boolean;
   setUser: (user: AuthUser | null) => void;
   setRole: (role: Role) => void;
 };
 
 export const demoUsers: AuthUser[] = [
-  { id: "1", name: "Nguyễn Văn A", email: "bgd@balitex.local", role: "director" },
-  { id: "2", name: "Trần Kế Hoạch", email: "kh@balitex.local", role: "planning" },
-  { id: "3", name: "Lê Mua Hàng", email: "mh@balitex.local", role: "procurement" },
-  { id: "4", name: "Phạm Thủ Kho", email: "kho@balitex.local", role: "warehouse" },
-  { id: "5", name: "Hoàng HCNS", email: "hcns@balitex.local", role: "hr" },
-  { id: "6", name: "Võ Trưởng Chuyền", email: "chuyen@balitex.local", role: "line_leader" },
-  { id: "7", name: "Đỗ QC", email: "qc@balitex.local", role: "qc" },
-  { id: "8", name: "Bùi Kế Toán", email: "kt@balitex.local", role: "accounting" },
+  { id: "1", name: "Nguyễn Văn An", email: "bgd@balitex.local", role: "director" },
+  {
+    id: "2",
+    name: "Hoàng Thu Hà",
+    email: "hcns@balitex.local",
+    role: "hr",
+    employeeId: "e2",
+    orgUnitId: "ou-office",
+    orgUnitName: "Văn phòng",
+  },
+  {
+    id: "3",
+    name: "Võ Minh Tuấn",
+    email: "ql@balitex.local",
+    role: "manager",
+    employeeId: "e4",
+    orgUnitId: "ou-l1",
+    orgUnitName: "Chuyền may 01",
+  },
+  {
+    id: "4",
+    name: "Nguyễn Thị Lan",
+    email: "nv@balitex.local",
+    role: "employee",
+    employeeId: "e1",
+    orgUnitId: "ou-l1",
+    orgUnitName: "Chuyền may 01",
+  },
 ];
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      hasHydrated: false,
       setUser: (user) => set({ user }),
       setRole: (role) =>
-        set((state) =>
-          state.user ? { user: { ...state.user, role } } : state,
-        ),
+        set((state) => {
+          if (!state.user) return state;
+          const match = demoUsers.find((u) => u.role === role);
+          return { user: match ? { ...match } : { ...state.user, role } };
+        }),
     }),
-    { name: "balitex-auth" },
+    {
+      name: "balitex-hr-auth",
+      partialize: (state) => ({ user: state.user }),
+      onRehydrateStorage: () => () => {
+        queueMicrotask(() => {
+          useAuthStore.setState({ hasHydrated: true });
+        });
+      },
+    },
   ),
 );

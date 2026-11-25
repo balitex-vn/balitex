@@ -1,17 +1,11 @@
+import type { MessageKey } from "@/lib/i18n";
 import type { Role } from "@/lib/schemas/common";
 import { can } from "./permissions";
 
-export type NavGroupId = "executive" | "operations" | "finance" | "system";
-
-export const navGroupLabels: Record<NavGroupId, string> = {
-  executive: "Điều hành",
-  operations: "Vận hành",
-  finance: "Tài chính & tuân thủ",
-  system: "Quản trị",
-};
+export type NavGroupId = "executive" | "people" | "time" | "system";
 
 export type NavItem = {
-  title: string;
+  titleKey: MessageKey;
   href: string;
   group?: NavGroupId;
   permission?: Parameters<typeof can>[1];
@@ -20,41 +14,38 @@ export type NavItem = {
 };
 
 export const officeNav: NavItem[] = [
-  { title: "Tổng quan", href: "/dashboard", group: "executive", permission: "dashboard.view" },
-  { title: "Báo cáo", href: "/reports", group: "executive", permission: "reports.view" },
-  { title: "Danh mục", href: "/master", group: "operations", permission: "master.manage" },
-  { title: "Mua hàng", href: "/procurement", group: "operations", permission: "procurement.manage" },
-  { title: "Kho NPL & TP", href: "/warehouse", group: "operations", permission: "warehouse.manage" },
-  { title: "Đơn hàng & MO", href: "/orders", group: "operations", permission: "orders.manage" },
-  { title: "Nhân sự", href: "/hr", group: "operations", permission: "hr.manage" },
-  { title: "QC", href: "/qc", group: "operations", permission: "qc.manage" },
-  { title: "Kế toán", href: "/accounting", group: "finance", permission: "accounting.manage" },
-  { title: "XK & Compliance", href: "/export", group: "finance", permission: "export.manage" },
-  { title: "Hành chính", href: "/admin", group: "finance", permission: "admin.manage" },
-  { title: "Hệ thống", href: "/system", group: "system", permission: "admin.manage" },
+  { titleKey: "nav.dashboard", href: "/dashboard", group: "executive", permission: "dashboard.view" },
+  { titleKey: "nav.employees", href: "/hr", group: "people", permission: "employees.view" },
+  { titleKey: "nav.career", href: "/career", group: "people", permission: "career.view" },
+  { titleKey: "nav.performance", href: "/performance", group: "people", permission: "performance.view" },
+  { titleKey: "nav.attendance", href: "/attendance", group: "time", permission: "attendance.manage" },
+  { titleKey: "nav.leave", href: "/leave", group: "time", permission: "leave.manage" },
+  { titleKey: "nav.organization", href: "/org", group: "system", permission: "org.manage" },
 ];
 
-const navGroupOrder: NavGroupId[] = ["executive", "operations", "finance", "system"];
+const navGroupOrder: NavGroupId[] = ["executive", "people", "time", "system"];
 
 export function groupOfficeNav(items: NavItem[]) {
   const buckets = new Map<NavGroupId, NavItem[]>();
   for (const id of navGroupOrder) buckets.set(id, []);
   for (const item of items) {
-    const group = item.group ?? "operations";
+    const group = item.group ?? "people";
     buckets.get(group)?.push(item);
   }
   return navGroupOrder
-    .map((id) => ({ id, label: navGroupLabels[id], items: buckets.get(id) ?? [] }))
+    .map((id) => ({
+      id,
+      labelKey: `nav.group.${id}` as MessageKey,
+      items: buckets.get(id) ?? [],
+    }))
     .filter((g) => g.items.length > 0);
 }
 
 export const mobileNav: NavItem[] = [
-  { title: "Báo SL", href: "/mobile/production", permission: "production.report" },
-  { title: "QC", href: "/mobile/qc", permission: "qc.manage" },
+  { titleKey: "nav.mobileClock", href: "/mobile/clock", permission: "attendance.self" },
+  { titleKey: "nav.mobileLeave", href: "/mobile/leave", permission: "leave.request" },
 ];
 
 export function filterNav(items: NavItem[], role: Role) {
-  return items.filter((item) =>
-    item.permission ? can(role, item.permission) : true,
-  );
+  return items.filter((item) => (item.permission ? can(role, item.permission) : true));
 }

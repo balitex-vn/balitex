@@ -1,122 +1,136 @@
-import type { ApprovalStep, DocumentStatus, Role } from "@/lib/schemas/common";
+import type { DocumentStatus } from "@/lib/schemas/common";
 
-export type MasterRecord = { id: string; code: string; name: string; active: boolean };
+export const asOfDate = "2026-11-25";
 
-export type Customer = MasterRecord & { country: string };
-export type Supplier = MasterRecord & { category: string };
-export type Style = MasterRecord & { season: string; customerId: string };
-export type Warehouse = MasterRecord & { type: "npl" | "fg" };
-export type ProductionLine = MasterRecord & { plant: string };
-export type QcDefect = MasterRecord & { severity: "minor" | "major" | "critical" };
-
-export type DocumentBase = {
+export type OrgUnit = {
   id: string;
   code: string;
-  status: DocumentStatus;
-  createdAt: string;
-  approvals: ApprovalStep[];
-  soId?: string;
-  moId?: string;
+  name: string;
+  parentId: string;
+  parentName: string;
+  type: "company" | "division" | "department" | "team";
+  active: boolean;
 };
 
-export type PurchaseRequest = DocumentBase & {
-  moId: string;
-  items: { material: string; qty: number; unit: string }[];
-};
-
-export type PurchaseOrder = DocumentBase & {
-  prId: string;
-  supplierId: string;
-  deliveryDate: string;
-  lines: { material: string; qty: number; received: number; unitPrice: number }[];
-};
-
-export type WarehouseReceipt = DocumentBase & {
-  poId?: string;
-  warehouseId: string;
-  lines: { material: string; qty: number; lot?: string }[];
-};
-
-export type WarehouseIssue = DocumentBase & {
-  moId: string;
-  lineId: string;
-  warehouseId: string;
-  lines: { material: string; qty: number }[];
-};
-
-export type StockItem = {
+export type Position = {
   id: string;
-  material: string;
-  warehouseId: string;
-  qty: number;
-  minQty: number;
-  lot?: string;
+  code: string;
+  name: string;
+  orgUnitId: string;
+  department: string;
+  grade: string;
+  active: boolean;
+};
+
+export type Shift = {
+  id: string;
+  code: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  active: boolean;
 };
 
 export type Employee = {
   id: string;
   code: string;
   name: string;
-  lineId: string;
-  status: "active" | "leave";
+  gender: "male" | "female";
+  maritalStatus: "single" | "married";
+  hireDate: string;
+  hometown: string;
+  address: string;
+  phone: string;
+  orgUnitId: string;
+  department: string;
+  positionId: string;
+  position: string;
+  status: "active" | "probation" | "resigned";
 };
 
-export type AttendanceDay = {
-  employeeId: string;
-  date: string;
-  shift: "ca1" | "ca2" | "tang_ca" | "phep" | "off";
-};
-
-export type SalesOrder = DocumentBase & {
-  customerId: string;
-  styleId: string;
-  dueDate: string;
-  lines: { color: string; size: string; qty: number }[];
-};
-
-export type ManufacturingOrder = DocumentBase & {
-  soId: string;
-  lineId: string;
-  progress: number;
-  dueDate: string;
-};
-
-export type ProductionReport = {
+export type Punch = {
   id: string;
-  moId: string;
-  lineId: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
+  punchedAt: string;
+  direction: "in" | "out";
+  source: "device" | "import" | "mobile" | "manual";
+  note: string;
+};
+
+export type Workday = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
   date: string;
-  lines: { size: string; qty: number }[];
+  shiftId: string;
+  shiftName: string;
+  status: "present" | "absent" | "leave" | "holiday" | "off";
+  workMinutes: number;
+  lateMinutes: number;
+  otMinutes: number;
 };
 
-export type QcInspection = DocumentBase & {
-  moId: string;
-  type: "inline" | "final";
-  defects: { code: string; qty: number }[];
-};
-
-export type BomLine = { id: string; styleId: string; material: string; qtyPerUnit: number; unit: string };
-
-export type FgReceipt = DocumentBase & {
-  moId: string;
-  lines: { color: string; size: string; qty: number }[];
-};
-
-export type Shipment = DocumentBase & {
-  soId: string;
-  lines: { color: string; size: string; qty: number; carton: string }[];
-};
-
-export type Contract = {
+export type LeaveRequest = {
   id: string;
   code: string;
-  party: string;
-  type: "customer" | "supplier";
-  endDate: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
+  type: "annual" | "unpaid" | "sick";
+  fromDate: string;
+  toDate: string;
+  days: number;
+  status: DocumentStatus;
+  note: string;
+  createdAt: string;
 };
 
-export type Machine = { id: string; code: string; name: string; lineId: string };
-export type MaintenanceTicket = DocumentBase & { machineId: string; description: string };
+export type LeaveBalance = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
+  year: number;
+  entitled: number;
+  used: number;
+  remaining: number;
+};
+
+export type Assignment = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
+  positionId: string;
+  position: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  reason: "hire" | "transfer" | "promotion";
+  note: string;
+};
+
+export type Review = {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  orgUnitId: string;
+  department: string;
+  cycle: string;
+  attendanceScore: number;
+  outputScore: number;
+  behaviorScore: number;
+  total: number;
+  rank: number;
+  recommendation: "bonus" | "promote" | "maintain";
+};
 
 export type AuditLog = {
   id: string;
@@ -126,325 +140,569 @@ export type AuditLog = {
   entity: string;
 };
 
-export type Invoice = DocumentBase & {
-  poId: string;
-  amount: number;
-  paid: boolean;
+const week: { date: string; label: string; off: boolean }[] = [
+  { date: "2026-11-19", label: "T5", off: false },
+  { date: "2026-11-20", label: "T6", off: false },
+  { date: "2026-11-21", label: "T7", off: true },
+  { date: "2026-11-22", label: "CN", off: true },
+  { date: "2026-11-23", label: "T2", off: false },
+  { date: "2026-11-24", label: "T3", off: false },
+  { date: "2026-11-25", label: "T4", off: false },
+];
+
+type WorkerSeed = {
+  name: string;
+  gender: "male" | "female";
+  maritalStatus: "single" | "married";
+  hometown: string;
 };
 
-export type CapaRecord = {
-  id: string;
-  auditName: string;
-  status: DocumentStatus;
-  dueDate: string;
-};
-
-export type SystemConfig = {
-  docPrefixes: Record<string, string>;
-  approvalThresholds: { role: Role; maxAmount: number }[];
-};
-
-function defaultApprovals(): ApprovalStep[] {
-  return [
-    { step: 1, role: "procurement", action: "approved", at: new Date().toISOString() },
-    { step: 2, role: "director", action: "pending" },
-  ];
-}
+const workers: WorkerSeed[] = [
+  { name: "Phạm Thị Mai", gender: "female", maritalStatus: "married", hometown: "Thanh Hóa" },
+  { name: "Lê Văn Hùng", gender: "male", maritalStatus: "single", hometown: "Nghệ An" },
+  { name: "Đỗ Thị Hương", gender: "female", maritalStatus: "single", hometown: "Hà Tĩnh" },
+  { name: "Ngô Văn Nam", gender: "male", maritalStatus: "married", hometown: "Quảng Bình" },
+  { name: "Bùi Thị Nga", gender: "female", maritalStatus: "married", hometown: "Nam Định" },
+  { name: "Hoàng Văn Đức", gender: "male", maritalStatus: "single", hometown: "Hải Dương" },
+  { name: "Vũ Thị Thu", gender: "female", maritalStatus: "married", hometown: "Thái Bình" },
+  { name: "Đặng Văn Sơn", gender: "male", maritalStatus: "married", hometown: "Nghệ An" },
+  { name: "Lý Thị Kim", gender: "female", maritalStatus: "single", hometown: "An Giang" },
+  { name: "Phan Văn Tài", gender: "male", maritalStatus: "single", hometown: "Bình Định" },
+  { name: "Cao Thị Yến", gender: "female", maritalStatus: "married", hometown: "Đồng Nai" },
+  { name: "Mai Văn Long", gender: "male", maritalStatus: "married", hometown: "Gia Lai" },
+  { name: "Trịnh Thị Hoa", gender: "female", maritalStatus: "single", hometown: "Quảng Ngãi" },
+  { name: "Đinh Văn Khôi", gender: "male", maritalStatus: "single", hometown: "Phú Thọ" },
+  { name: "Lưu Thị Ngọc", gender: "female", maritalStatus: "married", hometown: "Thanh Hóa" },
+  { name: "Tô Văn Phát", gender: "male", maritalStatus: "married", hometown: "Bình Phước" },
+  { name: "Hà Thị Dung", gender: "female", maritalStatus: "single", hometown: "Hà Nam" },
+  { name: "Châu Văn Minh", gender: "male", maritalStatus: "single", hometown: "Tiền Giang" },
+  { name: "Khuất Thị Sen", gender: "female", maritalStatus: "married", hometown: "Nghệ An" },
+];
 
 export function createSeedData() {
-  const customers: Customer[] = [
-    { id: "c1", code: "CUS-001", name: "Brand Alpha EU", country: "Đức", active: true },
-    { id: "c2", code: "CUS-002", name: "Fashion JP", country: "Nhật", active: true },
-  ];
-  const suppliers: Supplier[] = [
-    { id: "s1", code: "NCC-VAI", name: "Vải Đông Dương", category: "vải", active: true },
-    { id: "s2", code: "NCC-PL", name: "Phụ liệu Tex", category: "phụ liệu", active: true },
-  ];
-  const styles: Style[] = [
-    { id: "st1", code: "STY-2025-01", name: "Áo polo nam", season: "SS25", customerId: "c1", active: true },
-    { id: "st2", code: "STY-2025-02", name: "Quần jogger", season: "FW25", customerId: "c2", active: true },
-  ];
-  const warehouses: Warehouse[] = [
-    { id: "w1", code: "KHO-NPL", name: "Kho nguyên phụ liệu", type: "npl", active: true },
-    { id: "w2", code: "KHO-TP", name: "Kho thành phẩm", type: "fg", active: true },
-  ];
-  const lines: ProductionLine[] = [
-    { id: "l1", code: "CH-01", name: "Chuyền may 01", plant: "XN Bình Dương", active: true },
-    { id: "l2", code: "CH-02", name: "Chuyền may 02", plant: "XN Bình Dương", active: true },
-  ];
-  const qcDefects: QcDefect[] = [
-    { id: "d1", code: "MAY-01", name: "Đường may xếp", severity: "minor", active: true },
-    { id: "d2", code: "VAI-01", name: "Lỗi vải", severity: "major", active: true },
+  const orgUnits: OrgUnit[] = [
+    { id: "ou-co", code: "CTY", name: "Balitex", parentId: "", parentName: "", type: "company", active: true },
+    { id: "ou-office", code: "VP", name: "Văn phòng", parentId: "ou-co", parentName: "Balitex", type: "department", active: true },
+    { id: "ou-plant", code: "XN", name: "Xưởng", parentId: "ou-co", parentName: "Balitex", type: "division", active: true },
+    { id: "ou-l1", code: "CH-01", name: "Chuyền may 01", parentId: "ou-plant", parentName: "Xưởng", type: "team", active: true },
+    { id: "ou-l2", code: "CH-02", name: "Chuyền may 02", parentId: "ou-plant", parentName: "Xưởng", type: "team", active: true },
   ];
 
-  const salesOrders: SalesOrder[] = [
+  const positions: Position[] = [
+    { id: "p-gd", code: "CD-GD", name: "Giám đốc", orgUnitId: "ou-office", department: "Văn phòng", grade: "B1", active: true },
+    { id: "p-hr", code: "CD-NS", name: "Chuyên viên nhân sự", orgUnitId: "ou-office", department: "Văn phòng", grade: "C2", active: true },
+    { id: "p-tt", code: "CD-TT", name: "Tổ trưởng", orgUnitId: "ou-plant", department: "Xưởng", grade: "C1", active: true },
+    { id: "p-cn", code: "CD-CN", name: "Công nhân may", orgUnitId: "ou-plant", department: "Xưởng", grade: "D1", active: true },
+  ];
+
+  const shifts: Shift[] = [
+    { id: "sh-hc", code: "HC", name: "Hành chính", startTime: "08:00", endTime: "17:00", active: true },
+    { id: "sh-ca1", code: "CA1", name: "Ca 1", startTime: "07:30", endTime: "16:30", active: true },
+    { id: "sh-ca2", code: "CA2", name: "Ca 2", startTime: "16:00", endTime: "00:30", active: true },
+  ];
+
+  const orgName = Object.fromEntries(orgUnits.map((u) => [u.id, u.name]));
+  const positionName = Object.fromEntries(positions.map((p) => [p.id, p.name]));
+  const shiftName = Object.fromEntries(shifts.map((s) => [s.id, s.name]));
+
+  const core: Omit<Employee, "code" | "department" | "position">[] = [
     {
-      id: "so1",
-      code: "SO-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-01",
-      approvals: defaultApprovals(),
-      customerId: "c1",
-      styleId: "st1",
-      dueDate: "2025-12-15",
-      lines: [
-        { color: "Navy", size: "M", qty: 2000 },
-        { color: "Navy", size: "L", qty: 1500 },
-      ],
+      id: "e1",
+      name: "Nguyễn Thị Lan",
+      gender: "female",
+      maritalStatus: "single",
+      hireDate: "2023-04-01",
+      hometown: "Nghệ An",
+      address: "KCN VSIP 1, Thuận An, Bình Dương",
+      phone: "0901000001",
+      orgUnitId: "ou-l1",
+      positionId: "p-cn",
+      status: "active",
+    },
+    {
+      id: "e2",
+      name: "Hoàng Thu Hà",
+      gender: "female",
+      maritalStatus: "married",
+      hireDate: "2019-06-15",
+      hometown: "Hà Nội",
+      address: "12 Đại lộ Bình Dương, Thủ Dầu Một",
+      phone: "0901000002",
+      orgUnitId: "ou-office",
+      positionId: "p-hr",
+      status: "active",
+    },
+    {
+      id: "e3",
+      name: "Nguyễn Văn An",
+      gender: "male",
+      maritalStatus: "married",
+      hireDate: "2016-01-04",
+      hometown: "Bình Dương",
+      address: "45 Yersin, Thủ Dầu Một",
+      phone: "0901000003",
+      orgUnitId: "ou-office",
+      positionId: "p-gd",
+      status: "active",
+    },
+    {
+      id: "e4",
+      name: "Võ Minh Tuấn",
+      gender: "male",
+      maritalStatus: "married",
+      hireDate: "2020-01-15",
+      hometown: "Quảng Nam",
+      address: "Khu phố 3, Thuận An, Bình Dương",
+      phone: "0901000004",
+      orgUnitId: "ou-l1",
+      positionId: "p-tt",
+      status: "active",
+    },
+    {
+      id: "e5",
+      name: "Trần Văn Khoa",
+      gender: "male",
+      maritalStatus: "married",
+      hireDate: "2018-09-01",
+      hometown: "Quảng Ngãi",
+      address: "Khu phố 5, Dĩ An, Bình Dương",
+      phone: "0901000005",
+      orgUnitId: "ou-l2",
+      positionId: "p-tt",
+      status: "active",
     },
   ];
 
-  const manufacturingOrders: ManufacturingOrder[] = [
-    {
-      id: "mo1",
-      code: "MO-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-05",
-      approvals: defaultApprovals(),
-      soId: "so1",
-      lineId: "l1",
-      progress: 42,
-      dueDate: "2025-12-10",
-    },
-  ];
+  const generated: Omit<Employee, "code" | "department" | "position">[] = workers.map((worker, index) => {
+    const n = index + 6;
+    const id = `e${n}`;
+    const orgUnitId = index % 2 === 0 ? "ou-l1" : "ou-l2";
+    const status = id === "e10" ? "probation" : id === "e24" ? "resigned" : "active";
+    const year = 2021 + (index % 4);
+    return {
+      id,
+      name: worker.name,
+      gender: worker.gender,
+      maritalStatus: worker.maritalStatus,
+      hireDate: id === "e10" ? "2026-10-01" : `${year}-0${(index % 8) + 1}-15`,
+      hometown: worker.hometown,
+      address: `Nhà trọ khu ${n}, Thuận An, Bình Dương`,
+      phone: `0901${String(n).padStart(6, "0")}`,
+      orgUnitId,
+      positionId: "p-cn",
+      status,
+    };
+  });
 
-  const purchaseRequests: PurchaseRequest[] = [
-    {
-      id: "pr1",
-      code: "PR-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-06",
-      approvals: defaultApprovals(),
-      moId: "mo1",
-      soId: "so1",
-      items: [{ material: "Vải cotton 30s", qty: 3200, unit: "m" }],
-    },
-    {
-      id: "pr2",
-      code: "PR-2025-0002",
-      status: "submitted",
-      createdAt: "2025-11-24",
-      approvals: [
-        { step: 1, role: "procurement", action: "approved", at: "2025-11-24T08:00:00.000Z" },
-        { step: 2, role: "director", action: "pending" },
-      ],
-      moId: "mo1",
-      soId: "so1",
-      items: [{ material: "Chỉ polyester", qty: 500, unit: "cuộn" }],
-    },
-  ];
-
-  const purchaseOrders: PurchaseOrder[] = [
-    {
-      id: "po1",
-      code: "PO-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-07",
-      approvals: defaultApprovals(),
-      prId: "pr1",
-      soId: "so1",
-      moId: "mo1",
-      supplierId: "s1",
-      deliveryDate: "2025-10-20",
-      lines: [{ material: "Vải cotton 30s", qty: 3200, received: 2800, unitPrice: 45000 }],
-    },
-  ];
-
-  const receipts: WarehouseReceipt[] = [
-    {
-      id: "grn1",
-      code: "PN-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-18",
-      approvals: defaultApprovals(),
-      poId: "po1",
-      warehouseId: "w1",
-      lines: [{ material: "Vải cotton 30s", qty: 2800, lot: "LOT-V-102" }],
-    },
-  ];
-
-  const issues: WarehouseIssue[] = [
-    {
-      id: "iss1",
-      code: "PX-2025-0001",
-      status: "approved",
-      createdAt: "2025-10-21",
-      approvals: defaultApprovals(),
-      moId: "mo1",
-      soId: "so1",
-      lineId: "l1",
-      warehouseId: "w1",
-      lines: [{ material: "Vải cotton 30s", qty: 1500 }],
-    },
-  ];
-
-  const stock: StockItem[] = [
-    { id: "stk1", material: "Vải cotton 30s", warehouseId: "w1", qty: 1300, minQty: 500, lot: "LOT-V-102" },
-    { id: "stk2", material: "Chỉ polyester", warehouseId: "w1", qty: 120, minQty: 200 },
-  ];
-
-  const employees: Employee[] = Array.from({ length: 24 }, (_, i) => ({
-    id: `e${i + 1}`,
-    code: `NV${String(i + 1).padStart(4, "0")}`,
-    name: `Công nhân ${i + 1}`,
-    lineId: i % 2 === 0 ? "l1" : "l2",
-    status: "active" as const,
+  const employees: Employee[] = [...core, ...generated].map((emp, index) => ({
+    ...emp,
+    code: `NV${String(index + 1).padStart(4, "0")}`,
+    department: orgName[emp.orgUnitId] ?? "",
+    position: positionName[emp.positionId] ?? "",
   }));
 
-  const attendance: AttendanceDay[] = employees.flatMap((e) =>
-    ["2025-11-20", "2025-11-21", "2025-11-22"].map((date) => ({
-      employeeId: e.id,
-      date,
-      shift: (date === "2025-11-22" ? "phep" : "ca1") as AttendanceDay["shift"],
-    })),
-  );
+  const punches: Punch[] = [];
+  const workdays: Workday[] = [];
 
-  const productionReports: ProductionReport[] = [
-    {
-      id: "prod1",
-      moId: "mo1",
-      lineId: "l1",
-      date: "2025-11-24",
-      lines: [
-        { size: "M", qty: 420 },
-        { size: "L", qty: 380 },
-      ],
-    },
-  ];
+  for (const day of [...week].reverse()) {
+    employees.forEach((emp, index) => {
+      if (emp.status === "resigned") return;
+      const shiftId = emp.orgUnitId === "ou-office" ? "sh-hc" : emp.id === "e6" ? "sh-ca2" : "sh-ca1";
+      let status: Workday["status"] = "present";
+      if (day.off) status = "off";
+      else if (day.date === asOfDate && (emp.id === "e7" || emp.id === "e12")) status = "leave";
+      else if (day.date === asOfDate && emp.id === "e9") status = "absent";
 
-  const qcInspections: QcInspection[] = [
-    {
-      id: "qc1",
-      code: "QC-2025-0001",
-      status: "submitted",
-      createdAt: "2025-11-24",
-      approvals: defaultApprovals(),
-      moId: "mo1",
-      soId: "so1",
-      type: "inline",
-      defects: [{ code: "MAY-01", qty: 12 }],
-    },
-  ];
+      const late = status === "present" && index % 5 === 0;
+      const ot = status === "present" && index % 7 === 0;
+      workdays.push({
+        id: `wd-${emp.id}-${day.date}`,
+        employeeId: emp.id,
+        employeeName: emp.name,
+        orgUnitId: emp.orgUnitId,
+        department: emp.department,
+        date: day.date,
+        shiftId,
+        shiftName: shiftName[shiftId] ?? "",
+        status,
+        workMinutes: status === "present" ? 480 : 0,
+        lateMinutes: late ? 12 : 0,
+        otMinutes: ot ? 60 : 0,
+      });
 
-  const bom: BomLine[] = [
-    { id: "bom1", styleId: "st1", material: "Vải cotton 30s", qtyPerUnit: 1.2, unit: "m" },
-    { id: "bom2", styleId: "st1", material: "Chỉ polyester", qtyPerUnit: 0.05, unit: "cuộn" },
-  ];
+      if (status !== "present") return;
+      let source: Punch["source"] = "device";
+      if (emp.id === "e1" && day.date === "2026-11-24") source = "mobile";
+      if ((emp.id === "e1" || emp.id === "e8") && day.date === asOfDate) source = "import";
+      if (emp.id === "e4" && day.date === asOfDate) source = "manual";
+      const note =
+        source === "import" ? "File máy chấm công đợt 25/11" : source === "mobile" ? "Chấm ngoài công ty" : "";
+      const [inTime, outTime] =
+        shiftId === "sh-hc"
+          ? [late ? "08:14" : "07:58", "17:05"]
+          : shiftId === "sh-ca2"
+            ? [late ? "16:18" : "15:56", "23:50"]
+            : [late ? "07:42" : "07:28", ot ? "17:35" : "16:32"];
+      punches.push(
+        {
+          id: `pu-${emp.id}-${day.date}-in`,
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: emp.orgUnitId,
+          department: emp.department,
+          punchedAt: `${day.date} ${inTime}`,
+          direction: "in",
+          source,
+          note,
+        },
+        {
+          id: `pu-${emp.id}-${day.date}-out`,
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: emp.orgUnitId,
+          department: emp.department,
+          punchedAt: `${day.date} ${outTime}`,
+          direction: "out",
+          source,
+          note,
+        },
+      );
+    });
+  }
 
-  const fgReceipts: FgReceipt[] = [
-    {
-      id: "fg1",
-      code: "TP-2025-0001",
-      status: "approved",
-      createdAt: "2025-11-23",
-      approvals: defaultApprovals(),
-      moId: "mo1",
-      soId: "so1",
-      lines: [{ color: "Navy", size: "M", qty: 400 }],
-    },
-  ];
-
-  const shipments: Shipment[] = [
-    {
-      id: "sh1",
-      code: "XK-2025-0001",
-      status: "draft",
-      createdAt: "2025-11-25",
-      approvals: defaultApprovals(),
-      soId: "so1",
-      lines: [{ color: "Navy", size: "M", qty: 400, carton: "CTN-001" }],
-    },
-  ];
-
-  const contracts: Contract[] = [
-    { id: "ct1", code: "HĐ-KH-01", party: "Brand Alpha EU", type: "customer", endDate: "2026-06-30" },
-    { id: "ct2", code: "HĐ-NCC-01", party: "Vải Đông Dương", type: "supplier", endDate: "2025-12-31" },
-  ];
-
-  const machines: Machine[] = [
-    { id: "m1", code: "MM-01", name: "Máy may 1 kim", lineId: "l1" },
-    { id: "m2", code: "CAT-01", name: "Máy cắt", lineId: "l1" },
-  ];
-
-  const maintenance: MaintenanceTicket[] = [
-    {
-      id: "mt1",
-      code: "BT-2025-0001",
-      status: "submitted",
-      createdAt: "2025-11-20",
-      approvals: defaultApprovals(),
-      machineId: "m1",
-      description: "Thay lo xo, hiệu chỉnh đường may",
-    },
-  ];
-
-  const invoices: Invoice[] = [
-    {
-      id: "inv1",
-      code: "HĐ-0001",
-      status: "approved",
-      createdAt: "2025-10-25",
-      approvals: defaultApprovals(),
-      poId: "po1",
-      amount: 144000000,
-      paid: false,
-    },
-  ];
-
-  const capa: CapaRecord[] = [
-    { id: "capa1", auditName: "BSCI 2025", status: "submitted", dueDate: "2025-12-01" },
-  ];
-
-  const auditLogs: AuditLog[] = [
-    { id: "log1", at: new Date().toISOString(), user: "Võ Trưởng Chuyền", action: "Báo sản lượng", entity: "MO-2025-0001" },
-    { id: "log2", at: new Date(Date.now() - 3600000).toISOString(), user: "Đỗ QC", action: "Tạo phiếu QC", entity: "QC-2025-0001" },
-    { id: "log3", at: new Date(Date.now() - 7200000).toISOString(), user: "Phạm Thủ Kho", action: "Nhập kho", entity: "PN-2025-0001" },
-    { id: "log4", at: new Date(Date.now() - 86400000).toISOString(), user: "Lê Mua Hàng", action: "Duyệt", entity: "PO-2025-0001" },
-    { id: "log5", at: new Date(Date.now() - 90000000).toISOString(), user: "Trần Kế Hoạch", action: "Tạo MO", entity: "MO-2025-0001" },
-  ];
-
-  const documents: { id: string; name: string; refType: string; refId: string }[] = [
-    { id: "doc1", name: "techpack-polo.pdf", refType: "sales_order", refId: "so1" },
-  ];
-
-  const config: SystemConfig = {
-    docPrefixes: { PR: "PR", PO: "PO", GRN: "PN", ISSUE: "PX", SO: "SO", MO: "MO" },
-    approvalThresholds: [
-      { role: "procurement", maxAmount: 50000000 },
-      { role: "director", maxAmount: 999999999999 },
-    ],
+  const byId = Object.fromEntries(employees.map((e) => [e.id, e]));
+  const leaveOf = (id: string) => {
+    const emp = byId[id];
+    return {
+      employeeId: emp.id,
+      employeeName: emp.name,
+      orgUnitId: emp.orgUnitId,
+      department: emp.department,
+    };
   };
 
+  const leaveRequests: LeaveRequest[] = [
+    {
+      id: "lv1",
+      code: "NP-2026-0001",
+      ...leaveOf("e8"),
+      type: "annual",
+      fromDate: "2026-11-27",
+      toDate: "2026-11-27",
+      days: 1,
+      status: "submitted",
+      note: "Việc gia đình",
+      createdAt: "2026-11-24",
+    },
+    {
+      id: "lv2",
+      code: "NP-2026-0002",
+      ...leaveOf("e11"),
+      type: "sick",
+      fromDate: "2026-11-26",
+      toDate: "2026-11-26",
+      days: 1,
+      status: "submitted",
+      note: "Ốm, có giấy khám",
+      createdAt: "2026-11-25",
+    },
+    {
+      id: "lv3",
+      code: "NP-2026-0003",
+      ...leaveOf("e7"),
+      type: "annual",
+      fromDate: "2026-11-25",
+      toDate: "2026-11-25",
+      days: 1,
+      status: "approved",
+      note: "Nghỉ phép năm",
+      createdAt: "2026-11-20",
+    },
+    {
+      id: "lv4",
+      code: "NP-2026-0004",
+      ...leaveOf("e13"),
+      type: "unpaid",
+      fromDate: "2026-11-18",
+      toDate: "2026-11-18",
+      days: 1,
+      status: "rejected",
+      note: "Trùng đợt giao hàng",
+      createdAt: "2026-11-16",
+    },
+    {
+      id: "lv5",
+      code: "NP-2026-0005",
+      ...leaveOf("e15"),
+      type: "annual",
+      fromDate: "2026-12-02",
+      toDate: "2026-12-03",
+      days: 2,
+      status: "submitted",
+      note: "Về quê",
+      createdAt: "2026-11-22",
+    },
+    {
+      id: "lv6",
+      code: "NP-2026-0006",
+      ...leaveOf("e6"),
+      type: "annual",
+      fromDate: "2026-11-28",
+      toDate: "2026-11-28",
+      days: 1,
+      status: "submitted",
+      note: "Khám sức khỏe",
+      createdAt: "2026-11-25",
+    },
+  ];
+
+  const usedLeave: Record<string, number> = { e1: 2, e4: 3, e7: 1, e12: 1, e2: 4 };
+  const leaveBalances: LeaveBalance[] = employees
+    .filter((e) => e.status !== "resigned")
+    .map((emp) => {
+      const used = usedLeave[emp.id] ?? 0;
+      return {
+        id: `lb-${emp.id}`,
+        employeeId: emp.id,
+        employeeName: emp.name,
+        orgUnitId: emp.orgUnitId,
+        department: emp.department,
+        year: 2026,
+        entitled: 12,
+        used,
+        remaining: 12 - used,
+      };
+    });
+
+  const assignments: Assignment[] = [];
+  for (const emp of employees) {
+    if (emp.id === "e1") {
+      assignments.push(
+        {
+          id: "as-e1-1",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l2",
+          department: "Chuyền may 02",
+          positionId: "p-cn",
+          position: "Công nhân may",
+          effectiveFrom: "2023-04-01",
+          effectiveTo: "2025-07-31",
+          reason: "hire",
+          note: "Nhận việc chuyền 2",
+        },
+        {
+          id: "as-e1-2",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l1",
+          department: "Chuyền may 01",
+          positionId: "p-cn",
+          position: "Công nhân may",
+          effectiveFrom: "2025-08-01",
+          effectiveTo: "",
+          reason: "transfer",
+          note: "Điều chuyển cân bằng nhân sự chuyền 1",
+        },
+      );
+      continue;
+    }
+    if (emp.id === "e4") {
+      assignments.push(
+        {
+          id: "as-e4-1",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l1",
+          department: "Chuyền may 01",
+          positionId: "p-cn",
+          position: "Công nhân may",
+          effectiveFrom: "2020-01-15",
+          effectiveTo: "2024-01-31",
+          reason: "hire",
+          note: "",
+        },
+        {
+          id: "as-e4-2",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l1",
+          department: "Chuyền may 01",
+          positionId: "p-tt",
+          position: "Tổ trưởng",
+          effectiveFrom: "2024-02-01",
+          effectiveTo: "",
+          reason: "promotion",
+          note: "Bổ nhiệm tổ trưởng chuyền 1",
+        },
+      );
+      continue;
+    }
+    if (emp.id === "e16") {
+      assignments.push(
+        {
+          id: "as-e16-1",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l2",
+          department: "Chuyền may 02",
+          positionId: "p-cn",
+          position: "Công nhân may",
+          effectiveFrom: emp.hireDate,
+          effectiveTo: "2026-01-31",
+          reason: "hire",
+          note: "",
+        },
+        {
+          id: "as-e16-2",
+          employeeId: emp.id,
+          employeeName: emp.name,
+          orgUnitId: "ou-l1",
+          department: "Chuyền may 01",
+          positionId: "p-cn",
+          position: "Công nhân may",
+          effectiveFrom: "2026-02-01",
+          effectiveTo: "",
+          reason: "transfer",
+          note: "Chuyển chuyền theo năng lực",
+        },
+      );
+      continue;
+    }
+    assignments.push({
+      id: `as-${emp.id}`,
+      employeeId: emp.id,
+      employeeName: emp.name,
+      orgUnitId: emp.orgUnitId,
+      department: emp.department,
+      positionId: emp.positionId,
+      position: emp.position,
+      effectiveFrom: emp.hireDate,
+      effectiveTo: "",
+      reason: "hire",
+      note: "",
+    });
+  }
+
+  type Scored = {
+    emp: Employee;
+    attendanceScore: number;
+    outputScore: number;
+    behaviorScore: number;
+    total: number;
+    rank: number;
+    recommendation: Review["recommendation"];
+  };
+  const scored: Scored[] = employees
+    .filter((emp) => emp.status !== "resigned")
+    .map((emp, index) => {
+      const attendanceScore = 70 + ((index * 7) % 31);
+      const outputScore = 68 + ((index * 11) % 33);
+      const behaviorScore = 72 + ((index * 5) % 29);
+      const total = Math.round(attendanceScore * 0.3 + outputScore * 0.4 + behaviorScore * 0.3);
+      return {
+        emp,
+        attendanceScore,
+        outputScore,
+        behaviorScore,
+        total,
+        rank: 0,
+        recommendation: "maintain" as const,
+      };
+    });
+  const groups = new Map<string, Scored[]>();
+  for (const row of scored) {
+    const list = groups.get(row.emp.department) ?? [];
+    list.push(row);
+    groups.set(row.emp.department, list);
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => b.total - a.total || a.emp.name.localeCompare(b.emp.name, "vi"));
+    list.forEach((row, index) => {
+      row.rank = index + 1;
+      row.recommendation = row.rank === 1 && row.total >= 85 ? "promote" : row.total >= 80 ? "bonus" : "maintain";
+    });
+  }
+  const reviews: Review[] = scored.map((row) => ({
+    id: `rv-${row.emp.id}`,
+    employeeId: row.emp.id,
+    employeeName: row.emp.name,
+    orgUnitId: row.emp.orgUnitId,
+    department: row.emp.department,
+    cycle: "2026Q4",
+    attendanceScore: row.attendanceScore,
+    outputScore: row.outputScore,
+    behaviorScore: row.behaviorScore,
+    total: row.total,
+    rank: row.rank,
+    recommendation: row.recommendation,
+  }));
+
+  const auditLogs: AuditLog[] = [
+    { id: "log1", at: "2026-11-25T08:10:00.000Z", user: "Hoàng Thu Hà", action: "profileUpdated", entity: "NV0001" },
+    { id: "log2", at: "2026-11-25T07:40:00.000Z", user: "Võ Minh Tuấn", action: "leaveApproved", entity: "NP-2026-0003" },
+    { id: "log3", at: "2026-11-24T07:30:00.000Z", user: "Nguyễn Thị Lan", action: "punchMobile", entity: "NV0001" },
+    { id: "log4", at: "2026-11-23T09:00:00.000Z", user: "Hoàng Thu Hà", action: "assignmentTransferred", entity: "NV0016" },
+    { id: "log5", at: "2026-11-22T15:00:00.000Z", user: "Nguyễn Văn An", action: "rankingViewed", entity: "2026Q4" },
+  ];
+
   return {
-    customers,
-    suppliers,
-    styles,
-    warehouses,
-    lines,
-    qcDefects,
-    salesOrders,
-    manufacturingOrders,
-    purchaseRequests,
-    purchaseOrders,
-    receipts,
-    issues,
-    stock,
+    orgUnits,
+    positions,
+    shifts,
     employees,
-    attendance,
-    productionReports,
-    qcInspections,
-    bom,
-    fgReceipts,
-    shipments,
-    contracts,
-    machines,
-    maintenance,
-    invoices,
-    capa,
+    punches,
+    workdays,
+    leaveRequests,
+    leaveBalances,
+    assignments,
+    reviews,
     auditLogs,
-    documents,
-    config,
   };
 }
 
 export type MockDatabase = ReturnType<typeof createSeedData>;
+
+export type DashboardPayload = {
+  asOf: string;
+  headcount: number;
+  presentToday: number;
+  onLeaveToday: number;
+  pendingLeave: number;
+  attendanceSeries: { day: string; present: number }[];
+  topReviews: {
+    employeeName: string;
+    department: string;
+    total: number;
+    rank: number;
+    recommendation: Review["recommendation"];
+  }[];
+  recentActivity: AuditLog[];
+};
+
+export function buildDashboard(db: MockDatabase): DashboardPayload {
+  const today = db.workdays.filter((row) => row.date === asOfDate);
+  const labelByDate = Object.fromEntries(week.map((day) => [day.date, day.label]));
+  return {
+    asOf: asOfDate,
+    headcount: db.employees.filter((emp) => emp.status !== "resigned").length,
+    presentToday: today.filter((row) => row.status === "present").length,
+    onLeaveToday: today.filter((row) => row.status === "leave").length,
+    pendingLeave: db.leaveRequests.filter((row) => row.status === "submitted").length,
+    attendanceSeries: week.map((day) => ({
+      day: labelByDate[day.date] ?? day.date,
+      present: db.workdays.filter((row) => row.date === day.date && row.status === "present").length,
+    })),
+    topReviews: [...db.reviews]
+      .sort((a, b) => b.total - a.total || a.rank - b.rank)
+      .slice(0, 5)
+      .map((row) => ({
+        employeeName: row.employeeName,
+        department: row.department,
+        total: row.total,
+        rank: row.rank,
+        recommendation: row.recommendation,
+      })),
+    recentActivity: db.auditLogs.slice(0, 8),
+  };
+}

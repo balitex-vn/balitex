@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/use-i18n";
 
 export function ConfirmDeleteDialog({
   open,
@@ -23,22 +24,23 @@ export function ConfirmDeleteDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
+  const { t } = useI18n();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Xác nhận xóa</DialogTitle>
+          <DialogTitle>{t("crud.deleteTitle")}</DialogTitle>
           <DialogDescription>
-            Bạn sắp xóa <span className="font-medium text-foreground">{label}</span>. Thao tác chỉ áp dụng trên dữ liệu
-            demo trong phiên hiện tại.
+            {t("crud.deleteLead")} <span className="font-medium text-foreground">{label}</span>. {t("crud.deleteTail")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={deleting}>
-            Hủy
+            {t("common.cancel")}
           </Button>
           <Button type="button" variant="destructive" onClick={onConfirm} disabled={deleting}>
-            {deleting ? "Đang xóa…" : "Xóa bản ghi"}
+            {deleting ? t("crud.deleting") : t("crud.deleteAction")}
           </Button>
         </DialogFooter>
       </DialogContent>

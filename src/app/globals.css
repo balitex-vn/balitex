@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f7fb;
-  --foreground: #0f172a;
+  --background: #f4f5f7;
+  --foreground: #141820;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --primary: #1d4ed8;
+  --card-foreground: #141820;
+  --primary: #16324f;
   --primary-foreground: #f8fafc;
-  --secondary: #e8eef8;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eff6ff;
-  --accent-foreground: #1e3a8a;
-  --destructive: #dc2626;
-  --destructive-foreground: #fef2f2;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #2563eb;
-  --radius: 0.75rem;
-  --sidebar: #0c1222;
-  --sidebar-foreground: #e2e8f0;
-  --sidebar-muted: #94a3b8;
-  --sidebar-accent: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(37, 99, 235, 0.18);
-  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
-  --shadow-elevated: 0 4px 6px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.08);
+  --secondary: #eef1f4;
+  --secondary-foreground: #1c2430;
+  --muted: #f3f4f6;
+  --muted-foreground: #667085;
+  --accent: #e7eef5;
+  --accent-foreground: #16324f;
+  --destructive: #b42318;
+  --destructive-foreground: #fff7f6;
+  --border: #e4e7ec;
+  --input: #d5dbe3;
+  --ring: #16324f;
+  --radius: 0.875rem;
+  --sidebar: #10141c;
+  --sidebar-foreground: #eceff4;
+  --sidebar-muted: #8d95a5;
+  --sidebar-accent: rgba(255, 255, 255, 0.055);
+  --sidebar-active: rgba(255, 255, 255, 0.1);
+  --shadow-soft: 0 1px 2px rgba(16, 20, 28, 0.04), 0 10px 24px rgba(16, 20, 28, 0.045);
+  --shadow-elevated: 0 12px 32px rgba(16, 20, 28, 0.1);
 }
 
 @theme inline {
@@ -56,8 +56,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --font-sans: var(--font-app);
   --font-mono: var(--font-geist-mono);
-  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
-  --shadow-elevated: 0 4px 6px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 1px 2px rgba(16, 20, 28, 0.04), 0 10px 24px rgba(16, 20, 28, 0.045);
+  --shadow-elevated: 0 12px 32px rgba(16, 20, 28, 0.1);
 }
 
 html {
@@ -66,21 +66,20 @@ html {
 
 body {
   background:
-    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(29, 78, 216, 0.07), transparent 55%),
-    radial-gradient(ellipse 55% 40% at 0% 100%, rgba(14, 165, 233, 0.05), transparent 50%),
+    linear-gradient(180deg, rgba(22, 50, 79, 0.045), transparent 240px),
     var(--background);
   color: var(--foreground);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 ::selection {
-  background: rgba(29, 78, 216, 0.18);
+  background: rgba(22, 50, 79, 0.16);
 }
 
 @layer utilities {
   .surface-card {
-    border-radius: var(--radius);
-    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    border-radius: calc(var(--radius) + 4px);
+    border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
     background: var(--card);
     box-shadow: var(--shadow-soft);
   }

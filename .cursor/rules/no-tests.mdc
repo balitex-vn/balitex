@@ -1,0 +1,13 @@
+---
+description: Do not add automated tests unless the user asks
+alwaysApply: true
+---
+
+# No test code
+
+Do not write or expand automated tests for this project unless the user explicitly asks.
+
+- Do not add unit tests, component tests, Playwright specs, or test fixtures.
+- Do not install test libraries or add test scripts to satisfy a change.
+- Verify UI changes in the browser, and typecheck with `tsc` when types change.
+- Leave existing tests in place. Update one only when a requested change would make that test fail, and keep the edit as small as the failure.

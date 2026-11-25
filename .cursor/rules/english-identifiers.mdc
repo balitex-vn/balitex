@@ -1,0 +1,21 @@
+---
+description: Keep code identifiers and constant values in English
+alwaysApply: true
+---
+
+# English identifiers
+
+Programmatic values stay in English. Vietnamese belongs in the locale dictionaries and in realistic sample records (person names, addresses, free-text notes).
+
+- Enum values, object keys, status codes, permission names, route segments, and exported constants use English (`active`, `leaveApproved`, `employeeId`).
+- Do not put Vietnamese in string constants that drive logic, labels, navigation, or form options.
+- User-facing copy goes through `useI18n()` and keys in `src/lib/i18n/messages.ts`. Add both `en` and `vi` for every new key.
+- Display an enum with `enumLabel(t, group, value)`, not a local Vietnamese map.
+
+```ts
+// Bad
+const statusLabels = { active: "Đang làm" };
+
+// Good
+t("enum.employment.active");
+```

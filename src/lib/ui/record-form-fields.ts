@@ -1,78 +1,85 @@
+import type { MessageKey } from "@/lib/i18n";
 import { hiddenTableFields } from "@/lib/ui/field-labels";
 
-const skipFormFields = new Set([
-  ...hiddenTableFields,
-  "approvals",
-  "lines",
-  "items",
-  "defects",
-]);
+const skipFormFields = new Set([...hiddenTableFields]);
 
 export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
+
+export type FormOption = { value: string; labelKey: MessageKey };
 
 export type FormFieldDef = {
   key: string;
   kind: FormFieldKind;
-  options?: { value: string; label: string }[];
+  options?: FormOption[];
   required?: boolean;
 };
 
-const selectOptions: Record<string, { value: string; label: string }[]> = {
-  status: [
-    { value: "draft", label: "Nháp" },
-    { value: "submitted", label: "Đã gửi duyệt" },
-    { value: "approved", label: "Đã duyệt" },
-    { value: "rejected", label: "Từ chối" },
-    { value: "cancelled", label: "Hủy" },
-  ],
-  type: [
-    { value: "npl", label: "Nguyên phụ liệu" },
-    { value: "fg", label: "Thành phẩm" },
-    { value: "inline", label: "Inline QC" },
-    { value: "final", label: "Final QC" },
-    { value: "customer", label: "Khách hàng" },
-    { value: "supplier", label: "Nhà cung cấp" },
-  ],
-  severity: [
-    { value: "minor", label: "Nhẹ" },
-    { value: "major", label: "Nặng" },
-    { value: "critical", label: "Nghiêm trọng" },
-  ],
-  shift: [
-    { value: "ca1", label: "Ca 1" },
-    { value: "ca2", label: "Ca 2" },
-    { value: "tang_ca", label: "Tăng ca" },
-    { value: "phep", label: "Phép" },
-    { value: "off", label: "Nghỉ" },
-  ],
-  category: [
-    { value: "vải", label: "Vải" },
-    { value: "phụ liệu", label: "Phụ liệu" },
-    { value: "hóa chất", label: "Hóa chất" },
-  ],
+function options(group: string, values: string[]): FormOption[] {
+  return values.map((value) => ({
+    value,
+    labelKey: `enum.${group}.${value}` as MessageKey,
+  }));
+}
+
+const employmentStatusOptions = options("employment", ["active", "probation", "resigned"]);
+const workdayStatusOptions = options("workday", ["present", "absent", "leave", "holiday", "off"]);
+const documentStatusOptions = options("document", ["draft", "submitted", "approved", "rejected", "cancelled"]);
+const leaveTypeOptions = options("leave", ["annual", "sick", "unpaid"]);
+const orgTypeOptions = options("org", ["company", "division", "department", "team"]);
+
+const selectOptions: Record<string, FormOption[]> = {
+  gender: options("gender", ["male", "female"]),
+  maritalStatus: options("marital", ["single", "married"]),
+  direction: options("direction", ["in", "out"]),
+  source: options("source", ["device", "import", "mobile", "manual"]),
+  reason: options("assignment", ["hire", "transfer", "promotion"]),
+  recommendation: options("recommendation", ["bonus", "promote", "maintain"]),
 };
 
-const employeeStatusOptions = [
-  { value: "active", label: "Đang làm" },
-  { value: "leave", label: "Nghỉ phép" },
-];
-
-const dateKeys = new Set(["createdAt", "dueDate", "deliveryDate", "endDate", "date", "at"]);
+const dateKeys = new Set([
+  "createdAt",
+  "hireDate",
+  "date",
+  "fromDate",
+  "toDate",
+  "effectiveFrom",
+  "effectiveTo",
+]);
 const numberKeys = new Set([
-  "progress",
-  "qty",
-  "minQty",
-  "amount",
-  "unitPrice",
-  "received",
-  "qtyPerUnit",
+  "days",
+  "year",
+  "entitled",
+  "used",
+  "remaining",
+  "workMinutes",
+  "lateMinutes",
+  "otMinutes",
+  "attendanceScore",
+  "outputScore",
+  "behaviorScore",
+  "total",
+  "rank",
 ]);
 
-function inferKind(key: string, value: unknown): FormFieldKind {
-  if (key === "status" && (value === "active" || value === "leave")) return "select";
-  if (selectOptions[key]) return "select";
-  if (typeof value === "boolean") return "boolean";
-  if (numberKeys.has(key) || typeof value === "number") return "number";
+function optionsFor(key: string, sample: Record<string, unknown>) {
+  if (key === "status") {
+    const value = String(sample.status ?? "");
+    if (value in { active: 1, probation: 1, resigned: 1 }) return employmentStatusOptions;
+    if (value in { present: 1, absent: 1, leave: 1, holiday: 1, off: 1 }) return workdayStatusOptions;
+    return documentStatusOptions;
+  }
+  if (key === "type") {
+    const value = String(sample.type ?? "");
+    if (value in { annual: 1, unpaid: 1, sick: 1 }) return leaveTypeOptions;
+    if (value in { company: 1, division: 1, department: 1, team: 1 }) return orgTypeOptions;
+  }
+  return selectOptions[key];
+}
+
+function inferKind(key: string, sample: Record<string, unknown>): FormFieldKind {
+  if (optionsFor(key, sample)) return "select";
+  if (typeof sample[key] === "boolean") return "boolean";
+  if (numberKeys.has(key) || typeof sample[key] === "number") return "number";
   if (dateKeys.has(key)) return "date";
   return "text";
 }
@@ -88,8 +95,37 @@ export function buildFormFields(
     ];
   }
 
-  const keys = Object.keys(sample).filter((k) => !skipFormFields.has(k));
-  const order = ["code", "name", "status", "type", "active", "country", "category", "season"];
+  const keys = Object.keys(sample).filter((key) => !skipFormFields.has(key));
+  const order = [
+    "code",
+    "name",
+    "employeeName",
+    "gender",
+    "maritalStatus",
+    "phone",
+    "hireDate",
+    "hometown",
+    "address",
+    "department",
+    "position",
+    "status",
+    "parentName",
+    "grade",
+    "startTime",
+    "endTime",
+    "active",
+    "date",
+    "punchedAt",
+    "direction",
+    "source",
+    "shiftName",
+    "type",
+    "fromDate",
+    "toDate",
+    "days",
+    "note",
+    "reason",
+  ];
   keys.sort((a, b) => {
     const ai = order.indexOf(a);
     const bi = order.indexOf(b);
@@ -100,20 +136,13 @@ export function buildFormFields(
   });
 
   return keys
-    .filter((k) => mode === "edit" || k !== "id")
-    .map((key) => {
-      const kind = inferKind(key, sample[key]);
-      const options =
-        key === "status" && (sample[key] === "active" || sample[key] === "leave")
-          ? employeeStatusOptions
-          : selectOptions[key];
-      return {
-        key,
-        kind,
-        options,
-        required: key === "name" || key === "code",
-      };
-    });
+    .filter((key) => mode === "edit" || key !== "id")
+    .map((key) => ({
+      key,
+      kind: inferKind(key, sample),
+      options: optionsFor(key, sample),
+      required: key === "name" || key === "employeeName",
+    }));
 }
 
 export function coerceFormValue(kind: FormFieldKind, raw: string | boolean): unknown {

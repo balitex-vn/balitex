@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { postApi } from "@/services/api";
 
 export function DocumentUpload({
@@ -11,18 +12,20 @@ export function DocumentUpload({
   refType: string;
   refId: string;
 }) {
+  const { t } = useI18n();
+
   const onFakeUpload = async () => {
     await postApi("documents", {
       name: `scan-${Date.now()}.pdf`,
       refType,
       refId,
     });
-    toast.success("Đã lưu tệp (mock)");
+    toast.success(t("upload.saved"));
   };
 
   return (
     <Button type="button" variant="outline" size="sm" onClick={onFakeUpload}>
-      Đính kèm tài liệu (mock)
+      {t("upload.attach")}
     </Button>
   );
 }

@@ -4,11 +4,7 @@ Xem `src/lib/auth/permissions.ts` và `src/lib/auth/navigation.ts`.
 
 | Vai trò | Module chính |
 |---------|----------------|
-| director | Tất cả |
-| planning | Đơn hàng, danh mục, báo cáo |
-| procurement | Mua hàng |
-| warehouse | Kho |
-| hr | Nhân sự |
-| line_leader | Đơn/MO, báo SL mobile |
-| qc | QC office + mobile |
-| accounting | Kế toán, báo cáo |
+| director | Xem toàn bộ, xác nhận kỳ đánh giá |
+| hr | Hồ sơ, chấm công, phép, điều chuyển, tổ chức |
+| manager | Đơn vị của mình, duyệt phép, chấm công |
+| employee | Điện thoại: tự chấm công và xin phép |

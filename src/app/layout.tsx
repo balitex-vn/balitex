@@ -15,18 +15,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Balitex — Số hóa sản xuất may",
-  description: "Prototype ERP may mặc — mock data",
+  title: "Balitex HR",
+  description: "Employee records, timekeeping, leave, career path, and performance reviews.",
   manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1222",
+  themeColor: "#10141c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${appFont.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={`${appFont.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full font-sans text-[15px] leading-relaxed">
         <Providers>{children}</Providers>
       </body>

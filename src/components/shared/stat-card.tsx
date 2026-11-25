@@ -2,13 +2,13 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 
-const accentStyles: Record<string, { ring: string; icon: string; bar: string }> = {
-  blue: { ring: "ring-blue-500/15", icon: "bg-blue-50 text-blue-600", bar: "bg-blue-500" },
-  amber: { ring: "ring-amber-500/15", icon: "bg-amber-50 text-amber-600", bar: "bg-amber-500" },
-  rose: { ring: "ring-rose-500/15", icon: "bg-rose-50 text-rose-600", bar: "bg-rose-500" },
-  violet: { ring: "ring-violet-500/15", icon: "bg-violet-50 text-violet-600", bar: "bg-violet-500" },
-  emerald: { ring: "ring-emerald-500/15", icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
-  primary: { ring: "ring-primary/15", icon: "bg-primary/10 text-primary", bar: "bg-primary" },
+const tones: Record<string, string> = {
+  blue: "bg-sky-50 text-sky-800",
+  amber: "bg-amber-50 text-amber-800",
+  rose: "bg-rose-50 text-rose-800",
+  violet: "bg-violet-50 text-violet-800",
+  emerald: "bg-emerald-50 text-emerald-800",
+  primary: "bg-accent text-accent-foreground",
 };
 
 export function StatCard({
@@ -26,32 +26,31 @@ export function StatCard({
   icon: LucideIcon;
   trend?: { text: string; positive?: boolean };
   className?: string;
-  tone?: keyof typeof accentStyles;
+  tone?: keyof typeof tones;
 }) {
-  const accent = accentStyles[tone] ?? accentStyles.primary;
-
   return (
-    <Card className={cn("overflow-hidden ring-1", accent.ring, className)}>
-      <div className={cn("h-1 w-full", accent.bar)} />
+    <Card className={cn("shadow-none", className)}>
       <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
-            <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums text-foreground">{value}</p>
-            {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+            <p className="mt-2 text-[1.85rem] font-semibold leading-none tracking-tight tabular-nums text-foreground">
+              {value}
+            </p>
+            {hint ? <p className="mt-2 text-xs leading-5 text-muted-foreground">{hint}</p> : null}
             {trend ? (
               <p
                 className={cn(
-                  "mt-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                  trend.positive ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700",
+                  "mt-3 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                  trend.positive ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800",
                 )}
               >
                 {trend.text}
               </p>
             ) : null}
           </div>
-          <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", accent.icon)}>
-            <Icon className="h-5 w-5" />
+          <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", tones[tone] ?? tones.primary)}>
+            <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </div>
         </div>
       </CardContent>

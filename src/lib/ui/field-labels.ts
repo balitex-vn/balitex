@@ -1,65 +1,16 @@
-export const fieldLabels: Record<string, string> = {
-  id: "ID",
-  code: "Mã chứng từ",
-  name: "Tên",
-  status: "Trạng thái",
-  createdAt: "Ngày tạo",
-  dueDate: "Hạn giao",
-  deliveryDate: "Ngày giao NCC",
-  customerId: "Khách hàng",
-  supplierId: "Nhà cung cấp",
-  styleId: "Mã hàng",
-  warehouseId: "Kho",
-  lineId: "Chuyền",
-  moId: "Lệnh SX",
-  soId: "Đơn hàng",
-  prId: "Đề xuất mua",
-  poId: "Đơn mua",
-  progress: "Tiến độ (%)",
-  country: "Quốc gia",
-  category: "Nhóm",
-  season: "Mùa",
-  type: "Loại",
-  severity: "Mức độ",
-  plant: "Nhà máy",
-  active: "Hoạt động",
-  material: "Nguyên liệu",
-  qty: "Số lượng",
-  minQty: "Tồn tối thiểu",
-  lot: "Lô",
-  employeeId: "Nhân viên",
-  date: "Ngày",
-  shift: "Ca",
-  amount: "Giá trị (VND)",
-  paid: "Đã thanh toán",
-  party: "Đối tác",
-  endDate: "Hết hạn",
-  machineId: "Máy",
-  description: "Mô tả",
-  auditName: "Audit",
-  at: "Thời điểm",
-  user: "Người dùng",
-  action: "Thao tác",
-  entity: "Đối tượng",
-  refType: "Loại đính kèm",
-  refId: "Tham chiếu",
-  qtyPerUnit: "Định mức/SP",
-  unit: "ĐVT",
-  unitPrice: "Đơn giá",
-  received: "Đã nhận",
-  color: "Màu",
-  size: "Size",
-  carton: "Thùng",
-};
+import { hasMessage, type MessageKey, type Translator } from "@/lib/i18n";
 
 export const hiddenTableFields = new Set([
-  "approvals",
-  "lines",
-  "items",
-  "defects",
   "id",
+  "employeeId",
+  "orgUnitId",
+  "positionId",
+  "shiftId",
+  "parentId",
 ]);
 
-export function labelForField(key: string): string {
-  return fieldLabels[key] ?? key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
+export function labelForField(key: string, t: Translator): string {
+  const messageKey = `field.${key}`;
+  if (hasMessage(messageKey)) return t(messageKey as MessageKey);
+  return key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
 }

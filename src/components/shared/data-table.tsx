@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
 import { Button } from "@/components/ui/button";
@@ -28,18 +29,31 @@ export type DataTableCrudProps = {
 const preferredOrder = [
   "code",
   "name",
+  "employeeName",
+  "gender",
+  "maritalStatus",
   "status",
+  "department",
+  "position",
+  "hireDate",
+  "phone",
+  "hometown",
+  "date",
+  "punchedAt",
+  "direction",
+  "source",
+  "shiftName",
   "type",
-  "createdAt",
-  "dueDate",
-  "deliveryDate",
-  "progress",
-  "amount",
-  "paid",
-  "customerId",
-  "supplierId",
-  "moId",
-  "soId",
+  "fromDate",
+  "toDate",
+  "days",
+  "cycle",
+  "total",
+  "rank",
+  "recommendation",
+  "effectiveFrom",
+  "effectiveTo",
+  "reason",
 ];
 
 function pickColumns(rows: Record<string, unknown>[]) {
@@ -61,7 +75,7 @@ export function DataTable({
   searchable = true,
   pageSize = 8,
   className,
-  emptyMessage = "Không có dữ liệu phù hợp.",
+  emptyMessage,
   crud,
 }: {
   rows: Record<string, unknown>[];
@@ -72,6 +86,8 @@ export function DataTable({
   emptyMessage?: string;
   crud?: DataTableCrudProps;
 }) {
+  const { t } = useI18n();
+  const resolvedEmpty = emptyMessage ?? t("common.empty");
   const [globalFilter, setGlobalFilter] = useState("");
   const [pageIndex, setPageIndex] = useState(0);
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
@@ -102,7 +118,7 @@ export function DataTable({
   }
 
   if (!rows.length && !crud) {
-    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>;
+    return <p className="text-sm text-muted-foreground">{resolvedEmpty}</p>;
   }
 
   if (!rows.length && crud && !loading) {
@@ -111,12 +127,12 @@ export function DataTable({
         <div className="flex justify-end">
           <Button type="button" size="sm" className="gap-1.5" onClick={crud.onAdd} disabled={crud.mutating}>
             <Plus className="h-4 w-4" />
-            Thêm {crud.entityLabel ?? "mới"}
+            {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
           </Button>
         </div>
-        <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 text-center">
-          <p className="text-sm text-muted-foreground">{emptyMessage}</p>
-          <p className="text-xs text-muted-foreground">Bấm &quot;Thêm&quot; để tạo bản ghi đầu tiên trong phiên demo.</p>
+        <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 px-6 text-center">
+          <p className="text-sm text-muted-foreground">{resolvedEmpty}</p>
+          <p className="text-xs text-muted-foreground">{t("common.emptyHint")}</p>
         </div>
       </div>
     );
@@ -134,7 +150,7 @@ export function DataTable({
                 setGlobalFilter(e.target.value);
                 setPageIndex(0);
               }}
-              placeholder="Tìm theo mã, tên, trạng thái…"
+              placeholder={t("common.searchTable")}
               className="h-10 pl-9"
             />
           </div>
@@ -144,7 +160,7 @@ export function DataTable({
         {crud ? (
           <Button type="button" size="sm" className="shrink-0 gap-1.5" onClick={crud.onAdd} disabled={crud.mutating}>
             <Plus className="h-4 w-4" />
-            Thêm {crud.entityLabel ?? "mới"}
+            {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
           </Button>
         ) : null}
       </div>
@@ -154,16 +170,16 @@ export function DataTable({
           <TableHeader>
             <TableRow className="border-border/60 bg-muted/50 hover:bg-muted/50">
               {columnKeys.map((key) => (
-                <TableHead key={key}>{labelForField(key)}</TableHead>
+                <TableHead key={key}>{labelForField(key, t)}</TableHead>
               ))}
-              {crud ? <TableHead className="w-[72px] text-right">Thao tác</TableHead> : null}
+              {crud ? <TableHead className="w-[72px] text-right">{t("common.actions")}</TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {pageRows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnKeys.length + (crud ? 1 : 0)} className="h-24 text-center text-muted-foreground">
-                  {emptyMessage}
+                  {resolvedEmpty}
                 </TableCell>
               </TableRow>
             ) : null}
@@ -174,7 +190,7 @@ export function DataTable({
                 onClick={() => setSelected(row)}
               >
                 {columnKeys.map((key) => (
-                  <TableCell key={key}>{formatCellValue(key, row[key])}</TableCell>
+                  <TableCell key={key}>{formatCellValue(key, row[key], t)}</TableCell>
                 ))}
                 {crud ? (
                   <TableCell className="text-right">
@@ -189,7 +205,7 @@ export function DataTable({
                           disabled={crud.mutating}
                         >
                           <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">Menu thao tác</span>
+                          <span className="sr-only">{t("common.actionMenu")}</span>
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
@@ -199,18 +215,18 @@ export function DataTable({
                             setSelected(row);
                           }}
                         >
-                          Xem chi tiết
+                          {t("common.view")}
                         </DropdownMenuItem>
                         <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row)}>
                           <Pencil className="h-3.5 w-3.5" />
-                          Sửa
+                          {t("common.edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="gap-2 text-destructive focus:text-destructive"
                           onClick={() => crud.onDelete(row)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                          Xóa
+                          {t("common.delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -224,13 +240,14 @@ export function DataTable({
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
-          {filtered.length} bản ghi
-          {globalFilter ? " (đã lọc)" : ""}
+          {t("common.recordCount", { count: filtered.length })}
+          {globalFilter ? t("common.filtered") : ""}
         </span>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
+            aria-label={t("common.previous")}
             onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
             disabled={safePage === 0}
           >
@@ -242,6 +259,7 @@ export function DataTable({
           <Button
             variant="outline"
             size="sm"
+            aria-label={t("common.next")}
             onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))}
             disabled={safePage >= pageCount - 1}
           >

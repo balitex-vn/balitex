@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { buildFormFields, coerceFormValue, type FormFieldDef } from "@/lib/ui/record-form-fields";
 import { labelForField } from "@/lib/ui/field-labels";
 
@@ -35,6 +36,7 @@ export function RecordFormDialog({
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
+  const { t } = useI18n();
   const fields = useMemo(() => buildFormFields(sample, mode), [sample, mode]);
   const [values, setValues] = useState<Record<string, string | boolean>>({});
 
@@ -88,9 +90,7 @@ export function RecordFormDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {mode === "create"
-              ? "Điền thông tin — dữ liệu lưu trong bộ nhớ demo, không gọi ERP thật."
-              : "Chỉnh sửa các trường hiển thị — chi tiết dòng hàng giữ nguyên trong mock."}
+            {mode === "create" ? t("crud.createHint") : t("crud.editHint")}
           </DialogDescription>
         </DialogHeader>
 
@@ -103,10 +103,10 @@ export function RecordFormDialog({
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-              Hủy
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Đang lưu…" : mode === "create" ? "Tạo mới" : "Lưu thay đổi"}
+              {saving ? t("common.saving") : mode === "create" ? t("common.create") : t("common.save")}
             </Button>
           </DialogFooter>
         </form>
@@ -124,7 +124,9 @@ function FieldInput({
   value: string | boolean | undefined;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
+  const { t } = useI18n();
   const id = `field-${field.key}`;
+  const label = labelForField(field.key, t);
 
   if (field.kind === "boolean") {
     const checked = Boolean(value);
@@ -137,7 +139,7 @@ function FieldInput({
           onChange={(e) => onChange(field, e.target.checked)}
           className="h-4 w-4 rounded border-input accent-primary"
         />
-        <Label htmlFor={id}>{labelForField(field.key)}</Label>
+        <Label htmlFor={id}>{label}</Label>
       </div>
     );
   }
@@ -145,15 +147,15 @@ function FieldInput({
   if (field.kind === "select" && field.options) {
     return (
       <div className="space-y-2">
-        <Label htmlFor={id}>{labelForField(field.key)}</Label>
+        <Label htmlFor={id}>{label}</Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
           <SelectTrigger id={id}>
-            <SelectValue placeholder="Chọn…" />
+            <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
             {field.options.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -165,7 +167,7 @@ function FieldInput({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>
-        {labelForField(field.key)}
+        {label}
         {field.required ? <span className="text-destructive"> *</span> : null}
       </Label>
       <Input
@@ -173,7 +175,7 @@ function FieldInput({
         type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
-        placeholder={field.key === "code" ? "Để trống để tự sinh mã" : undefined}
+        placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
       />
     </div>
   );

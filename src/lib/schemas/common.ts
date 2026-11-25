@@ -10,16 +10,7 @@ export const documentStatusSchema = z.enum([
 
 export type DocumentStatus = z.infer<typeof documentStatusSchema>;
 
-export const roleSchema = z.enum([
-  "director",
-  "planning",
-  "procurement",
-  "warehouse",
-  "hr",
-  "line_leader",
-  "qc",
-  "accounting",
-]);
+export const roleSchema = z.enum(["director", "hr", "manager", "employee"]);
 
 export type Role = z.infer<typeof roleSchema>;
 

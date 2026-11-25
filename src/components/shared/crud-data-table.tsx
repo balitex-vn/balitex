@@ -5,15 +5,17 @@ import { DataTable } from "@/components/shared/data-table";
 import { RecordFormDialog } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource } from "@/hooks/use-crud-resource";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { crudFormSamples } from "@/lib/ui/crud-samples";
 
 export function CrudDataTable({
   apiPath,
-  entityLabel = "bản ghi",
+  entityLabel,
   pageSize = 8,
   searchable = true,
   emptyMessage,
   className,
+  rowFilter,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -21,8 +23,12 @@ export function CrudDataTable({
   searchable?: boolean;
   emptyMessage?: string;
   className?: string;
+  rowFilter?: (row: Record<string, unknown>) => boolean;
 }) {
+  const { t } = useI18n();
+  const label = entityLabel ?? t("entity.record");
   const { rows, loading, mutating, create, update, remove } = useCrudResource(apiPath);
+  const visible = rowFilter ? rows.filter(rowFilter) : rows;
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
@@ -49,14 +55,14 @@ export function CrudDataTable({
   return (
     <>
       <DataTable
-        rows={rows}
+        rows={visible}
         loading={loading}
         pageSize={pageSize}
         searchable={searchable}
         emptyMessage={emptyMessage}
         className={className}
         crud={{
-          entityLabel,
+          entityLabel: label,
           mutating,
           onAdd: () => {
             setFormMode("create");
@@ -75,7 +81,7 @@ export function CrudDataTable({
       <RecordFormDialog
         open={formOpen}
         mode={formMode}
-        title={formMode === "create" ? `Thêm ${entityLabel}` : `Sửa ${entityLabel}`}
+        title={formMode === "create" ? t("crud.addTitle", { entity: label }) : t("crud.editTitle", { entity: label })}
         sample={sample}
         initial={formMode === "edit" ? (editing ?? undefined) : undefined}
         saving={mutating}
@@ -85,7 +91,7 @@ export function CrudDataTable({
 
       <ConfirmDeleteDialog
         open={!!deleteTarget}
-        label={deleteTarget?.code ? String(deleteTarget.code) : entityLabel}
+        label={deleteTarget?.code ? String(deleteTarget.code) : label}
         deleting={mutating}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         onConfirm={confirmDelete}

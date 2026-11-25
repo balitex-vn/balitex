@@ -2,57 +2,80 @@ import type { ReactNode } from "react";
 import type { DocumentStatus } from "@/lib/schemas/common";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
 import { formatNumber } from "@/lib/utils";
 import { documentStatusSchema } from "@/lib/schemas/common";
 
-const shiftLabels: Record<string, string> = {
-  ca1: "Ca 1",
-  ca2: "Ca 2",
-  tang_ca: "Tăng ca",
-  phep: "Phép",
-  off: "Nghỉ",
+function statusBadge(value: string, t: Translator): ReactNode | null {
+  if (documentStatusSchema.safeParse(value).success) {
+    return <StatusBadge status={value as DocumentStatus} />;
+  }
+  if (hasMessage(`enum.employment.${value}`)) {
+    const variant = value === "active" ? "success" : value === "probation" ? "warning" : "outline";
+    return <Badge variant={variant}>{enumLabel(t, "employment", value)}</Badge>;
+  }
+  if (hasMessage(`enum.workday.${value}`)) {
+    const variant = value === "present" ? "success" : value === "absent" ? "danger" : "warning";
+    return <Badge variant={variant}>{enumLabel(t, "workday", value)}</Badge>;
+  }
+  return null;
+}
+
+const enumGroups: Record<string, string> = {
+  gender: "gender",
+  maritalStatus: "marital",
+  direction: "direction",
+  source: "source",
+  reason: "assignment",
+  recommendation: "recommendation",
+  action: "action",
+  cycle: "cycle",
 };
 
-export function formatCellValue(key: string, value: unknown): ReactNode {
-  if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">—</span>;
+export function formatCellValue(key: string, value: unknown, t: Translator): ReactNode {
+  if (value === null || value === undefined || value === "") {
+    return <span className="text-muted-foreground/70">—</span>;
+  }
 
-  if (key === "status" && typeof value === "string" && documentStatusSchema.safeParse(value).success) {
-    return <StatusBadge status={value as DocumentStatus} />;
+  if (key === "status" && typeof value === "string") {
+    const badge = statusBadge(value, t);
+    if (badge) return badge;
+  }
+
+  if (key === "type" && typeof value === "string") {
+    if (hasMessage(`enum.leave.${value}`)) return enumLabel(t, "leave", value);
+    if (hasMessage(`enum.org.${value}`)) return enumLabel(t, "org", value);
+  }
+
+  if (key === "recommendation" && typeof value === "string" && hasMessage(`enum.recommendation.${value}`)) {
+    const variant = value === "promote" ? "success" : value === "bonus" ? "warning" : "secondary";
+    return <Badge variant={variant}>{enumLabel(t, "recommendation", value)}</Badge>;
   }
 
   if (key === "active" && typeof value === "boolean") {
     return (
-      <Badge variant={value ? "success" : "outline"}>{value ? "Đang dùng" : "Ngưng"}</Badge>
+      <Badge variant={value ? "success" : "outline"}>{value ? t("common.inUse") : t("common.stopped")}</Badge>
     );
   }
 
-  if (key === "paid" && typeof value === "boolean") {
-    return <Badge variant={value ? "success" : "warning"}>{value ? "Đã trả" : "Chưa trả"}</Badge>;
+  const group = enumGroups[key];
+  if (group && typeof value === "string" && hasMessage(`enum.${group}.${value}`)) {
+    return enumLabel(t, group, value);
   }
 
-  if (key === "progress" && typeof value === "number") {
-    return (
-      <div className="flex min-w-[120px] items-center gap-2">
-        <Progress value={value} className="flex-1" />
-        <span className="text-xs font-medium tabular-nums text-muted-foreground">{value}%</span>
-      </div>
-    );
+  if (key === "entity" && typeof value === "string" && hasMessage(`enum.cycle.${value}`)) {
+    return enumLabel(t, "cycle", value);
   }
 
-  if (key === "amount" && typeof value === "number") {
-    return <span className="font-medium tabular-nums">{formatNumber(value)}</span>;
-  }
-
-  if (key === "shift" && typeof value === "string") {
-    return shiftLabels[value] ?? value;
+  if (key === "note" && typeof value === "string" && hasMessage(`enum.note.${value}`)) {
+    return enumLabel(t, "note", value);
   }
 
   if (key === "code" && typeof value === "string") {
-    return <span className="font-medium text-primary">{value}</span>;
+    return <span className="font-medium tracking-tight text-foreground">{value}</span>;
   }
 
-  if (typeof value === "boolean") return value ? "Có" : "Không";
+  if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
   if (typeof value === "number") return <span className="tabular-nums">{formatNumber(value)}</span>;
 
   return String(value);
