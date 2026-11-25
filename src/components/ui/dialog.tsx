@@ -37,12 +37,24 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border bg-card p-6 shadow-elevated duration-200",
+        "fixed z-50 border bg-card shadow-elevated duration-200",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out",
+        // mobile (<sm): bottom sheet — full width, slides up from bottom
+        "max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:flex max-sm:flex-col max-sm:rounded-t-2xl max-sm:max-h-[92dvh] max-sm:gap-0 max-sm:p-0",
+        "max-sm:data-[state=open]:slide-in-from-bottom-4 max-sm:data-[state=closed]:slide-out-to-bottom-4",
+        // desktop (sm+): centered dialog
+        "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl sm:w-full sm:rounded-xl sm:gap-4 sm:p-6 sm:max-h-[85vh] sm:overflow-y-auto",
+        "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
         className,
       )}
       {...props}
     >
-      {children}
+      {/* Drag handle — mobile only */}
+      <div className="mx-auto mt-3 mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 max-sm:block hidden" aria-hidden />
+      {/* Mobile: scroll wrapper to let content scroll within sheet; sm+: transparent wrapper */}
+      <div className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col max-sm:overflow-y-auto sm:contents">
+        {children}
+      </div>
       {showCloseButton ? (
         <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
           <X className="h-4 w-4" />
@@ -56,11 +68,11 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 text-left", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1.5 text-left max-sm:px-5 max-sm:pt-4 max-sm:pb-3", className)} {...props} />
 );
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col gap-2 max-sm:px-5 max-sm:pb-5 sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
 );
 
 const DialogTitle = React.forwardRef<

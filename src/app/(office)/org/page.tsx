@@ -11,19 +11,19 @@ export default function OrgPage() {
   return (
     <>
       <PageHeader title={t("org.title")} description={t("org.description")} />
-      <Tabs defaultValue="units">
-        <TabsList>
+      <Tabs className="flex min-h-0 flex-1 flex-col" defaultValue="units">
+        <TabsList className="w-fit shrink-0">
           <TabsTrigger value="units">{t("org.units")}</TabsTrigger>
           <TabsTrigger value="positions">{t("org.positions")}</TabsTrigger>
           <TabsTrigger value="shifts">{t("org.shifts")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="units">
+        <TabsContent value="units" className="flex min-h-0 flex-1 flex-col">
           <CrudDataTable apiPath="org-units" entityLabel={t("entity.unit")} />
         </TabsContent>
-        <TabsContent value="positions">
+        <TabsContent value="positions" className="flex min-h-0 flex-1 flex-col">
           <CrudDataTable apiPath="positions" entityLabel={t("entity.position")} />
         </TabsContent>
-        <TabsContent value="shifts">
+        <TabsContent value="shifts" className="flex min-h-0 flex-1 flex-col">
           <CrudDataTable apiPath="shifts" entityLabel={t("entity.shift")} />
         </TabsContent>
       </Tabs>

@@ -25,17 +25,20 @@ export default function LeavePage() {
   return (
     <>
       <PageHeader title={t("leave.title")} description={t("leave.description")} />
-      <Tabs defaultValue="workdays">
-        <TabsList>
+      <Tabs className="flex min-h-0 flex-1 flex-col" defaultValue="workdays">
+        <TabsList className="w-fit shrink-0">
           <TabsTrigger value="workdays">{t("leave.tabWorkdays")}</TabsTrigger>
           <TabsTrigger value="requests">{t("leave.tabRequests")}</TabsTrigger>
           <TabsTrigger value="balances">{t("leave.tabBalances")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="workdays" className="space-y-3">
-          <h2 className="text-sm font-semibold">{t("leave.workdaysTitle")}</h2>
-          <DataTable rows={(workdays.data ?? []).filter(inScope)} loading={workdays.loading} pageSize={10} />
+        <TabsContent value="workdays" className="flex min-h-0 flex-1 flex-col">
+          <DataTable
+            className="min-h-0 flex-1"
+            rows={(workdays.data ?? []).filter(inScope)}
+            loading={workdays.loading}
+          />
         </TabsContent>
-        <TabsContent value="requests">
+        <TabsContent value="requests" className="min-h-0 flex-1 overflow-y-auto">
           <Card>
             <CardHeader>
               <CardTitle className="text-base font-semibold">{t("leave.requestsTitle")}</CardTitle>
@@ -89,9 +92,12 @@ export default function LeavePage() {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="balances" className="space-y-3">
-          <h2 className="text-sm font-semibold">{t("leave.balancesTitle")}</h2>
-          <DataTable rows={(balances.data ?? []).filter(inScope)} loading={balances.loading} pageSize={10} />
+        <TabsContent value="balances" className="flex min-h-0 flex-1 flex-col">
+          <DataTable
+            className="min-h-0 flex-1"
+            rows={(balances.data ?? []).filter(inScope)}
+            loading={balances.loading}
+          />
         </TabsContent>
       </Tabs>
     </>

@@ -7,11 +7,12 @@ import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { crudFormSamples } from "@/lib/ui/crud-samples";
+import { cn } from "@/lib/utils";
 
 export function CrudDataTable({
   apiPath,
   entityLabel,
-  pageSize = 8,
+  pageSize = 15,
   searchable = true,
   emptyMessage,
   className,
@@ -53,14 +54,14 @@ export function CrudDataTable({
   }
 
   return (
-    <>
+  <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
       <DataTable
         rows={visible}
         loading={loading}
         pageSize={pageSize}
         searchable={searchable}
         emptyMessage={emptyMessage}
-        className={className}
+        className="min-h-0 flex-1"
         crud={{
           entityLabel: label,
           mutating,
@@ -96,6 +97,6 @@ export function CrudDataTable({
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         onConfirm={confirmDelete}
       />
-    </>
+  </div>
   );
 }

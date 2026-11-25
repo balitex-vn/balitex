@@ -43,7 +43,7 @@ export default function CareerPage() {
     .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
 
   return (
-    <>
+    <div className="min-h-0 flex-1 overflow-y-auto">
       <PageHeader title={t("career.title")} description={t("career.description")} />
       <Card>
         <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -81,6 +81,6 @@ export default function CareerPage() {
           </ol>
         </CardContent>
       </Card>
-    </>
+    </div>
   );
 }

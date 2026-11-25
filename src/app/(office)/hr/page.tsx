@@ -70,7 +70,6 @@ export default function HrPage() {
         key={refreshKey}
         apiPath="employees"
         entityLabel={t("entity.employee")}
-        pageSize={10}
         rowFilter={(row) => matchesScope(user, row)}
       />
 

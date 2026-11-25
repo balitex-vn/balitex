@@ -98,7 +98,7 @@ export function DataTable({
   loading,
   searchable = true,
   filterable,
-  pageSize = 10,
+  pageSize = 15,
   variant = "default",
   className,
   emptyMessage,
@@ -242,11 +242,18 @@ export function DataTable({
     );
   }
 
-  const pageSizeOptions = [...new Set([pageSize, 10, 20, 30, 50])].sort((a, b) => a - b);
+  const pageSizeOptions = [...new Set([pageSize, 15, 20, 30, 50])].sort((a, b) => a - b);
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-2",
+        !embedded && "min-h-0 flex-1",
+        className,
+      )}
+    >
       <DataTableToolbar
+        className="shrink-0"
         table={table}
         searchable={searchable}
         filters={filters}
@@ -262,9 +269,14 @@ export function DataTable({
         }
       />
 
-      <div className={cn("overflow-x-auto rounded-xl bg-card", embedded ? "" : "border")}>
-        <Table className="min-w-[560px]">
-          <TableHeader>
+      <div
+        className={cn(
+          "min-h-0 overflow-auto rounded-xl bg-card",
+          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border",
+        )}
+      >
+        <Table wrapperClassName="overflow-visible" className="min-w-[560px]">
+          <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/40">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
@@ -297,7 +309,7 @@ export function DataTable({
         </Table>
       </div>
 
-      <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} />
+      <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} className="shrink-0" />
       <RecordDetailDialog record={selected} onOpenChange={(open) => !open && setSelected(null)} />
     </div>
   );

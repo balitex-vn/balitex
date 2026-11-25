@@ -66,7 +66,7 @@ export default function DashboardPage() {
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
       {loading || !data ? (
         <Skeleton className="h-40 rounded-xl" />
       ) : (

@@ -11,7 +11,7 @@ import type { DataTableInstance } from "@/components/data-table/types";
 export function DataTablePagination<TData extends RowData>({
   table,
   className,
-  pageSizeOptions = [10, 20, 30, 50],
+  pageSizeOptions = [15, 20, 30, 50],
   compact = false,
 }: {
   table: DataTableInstance<TData>;
@@ -29,7 +29,7 @@ export function DataTablePagination<TData extends RowData>({
 
   return (
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between", className)}>
-      <p className="text-xs text-muted-foreground">
+      <p className="hidden text-xs text-muted-foreground sm:block">
         {filtered === total
           ? t("common.recordCount", { count: total })
           : t("table.filteredCount", { count: filtered, total })}

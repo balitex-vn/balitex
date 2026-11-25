@@ -92,9 +92,9 @@ export function RecordFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl p-0 gap-0">
+      <DialogContent className="sm:max-w-xl p-0 gap-0">
         {/* ── Header ── */}
-        <DialogHeader className="flex-row items-start gap-3.5 p-6 pb-5 space-y-0">
+        <DialogHeader className="flex-row items-start gap-3.5 p-5 sm:p-6 pb-5 space-y-0">
           <div
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
@@ -117,7 +117,7 @@ export function RecordFormDialog({
 
         <form onSubmit={handleSubmit}>
           {/* ── Fields ── */}
-          <div className="p-6 pt-5 space-y-5">
+          <div className="p-5 sm:p-6 pt-5 space-y-5">
             <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
               {regularFields.map((field) => (
                 <FieldInput
@@ -150,7 +150,7 @@ export function RecordFormDialog({
           <Separator />
 
           {/* ── Footer ── */}
-          <DialogFooter className="flex-row items-center justify-end gap-2 p-4 px-6">
+          <DialogFooter className="flex-row items-center justify-end gap-2 p-4 px-5 sm:px-6">
             <Button
               type="button"
               variant="ghost"

@@ -52,14 +52,14 @@ export function RecordDetailDialog({
 
   return (
     <Dialog open={!!record} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{code}</DialogTitle>
           <DialogDescription>{t("crud.detailHint")}</DialogDescription>
         </DialogHeader>
 
         {record ? (
-          <dl className="grid gap-3 sm:grid-cols-2">
+          <dl className="grid gap-3 sm:grid-cols-2 px-5 sm:px-0">
             {Object.entries(record)
               .filter(([, v]) => v == null || typeof v !== "object")
               .map(([key, value]) => (
@@ -73,7 +73,9 @@ export function RecordDetailDialog({
           </dl>
         ) : null}
         {record && Array.isArray(record.lines) ? (
-          <NestedTable items={record.lines as Record<string, unknown>[]} />
+          <div className="px-5 pb-2 sm:px-0 sm:pb-0">
+            <NestedTable items={record.lines as Record<string, unknown>[]} />
+          </div>
         ) : null}
       </DialogContent>
     </Dialog>

@@ -46,9 +46,9 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   }, [pathname, t]);
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-14">
-      <div className="flex w-full items-center gap-2 px-3 md:px-4">
-        <SidebarTrigger className="-ml-1" />
+    <header className="flex h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-11">
+      <div className="flex w-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3 md:px-4">
+        <SidebarTrigger className="-ml-0.5" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:block" />
         <Breadcrumb className="hidden min-w-0 sm:block">
           <BreadcrumbList>

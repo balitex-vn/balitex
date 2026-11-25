@@ -34,7 +34,7 @@ export default function PerformancePage() {
   const departments = [...new Set(rows.map((row) => row.department))];
 
   return (
-    <>
+    <div className="min-h-0 flex-1 overflow-y-auto">
       <PageHeader
         title={t("performance.title")}
         description={t("performance.description")}
@@ -98,6 +98,6 @@ export default function PerformancePage() {
           </Card>
         ))}
       </div>
-    </>
+    </div>
   );
 }

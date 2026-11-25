@@ -31,13 +31,24 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
     else if (user.role === "employee") router.replace("/mobile/clock");
   }, [authReady, user, router]);
 
-  // Auto-collapse sidebar on small screens (< 1024px) on first mount
+  // Auto-collapse sidebar on small screens, expand on large screens
   useEffect(() => {
-    if (autoCollapsed.current) return;
-    autoCollapsed.current = true;
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
-      setSidebarCollapsed(true);
+    if (typeof window === "undefined") return;
+
+    const mql = window.matchMedia("(min-width: 1024px)");
+
+    // On first mount, only override if the user hasn't previously set a preference
+    if (!autoCollapsed.current) {
+      autoCollapsed.current = true;
+      if (!mql.matches) setSidebarCollapsed(true);
     }
+
+    // Listen for viewport crossing the 1024px boundary
+    const handler = (e: MediaQueryListEvent) => {
+      setSidebarCollapsed(!e.matches);
+    };
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
   }, [setSidebarCollapsed]);
 
   useEffect(() => {
@@ -71,14 +82,16 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider
-      className="min-h-svh"
+      className="h-svh overflow-hidden"
       open={!sidebarCollapsed}
       onOpenChange={(open) => setSidebarCollapsed(!open)}
     >
       <AppSidebar variant="inset" />
-      <SidebarInset>
+      <SidebarInset className="min-h-0 overflow-hidden">
         <OfficeHeader onOpenSearch={() => setCommandOpen(true)} />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-2 md:p-6 md:pt-4">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pt-1.5 sm:p-3 sm:pt-2 md:p-4 md:pt-2.5">
+          {children}
+        </div>
       </SidebarInset>
       <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} items={commandItems} />
     </SidebarProvider>

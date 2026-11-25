@@ -40,7 +40,6 @@ export default function AttendancePage() {
       <CrudDataTable
         apiPath="punches"
         entityLabel={t("entity.punch")}
-        pageSize={10}
         rowFilter={(row) => matchesScope(user, row)}
       />
 
