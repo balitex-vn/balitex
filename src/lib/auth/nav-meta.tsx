@@ -1,0 +1,30 @@
+import {
+  LayoutDashboard,
+  Database,
+  ShoppingCart,
+  Warehouse,
+  ClipboardList,
+  Users,
+  ShieldCheck,
+  BarChart3,
+  Calculator,
+  Globe2,
+  Building2,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
+
+export const navIcons: Record<string, LucideIcon> = {
+  "/dashboard": LayoutDashboard,
+  "/master": Database,
+  "/procurement": ShoppingCart,
+  "/warehouse": Warehouse,
+  "/orders": ClipboardList,
+  "/hr": Users,
+  "/qc": ShieldCheck,
+  "/reports": BarChart3,
+  "/accounting": Calculator,
+  "/export": Globe2,
+  "/admin": Building2,
+  "/system": Settings,
+};

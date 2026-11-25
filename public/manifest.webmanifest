@@ -1,0 +1,9 @@
+{
+  "name": "Balitex Xưởng",
+  "short_name": "Balitex",
+  "start_url": "/mobile/production",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#1e40af",
+  "lang": "vi"
+}
