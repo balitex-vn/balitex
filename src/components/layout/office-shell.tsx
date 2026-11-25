@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, LogOut, Menu, X } from "lucide-react";
-import { DemoBanner } from "@/components/shared/demo-banner";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -113,7 +112,6 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <DemoBanner />
       <div className="flex min-h-0 flex-1">
         {/* Sidebar */}
         <aside className="hidden w-[220px] shrink-0 flex-col border-r border-white/[0.06] bg-sidebar text-sidebar-foreground md:flex">
