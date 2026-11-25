@@ -28,7 +28,7 @@ export function EntityPage({
     <>
       <PageHeader title={title} description={description} />
       <Card>
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           {error ? <p className="text-destructive">{error}</p> : <JsonTable rows={rows} />}
         </CardContent>
       </Card>

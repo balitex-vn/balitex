@@ -28,8 +28,8 @@ export function DataTablePagination<TData extends RowData>({
   const sizes = [...new Set(pageSizeOptions)].sort((a, b) => a - b);
 
   return (
-    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between", className)}>
-      <p className="text-sm text-muted-foreground">
+    <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between", className)}>
+      <p className="text-xs text-muted-foreground">
         {filtered === total
           ? t("common.recordCount", { count: total })
           : t("table.filteredCount", { count: filtered, total })}
@@ -37,17 +37,17 @@ export function DataTablePagination<TData extends RowData>({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         {compact ? null : (
         <div className="flex items-center gap-2">
-          <p className="text-sm text-muted-foreground">{t("table.rowsPerPage")}</p>
+          <p className="text-xs text-muted-foreground">{t("table.rowsPerPage")}</p>
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => table.setPageSize(Number(value))}
           >
-            <SelectTrigger className="h-8 w-[4.5rem]">
+            <SelectTrigger className="h-7 w-16 text-xs">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
               {sizes.map((pageSize) => (
-                <SelectItem key={pageSize} value={`${pageSize}`}>
+                <SelectItem key={pageSize} value={`${pageSize}`} className="text-xs">
                   {pageSize}
                 </SelectItem>
               ))}
@@ -55,8 +55,8 @@ export function DataTablePagination<TData extends RowData>({
           </Select>
         </div>
         )}
-        <div className="flex items-center gap-2">
-          <span className="hidden text-sm font-medium tabular-nums md:inline">
+        <div className="flex items-center gap-1.5">
+          <span className="hidden text-xs font-medium tabular-nums md:inline">
             {t("table.pageOf", { page: currentPage, total: totalPages })}
           </span>
           <div className="flex items-center gap-1">

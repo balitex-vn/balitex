@@ -30,18 +30,18 @@ export function StatCard({
 }) {
   return (
     <Card className={cn("shadow-none", className)}>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-4">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
-            <p className="mt-2 text-[1.85rem] font-semibold leading-none tracking-tight tabular-nums text-foreground">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="mt-1.5 text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
               {value}
             </p>
-            {hint ? <p className="mt-2 text-xs leading-5 text-muted-foreground">{hint}</p> : null}
+            {hint ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{hint}</p> : null}
             {trend ? (
               <p
                 className={cn(
-                  "mt-3 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                  "mt-2 inline-flex rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
                   trend.positive ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800",
                 )}
               >
@@ -49,8 +49,8 @@ export function StatCard({
               </p>
             ) : null}
           </div>
-          <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", tones[tone] ?? tones.primary)}>
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", tones[tone] ?? tones.primary)}>
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
           </div>
         </div>
       </CardContent>

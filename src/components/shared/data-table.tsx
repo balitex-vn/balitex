@@ -268,7 +268,7 @@ export function DataTable({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className="h-10 bg-muted/40 px-3">
+                  <TableHead key={header.id} colSpan={header.colSpan} className="h-9 bg-muted/40 px-3 text-xs">
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -280,7 +280,7 @@ export function DataTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="cursor-pointer" onClick={() => setSelected(row.original)}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-3 py-2.5">
+                    <TableCell key={cell.id} className="px-3 py-2 text-[13px]">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -288,7 +288,7 @@ export function DataTable({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground">
                   {resolvedEmpty}
                 </TableCell>
               </TableRow>

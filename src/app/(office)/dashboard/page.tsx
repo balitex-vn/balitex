@@ -72,12 +72,12 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-5">
+      <div className="mt-5 grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader className="pb-0">
-            <CardTitle className="text-base font-semibold">{t("dashboard.weekly")}</CardTitle>
+            <CardTitle>{t("dashboard.weekly")}</CardTitle>
           </CardHeader>
-          <CardContent className="h-72 pt-4">
+          <CardContent className="h-56 pt-3">
             {loading || !data ? (
               <Skeleton className="h-full w-full rounded-xl" />
             ) : (
@@ -102,14 +102,14 @@ export default function DashboardPage() {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">{t("dashboard.top")}</CardTitle>
+            <CardTitle>{t("dashboard.top")}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="space-y-0.5">
             {loading || !data
-              ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-14 rounded-xl" />)
+              ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-12 rounded-lg" />)
               : data.topReviews.map((row, index) => (
-                  <div key={row.employeeName} className="flex items-center gap-3 rounded-xl px-2 py-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                  <div key={row.employeeName} className="flex items-center gap-3 rounded-md px-2 py-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
                       {index + 1}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ export default function DashboardPage() {
 
       <Card className="mt-4">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">{t("dashboard.activity")}</CardTitle>
+          <CardTitle>{t("dashboard.activity")}</CardTitle>
         </CardHeader>
         <CardContent>
           <DataTable rows={data?.recentActivity ?? []} loading={loading} searchable={false} pageSize={5} variant="embedded" />

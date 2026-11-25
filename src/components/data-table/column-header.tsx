@@ -32,7 +32,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
     <div className={cn("flex items-center", className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" className="-ml-2 h-8 px-2 data-[state=open]:bg-accent">
+          <Button type="button" variant="ghost" size="sm" className="-ml-2 h-7 px-2 text-xs font-medium text-muted-foreground data-[state=open]:bg-accent">
             <span>{title}</span>
             {column.getIsSorted() === "desc" ? (
               <ArrowDown className="size-3.5" />

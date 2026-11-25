@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" data-scroll-behavior="smooth" className={`${appFont.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans text-[15px] leading-relaxed">
+      <body className="min-h-full font-sans text-sm leading-relaxed">
         <Providers>{children}</Providers>
       </body>
     </html>

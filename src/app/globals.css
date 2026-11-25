@@ -18,14 +18,14 @@
   --border: #e4e7ec;
   --input: #d5dbe3;
   --ring: #16324f;
-  --radius: 0.875rem;
+  --radius: 0.5rem;
   --sidebar: #10141c;
   --sidebar-foreground: #eceff4;
   --sidebar-muted: #8d95a5;
   --sidebar-accent: rgba(255, 255, 255, 0.055);
-  --sidebar-active: rgba(255, 255, 255, 0.1);
-  --shadow-soft: 0 1px 2px rgba(16, 20, 28, 0.04), 0 10px 24px rgba(16, 20, 28, 0.045);
-  --shadow-elevated: 0 12px 32px rgba(16, 20, 28, 0.1);
+  --sidebar-active: rgba(255, 255, 255, 0.12);
+  --shadow-soft: 0 1px 2px rgba(16, 20, 28, 0.04), 0 4px 12px rgba(16, 20, 28, 0.06);
+  --shadow-elevated: 0 8px 24px rgba(16, 20, 28, 0.1);
 }
 
 @theme inline {
@@ -65,11 +65,10 @@ html {
 }
 
 body {
-  background:
-    linear-gradient(180deg, rgba(22, 50, 79, 0.045), transparent 240px),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-size: 14px;
 }
 
 ::selection {
@@ -78,8 +77,8 @@ body {
 
 @layer utilities {
   .surface-card {
-    border-radius: calc(var(--radius) + 4px);
-    border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
     background: var(--card);
     box-shadow: var(--shadow-soft);
   }
