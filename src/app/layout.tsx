@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans, Geist } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const appFont = Plus_Jakarta_Sans({
   variable: "--font-app",
@@ -26,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth" className={`${appFont.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={cn("h-full", "antialiased", appFont.variable, geistMono.variable, "font-sans", geist.variable)}>
       <body className="min-h-full font-sans text-sm leading-relaxed">
         <Providers>{children}</Providers>
       </body>

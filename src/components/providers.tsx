@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -19,10 +20,10 @@ function DocumentLocale() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <TooltipProvider delay={0}>
       <DocumentLocale />
       {children}
       <Toaster richColors position="top-right" />
-    </>
+    </TooltipProvider>
   );
 }
