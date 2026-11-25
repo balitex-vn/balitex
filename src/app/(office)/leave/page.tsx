@@ -31,15 +31,9 @@ export default function LeavePage() {
           <TabsTrigger value="requests">{t("leave.tabRequests")}</TabsTrigger>
           <TabsTrigger value="balances">{t("leave.tabBalances")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="workdays">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">{t("leave.workdaysTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <DataTable rows={(workdays.data ?? []).filter(inScope)} loading={workdays.loading} pageSize={10} />
-            </CardContent>
-          </Card>
+        <TabsContent value="workdays" className="space-y-3">
+          <h2 className="text-sm font-semibold">{t("leave.workdaysTitle")}</h2>
+          <DataTable rows={(workdays.data ?? []).filter(inScope)} loading={workdays.loading} pageSize={10} />
         </TabsContent>
         <TabsContent value="requests">
           <Card>
@@ -95,15 +89,9 @@ export default function LeavePage() {
             </CardContent>
           </Card>
         </TabsContent>
-        <TabsContent value="balances">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">{t("leave.balancesTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <DataTable rows={(balances.data ?? []).filter(inScope)} loading={balances.loading} pageSize={10} />
-            </CardContent>
-          </Card>
+        <TabsContent value="balances" className="space-y-3">
+          <h2 className="text-sm font-semibold">{t("leave.balancesTitle")}</h2>
+          <DataTable rows={(balances.data ?? []).filter(inScope)} loading={balances.loading} pageSize={10} />
         </TabsContent>
       </Tabs>
     </>

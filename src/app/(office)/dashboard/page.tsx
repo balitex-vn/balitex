@@ -135,7 +135,7 @@ export default function DashboardPage() {
           <CardTitle className="text-base font-semibold">{t("dashboard.activity")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <DataTable rows={data?.recentActivity ?? []} loading={loading} searchable={false} pageSize={5} />
+          <DataTable rows={data?.recentActivity ?? []} loading={loading} searchable={false} pageSize={5} variant="embedded" />
         </CardContent>
       </Card>
     </>

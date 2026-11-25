@@ -1,0 +1,107 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import { useI18n } from "@/lib/i18n/use-i18n";
+import type { RowData } from "@tanstack/react-table";
+import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
+
+export function DataTableFacetedFilter<TData extends RowData, TValue>({
+  column,
+  title,
+  options,
+}: {
+  column?: DataTableColumn<TData, TValue>;
+  title?: string;
+  options: DataTableFilterOption[];
+}) {
+  const { t } = useI18n();
+  const facets = column?.getFacetedUniqueValues();
+  const selectedValues = new Set((column?.getFilterValue() as string[] | undefined) ?? []);
+
+  function toggle(value: string, checked: boolean) {
+    const next = new Set(selectedValues);
+    if (checked) next.add(value);
+    else next.delete(value);
+    const filterValues = Array.from(next);
+    column?.setFilterValue(filterValues.length ? filterValues : undefined);
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="outline" size="sm" className="h-8 border-dashed px-2.5">
+          <Plus className="size-4" />
+          {title}
+          {selectedValues.size > 0 ? (
+            <>
+              <Separator orientation="vertical" className="mx-1 h-4" />
+              <Badge variant="secondary" className="rounded-sm px-1 font-normal lg:hidden">
+                {selectedValues.size}
+              </Badge>
+              <div className="hidden gap-1 lg:flex">
+                {selectedValues.size > 2 ? (
+                  <Badge variant="secondary" className="rounded-sm px-1 font-normal">
+                    {selectedValues.size}
+                  </Badge>
+                ) : (
+                  options
+                    .filter((option) => selectedValues.has(option.value))
+                    .map((option) => (
+                      <Badge key={option.value} variant="secondary" className="rounded-sm px-1 font-normal">
+                        {option.label}
+                      </Badge>
+                    ))
+                )}
+              </div>
+            </>
+          ) : null}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56">
+        {options.length === 0 ? (
+          <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("table.noFilterMatch")}</p>
+        ) : (
+          options.map((option) => {
+            const selected = selectedValues.has(option.value);
+            return (
+              <DropdownMenuCheckboxItem
+                key={option.value}
+                aria-label={option.label}
+                checked={selected}
+                onCheckedChange={(checked) => toggle(option.value, checked === true)}
+                onSelect={(event) => event.preventDefault()}
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  {option.icon ? <option.icon className="size-4 text-muted-foreground" /> : null}
+                  <span className="truncate">{option.label}</span>
+                </span>
+                {facets?.get(option.value) ? (
+                  <span className="ms-auto font-mono text-xs text-muted-foreground">{facets.get(option.value)}</span>
+                ) : null}
+              </DropdownMenuCheckboxItem>
+            );
+          })
+        )}
+        {selectedValues.size > 0 ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="justify-center" onClick={() => column?.setFilterValue(undefined)}>
+              {t("table.clearFilters")}
+            </DropdownMenuItem>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

@@ -1,21 +1,45 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n/use-i18n";
-import { formatCellValue } from "@/lib/ui/format-cell";
-import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  flexRender,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type PaginationState,
+  type SortingState,
+} from "@tanstack/react-table";
+import {
+  getCoreRowModel,
+  getFacetedRowModel,
+  getFacetedUniqueValues,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useLegacyTable,
+  type LegacyColumnDef,
+} from "@tanstack/react-table/legacy";
+import {
+  DataTableColumnHeader,
+  DataTablePagination,
+  DataTableToolbar,
+  facetFiltersFromRows,
+  includesSelectedValues,
+  labelForCellValue,
+} from "@/components/data-table";
 import { RecordDetailDialog } from "@/components/shared/record-detail-dialog";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useI18n } from "@/lib/i18n/use-i18n";
+import { formatCellValue } from "@/lib/ui/format-cell";
+import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
 import { cn } from "@/lib/utils";
 
 export type DataTableCrudProps = {
@@ -58,7 +82,7 @@ const preferredOrder = [
 
 function pickColumns(rows: Record<string, unknown>[]) {
   if (!rows.length) return [];
-  const keys = Object.keys(rows[0]).filter((k) => !hiddenTableFields.has(k) && typeof rows[0][k] !== "object");
+  const keys = Object.keys(rows[0]).filter((key) => !hiddenTableFields.has(key) && typeof rows[0][key] !== "object");
   return [...keys].sort((a, b) => {
     const ai = preferredOrder.indexOf(a);
     const bi = preferredOrder.indexOf(b);
@@ -73,7 +97,9 @@ export function DataTable({
   rows,
   loading,
   searchable = true,
-  pageSize = 8,
+  filterable,
+  pageSize = 10,
+  variant = "default",
   className,
   emptyMessage,
   crud,
@@ -81,193 +107,197 @@ export function DataTable({
   rows: Record<string, unknown>[];
   loading?: boolean;
   searchable?: boolean;
+  filterable?: boolean;
   pageSize?: number;
+  variant?: "default" | "embedded";
   className?: string;
   emptyMessage?: string;
   crud?: DataTableCrudProps;
 }) {
   const { t } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
+  const embedded = variant === "embedded";
+  const showFilters = filterable ?? searchable;
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
   const [globalFilter, setGlobalFilter] = useState("");
-  const [pageIndex, setPageIndex] = useState(0);
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
 
   const columnKeys = useMemo(() => pickColumns(rows), [rows]);
+  const filters = useMemo(
+    () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t) : []),
+    [columnKeys, rows, showFilters, t],
+  );
+  const columnLabels = useMemo(
+    () => Object.fromEntries(columnKeys.map((key) => [key, labelForField(key, t)])),
+    [columnKeys, t],
+  );
 
-  const filtered = useMemo(() => {
-    const q = globalFilter.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row) =>
-      Object.values(row).some((val) =>
-        val != null && typeof val !== "object" ? String(val).toLowerCase().includes(q) : false,
+  const columns = useMemo<LegacyColumnDef<Record<string, unknown>>[]>(() => {
+    const dataColumns: LegacyColumnDef<Record<string, unknown>>[] = columnKeys.map((key) => ({
+      id: key,
+      accessorFn: (row) => row[key],
+      header: ({ column }) => <DataTableColumnHeader column={column} title={labelForField(key, t)} />,
+      cell: ({ row }) => formatCellValue(key, row.original[key], t),
+      filterFn: (row, columnId, value) => includesSelectedValues(row, columnId, value),
+    }));
+
+    if (!crud) return dataColumns;
+
+    dataColumns.push({
+      id: "actions",
+      enableSorting: false,
+      enableHiding: false,
+      header: () => <div className="text-right text-xs font-medium text-muted-foreground">{t("common.actions")}</div>,
+      cell: ({ row }) => (
+        <div className="text-right">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={(event) => event.stopPropagation()}
+                disabled={crud.mutating}
+              >
+                <MoreHorizontal className="size-4" />
+                <span className="sr-only">{t("common.actionMenu")}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+              <DropdownMenuItem onClick={() => setSelected(row.original)}>{t("common.view")}</DropdownMenuItem>
+              <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row.original)}>
+                <Pencil className="size-3.5" />
+                {t("common.edit")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="gap-2 text-destructive focus:text-destructive"
+                onClick={() => crud.onDelete(row.original)}
+              >
+                <Trash2 className="size-3.5" />
+                {t("common.delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       ),
-    );
-  }, [rows, globalFilter]);
+    });
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const safePage = Math.min(pageIndex, pageCount - 1);
-  const pageRows = filtered.slice(safePage * pageSize, safePage * pageSize + pageSize);
+    return dataColumns;
+  }, [columnKeys, crud, t]);
+
+  const table = useLegacyTable({
+    data: rows,
+    columns,
+    state: { sorting, columnFilters, columnVisibility, globalFilter, pagination },
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+    onGlobalFilterChange: setGlobalFilter,
+    onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    globalFilterFn: (row, columnId, filterValue) => {
+      const query = String(filterValue ?? "").trim().toLowerCase();
+      if (!query) return true;
+      const raw = row.getValue(columnId);
+      if (raw == null || typeof raw === "object") return false;
+      if (String(raw).toLowerCase().includes(query)) return true;
+      return typeof raw === "string" && labelForCellValue(columnId, raw, t).toLowerCase().includes(query);
+    },
+  });
 
   if (loading) {
     return (
       <div className={cn("space-y-3", className)}>
-        <Skeleton className="h-10 w-full max-w-sm" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-8 w-full max-w-sm" />
+        <Skeleton className="h-64 w-full rounded-md" />
       </div>
     );
   }
 
-  if (!rows.length && !crud) {
-    return <p className="text-sm text-muted-foreground">{resolvedEmpty}</p>;
-  }
-
-  if (!rows.length && crud && !loading) {
+  if (!rows.length) {
     return (
       <div className={cn("space-y-4", className)}>
-        <div className="flex justify-end">
-          <Button type="button" size="sm" className="gap-1.5" onClick={crud.onAdd} disabled={crud.mutating}>
-            <Plus className="h-4 w-4" />
-            {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
-          </Button>
-        </div>
-        <div className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 px-6 text-center">
-          <p className="text-sm text-muted-foreground">{resolvedEmpty}</p>
-          <p className="text-xs text-muted-foreground">{t("common.emptyHint")}</p>
+        {crud ? (
+          <div className="flex justify-end">
+            <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Plus className="size-4" />
+              {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+            </Button>
+          </div>
+        ) : null}
+        <div className="flex min-h-48 flex-col items-center justify-center gap-1 rounded-md border border-dashed px-6 text-center">
+          <p className="text-sm font-medium">{resolvedEmpty}</p>
+          {crud ? <p className="text-xs text-muted-foreground">{t("common.emptyHint")}</p> : null}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className={cn("space-y-4", className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {searchable ? (
-          <div className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={globalFilter}
-              onChange={(e) => {
-                setGlobalFilter(e.target.value);
-                setPageIndex(0);
-              }}
-              placeholder={t("common.searchTable")}
-              className="h-10 pl-9"
-            />
-          </div>
-        ) : (
-          <div className="flex-1" />
-        )}
-        {crud ? (
-          <Button type="button" size="sm" className="shrink-0 gap-1.5" onClick={crud.onAdd} disabled={crud.mutating}>
-            <Plus className="h-4 w-4" />
-            {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
-          </Button>
-        ) : null}
-      </div>
+  const pageSizeOptions = [...new Set([pageSize, 10, 20, 30, 50])].sort((a, b) => a - b);
 
-      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft">
+  return (
+    <div className={cn("flex flex-col gap-4", className)}>
+      <DataTableToolbar
+        table={table}
+        searchable={searchable}
+        filters={filters}
+        columnLabels={columnLabels}
+        showViewOptions={!embedded}
+        actions={
+          crud ? (
+            <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Plus className="size-4" />
+              {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+            </Button>
+          ) : null
+        }
+      />
+
+      <div className={cn("overflow-hidden rounded-md bg-card", embedded ? "" : "border")}>
         <Table>
           <TableHeader>
-            <TableRow className="border-border/60 bg-muted/50 hover:bg-muted/50">
-              {columnKeys.map((key) => (
-                <TableHead key={key}>{labelForField(key, t)}</TableHead>
-              ))}
-              {crud ? <TableHead className="w-[72px] text-right">{t("common.actions")}</TableHead> : null}
-            </TableRow>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id} colSpan={header.colSpan} className="h-10 bg-muted/40 px-3">
+                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
           </TableHeader>
           <TableBody>
-            {pageRows.length === 0 ? (
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id} className="cursor-pointer" onClick={() => setSelected(row.original)}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id} className="px-3 py-2.5">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
               <TableRow>
-                <TableCell colSpan={columnKeys.length + (crud ? 1 : 0)} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
                   {resolvedEmpty}
                 </TableCell>
               </TableRow>
-            ) : null}
-            {pageRows.map((row, i) => (
-              <TableRow
-                key={String(row.id ?? i)}
-                className="cursor-pointer odd:bg-muted/20"
-                onClick={() => setSelected(row)}
-              >
-                {columnKeys.map((key) => (
-                  <TableCell key={key}>{formatCellValue(key, row[key], t)}</TableCell>
-                ))}
-                {crud ? (
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={(e) => e.stopPropagation()}
-                          disabled={crud.mutating}
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                          <span className="sr-only">{t("common.actionMenu")}</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                        <DropdownMenuItem
-                          className="gap-2"
-                          onClick={() => {
-                            setSelected(row);
-                          }}
-                        >
-                          {t("common.view")}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row)}>
-                          <Pencil className="h-3.5 w-3.5" />
-                          {t("common.edit")}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="gap-2 text-destructive focus:text-destructive"
-                          onClick={() => crud.onDelete(row)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          {t("common.delete")}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                ) : null}
-              </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          {t("common.recordCount", { count: filtered.length })}
-          {globalFilter ? t("common.filtered") : ""}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t("common.previous")}
-            onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-            disabled={safePage === 0}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="tabular-nums">
-            {safePage + 1} / {pageCount}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t("common.next")}
-            onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))}
-            disabled={safePage >= pageCount - 1}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
+      <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} />
       <RecordDetailDialog record={selected} onOpenChange={(open) => !open && setSelected(null)} />
     </div>
   );

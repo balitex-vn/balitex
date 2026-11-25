@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -67,20 +66,13 @@ export default function HrPage() {
           </Button>
         }
       />
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">{t("hr.list")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CrudDataTable
-            key={refreshKey}
-            apiPath="employees"
-            entityLabel={t("entity.employee")}
-            pageSize={8}
-            rowFilter={(row) => matchesScope(user, row)}
-          />
-        </CardContent>
-      </Card>
+      <CrudDataTable
+        key={refreshKey}
+        apiPath="employees"
+        entityLabel={t("entity.employee")}
+        pageSize={10}
+        rowFilter={(row) => matchesScope(user, row)}
+      />
 
       <Dialog open={scanOpen} onOpenChange={setScanOpen}>
         <DialogContent>
