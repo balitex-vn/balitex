@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { AppSidebar, getInitialsFromName, roleKey } from "@/components/layout/app-sidebar";
 import { CommandMenu } from "@/components/layout/command-menu";
@@ -23,12 +23,22 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
   const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
   const { t } = useI18n();
   const [commandOpen, setCommandOpen] = useState(false);
+  const autoCollapsed = useRef(false);
 
   useEffect(() => {
     if (!authReady) return;
     if (!user) router.replace("/login");
     else if (user.role === "employee") router.replace("/mobile/clock");
   }, [authReady, user, router]);
+
+  // Auto-collapse sidebar on small screens (< 1024px) on first mount
+  useEffect(() => {
+    if (autoCollapsed.current) return;
+    autoCollapsed.current = true;
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setSidebarCollapsed(true);
+    }
+  }, [setSidebarCollapsed]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

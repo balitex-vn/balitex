@@ -262,8 +262,8 @@ export function DataTable({
         }
       />
 
-      <div className={cn("overflow-hidden rounded-xl bg-card", embedded ? "" : "border")}>
-        <Table>
+      <div className={cn("overflow-x-auto rounded-xl bg-card", embedded ? "" : "border")}>
+        <Table className="min-w-[560px]">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">

@@ -71,7 +71,7 @@ export default function DashboardPage() {
         <Skeleton className="h-40 rounded-xl" />
       ) : (
         <Card>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4">
             {metrics.map((metric, index) => (
               <div
                 key={metric.label}
@@ -79,7 +79,7 @@ export default function DashboardPage() {
                   "px-5 py-4",
                   index > 0 && "border-t sm:border-t-0",
                   index % 2 === 1 && "sm:border-l",
-                  index > 1 && "xl:border-t-0 xl:border-l",
+                  index > 1 && "lg:border-t-0 lg:border-l",
                 )}
               >
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -107,8 +107,8 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-3">
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Card className="lg:col-span-3">
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
             <div className="flex items-center gap-2">
               <div className="flex size-8 items-center justify-center rounded-md border">
@@ -159,7 +159,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="xl:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>{t("dashboard.top")}</CardTitle>
           </CardHeader>
