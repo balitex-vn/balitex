@@ -22,7 +22,7 @@ export function ConfirmDeleteDialog({
   const { t } = useI18n();
 
   return (
-    <AppDialog open={open} onOpenChange={onOpenChange} size="sm">
+    <AppDialog open={open} onOpenChange={onOpenChange} size="md">
       <DialogFormShell
         title={t("crud.deleteTitle")}
         description={t("crud.deletePrompt", { label })}

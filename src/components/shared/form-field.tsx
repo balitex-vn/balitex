@@ -35,12 +35,12 @@ export function FormFieldShell({
 }) {
   const spanClass = layout ? fieldLayoutClass(layout) : undefined;
   return (
-    <div className={cn("min-w-0 space-y-1", spanClass, className)}>
+    <div className={cn("min-w-0 space-y-1.5", spanClass, className)}>
       <Label htmlFor={id} className={formFieldLabelClass}>
         {label}
         {required ? <span className="ml-0.5 text-destructive">*</span> : null}
       </Label>
-      {children}
+      <div className="relative min-w-0">{children}</div>
       {error ? <p className={formFieldErrorClass}>{error}</p> : null}
     </div>
   );
@@ -223,7 +223,7 @@ export function RecordFormField({
 }) {
   const { t, locale } = useI18n();
   const id = `field-${field.key}`;
-  const label = labelForField(field.key, t, locale);
+  const label = field.labelKey ? t(field.labelKey) : labelForField(field.key, t, locale);
 
   if (overrideOptions) {
     const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));

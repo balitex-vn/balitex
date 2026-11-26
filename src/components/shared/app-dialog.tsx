@@ -8,20 +8,35 @@ import { cn } from "@/lib/utils";
 /** Shared modal widths — use with DialogFormShell for consistent data-entry UX. */
 export type AppDialogSize = "sm" | "md" | "lg" | "xl";
 
-/** Width caps layout; height follows content up to the viewport (scroll only when necessary). */
-const dialogSizeStyles: Record<AppDialogSize, { width: string; height: string }> = {
-  sm: { width: "sm:max-w-[28rem]", height: "max-h-[88dvh]" },
-  md: { width: "sm:max-w-[34rem]", height: "max-h-[88dvh]" },
-  lg: { width: "sm:max-w-[40rem]", height: "max-h-[88dvh]" },
-  xl: { width: "sm:max-w-[44rem]", height: "max-h-[88dvh]" },
+/**
+ * Fixed target width (not full-bleed max-w) + min-height so short forms stay visually balanced.
+ * Content can grow taller; width stays capped per tier.
+ */
+const dialogSizeStyles: Record<AppDialogSize, { shell: string; height: string }> = {
+  sm: {
+    shell: "sm:w-[min(30rem,calc(100%-2rem))] sm:min-h-[16rem]",
+    height: "max-h-[88dvh]",
+  },
+  md: {
+    shell: "sm:w-[min(36rem,calc(100%-2rem))] sm:min-h-[20rem]",
+    height: "max-h-[88dvh]",
+  },
+  lg: {
+    shell: "sm:w-[min(40rem,calc(100%-2rem))] sm:min-h-[24rem]",
+    height: "max-h-[88dvh]",
+  },
+  xl: {
+    shell: "sm:w-[min(44rem,calc(100%-2rem))] sm:min-h-[28rem]",
+    height: "max-h-[88dvh]",
+  },
 };
 
 export function appDialogContentClass(size: AppDialogSize = "md", className?: string) {
-  const { width, height } = dialogSizeStyles[size];
+  const { shell, height } = dialogSizeStyles[size];
   return cn(
     "flex h-auto min-h-0 w-full flex-col gap-0 overflow-hidden p-0",
     height,
-    width,
+    shell,
     className,
   );
 }
@@ -52,7 +67,11 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-2.5 bg-card px-4 py-3 sm:px-5 sm:py-3.5", className)}>{children}</div>;
+  return (
+    <div className={cn("flex min-h-0 flex-1 flex-col space-y-4 bg-card px-4 py-4 sm:px-5 sm:py-4.5", className)}>
+      {children}
+    </div>
+  );
 }
 
 /** Grouped block inside a form dialog (personal, address, work, …). */
@@ -66,7 +85,7 @@ export function DialogFormSection({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-2", className)}>
+    <section className={cn("space-y-3.5", className)}>
       <div className="flex items-center gap-2">
         <h3 className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{title}</h3>
         <div className="h-px flex-1 bg-border/50" />
@@ -87,7 +106,9 @@ export function DialogFieldGrid({
   columns?: DialogGridColumns;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-12 sm:gap-x-3.5 sm:gap-y-2", className)}>{children}</div>
+    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-12 sm:gap-x-3.5 sm:gap-y-4.5", className)}>
+      {children}
+    </div>
   );
 }
 

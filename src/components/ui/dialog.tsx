@@ -62,7 +62,7 @@ function DialogContent({
           "max-sm:bottom-0 max-sm:right-0 max-sm:left-0 max-sm:flex max-sm:w-full max-sm:flex-col max-sm:rounded-t-2xl max-sm:max-h-[92dvh] max-sm:gap-0 max-sm:p-0",
           "max-sm:data-open:slide-in-from-bottom-4 max-sm:data-closed:slide-out-to-bottom-4",
           isApp
-            ? "sm:top-1/2 sm:left-1/2 sm:flex sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:flex-col sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:p-0"
+            ? "sm:top-1/2 sm:left-1/2 sm:flex sm:w-auto sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:flex-col sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:p-0"
             : cn(
                 "sm:top-1/2 sm:left-1/2 sm:grid sm:w-full sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:gap-4 sm:rounded-xl sm:p-5 sm:max-h-[85vh] sm:overflow-y-auto sm:max-w-2xl",
                 "ring-1 ring-foreground/10",

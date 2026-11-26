@@ -25,7 +25,19 @@ export type FormFieldDef = {
   options?: FormOption[];
   required?: boolean;
   layout: FormFieldLayout;
+  /** Overrides default `field.{key}` label when a form uses different copy (e.g. position `active` → status). */
+  labelKey?: MessageKey;
 };
+
+function isPositionForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("department") &&
+      formKeys?.has("active") &&
+      formKeys?.has("code") &&
+      !formKeys?.has("hireDate") &&
+      !formKeys?.has("position"),
+  );
+}
 
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   code: "third",
@@ -161,15 +173,8 @@ export function layoutForFieldKey(
   ) {
     return "half";
   }
-  if (
-    formKeys?.has("department") &&
-    formKeys?.has("active") &&
-    formKeys?.has("code") &&
-    !formKeys?.has("hireDate") &&
-    !formKeys?.has("position") &&
-    key === "active"
-  ) {
-    return "third";
+  if (isPositionForm(formKeys) && key === "active") {
+    return "thirdLead";
   }
   if (key === "type" && formKeys?.has("parentName")) {
     return "half";
@@ -383,12 +388,15 @@ export function buildFormFields(
     .filter((key) => mode === "edit" || key !== "id")
     .map((key) => {
       const kind = inferKind(key, sample);
+      const labelKey =
+        key === "active" && isPositionForm(formKeys) ? ("field.status" as MessageKey) : undefined;
       return {
         key,
         kind,
         options: optionsFor(key, sample),
         required: key === "name" || key === "employeeName" || key === "username",
         layout: layoutForFieldKey(key, kind, formKeys),
+        ...(labelKey ? { labelKey } : {}),
       };
     });
 }

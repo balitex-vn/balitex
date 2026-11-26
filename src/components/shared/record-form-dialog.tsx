@@ -28,10 +28,9 @@ export type { FieldSelectOption } from "@/components/shared/form-field";
 function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
   if ("hometown" in sample || "address" in sample) return "xl";
-  if (Object.keys(sample).length > 8) return "lg";
-  if ("parentName" in sample && "type" in sample) return "lg";
-  if ("startTime" in sample && "endTime" in sample && !("punchedAt" in sample)) return "lg";
-  if ("department" in sample && "active" in sample && !("hireDate" in sample)) return "lg";
+  const fieldCount = Object.keys(sample).length;
+  if (fieldCount > 10) return "xl";
+  if (fieldCount > 6 || ("username" in sample && "email" in sample)) return "lg";
   return "md";
 }
 
@@ -209,7 +208,7 @@ function RecordFormInner({
   }
 
   return (
-        <form className="flex flex-col max-sm:min-h-0 max-sm:flex-1" onSubmit={handleSubmit}>
+        <form className="flex min-h-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1" onSubmit={handleSubmit}>
           <DialogFormShell
             title={title}
             icon={
@@ -231,7 +230,7 @@ function RecordFormInner({
               </>
             }
           >
-            <DialogFormBody className={useSections ? "space-y-3" : undefined}>
+            <DialogFormBody className={useSections ? "space-y-5" : undefined}>
               {useSections
                 ? fieldSections.map(({ section, fields: sectionFields }) => (
                     <DialogFormSection key={section} title={t(`form.section.${section}`)}>
