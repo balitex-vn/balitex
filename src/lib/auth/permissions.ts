@@ -12,7 +12,9 @@ export type Permission =
   | "career.manage"
   | "performance.view"
   | "performance.manage"
-  | "org.manage";
+  | "org.manage"
+  | "users.view"
+  | "users.manage";
 
 const rolePermissions: Record<Role, Permission[]> = {
   director: [
@@ -26,6 +28,8 @@ const rolePermissions: Record<Role, Permission[]> = {
     "performance.view",
     "performance.manage",
     "org.manage",
+    "users.view",
+    "users.manage",
   ],
   hr: [
     "dashboard.view",
@@ -39,6 +43,8 @@ const rolePermissions: Record<Role, Permission[]> = {
     "career.manage",
     "performance.view",
     "org.manage",
+    "users.view",
+    "users.manage",
   ],
   manager: [
     "dashboard.view",

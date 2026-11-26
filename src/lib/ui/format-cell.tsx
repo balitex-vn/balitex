@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { DocumentStatus } from "@/lib/schemas/common";
+import type { MessageKey } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
@@ -17,6 +18,10 @@ function statusBadge(value: string, t: Translator): ReactNode | null {
   if (hasMessage(`enum.workday.${value}`)) {
     const variant = value === "present" ? "success" : value === "absent" ? "danger" : "warning";
     return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "workday", value)}</Badge>;
+  }
+  if (hasMessage(`enum.account.${value}`)) {
+    const variant = value === "active" ? "success" : "outline";
+    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "account", value)}</Badge>;
   }
   return null;
 }
@@ -37,9 +42,24 @@ export function formatCellValue(key: string, value: unknown, t: Translator): Rea
     return <span className="text-muted-foreground/70">—</span>;
   }
 
-  if (key === "status" && typeof value === "string") {
+  if ((key === "status" || key === "accountStatus") && typeof value === "string") {
     const badge = statusBadge(value, t);
     if (badge) return badge;
+  }
+
+  if (key === "role" && typeof value === "string" && hasMessage(`role.${value}` as MessageKey)) {
+    return <Badge variant="secondary" className="min-w-[88px]">{t(`role.${value}` as MessageKey)}</Badge>;
+  }
+
+  if (key === "lastLoginAt" && typeof value === "string") {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+      return (
+        <span className="tabular-nums text-sm">
+          {parsed.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
+        </span>
+      );
+    }
   }
 
   if (key === "type" && typeof value === "string") {

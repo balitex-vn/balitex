@@ -6,6 +6,7 @@ import {
   Star,
   Timer,
   Users,
+  UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,4 +18,5 @@ export const navIcons: Record<string, LucideIcon> = {
   "/attendance": Timer,
   "/leave": CalendarCheck,
   "/org": Building2,
+  "/users": UserCog,
 };

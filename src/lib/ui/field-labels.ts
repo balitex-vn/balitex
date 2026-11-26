@@ -7,7 +7,11 @@ export const hiddenTableFields = new Set([
   "positionId",
   "shiftId",
   "parentId",
+  "password",
 ]);
+
+/** Shown in tables/detail but not editable in create/edit dialogs. */
+export const readOnlyFormFields = new Set(["orgUnitName", "lastLoginAt"]);
 
 export function labelForField(key: string, t: Translator): string {
   const messageKey = `field.${key}`;

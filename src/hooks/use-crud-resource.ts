@@ -4,12 +4,28 @@ import { useCallback, useEffect, useState } from "react";
 import { createApi, deleteApi, fetchApi, updateApi } from "@/services/api";
 import { toast } from "sonner";
 
-export function useCrudResource(path: string) {
+export type CrudResourceHandlers = {
+  rows: Record<string, unknown>[];
+  loading: boolean;
+  mutating: boolean;
+  reload: () => Promise<void>;
+  create: (body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  update: (id: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  remove: (id: string) => Promise<void>;
+  setRows: (value: Record<string, unknown>[] | ((prev: Record<string, unknown>[]) => Record<string, unknown>[])) => void;
+};
+
+export function useCrudResource(path: string, options?: { enabled?: boolean }) {
+  const enabled = options?.enabled !== false;
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [mutating, setMutating] = useState(false);
 
   const reload = useCallback(async () => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const data = await fetchApi<Record<string, unknown>[]>(path);
@@ -19,7 +35,7 @@ export function useCrudResource(path: string) {
     } finally {
       setLoading(false);
     }
-  }, [path]);
+  }, [enabled, path]);
 
   useEffect(() => {
     reload();

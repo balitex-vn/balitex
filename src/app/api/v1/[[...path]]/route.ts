@@ -13,6 +13,7 @@ export async function GET(
 
   const map: Record<string, unknown> = {
     employees: db.employees,
+    "system-users": db.systemUsers,
     "org-units": db.orgUnits,
     positions: db.positions,
     shifts: db.shifts,

@@ -1,4 +1,5 @@
-import type { DocumentStatus } from "@/lib/schemas/common";
+import { DEMO_SYSTEM_PASSWORD } from "@/lib/auth/demo-credentials";
+import type { DocumentStatus, Role } from "@/lib/schemas/common";
 
 export const asOfDate = "2026-11-25";
 
@@ -29,6 +30,21 @@ export type Shift = {
   startTime: string;
   endTime: string;
   active: boolean;
+};
+
+export type SystemUser = {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  role: Role;
+  accountStatus: "active" | "locked";
+  password: string;
+  employeeId?: string;
+  employeeName?: string;
+  orgUnitId?: string;
+  orgUnitName?: string;
+  lastLoginAt?: string;
 };
 
 export type Employee = {
@@ -300,6 +316,48 @@ export function createSeedData() {
     department: orgName[emp.orgUnitId] ?? "",
     position: positionName[emp.positionId] ?? "",
   }));
+
+  function systemUserFor(
+    id: string,
+    username: string,
+    empId: string | undefined,
+    role: Role,
+    accountStatus: SystemUser["accountStatus"] = "active",
+    lastLoginAt?: string,
+  ): SystemUser {
+    const emp = empId ? employees.find((e) => e.id === empId) : undefined;
+    const emailLocal = username.toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    return {
+      id,
+      username,
+      name: emp?.name ?? username,
+      email: `${emailLocal || "user"}@balitex.local`,
+      role,
+      accountStatus,
+      password: DEMO_SYSTEM_PASSWORD,
+      employeeId: emp?.id,
+      employeeName: emp?.name,
+      orgUnitId: emp?.orgUnitId,
+      orgUnitName: emp ? orgName[emp.orgUnitId] : undefined,
+      lastLoginAt,
+    };
+  }
+
+  const systemUsers: SystemUser[] = [
+    systemUserFor("su-admin", "admin", "e3", "director", "active", "2026-11-26T07:55:00.000Z"),
+    systemUserFor("su-hr", "hr.hatha", "e2", "hr", "active", "2026-11-25T16:20:00.000Z"),
+    systemUserFor("su-mgr", "manager.tuan", "e4", "manager", "active", "2026-11-24T08:10:00.000Z"),
+    systemUserFor("su-emp", "lan.worker", "e1", "employee", "active", "2026-11-23T12:00:00.000Z"),
+    {
+      id: "su-locked",
+      username: "inactive.demo",
+      name: "Tài khoản đóng",
+      email: "inactive@balitex.local",
+      role: "employee",
+      accountStatus: "locked",
+      password: DEMO_SYSTEM_PASSWORD,
+    },
+  ];
 
   const punches: Punch[] = [];
   const workdays: Workday[] = [];
@@ -651,6 +709,7 @@ export function createSeedData() {
     positions,
     shifts,
     employees,
+    systemUsers,
     punches,
     workdays,
     leaveRequests,

@@ -1,8 +1,10 @@
+import { DEMO_SYSTEM_PASSWORD } from "@/lib/auth/demo-credentials";
 import type { MockDatabase } from "./seed";
 
 /** API path segment → field on in-memory mock DB (array collections only). */
 export const crudCollections: Record<string, keyof MockDatabase> = {
   employees: "employees",
+  "system-users": "systemUsers",
   "org-units": "orgUnits",
   positions: "positions",
   shifts: "shifts",
@@ -63,7 +65,36 @@ function templateDefaults(
     base.note = "";
   }
 
+  if (apiPath === "system-users") {
+    base.role = "hr";
+    base.accountStatus = "active";
+    base.password = DEMO_SYSTEM_PASSWORD;
+  }
+
   return base;
+}
+
+function linkSystemUser(db: MockDatabase, record: Record<string, unknown>) {
+  const username = typeof record.username === "string" ? record.username.trim().toLowerCase() : "";
+  if (username) record.username = username;
+
+  const employeeName = typeof record.employeeName === "string" ? record.employeeName.trim() : "";
+  if (employeeName) {
+    const emp = db.employees.find((item) => item.name === employeeName);
+    if (emp) {
+      record.employeeId = emp.id;
+      record.employeeName = emp.name;
+      record.orgUnitId = emp.orgUnitId;
+      record.orgUnitName = db.orgUnits.find((unit) => unit.id === emp.orgUnitId)?.name ?? "";
+      if (!record.name || String(record.name).trim() === "") record.name = emp.name;
+    }
+    return;
+  }
+
+  delete record.employeeId;
+  delete record.employeeName;
+  delete record.orgUnitId;
+  delete record.orgUnitName;
 }
 
 function linkEmployee(db: MockDatabase, record: Record<string, unknown>) {
@@ -112,7 +143,8 @@ export function createMockRecord(
 
   const sample = list[0] as Record<string, unknown> | undefined;
   const defaults = templateDefaults(apiPath, sample);
-  const id = String(body.id ?? `${apiPath.replace(/[^a-z]/gi, "").slice(0, 3)}${Date.now()}`);
+  const idPrefix = apiPath === "system-users" ? "su" : apiPath.replace(/[^a-z]/gi, "").slice(0, 3);
+  const id = String(body.id ?? `${idPrefix}${Date.now()}`);
 
   const record: Record<string, unknown> = {
     ...defaults,
@@ -121,15 +153,27 @@ export function createMockRecord(
   };
 
   if (apiPath === "employees") linkOrg(db, record);
+  else if (apiPath === "system-users") linkSystemUser(db, record);
   else linkEmployee(db, record);
   if (apiPath === "org-units") linkOrg(db, record);
+
+  if (apiPath === "system-users") {
+    const username = String(record.username ?? "").trim();
+    if (!username) return { ok: false, error: "Username is required" };
+    const taken = list.some((row) => String(row.username).toLowerCase() === username.toLowerCase());
+    if (taken) return { ok: false, error: "Username already exists" };
+    if (!record.name || String(record.name).trim() === "") record.name = username;
+    if (!record.password || String(record.password).trim() === "") record.password = DEMO_SYSTEM_PASSWORD;
+    const email = String(record.email ?? "").trim();
+    if (!email) record.email = `${username}@balitex.local`;
+  }
 
   const hasCode = sample ? "code" in sample : "code" in body;
   if (hasCode && (!record.code || String(record.code).trim() === "")) {
     record.code = nextCode(apiPath, list.length);
   }
 
-  if (!record.name && sample && "name" in sample) {
+  if (!record.name && sample && "name" in sample && apiPath !== "system-users") {
     record.name = `Bản ghi mới ${list.length + 1}`;
   }
 
@@ -162,7 +206,14 @@ export function updateMockRecord(
   const { id: _ignored, ...rest } = body;
   const record: Record<string, unknown> = { ...prev, ...rest, id: prev.id };
   if (apiPath === "employees" || apiPath === "org-units") linkOrg(db, record);
-  if (apiPath !== "employees") linkEmployee(db, record);
+  if (apiPath === "system-users") {
+    const username = String(record.username ?? "").trim();
+    if (!username) return { ok: false, error: "Username is required" };
+    const taken = list.some((row, rowIdx) => rowIdx !== idx && String(row.username).toLowerCase() === username.toLowerCase());
+    if (taken) return { ok: false, error: "Username already exists" };
+    if (!record.password || String(record.password).trim() === "") record.password = String(prev.password ?? DEMO_SYSTEM_PASSWORD);
+    linkSystemUser(db, record);
+  } else if (apiPath !== "employees") linkEmployee(db, record);
   list[idx] = record;
 
   db.auditLogs.unshift({

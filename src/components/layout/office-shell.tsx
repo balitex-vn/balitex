@@ -107,12 +107,12 @@ export function LoginForm() {
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(false);
     setSubmitting(true);
 
-    const account = authenticate(username, password);
+    const account = await authenticate(username, password);
     if (!account) {
       setError(true);
       setSubmitting(false);

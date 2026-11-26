@@ -45,15 +45,24 @@ import { cn } from "@/lib/utils";
 export type DataTableCrudProps = {
   entityLabel?: string;
   mutating?: boolean;
+  mode?: DataTableCrudMode;
   onAdd: () => void;
   onEdit: (row: Record<string, unknown>) => void;
   onDelete: (row: Record<string, unknown>) => void;
 };
 
+export type DataTableCrudMode = "full" | "view";
+
 const preferredOrder = [
+  "username",
   "code",
   "name",
+  "email",
+  "role",
+  "accountStatus",
   "employeeName",
+  "orgUnitName",
+  "lastLoginAt",
   "gender",
   "maritalStatus",
   "status",
@@ -169,17 +178,21 @@ export function DataTable({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
               <DropdownMenuItem onClick={() => setSelected(row.original)}>{t("common.view")}</DropdownMenuItem>
-              <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row.original)}>
-                <Pencil className="size-3.5" />
-                {t("common.edit")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="gap-2 text-destructive focus:text-destructive"
-                onClick={() => crud.onDelete(row.original)}
-              >
-                <Trash2 className="size-3.5" />
-                {t("common.delete")}
-              </DropdownMenuItem>
+              {crud.mode !== "view" ? (
+                <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row.original)}>
+                  <Pencil className="size-3.5" />
+                  {t("common.edit")}
+                </DropdownMenuItem>
+              ) : null}
+              {crud.mode !== "view" ? (
+                <DropdownMenuItem
+                  className="gap-2 text-destructive focus:text-destructive"
+                  onClick={() => crud.onDelete(row.original)}
+                >
+                  <Trash2 className="size-3.5" />
+                  {t("common.delete")}
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -226,7 +239,7 @@ export function DataTable({
   if (!rows.length) {
     return (
       <div className={cn("space-y-4", className)}>
-        {crud ? (
+        {crud && crud.mode !== "view" ? (
           <div className="flex justify-end">
             <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
               <Plus className="size-4" />
@@ -260,7 +273,7 @@ export function DataTable({
         columnLabels={columnLabels}
         showViewOptions={!embedded}
         actions={
-          crud ? (
+          crud && crud.mode !== "view" ? (
             <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
               <Plus className="size-4" />
               {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}

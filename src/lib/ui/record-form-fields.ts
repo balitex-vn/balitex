@@ -1,7 +1,8 @@
 import type { MessageKey } from "@/lib/i18n";
-import { hiddenTableFields } from "@/lib/ui/field-labels";
+import { hiddenTableFields, readOnlyFormFields } from "@/lib/ui/field-labels";
+import { roles } from "@/lib/auth/permissions";
 
-const skipFormFields = new Set([...hiddenTableFields]);
+const skipFormFields = new Set([...hiddenTableFields, ...readOnlyFormFields]);
 
 export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
@@ -21,6 +22,8 @@ export type FormFieldDef = {
 
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   code: "half",
+  username: "half",
+  email: "half",
   name: "wide",
   employeeName: "wide",
   hometown: "half",
@@ -33,6 +36,11 @@ const fieldLayoutByKey: Record<string, FormFieldLayout> = {
 
 const fieldSectionByKey: Record<string, FormFieldSection> = {
   code: "profile",
+  username: "profile",
+  email: "profile",
+  role: "work",
+  accountStatus: "meta",
+  password: "meta",
   name: "profile",
   employeeName: "profile",
   gender: "profile",
@@ -79,7 +87,9 @@ const formSectionOrder: FormFieldSection[] = ["profile", "location", "work", "sc
 
 const sectionFieldOrder: string[] = [
   "code",
+  "username",
   "name",
+  "email",
   "employeeName",
   "gender",
   "maritalStatus",
@@ -129,8 +139,15 @@ const documentStatusOptions = options("document", ["draft", "submitted", "approv
 const leaveTypeOptions = options("leave", ["annual", "sick", "unpaid"]);
 const orgTypeOptions = options("org", ["company", "division", "department", "team"]);
 
+const roleOptions: FormOption[] = roles.map((value) => ({
+  value,
+  labelKey: `role.${value}` as MessageKey,
+}));
+
 const selectOptions: Record<string, FormOption[]> = {
   gender: options("gender", ["male", "female"]),
+  role: roleOptions,
+  accountStatus: options("account", ["active", "locked"]),
   maritalStatus: options("marital", ["single", "married"]),
   direction: options("direction", ["in", "out"]),
   source: options("source", ["device", "import", "mobile", "manual"]),
@@ -140,6 +157,7 @@ const selectOptions: Record<string, FormOption[]> = {
 
 const dateKeys = new Set([
   "createdAt",
+  "lastLoginAt",
   "hireDate",
   "date",
   "fromDate",
@@ -200,7 +218,12 @@ export function buildFormFields(
   const keys = Object.keys(sample).filter((key) => !skipFormFields.has(key));
   const order = [
     "code",
+    "username",
     "name",
+    "email",
+    "role",
+    "accountStatus",
+    "password",
     "employeeName",
     "gender",
     "maritalStatus",
@@ -243,7 +266,7 @@ export function buildFormFields(
       key,
       kind: inferKind(key, sample),
       options: optionsFor(key, sample),
-      required: key === "name" || key === "employeeName",
+      required: key === "name" || key === "employeeName" || key === "username",
       layout: layoutForFieldKey(key),
     }));
 }

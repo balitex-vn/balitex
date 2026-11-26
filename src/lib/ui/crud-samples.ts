@@ -1,5 +1,14 @@
 /** Empty-list form samples. Department names match the demo org records. */
 export const crudFormSamples: Record<string, Record<string, unknown>> = {
+  "system-users": {
+    username: "",
+    name: "",
+    email: "",
+    role: "hr",
+    accountStatus: "active",
+    employeeName: "",
+    password: "",
+  },
   employees: {
     code: "",
     name: "",
