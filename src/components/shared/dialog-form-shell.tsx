@@ -13,6 +13,7 @@ export function DialogFormShell({
   footer,
   className,
   destructive,
+  iconTone = "primary",
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -21,7 +22,15 @@ export function DialogFormShell({
   footer?: ReactNode;
   className?: string;
   destructive?: boolean;
+  iconTone?: "primary" | "muted" | "destructive";
 }) {
+  const resolvedTone = destructive ? "destructive" : iconTone;
+  const iconToneClass =
+    resolvedTone === "destructive"
+      ? "dialog-chrome-icon--destructive text-destructive"
+      : resolvedTone === "muted"
+        ? "dialog-chrome-icon--muted text-muted-foreground"
+        : "dialog-chrome-icon--primary text-primary";
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
       <DialogHeader
@@ -38,7 +47,7 @@ export function DialogFormShell({
           <div
             className={cn(
               "dialog-chrome-icon flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
-              destructive ? "dialog-chrome-icon--destructive text-destructive" : "dialog-chrome-icon--primary text-primary",
+              iconToneClass,
               description ? "mt-0.5" : null,
             )}
           >

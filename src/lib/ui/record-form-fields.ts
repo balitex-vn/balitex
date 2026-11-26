@@ -257,6 +257,29 @@ export function sortFieldKeys(keys: string[]): string[] {
   });
 }
 
+/** Group read-only detail keys into the same section blocks as create/edit forms. */
+export function groupDetailKeysBySection(keys: string[]): { section: FormFieldSection; keys: string[] }[] {
+  const sorted = sortFieldKeys(keys);
+  const groups = new Map<FormFieldSection, string[]>();
+  for (const key of sorted) {
+    const section = sectionForFieldKey(key);
+    const list = groups.get(section) ?? [];
+    list.push(key);
+    groups.set(section, list);
+  }
+  return formSectionOrder
+    .filter((section) => groups.has(section))
+    .map((section) => ({ section, keys: groups.get(section)! }));
+}
+
+export function detailUsesSections(keys: string[]): boolean {
+  if (keys.length === 0) return false;
+  const sections = new Set(keys.map(sectionForFieldKey));
+  if (sections.size <= 1) return false;
+  if (keys.some((k) => sectionForFieldKey(k) === "location")) return true;
+  return keys.length >= 8;
+}
+
 /** Section blocks only for long employee-style forms (address block or many fields). */
 export function formUsesSections(fields: FormFieldDef[]): boolean {
   const regular = fields.filter((f) => f.kind !== "boolean");

@@ -2,49 +2,190 @@
 
 import {
   AppDialog,
-  detailLayoutForField,
+  type AppDialogSize,
   DialogDetailField,
   DialogDetailGrid,
   DialogFormBody,
+  DialogFormSection,
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
-import { layoutForFieldKey, sortFieldKeys } from "@/lib/ui/record-form-fields";
+import {
+  detailUsesSections,
+  groupDetailKeysBySection,
+  layoutForFieldKey,
+  sortFieldKeys,
+} from "@/lib/ui/record-form-fields";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import type { MessageKey } from "@/lib/i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
-import { labelForField } from "@/lib/ui/field-labels";
+import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ClipboardList } from "lucide-react";
+
+const highlightStatusKeys = ["status", "accountStatus", "active"] as const;
+
+function detailDialogSize(record: Record<string, unknown>): AppDialogSize {
+  const scalarKeys = Object.keys(record).filter(
+    (key) => !hiddenTableFields.has(key) && key !== "lines" && typeof record[key] !== "object",
+  );
+  if ("hometown" in record || "address" in record) return "xl";
+  if (Array.isArray(record.lines)) return scalarKeys.length > 8 ? "xl" : "lg";
+  if (scalarKeys.length > 10) return "xl";
+  if (scalarKeys.length > 6 || ("username" in record && "email" in record)) return "lg";
+  return "md";
+}
+
+function detailHeadline(record: Record<string, unknown>, t: (key: MessageKey) => string): string {
+  const name = record.name ?? record.employeeName ?? record.username;
+  if (name) return String(name);
+  if (record.code) return String(record.code);
+  return t("crud.detailFallback");
+}
+
+function recordShowCodeChip(record: Record<string, unknown>): string | null {
+  const hasTitleName = Boolean(record.name ?? record.employeeName ?? record.username);
+  if (!hasTitleName || !record.code) return null;
+  return String(record.code);
+}
+
+function isPositionRecord(keys: Set<string>) {
+  return Boolean(
+    keys.has("department") &&
+      keys.has("active") &&
+      keys.has("code") &&
+      !keys.has("hireDate") &&
+      !keys.has("position"),
+  );
+}
+
+function labelForDetailKey(
+  key: string,
+  recordKeys: Set<string>,
+  t: ReturnType<typeof useI18n>["t"],
+  locale: ReturnType<typeof useI18n>["locale"],
+): string {
+  if (key === "active" && isPositionRecord(recordKeys)) return t("field.status");
+  return labelForField(key, t, locale);
+}
+
+function fieldLayoutForDetail(key: string, recordKeys: Set<string>) {
+  const layout = layoutForFieldKey(key, undefined, recordKeys);
+  if (layout === "multiline" || layout === "multilineWide" || key === "address" || key === "note") return layout;
+  if (layout === "full" || layout === "wide") return "half";
+  return layout;
+}
+
+function DetailHighlightBar({
+  record,
+  codeChip,
+  statusKeys,
+  recordKeys,
+}: {
+  record: Record<string, unknown>;
+  codeChip: string | null;
+  statusKeys: readonly string[];
+  recordKeys: Set<string>;
+}) {
+  const { t, locale } = useI18n();
+  if (!codeChip && statusKeys.length === 0) return null;
+
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2 rounded-xl border border-border/50 bg-muted/20 px-3.5 py-2.5",
+        "ring-1 ring-border/25",
+      )}
+    >
+      {codeChip ? (
+        <span className="inline-flex items-center rounded-md border border-border/60 bg-card px-2.5 py-1 font-mono text-xs font-semibold tracking-tight text-foreground shadow-sm">
+          {codeChip}
+        </span>
+      ) : null}
+      {statusKeys.map((key) => (
+        <div key={key} className="flex items-center gap-1.5">
+          {statusKeys.length > 1 || codeChip ? (
+            <span className="text-[11px] font-medium text-muted-foreground">
+              {labelForDetailKey(key, recordKeys, t, locale)}:
+            </span>
+          ) : null}
+          <span className="inline-flex">{formatCellValue(key, record[key], t, locale)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DetailFieldPanel({
+  record,
+  keys,
+  recordKeys,
+}: {
+  record: Record<string, unknown>;
+  keys: string[];
+  recordKeys: Set<string>;
+}) {
+  const { t, locale } = useI18n();
+  if (!keys.length) return null;
+
+  return (
+    <DialogDetailGrid variant="rows">
+      {keys.map((key) => {
+        const value = record[key];
+        const layout = fieldLayoutForDetail(key, recordKeys);
+        return (
+          <DialogDetailField
+            key={key}
+            label={labelForDetailKey(key, recordKeys, t, locale)}
+            value={formatCellValue(key, value, t, locale)}
+            layout={layout}
+            variant="rows"
+          />
+        );
+      })}
+    </DialogDetailGrid>
+  );
+}
 
 function NestedTable({ items }: { items: Record<string, unknown>[] }) {
   const { t, locale } = useI18n();
   if (!items.length) return null;
   const keys = Object.keys(items[0]);
   return (
-    <div className="overflow-hidden rounded-lg border border-border/70">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {keys.map((k) => (
-              <TableHead key={k} className="h-9 text-xs">
-                {labelForField(k, t, locale)}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((item, i) => (
-            <TableRow key={i}>
+    <DialogFormSection title={t("crud.detailLines")} className="space-y-3">
+      <div className="overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border/55 bg-muted/25 hover:bg-muted/25">
               {keys.map((k) => (
-                <TableCell key={k} className="py-2 text-sm">
-                  {formatCellValue(k, item[k], t, locale)}
-                </TableCell>
+                <TableHead key={k} className="h-9 text-[11px] font-semibold tracking-wide text-muted-foreground">
+                  {labelForField(k, t, locale)}
+                </TableHead>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {items.map((item, i) => (
+              <TableRow key={i} className="border-border/45">
+                {keys.map((k) => (
+                  <TableCell key={k} className="py-2.5 text-sm">
+                    {formatCellValue(k, item[k], t, locale)}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </DialogFormSection>
   );
+}
+
+function excludeHighlightKeys(keys: string[], record: Record<string, unknown>, codeChip: string | null): string[] {
+  const omit = new Set<string>(highlightStatusKeys.filter((k) => keys.includes(k) && record[k] != null && record[k] !== ""));
+  if (codeChip) omit.add("code");
+  return keys.filter((k) => !omit.has(k));
 }
 
 export function RecordDetailDialog({
@@ -54,38 +195,61 @@ export function RecordDetailDialog({
   record: Record<string, unknown> | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t, locale } = useI18n();
-  const code = record?.code ? String(record.code) : t("crud.detailFallback");
+  const { t } = useI18n();
+  const title = record ? detailHeadline(record, t) : t("crud.detailFallback");
+  const size = record ? detailDialogSize(record) : "md";
+
+  const scalarKeys = record
+    ? sortFieldKeys(
+        Object.keys(record).filter(
+          (key) => !hiddenTableFields.has(key) && key !== "lines" && typeof record[key] !== "object",
+        ),
+      )
+    : [];
+  const recordKeys = new Set(scalarKeys);
+  const codeChip = record ? recordShowCodeChip(record) : null;
+  const statusKeys = highlightStatusKeys.filter((k) => scalarKeys.includes(k) && record?.[k] != null && record[k] !== "");
+  const fieldKeys = record ? excludeHighlightKeys(scalarKeys, record, codeChip) : [];
+  const useSections = detailUsesSections(fieldKeys);
+  const sections = useSections ? groupDetailKeysBySection(fieldKeys) : null;
 
   return (
-    <AppDialog open={!!record} onOpenChange={onOpenChange} size="lg">
-        <DialogFormShell title={code} icon={<FileText aria-hidden />}>
-          <DialogFormBody>
-            {record ? (
-              <DialogDetailGrid variant="compact">
-                {sortFieldKeys(
-                  Object.entries(record)
-                    .filter(([, v]) => v == null || typeof v !== "object")
-                    .map(([key]) => key),
-                ).map((key) => {
-                  const value = record[key];
-                  const layout = detailLayoutForField(layoutForFieldKey(key));
-                  return (
-                    <DialogDetailField
-                      key={key}
-                      label={labelForField(key, t, locale)}
-                      value={formatCellValue(key, value, t, locale)}
-                      layout={layout}
-                    />
-                  );
-                })}
-              </DialogDetailGrid>
-            ) : null}
-            {record && Array.isArray(record.lines) ? (
-              <NestedTable items={record.lines as Record<string, unknown>[]} />
-            ) : null}
-          </DialogFormBody>
-        </DialogFormShell>
+    <AppDialog open={!!record} onOpenChange={onOpenChange} size={size}>
+      <DialogFormShell
+        title={title}
+        icon={<ClipboardList aria-hidden />}
+        iconTone="muted"
+        footer={
+          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            {t("common.close")}
+          </Button>
+        }
+      >
+        <DialogFormBody className="space-y-4 bg-muted/10 sm:space-y-5">
+          {record ? (
+            <>
+              <DetailHighlightBar
+                record={record}
+                codeChip={codeChip}
+                statusKeys={statusKeys}
+                recordKeys={recordKeys}
+              />
+              {useSections && sections ? (
+                sections.map(({ section, keys }) => (
+                  <DialogFormSection key={section} title={t(`form.section.${section}`)} className="space-y-2.5">
+                    <DetailFieldPanel record={record} keys={keys} recordKeys={recordKeys} />
+                  </DialogFormSection>
+                ))
+              ) : (
+                <DetailFieldPanel record={record} keys={fieldKeys} recordKeys={recordKeys} />
+              )}
+            </>
+          ) : null}
+          {record && Array.isArray(record.lines) ? (
+            <NestedTable items={record.lines as Record<string, unknown>[]} />
+          ) : null}
+        </DialogFormBody>
+      </DialogFormShell>
     </AppDialog>
   );
 }

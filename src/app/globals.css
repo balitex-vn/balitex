@@ -224,6 +224,12 @@ body {
   border-color: color-mix(in oklab, var(--border) 65%, var(--primary) 14%);
 }
 
+.dialog-chrome-icon--muted {
+  background: color-mix(in oklab, var(--card) 92%, var(--muted));
+  border-color: color-mix(in oklab, var(--border) 82%, transparent);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

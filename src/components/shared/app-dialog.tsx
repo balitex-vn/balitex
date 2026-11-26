@@ -86,8 +86,8 @@ export function DialogFormSection({
 }) {
   return (
     <section className={cn("space-y-3.5", className)}>
-      <div className="flex items-center gap-2">
-        <h3 className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{title}</h3>
+      <div className="flex items-center gap-2 px-0.5">
+        <h3 className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h3>
         <div className="h-px flex-1 bg-border/50" />
       </div>
       {children}
@@ -139,7 +139,7 @@ export function detailLayoutForField(layout: FormFieldLayout): FormFieldLayout {
   return layout;
 }
 
-export type DialogDetailVariant = "cards" | "compact";
+export type DialogDetailVariant = "rows" | "cards" | "compact";
 
 /** Read-only fields in detail / scan dialogs — same 12-column proportions as `DialogFieldGrid`. */
 export function DialogDetailGrid({
@@ -153,16 +153,29 @@ export function DialogDetailGrid({
   /** @deprecated Ignored — uses 12-column grid via `fieldLayoutClass`. */
   columns?: DialogGridColumns;
 }) {
+  if (variant === "rows") {
+    return (
+      <dl
+        className={cn(
+          "overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30",
+          className,
+        )}
+      >
+        {children}
+      </dl>
+    );
+  }
+
   if (variant === "cards") {
     return (
-      <dl className={cn("grid grid-cols-1 gap-2 sm:grid-cols-12", className)}>{children}</dl>
+      <dl className={cn("grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:gap-2.5", className)}>{children}</dl>
     );
   }
 
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl border border-border/70 bg-muted/15 p-3 sm:grid-cols-12 sm:gap-x-5 sm:p-4",
+        "grid grid-cols-1 gap-x-4 gap-y-3.5 rounded-xl border border-border/60 bg-linear-to-b from-muted/20 to-muted/5 p-3.5 sm:grid-cols-12 sm:gap-x-5 sm:p-4",
         className,
       )}
     >
@@ -191,19 +204,64 @@ export function DialogDetailField({
 }) {
   const span = fieldLayoutClass(detailLayoutToFormLayout(layout));
 
+  const multiline =
+    layout === "multiline" || layout === "multilineWide" || layout === "full" || layout === "wide";
+
+  if (variant === "rows") {
+    return (
+      <div
+        className={cn(
+          "border-b border-border/45 px-4 py-3 last:border-b-0",
+          multiline
+            ? "space-y-1.5"
+            : "grid grid-cols-1 gap-1 sm:grid-cols-[minmax(8rem,31%)_minmax(0,1fr)] sm:items-start sm:gap-x-5 sm:gap-y-0",
+        )}
+      >
+        <dt className="text-[12px] font-medium leading-snug text-muted-foreground sm:pt-0.5">{label}</dt>
+        <dd
+          className={cn(
+            "text-sm leading-snug break-words text-foreground",
+            multiline ? "whitespace-pre-wrap" : "font-medium sm:font-normal",
+          )}
+        >
+          {value}
+        </dd>
+      </div>
+    );
+  }
+
   if (variant === "cards") {
     return (
-      <div className={cn("rounded-lg border border-border/70 bg-muted/20 px-3.5 py-2.5", span)}>
-        <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-        <dd className="mt-0.5 text-sm leading-snug break-words">{value}</dd>
+      <div
+        className={cn(
+          "min-w-0 rounded-lg border border-border/55 bg-card/90 px-3.5 py-2.5 shadow-[0_1px_0_rgba(15,23,42,0.03)] ring-1 ring-border/35",
+          span,
+        )}
+      >
+        <dt className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80">{label}</dt>
+        <dd
+          className={cn(
+            "mt-1.5 text-sm leading-snug break-words text-foreground",
+            multiline ? "whitespace-pre-wrap" : null,
+          )}
+        >
+          {value}
+        </dd>
       </div>
     );
   }
 
   return (
-    <div className={cn("min-w-0", span)}>
-      <dt className="text-[11px] font-semibold uppercase tracking-wide leading-none text-muted-foreground/80">{label}</dt>
-      <dd className="mt-1 text-sm leading-snug break-words text-foreground">{value}</dd>
+    <div className={cn("min-w-0 border-b border-border/40 pb-3 last:border-b-0 last:pb-0 sm:border-b-0 sm:pb-0", span)}>
+      <dt className="text-[11px] font-semibold uppercase tracking-wide leading-none text-muted-foreground/75">{label}</dt>
+      <dd
+        className={cn(
+          "mt-1 text-sm leading-snug break-words text-foreground",
+          multiline ? "whitespace-pre-wrap" : null,
+        )}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
