@@ -26,15 +26,19 @@ export function DialogFormShell({
     <div className={cn("flex flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
       <DialogHeader
         className={cn(
-          "shrink-0 flex-row gap-3 space-y-0 border-b border-border/55 px-4 py-3 pr-11 sm:px-5",
+          "dialog-chrome-header relative shrink-0 flex-row gap-2.5 space-y-0 px-4 py-2.5 pr-11 sm:px-5",
           description ? "items-start" : "items-center",
         )}
       >
+        <div
+          className="dialog-chrome-header-accent pointer-events-none absolute inset-x-0 top-0 h-[3px] opacity-80"
+          aria-hidden
+        />
         {icon ? (
           <div
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
-              destructive ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+              "dialog-chrome-icon flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
+              destructive ? "dialog-chrome-icon--destructive text-destructive" : "dialog-chrome-icon--primary text-primary",
               description ? "mt-0.5" : null,
             )}
           >
@@ -56,7 +60,7 @@ export function DialogFormShell({
       </div>
 
       {footer ? (
-        <DialogFooter className="mt-0 shrink-0 flex-row justify-end gap-2.5 border-t border-border/55 bg-card px-4 py-3 sm:px-5 [&_button]:min-h-9 [&_button]:px-4">
+        <DialogFooter className="dialog-chrome-footer mt-0 shrink-0 flex-row justify-end gap-2 px-4 py-2.5 sm:px-5 [&_button]:min-h-9 [&_button]:px-4">
           {footer}
         </DialogFooter>
       ) : null}

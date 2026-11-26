@@ -103,7 +103,7 @@ export default function HrPage() {
               </>
             }
           >
-            <DialogFormBody className="space-y-6">
+            <DialogFormBody className="space-y-3">
               <DialogFormSection title={t("form.section.profile")}>
                 <DialogDetailGrid variant="compact">
                   <DialogDetailField

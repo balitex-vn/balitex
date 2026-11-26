@@ -153,18 +153,16 @@ export function layoutForFieldKey(
   }
   if (
     formKeys?.has("department") &&
-    formKeys?.has("grade") &&
     formKeys?.has("active") &&
     formKeys?.has("code") &&
     !formKeys?.has("hireDate") &&
     !formKeys?.has("position") &&
-    (key === "department" || key === "grade")
+    (key === "department" || (formKeys.has("grade") && key === "grade"))
   ) {
     return "half";
   }
   if (
     formKeys?.has("department") &&
-    formKeys?.has("grade") &&
     formKeys?.has("active") &&
     formKeys?.has("code") &&
     !formKeys?.has("hireDate") &&
@@ -212,7 +210,6 @@ const sectionFieldOrder: string[] = [
   "position",
   "parentName",
   "type",
-  "active",
   "grade",
   "hireDate",
   "status",
@@ -221,6 +218,7 @@ const sectionFieldOrder: string[] = [
   "password",
   "startTime",
   "endTime",
+  "active",
   "shiftName",
   "punchedAt",
   "direction",

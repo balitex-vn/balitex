@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTable, type DataTableCrudMode } from "@/components/shared/data-table";
 import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource, type CrudResourceHandlers } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { crudFormSamples } from "@/lib/ui/crud-samples";
+import { crudFormHiddenFields, crudFormSamples } from "@/lib/ui/crud-samples";
 import { cn } from "@/lib/utils";
 
 export function CrudDataTable({
@@ -45,7 +45,14 @@ export function CrudDataTable({
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Record<string, unknown> | null>(null);
 
-  const sample = rows[0] ?? crudFormSamples[apiPath];
+  const rowSample = rows[0] ?? crudFormSamples[apiPath];
+  const sample = useMemo(() => {
+    const hidden = crudFormHiddenFields[apiPath];
+    if (!rowSample || !hidden?.length) return rowSample;
+    const next = { ...rowSample };
+    for (const key of hidden) delete next[key];
+    return next;
+  }, [apiPath, rowSample]);
 
   async function handleFormSubmit(values: Record<string, unknown>) {
     if (formMode === "create") {

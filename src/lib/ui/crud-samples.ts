@@ -1,3 +1,8 @@
+/** Fields omitted from create/edit dialogs per API resource (table may still show them). */
+export const crudFormHiddenFields: Record<string, readonly string[]> = {
+  positions: ["grade"],
+};
+
 /** Empty-list form samples. Department names match the demo org records. */
 export const crudFormSamples: Record<string, Record<string, unknown>> = {
   "system-users": {
@@ -33,7 +38,6 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     code: "",
     name: "",
     department: "Xưởng",
-    grade: "D1",
     active: true,
   },
   shifts: {

@@ -3,10 +3,9 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { FormSelectField, FormTextField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -84,17 +83,13 @@ export default function MobileLeavePage() {
       </div>
 
       {!user?.employeeId ? (
-        <select
-          className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm shadow-sm"
+        <FormSelectField
+          id="leave-employee"
+          label={t("field.employeeName")}
           value={employeeId}
-          onChange={(event) => setPicked(event.target.value)}
-        >
-          {(people.data ?? []).map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={setPicked}
+          options={(people.data ?? []).map((row) => ({ value: row.id, label: row.name }))}
+        />
       ) : null}
 
       <Card>
@@ -109,28 +104,30 @@ export default function MobileLeavePage() {
         <CardContent className="space-y-3 pt-5">
           <p className="text-sm font-semibold">{t("mobile.requestTitle")}</p>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="from">{t("field.fromDate")}</Label>
-              <Input id="from" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="to">{t("field.toDate")}</Label>
-              <Input id="to" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="days">{t("field.days")}</Label>
-            <Input id="days" type="number" min={1} value={days} onChange={(event) => setDays(event.target.value)} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="note">{t("field.reason")}</Label>
-            <Input
-              id="note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              placeholder={t("mobile.reasonPlaceholder")}
+            <FormTextField
+              id="from"
+              label={t("field.fromDate")}
+              type="date"
+              value={fromDate}
+              onChange={setFromDate}
             />
+            <FormTextField id="to" label={t("field.toDate")} type="date" value={toDate} onChange={setToDate} />
           </div>
+          <FormTextField
+            id="days"
+            label={t("field.days")}
+            type="number"
+            min={1}
+            value={days}
+            onChange={setDays}
+          />
+          <FormTextField
+            id="note"
+            label={t("field.reason")}
+            value={note}
+            onChange={setNote}
+            placeholder={t("mobile.reasonPlaceholder")}
+          />
           <Button type="button" className="w-full" disabled={saving || !employee} onClick={submit}>
             {saving ? t("mobile.submitting") : t("mobile.submit")}
           </Button>

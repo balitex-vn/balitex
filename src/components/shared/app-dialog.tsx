@@ -52,7 +52,7 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-3.5 px-4 py-4 sm:px-5 sm:py-4.5", className)}>{children}</div>;
+  return <div className={cn("space-y-2.5 bg-card px-4 py-3 sm:px-5 sm:py-3.5", className)}>{children}</div>;
 }
 
 /** Grouped block inside a form dialog (personal, address, work, …). */
@@ -66,7 +66,7 @@ export function DialogFormSection({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-2.5", className)}>
+    <section className={cn("space-y-2", className)}>
       <div className="flex items-center gap-2">
         <h3 className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{title}</h3>
         <div className="h-px flex-1 bg-border/50" />
@@ -87,7 +87,7 @@ export function DialogFieldGrid({
   columns?: DialogGridColumns;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-12 sm:gap-x-4", className)}>{children}</div>
+    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-12 sm:gap-x-3.5 sm:gap-y-2", className)}>{children}</div>
   );
 }
 
