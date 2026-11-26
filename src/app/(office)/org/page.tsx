@@ -9,9 +9,9 @@ export default function OrgPage() {
   const { t } = useI18n();
 
   return (
-    <>
-      <PageHeader title={t("org.title")} description={t("org.description")} />
-      <Tabs className="flex min-h-0 flex-1 flex-col" defaultValue="units">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <PageHeader title={t("org.title")} />
+      <Tabs className="flex min-h-0 flex-1 flex-col gap-2" defaultValue="units">
         <TabsList className="w-fit shrink-0">
           <TabsTrigger value="units">{t("org.units")}</TabsTrigger>
           <TabsTrigger value="positions">{t("org.positions")}</TabsTrigger>
@@ -27,6 +27,6 @@ export default function OrgPage() {
           <CrudDataTable apiPath="shifts" entityLabel={t("entity.shift")} />
         </TabsContent>
       </Tabs>
-    </>
+    </div>
   );
 }

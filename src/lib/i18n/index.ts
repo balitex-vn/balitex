@@ -14,11 +14,15 @@ export function hasMessage(key: string): key is MessageKey {
 
 export function translate(locale: Locale, key: MessageKey, vars?: TranslateVars): string {
   const table = locale === "en" ? en : vi;
-  const template = table[key] ?? en[key];
+  const template = table[key] ?? (locale === "en" ? en[key] : vi[key]) ?? key;
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (_, name: string) =>
     vars[name] === undefined ? `{${name}}` : String(vars[name]),
   );
+}
+
+export function intlLocale(locale: Locale): string {
+  return locale === "en" ? "en-US" : "vi-VN";
 }
 
 export function enumLabel(t: Translator, group: string, value: string) {

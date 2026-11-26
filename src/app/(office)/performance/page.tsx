@@ -34,13 +34,12 @@ export default function PerformancePage() {
   const departments = [...new Set(rows.map((row) => row.department))];
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
       <PageHeader
         title={t("performance.title")}
-        description={t("performance.description")}
         actions={
           user && can(user.role, "performance.manage") ? (
-            <Button type="button" onClick={() => toast.success(t("performance.confirmed"))}>
+            <Button type="button" size="sm" className="h-8" onClick={() => toast.success(t("performance.confirmed"))}>
               {t("performance.confirm")}
             </Button>
           ) : null

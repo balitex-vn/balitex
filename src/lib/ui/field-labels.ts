@@ -1,4 +1,4 @@
-import { hasMessage, type MessageKey, type Translator } from "@/lib/i18n";
+import { defaultLocale, hasMessage, type Locale, type MessageKey, type Translator } from "@/lib/i18n";
 
 export const hiddenTableFields = new Set([
   "id",
@@ -13,8 +13,10 @@ export const hiddenTableFields = new Set([
 /** Shown in tables/detail but not editable in create/edit dialogs. */
 export const readOnlyFormFields = new Set(["orgUnitName", "lastLoginAt"]);
 
-export function labelForField(key: string, t: Translator): string {
+export function labelForField(key: string, t: Translator, locale: Locale = defaultLocale): string {
   const messageKey = `field.${key}`;
   if (hasMessage(messageKey)) return t(messageKey as MessageKey);
-  return key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase());
+  const spaced = key.replace(/([A-Z])/g, " $1").trim();
+  if (locale === "vi") return spaced.toLowerCase();
+  return spaced.replace(/^./, (s) => s.toUpperCase());
 }

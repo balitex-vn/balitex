@@ -38,13 +38,13 @@ export default function CareerPage() {
     .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <PageHeader title={t("career.title")} description={t("career.description")} />
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+      <PageHeader title={t("career.title")} />
       <Card>
-        <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-base font-semibold">{selected ? selected.name : t("career.select")}</CardTitle>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 py-3">
+          <CardTitle className="text-sm font-semibold">{selected ? selected.name : t("career.select")}</CardTitle>
           <select
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm shadow-sm"
+            className="h-8 min-w-[12rem] rounded-lg border border-border bg-background px-2.5 text-sm shadow-sm"
             value={selectedId}
             onChange={(event) => setEmployeeId(event.target.value)}
           >

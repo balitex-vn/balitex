@@ -9,15 +9,15 @@ export function DialogFormShell({
   title,
   description,
   icon,
-  children,
+  children = null,
   footer,
   className,
   destructive,
 }: {
   title: ReactNode;
-  description?: string;
+  description?: ReactNode;
   icon?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   footer?: ReactNode;
   className?: string;
   destructive?: boolean;

@@ -44,7 +44,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   }, [pathname, t]);
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/70 bg-card/90 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-16">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border/70 bg-card/90 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-14">
       <div className="flex w-full items-center gap-2 px-3 sm:px-4 md:px-6">
         <SidebarTrigger className="-ml-0.5" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:block" />
@@ -62,7 +62,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             type="button"
             variant="outline"
             size="sm"
-            className="hidden h-10 w-64 justify-start gap-2 rounded-xl border-border bg-muted/80 text-muted-foreground sm:inline-flex"
+            className="hidden h-9 w-60 justify-start gap-2 rounded-lg border-border bg-muted/80 text-muted-foreground sm:inline-flex"
             onClick={onOpenSearch}
           >
             <Search className="size-4 opacity-50" />

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Button } from "@/components/ui/button";
 import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
-import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
+import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { FileUp } from "lucide-react";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { matchesScope } from "@/lib/auth/scope";
@@ -22,26 +22,22 @@ export default function AttendancePage() {
   const imported = (data ?? []).filter((row) => row.source === "import" && matchesScope(user, row)).slice(0, 6);
 
   return (
-    <>
-      <PageHeader
-        title={t("attendance.title")}
-        description={t("attendance.description")}
-        actions={
-          <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-            {t("attendance.import")}
-          </Button>
-        }
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <PageHeader title={t("attendance.title")} />
       <CrudDataTable
         apiPath="punches"
         entityLabel={t("entity.punch")}
         rowFilter={(row) => matchesScope(user, row)}
+        toolbarActions={
+          <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setOpen(true)}>
+            {t("attendance.import")}
+          </Button>
+        }
       />
 
       <AppDialog open={open} onOpenChange={setOpen} size="md">
           <DialogFormShell
             title={t("attendance.importTitle")}
-            description={t("attendance.importDescription")}
             icon={<FileUp aria-hidden />}
             footer={
               <Button
@@ -58,7 +54,6 @@ export default function AttendancePage() {
             }
           >
             <DialogFormBody className="space-y-3">
-              <DialogSectionHint>{t("attendance.importDescription")}</DialogSectionHint>
               <ul className="space-y-1.5">
                 {imported.map((row) => (
                   <li
@@ -75,6 +70,6 @@ export default function AttendancePage() {
             </DialogFormBody>
           </DialogFormShell>
       </AppDialog>
-    </>
+    </div>
   );
 }

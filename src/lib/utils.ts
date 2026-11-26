@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { defaultLocale, intlLocale, type Locale } from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -51,8 +52,8 @@ export function isDateTimeString(value: string) {
   return /^\d{4}-\d{2}-\d{2}T/.test(value) || /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value);
 }
 
-export function formatNumber(n: number) {
-  return new Intl.NumberFormat("vi-VN").format(n);
+export function formatNumber(n: number, locale: Locale = defaultLocale) {
+  return new Intl.NumberFormat(intlLocale(locale)).format(n);
 }
 
 export function getPageNumbers(currentPage: number, totalPages: number): Array<number | "..."> {

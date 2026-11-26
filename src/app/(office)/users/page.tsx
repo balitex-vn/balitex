@@ -30,14 +30,13 @@ export default function UsersPage() {
     return (
       <div className="flex min-h-48 flex-col justify-center gap-2">
         <p className="text-sm font-medium">{t("users.forbiddenTitle")}</p>
-        <p className="text-sm text-muted-foreground">{t("users.forbiddenDescription")}</p>
       </div>
     );
   }
 
   return (
-    <>
-      <PageHeader title={t("users.title")} description={t("users.description")} />
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <PageHeader title={t("users.title")} />
       <CrudDataTable
         apiPath="system-users"
         resource={systemUsers}
@@ -46,6 +45,6 @@ export default function UsersPage() {
         crudMode={canManage ? "full" : "view"}
         emptyMessage={t("users.empty")}
       />
-    </>
+    </div>
   );
 }

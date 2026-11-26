@@ -140,8 +140,6 @@ function RecordFormInner({
   const { t } = useI18n();
   const [values, setValues] = useState(() => initialFormValues(fields, mode, initial));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const hint = mode === "create" ? t("crud.createHint") : t("crud.editHint");
-
   function setField(field: FormFieldDef, value: string | boolean) {
     setValues((prev) => ({ ...prev, [field.key]: value }));
     setErrors((prev) => {
@@ -216,7 +214,6 @@ function RecordFormInner({
         <form className="flex flex-col max-sm:min-h-0 max-sm:flex-1" onSubmit={handleSubmit}>
           <DialogFormShell
             title={title}
-            description={hint}
             icon={
               mode === "create" ? (
                 <Plus className="text-primary" aria-hidden />
@@ -279,18 +276,23 @@ function FieldInput({
   error?: string;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const id = `field-${field.key}`;
-  const label = labelForField(field.key, t);
+  const label = labelForField(field.key, t, locale);
   const spanClass = fieldLayoutClass(field.layout);
 
   if (overrideOptions) {
+    const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
     return (
       <div className={cn("min-w-0 space-y-1.5", spanClass)}>
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
-        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
+        <Select
+          value={String(value ?? "")}
+          items={selectItems}
+          onValueChange={(v) => onChange(field, v ?? "")}
+        >
           <SelectTrigger id={id} className="h-9 w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
@@ -344,12 +346,20 @@ function FieldInput({
   }
 
   if (field.kind === "select" && field.options) {
+    const selectItems = field.options.map((opt) => ({
+      value: opt.value,
+      label: t(opt.labelKey),
+    }));
     return (
       <div className={cn("min-w-0 space-y-1.5", spanClass)}>
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
-        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
+        <Select
+          value={String(value ?? "")}
+          items={selectItems}
+          onValueChange={(v) => onChange(field, v ?? "")}
+        >
           <SelectTrigger id={id} className="h-9 w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>

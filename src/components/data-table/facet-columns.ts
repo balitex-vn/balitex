@@ -1,4 +1,4 @@
-import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
+import { enumLabel, hasMessage, intlLocale, type Locale, type Translator } from "@/lib/i18n";
 import { labelForField } from "@/lib/ui/field-labels";
 import type { DataTableFilter } from "@/components/data-table/types";
 
@@ -41,6 +41,7 @@ export function facetFiltersFromRows(
   rows: Record<string, unknown>[],
   columnIds: string[],
   t: Translator,
+  locale: Locale = "vi",
 ): DataTableFilter[] {
   return facetColumnIds
     .filter((columnId) => columnIds.includes(columnId))
@@ -55,10 +56,10 @@ export function facetFiltersFromRows(
       if (values.length < 2 || values.length > 12) return null;
       return {
         columnId,
-        title: labelForField(columnId, t),
+        title: labelForField(columnId, t, locale),
         options: values
           .map((value) => ({ value, label: labelForCellValue(columnId, value, t) }))
-          .sort((a, b) => a.label.localeCompare(b.label)),
+          .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
       };
     })
     .filter((filter): filter is DataTableFilter => filter !== null)

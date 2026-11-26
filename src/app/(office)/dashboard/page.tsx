@@ -36,7 +36,7 @@ function Initials({ name }: { name: string }) {
 }
 
 export default function DashboardPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { data, loading } = useApiResource<DashboardPayload>("dashboard");
 
   const series = data?.attendanceSeries ?? [];
@@ -52,7 +52,7 @@ export default function DashboardPage() {
           tone: "blue" as const,
           label: t("dashboard.headcount"),
           hint: t("dashboard.headcountHint"),
-          value: formatNumber(data.headcount),
+          value: formatNumber(data.headcount, locale),
           trend: null as ReturnType<typeof trendLabel>,
         },
         {
@@ -60,7 +60,7 @@ export default function DashboardPage() {
           tone: "emerald" as const,
           label: t("dashboard.present"),
           hint: t("dashboard.presentHint"),
-          value: formatNumber(data.presentToday),
+          value: formatNumber(data.presentToday, locale),
           trend: presentTrend,
         },
         {
@@ -68,7 +68,7 @@ export default function DashboardPage() {
           tone: "amber" as const,
           label: t("dashboard.onLeave"),
           hint: t("dashboard.onLeaveHint"),
-          value: formatNumber(data.onLeaveToday),
+          value: formatNumber(data.onLeaveToday, locale),
           trend: null,
         },
         {
@@ -76,14 +76,14 @@ export default function DashboardPage() {
           tone: "violet" as const,
           label: t("dashboard.pending"),
           hint: t("dashboard.pendingHint"),
-          value: formatNumber(data.pendingLeave),
+          value: formatNumber(data.pendingLeave, locale),
           trend: null,
         },
       ]
     : [];
 
   return (
-    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading || !data
           ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-[7.5rem] rounded-xl" />)
@@ -110,7 +110,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-[13px] font-medium text-muted-foreground">{t("dashboard.weekly")}</p>
               <p className="mt-1 text-[28px] font-semibold tracking-tight tabular-nums">
-                {loading || !data ? "—" : formatNumber(weekTotal)}
+                {loading || !data ? "—" : formatNumber(weekTotal, locale)}
               </p>
               <p className="mt-1 text-[12px] font-medium text-muted-foreground">{t("dashboard.seriesCaption")}</p>
             </div>
@@ -143,6 +143,10 @@ export default function DashboardPage() {
                         fontSize: 13,
                         boxShadow: "var(--shadow-soft)",
                       }}
+                      formatter={(value) => [
+                        formatNumber(Number(value), locale),
+                        t("dashboard.chartPresent"),
+                      ]}
                     />
                     <Area type="monotone" dataKey="present" stroke={chartColor} strokeWidth={2.5} fill="url(#fillPresent)" />
                   </AreaChart>

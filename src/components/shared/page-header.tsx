@@ -16,7 +16,20 @@ export function PageHeader({
   /** Visible page title. Off by default because the office shell header already shows it. */
   showTitle?: boolean;
 }) {
-  const hasVisibleHeading = showTitle || Boolean(description);
+  const hasChrome = Boolean(actions || description || showTitle || eyebrow);
+
+  if (!hasChrome) {
+    return <h2 className="sr-only">{title}</h2>;
+  }
+
+  if (actions && !description && !showTitle && !eyebrow) {
+    return (
+      <div className={cn("mb-1 flex shrink-0 justify-end", className)}>
+        <h2 className="sr-only">{title}</h2>
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("mb-1 flex shrink-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between", className)}>
@@ -27,8 +40,6 @@ export function PageHeader({
           <p className={cn("max-w-3xl text-sm leading-relaxed text-muted-foreground", showTitle && "mt-0.5")}>
             {description}
           </p>
-        ) : !hasVisibleHeading ? (
-          <p className="sr-only">{title}</p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}

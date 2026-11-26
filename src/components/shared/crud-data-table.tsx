@@ -20,6 +20,7 @@ export function CrudDataTable({
   fieldOverrides,
   crudMode = "full",
   resource,
+  toolbarActions,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -32,6 +33,7 @@ export function CrudDataTable({
   crudMode?: DataTableCrudMode;
   /** Client-side prototype data — skips `/api/v1` fetch when set. */
   resource?: CrudResourceHandlers;
+  toolbarActions?: React.ReactNode;
 }) {
   const { t } = useI18n();
   const label = entityLabel ?? t("entity.record");
@@ -70,6 +72,7 @@ export function CrudDataTable({
         searchable={searchable}
         emptyMessage={emptyMessage}
         className="min-h-0 flex-1"
+        toolbarActions={toolbarActions}
         crud={{
           entityLabel: label,
           mutating,

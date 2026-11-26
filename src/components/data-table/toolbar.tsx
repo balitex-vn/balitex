@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { RowData } from "@tanstack/react-table";
 import { DataTableFacetedFilter } from "@/components/data-table/faceted-filter";
 import { DataTableViewOptions } from "@/components/data-table/view-options";
@@ -34,53 +34,52 @@ export function DataTableToolbar<TData extends RowData>({
   if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered) return null;
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      {/* Top row: search + right-side controls */}
-      <div className="flex items-center gap-2">
+    <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3", className)}>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {searchable ? (
-          <Input
-            placeholder={searchPlaceholder ?? t("common.searchTable")}
-            value={(table.getState().globalFilter as string) ?? ""}
-            onChange={(event) => table.setGlobalFilter(event.target.value)}
-            className="h-8 w-full sm:w-56"
-          />
+          <div className="relative w-full min-w-[11rem] sm:w-52 sm:max-w-xs sm:flex-none">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder={searchPlaceholder ?? t("common.searchTable")}
+              value={(table.getState().globalFilter as string) ?? ""}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
+              className="h-8 w-full pl-8"
+            />
+          </div>
         ) : null}
-        <div className="ms-auto flex shrink-0 items-center gap-2">
-          {showViewOptions ? <DataTableViewOptions table={table} labels={columnLabels} /> : null}
-          {actions}
-        </div>
+        {filters.map((filter) => {
+          const column = table.getColumn(filter.columnId);
+          if (!column) return null;
+          return (
+            <DataTableFacetedFilter
+              key={filter.columnId}
+              column={column}
+              title={filter.title}
+              options={filter.options}
+            />
+          );
+        })}
+        {isFiltered ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2 text-muted-foreground"
+            onClick={() => {
+              table.resetColumnFilters();
+              table.setGlobalFilter("");
+            }}
+          >
+            {t("table.reset")}
+            <X className="size-3.5" />
+          </Button>
+        ) : null}
       </div>
 
-      {/* Filter chips row (shown when there are faceted filters or active filters) */}
-      {(filters.length > 0 || isFiltered) ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {filters.map((filter) => {
-            const column = table.getColumn(filter.columnId);
-            if (!column) return null;
-            return (
-              <DataTableFacetedFilter
-                key={filter.columnId}
-                column={column}
-                title={filter.title}
-                options={filter.options}
-              />
-            );
-          })}
-          {isFiltered ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 px-2"
-              onClick={() => {
-                table.resetColumnFilters();
-                table.setGlobalFilter("");
-              }}
-            >
-              {t("table.reset")}
-              <X className="size-3.5" />
-            </Button>
-          ) : null}
+      {showViewOptions || actions ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+          {showViewOptions ? <DataTableViewOptions table={table} labels={columnLabels} /> : null}
+          {actions}
         </div>
       ) : null}
     </div>

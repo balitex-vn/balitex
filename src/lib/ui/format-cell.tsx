@@ -4,6 +4,7 @@ import type { MessageKey } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
+import { defaultLocale, type Locale } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatNumber, isDateOnlyString, isDateTimeString } from "@/lib/utils";
 import { documentStatusSchema } from "@/lib/schemas/common";
 
@@ -37,7 +38,7 @@ const enumGroups: Record<string, string> = {
   cycle: "cycle",
 };
 
-export function formatCellValue(key: string, value: unknown, t: Translator): ReactNode {
+export function formatCellValue(key: string, value: unknown, t: Translator, locale: Locale = defaultLocale): ReactNode {
   if (value === null || value === undefined || value === "") {
     return <span className="text-muted-foreground/70">—</span>;
   }
@@ -95,7 +96,7 @@ export function formatCellValue(key: string, value: unknown, t: Translator): Rea
   }
 
   if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
-  if (typeof value === "number") return <span className="tabular-nums">{formatNumber(value)}</span>;
+  if (typeof value === "number") return <span className="tabular-nums">{formatNumber(value, locale)}</span>;
 
   return String(value);
 }

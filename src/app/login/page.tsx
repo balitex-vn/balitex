@@ -105,7 +105,6 @@ export default function LoginPage() {
           </div>
           <p className="text-[13px] font-semibold text-primary">{t("login.badge")}</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">{t("login.title")}</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("login.description")}</p>
           <div className="mt-8">
             <LoginForm />
           </div>

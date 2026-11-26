@@ -8,11 +8,9 @@ import { fetchApi } from "@/services/api";
 
 export function EntityPage({
   title,
-  description,
   apiPath,
 }: {
   title: string;
-  description?: string;
   apiPath: string;
 }) {
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
@@ -26,7 +24,7 @@ export function EntityPage({
 
   return (
     <>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} />
       <Card>
         <CardContent className="pt-4">
           {error ? <p className="text-destructive">{error}</p> : <JsonTable rows={rows} />}

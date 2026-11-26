@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { FileText } from "lucide-react";
 
 function NestedTable({ items }: { items: Record<string, unknown>[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (!items.length) return null;
   const keys = Object.keys(items[0]);
   return (
@@ -26,7 +26,7 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
           <TableRow>
             {keys.map((k) => (
               <TableHead key={k} className="h-9 text-xs">
-                {labelForField(k, t)}
+                {labelForField(k, t, locale)}
               </TableHead>
             ))}
           </TableRow>
@@ -36,7 +36,7 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
             <TableRow key={i}>
               {keys.map((k) => (
                 <TableCell key={k} className="py-2 text-sm">
-                  {formatCellValue(k, item[k], t)}
+                  {formatCellValue(k, item[k], t, locale)}
                 </TableCell>
               ))}
             </TableRow>
@@ -54,17 +54,12 @@ export function RecordDetailDialog({
   record: Record<string, unknown> | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const code = record?.code ? String(record.code) : t("crud.detailFallback");
-  const hint = t("crud.detailHint");
 
   return (
     <AppDialog open={!!record} onOpenChange={onOpenChange} size="lg">
-        <DialogFormShell
-          title={code}
-          description={hint}
-          icon={<FileText aria-hidden />}
-        >
+        <DialogFormShell title={code} icon={<FileText aria-hidden />}>
           <DialogFormBody>
             {record ? (
               <DialogDetailGrid variant="compact">
@@ -78,8 +73,8 @@ export function RecordDetailDialog({
                   return (
                     <DialogDetailField
                       key={key}
-                      label={labelForField(key, t)}
-                      value={formatCellValue(key, value, t)}
+                      label={labelForField(key, t, locale)}
+                      value={formatCellValue(key, value, t, locale)}
                       layout={layout}
                     />
                   );

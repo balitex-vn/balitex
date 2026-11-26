@@ -73,28 +73,24 @@ export default function HrPage() {
   }
 
   return (
-    <>
-      <PageHeader
-        title={t("hr.title")}
-        description={t("hr.description")}
-        actions={
-          <Button type="button" variant="outline" onClick={() => setScanOpen(true)}>
-            {t("hr.scan")}
-          </Button>
-        }
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <PageHeader title={t("hr.title")} />
       <CrudDataTable
         key={refreshKey}
         apiPath="employees"
         entityLabel={t("entity.employee")}
         rowFilter={(row) => matchesScope(user, row)}
         fieldOverrides={employeeFieldOverrides}
+        toolbarActions={
+          <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setScanOpen(true)}>
+            {t("hr.scan")}
+          </Button>
+        }
       />
 
       <AppDialog open={scanOpen} onOpenChange={setScanOpen} size="lg">
           <DialogFormShell
             title={t("hr.scanTitle")}
-            description={t("hr.scanDescription")}
             icon={<ScanLine aria-hidden />}
             footer={
               <>
@@ -178,7 +174,7 @@ export default function HrPage() {
             </DialogFormBody>
           </DialogFormShell>
       </AppDialog>
-    </>
+    </div>
   );
 }
 

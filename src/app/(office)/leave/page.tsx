@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { DataTable } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCrudResource } from "@/hooks/use-crud-resource";
@@ -23,9 +23,9 @@ export default function LeavePage() {
   const inScope = (row: Record<string, unknown>) => matchesScope(user, row);
 
   return (
-    <>
-      <PageHeader title={t("leave.title")} description={t("leave.description")} />
-      <Tabs className="flex min-h-0 flex-1 flex-col" defaultValue="workdays">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <PageHeader title={t("leave.title")} />
+      <Tabs className="flex min-h-0 flex-1 flex-col gap-2" defaultValue="workdays">
         <TabsList className="w-fit shrink-0">
           <TabsTrigger value="workdays">{t("leave.tabWorkdays")}</TabsTrigger>
           <TabsTrigger value="requests">{t("leave.tabRequests")}</TabsTrigger>
@@ -40,10 +40,7 @@ export default function LeavePage() {
         </TabsContent>
         <TabsContent value="requests" className="min-h-0 flex-1 overflow-y-auto">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-base font-semibold">{t("leave.requestsTitle")}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 pt-4">
               {requests.loading ? <p className="text-sm text-muted-foreground">{t("common.loading")}</p> : null}
               {requests.rows.filter(inScope).map((row) => {
                 const status = String(row.status) as DocumentStatus;
@@ -100,6 +97,6 @@ export default function LeavePage() {
           />
         </TabsContent>
       </Tabs>
-    </>
+    </div>
   );
 }

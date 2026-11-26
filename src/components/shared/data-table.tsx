@@ -150,6 +150,7 @@ export function DataTable({
   className,
   emptyMessage,
   crud,
+  toolbarActions,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -160,8 +161,10 @@ export function DataTable({
   className?: string;
   emptyMessage?: string;
   crud?: DataTableCrudProps;
+  /** Extra controls rendered beside view options and add (e.g. import, scan). */
+  toolbarActions?: React.ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
   const embedded = variant === "embedded";
   const showFilters = filterable ?? searchable;
@@ -174,24 +177,24 @@ export function DataTable({
 
   const columnKeys = useMemo(() => pickColumns(rows), [rows]);
   const filters = useMemo(
-    () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t) : []),
-    [columnKeys, rows, showFilters, t],
+    () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
+    [columnKeys, rows, showFilters, t, locale],
   );
   const columnLabels = useMemo(
-    () => Object.fromEntries(columnKeys.map((key) => [key, labelForField(key, t)])),
-    [columnKeys, t],
+    () => Object.fromEntries(columnKeys.map((key) => [key, labelForField(key, t, locale)])),
+    [columnKeys, t, locale],
   );
 
   const columns = useMemo<LegacyColumnDef<Record<string, unknown>>[]>(() => {
     const dataColumns: LegacyColumnDef<Record<string, unknown>>[] = columnKeys.map((key) => ({
       id: key,
       accessorFn: (row) => row[key],
-      header: ({ column }) => <DataTableColumnHeader column={column} title={labelForField(key, t)} />,
+      header: ({ column }) => <DataTableColumnHeader column={column} title={labelForField(key, t, locale)} />,
       cell: ({ row }) =>
         key === "address" ? (
           <TruncatedCell value={row.original[key]} />
         ) : (
-          formatCellValue(key, row.original[key], t)
+          formatCellValue(key, row.original[key], t, locale)
         ),
       filterFn: (row, columnId, value) => includesSelectedValues(row, columnId, value),
     }));
@@ -243,7 +246,7 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, t]);
+  }, [columnKeys, crud, t, locale]);
 
   const table = useLegacyTable({
     data: rows,
@@ -281,18 +284,20 @@ export function DataTable({
 
   if (!rows.length) {
     return (
-      <div className={cn("space-y-4", className)}>
-        {crud && crud.mode !== "view" ? (
-          <div className="flex justify-end">
-            <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
-              <Plus className="size-4" />
-              {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
-            </Button>
+      <div className={cn("space-y-3", className)}>
+        {toolbarActions || (crud && crud.mode !== "view") ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            {toolbarActions}
+            {crud && crud.mode !== "view" ? (
+              <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
+                <Plus className="size-4" />
+                {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+              </Button>
+            ) : null}
           </div>
         ) : null}
         <div className="flex min-h-48 flex-col items-center justify-center gap-1 rounded-md border border-dashed px-6 text-center">
           <p className="text-sm font-medium">{resolvedEmpty}</p>
-          {crud ? <p className="text-xs text-muted-foreground">{t("common.emptyHint")}</p> : null}
         </div>
       </div>
     );
@@ -303,8 +308,8 @@ export function DataTable({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3",
-        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-4 shadow-soft",
+        "flex min-w-0 flex-col gap-2",
+        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-3 shadow-soft",
         className,
       )}
     >
@@ -316,12 +321,15 @@ export function DataTable({
         columnLabels={columnLabels}
         showViewOptions={!embedded}
         actions={
-          crud && crud.mode !== "view" ? (
-            <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
-              <Plus className="size-4" />
-              {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
-            </Button>
-          ) : null
+          <>
+            {toolbarActions}
+            {crud && crud.mode !== "view" ? (
+              <Button type="button" size="sm" className="h-8" onClick={crud.onAdd} disabled={crud.mutating}>
+                <Plus className="size-4" />
+                {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+              </Button>
+            ) : null}
+          </>
         }
       />
 

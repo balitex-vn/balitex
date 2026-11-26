@@ -91,7 +91,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
       <AppSidebar variant="inset" />
       <SidebarInset className="min-h-0 min-w-0 overflow-hidden bg-background">
         <OfficeHeader onOpenSearch={() => setCommandOpen(true)} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden p-4 sm:p-5 md:p-6 md:pt-5">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-3 sm:gap-2.5 sm:p-4 md:p-4">
           {children}
         </div>
       </SidebarInset>
@@ -153,7 +153,6 @@ export function LoginForm() {
         />
       </div>
       {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
-      <p className="text-xs text-muted-foreground">{t("login.hint")}</p>
       <Button type="submit" className="mt-1 h-11 w-full rounded-xl bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>
         {submitting ? t("login.submitting") : t("login.submit")}
       </Button>
