@@ -2,6 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  appDialogContentClass,
+  type AppDialogSize,
+  type DialogGridColumns,
+  DialogFieldGrid,
+  DialogFormBody,
+  fieldLayoutClass,
+} from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +23,18 @@ import { labelForField } from "@/lib/ui/field-labels";
 import { cn } from "@/lib/utils";
 import { Loader2, Pencil, Plus } from "lucide-react";
 
+function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
+  if (!sample) return "md";
+  if ("hometown" in sample || "address" in sample) return "xl";
+  if (Object.keys(sample).length > 8) return "lg";
+  return "md";
+}
+
+function gridColumnsForFields(count: number, size: AppDialogSize): DialogGridColumns {
+  if (size === "xl" || (size === "lg" && count >= 9)) return 3;
+  return 2;
+}
+
 export function RecordFormDialog({
   open,
   mode,
@@ -22,6 +42,7 @@ export function RecordFormDialog({
   sample,
   initial,
   saving,
+  size,
   onOpenChange,
   onSubmit,
 }: {
@@ -31,6 +52,7 @@ export function RecordFormDialog({
   sample?: Record<string, unknown>;
   initial?: Record<string, unknown>;
   saving?: boolean;
+  size?: AppDialogSize;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
@@ -38,6 +60,7 @@ export function RecordFormDialog({
   const fields = useMemo(() => buildFormFields(sample, mode), [sample, mode]);
   const [values, setValues] = useState<Record<string, string | boolean>>({});
   const hint = mode === "create" ? t("crud.createHint") : t("crud.editHint");
+  const dialogSize = size ?? defaultDialogSize(sample);
 
   useEffect(() => {
     if (!open) return;
@@ -85,10 +108,11 @@ export function RecordFormDialog({
 
   const booleanFields = fields.filter((f) => f.kind === "boolean");
   const regularFields = fields.filter((f) => f.kind !== "boolean");
+  const gridColumns = gridColumnsForFields(regularFields.length, dialogSize);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl sm:overflow-hidden">
+      <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
           <DialogFormShell
             title={title}
@@ -118,13 +142,18 @@ export function RecordFormDialog({
               </>
             }
           >
-            <div className="space-y-4 px-4 py-3 sm:px-4">
-              <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
-              <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+            <DialogFormBody>
+              <DialogFieldGrid columns={gridColumns}>
                 {regularFields.map((field) => (
-                  <FieldInput key={field.key} field={field} value={values[field.key]} onChange={setField} />
+                  <FieldInput
+                    key={field.key}
+                    field={field}
+                    value={values[field.key]}
+                    gridColumns={gridColumns}
+                    onChange={setField}
+                  />
                 ))}
-              </div>
+              </DialogFieldGrid>
 
               {booleanFields.length > 0 ? (
                 <>
@@ -136,7 +165,7 @@ export function RecordFormDialog({
                   </div>
                 </>
               ) : null}
-            </div>
+            </DialogFormBody>
           </DialogFormShell>
         </form>
       </DialogContent>
@@ -147,15 +176,18 @@ export function RecordFormDialog({
 function FieldInput({
   field,
   value,
+  gridColumns = 2,
   onChange,
 }: {
   field: FormFieldDef;
   value: string | boolean | undefined;
+  gridColumns?: DialogGridColumns;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
   const { t } = useI18n();
   const id = `field-${field.key}`;
   const label = labelForField(field.key, t);
+  const spanClass = fieldLayoutClass(field.layout, gridColumns);
 
   if (field.kind === "boolean") {
     const checked = Boolean(value);
@@ -192,12 +224,12 @@ function FieldInput({
 
   if (field.kind === "select" && field.options) {
     return (
-      <div className="space-y-1">
+      <div className={cn("space-y-1", spanClass)}>
         <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
-          <SelectTrigger id={id} className="h-9">
+          <SelectTrigger id={id} className="h-8">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -212,9 +244,9 @@ function FieldInput({
     );
   }
 
-  if (field.key === "note") {
+  if (field.layout === "multiline") {
     return (
-      <div className="space-y-1 sm:col-span-2">
+      <div className={cn("space-y-1", spanClass)}>
         <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
           {label}
         </Label>
@@ -222,15 +254,16 @@ function FieldInput({
           id={id}
           value={String(value ?? "")}
           onChange={(e) => onChange(field, e.target.value)}
-          className="min-h-[4.5rem] resize-none text-sm"
+          className="min-h-[2.75rem] resize-y text-sm leading-snug"
           placeholder="…"
+          rows={field.key === "address" ? 2 : 2}
         />
       </div>
     );
   }
 
   return (
-    <div className="space-y-1">
+    <div className={cn("space-y-1", spanClass)}>
       <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
         {label}
         {field.required ? <span className="ml-0.5 text-destructive">*</span> : null}
@@ -241,7 +274,7 @@ function FieldInput({
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
-        className="h-9"
+        className="h-8"
       />
     </div>
   );

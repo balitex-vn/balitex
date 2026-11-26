@@ -28,9 +28,14 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }
->(({ className, children, showCloseButton = true, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    showCloseButton?: boolean;
+    /** App shell: fixed header/footer, scroll only in body — no double scroll. */
+    layout?: "default" | "app";
+  }
+>(({ className, children, showCloseButton = true, layout = "default", ...props }, ref) => {
   const { t } = useI18n();
+  const isApp = layout === "app";
   return (
   <DialogPortal>
     <DialogOverlay />
@@ -43,7 +48,9 @@ const DialogContent = React.forwardRef<
         "max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:flex max-sm:flex-col max-sm:rounded-t-2xl max-sm:max-h-[92dvh] max-sm:gap-0 max-sm:p-0",
         "max-sm:data-[state=open]:slide-in-from-bottom-4 max-sm:data-[state=closed]:slide-out-to-bottom-4",
         // desktop (sm+): centered dialog
-        "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl sm:w-full sm:rounded-xl sm:gap-3 sm:p-5 sm:max-h-[85vh] sm:overflow-y-auto",
+        isApp
+          ? "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:flex sm:w-full sm:flex-col sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:p-0"
+          : "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl sm:w-full sm:rounded-xl sm:gap-3 sm:p-5 sm:max-h-[85vh] sm:overflow-y-auto",
         "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
         className,
       )}
@@ -51,12 +58,22 @@ const DialogContent = React.forwardRef<
     >
       {/* Drag handle — mobile only */}
       <div className="mx-auto mt-3 mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/20 max-sm:block hidden" aria-hidden />
-      {/* Mobile: scroll wrapper to let content scroll within sheet; sm+: transparent wrapper */}
-      <div className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col max-sm:overflow-y-auto sm:contents">
+      <div
+        className={cn(
+          isApp
+            ? "flex min-h-0 flex-1 flex-col overflow-hidden"
+            : "max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col max-sm:overflow-y-auto sm:contents",
+        )}
+      >
         {children}
       </div>
       {showCloseButton ? (
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
+        <DialogPrimitive.Close
+          className={cn(
+            "absolute rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring",
+            isApp ? "right-3 top-2.5" : "right-4 top-4",
+          )}
+        >
           <X className="h-4 w-4" />
           <span className="sr-only">{t("common.close")}</span>
         </DialogPrimitive.Close>

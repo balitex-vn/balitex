@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { AppDialog } from "@/components/shared/app-dialog";
 import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -23,8 +23,7 @@ export function ConfirmDeleteDialog({
   const description = `${t("crud.deleteLead")} ${label}. ${t("crud.deleteTail")}`;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[min(92dvh,24rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+    <AppDialog open={open} onOpenChange={onOpenChange} size="sm">
         <DialogFormShell
           title={t("crud.deleteTitle")}
           description={description}
@@ -47,7 +46,6 @@ export function ConfirmDeleteDialog({
             </DialogSectionHint>
           </div>
         </DialogFormShell>
-      </DialogContent>
-    </Dialog>
+    </AppDialog>
   );
 }

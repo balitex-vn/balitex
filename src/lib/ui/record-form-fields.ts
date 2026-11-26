@@ -7,12 +7,33 @@ export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
 export type FormOption = { value: string; labelKey: MessageKey };
 
+export type FormFieldLayout = "half" | "full" | "multiline";
+
 export type FormFieldDef = {
   key: string;
   kind: FormFieldKind;
   options?: FormOption[];
   required?: boolean;
+  layout: FormFieldLayout;
 };
+
+const fieldLayoutByKey: Record<string, FormFieldLayout> = {
+  name: "full",
+  employeeName: "full",
+  hometown: "half",
+  address: "multiline",
+  note: "multiline",
+  department: "half",
+  position: "half",
+  phone: "half",
+  code: "half",
+};
+
+export function layoutForFieldKey(key: string): FormFieldLayout {
+  if (fieldLayoutByKey[key]) return fieldLayoutByKey[key];
+  if (key === "note") return "multiline";
+  return "half";
+}
 
 function options(group: string, values: string[]): FormOption[] {
   return values.map((value) => ({
@@ -90,8 +111,8 @@ export function buildFormFields(
 ): FormFieldDef[] {
   if (!sample) {
     return [
-      { key: "code", kind: "text", required: false },
-      { key: "name", kind: "text", required: true },
+      { key: "code", kind: "text", required: false, layout: layoutForFieldKey("code") },
+      { key: "name", kind: "text", required: true, layout: layoutForFieldKey("name") },
     ];
   }
 
@@ -142,6 +163,7 @@ export function buildFormFields(
       kind: inferKind(key, sample),
       options: optionsFor(key, sample),
       required: key === "name" || key === "employeeName",
+      layout: layoutForFieldKey(key),
     }));
 }
 

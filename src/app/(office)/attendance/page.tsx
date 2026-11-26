@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
 import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
 import { FileUp } from "lucide-react";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -38,8 +38,7 @@ export default function AttendancePage() {
         rowFilter={(row) => matchesScope(user, row)}
       />
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <AppDialog open={open} onOpenChange={setOpen} size="md">
           <DialogFormShell
             title={t("attendance.importTitle")}
             description={t("attendance.importDescription")}
@@ -58,7 +57,7 @@ export default function AttendancePage() {
               </Button>
             }
           >
-            <div className="space-y-3 px-4 py-3">
+            <DialogFormBody className="space-y-3">
               <DialogSectionHint>{t("attendance.importDescription")}</DialogSectionHint>
               <ul className="space-y-1.5">
                 {imported.map((row) => (
@@ -73,10 +72,9 @@ export default function AttendancePage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </DialogFormBody>
           </DialogFormShell>
-        </DialogContent>
-      </Dialog>
+      </AppDialog>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { AppDialog, DialogDetailField, DialogDetailGrid, DialogFormBody } from "@/components/shared/app-dialog";
 import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
 import { ScanLine } from "lucide-react";
 import { postApi } from "@/services/api";
@@ -68,8 +68,7 @@ export default function HrPage() {
         rowFilter={(row) => matchesScope(user, row)}
       />
 
-      <Dialog open={scanOpen} onOpenChange={setScanOpen}>
-        <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <AppDialog open={scanOpen} onOpenChange={setScanOpen} size="xl">
           <DialogFormShell
             title={t("hr.scanTitle")}
             description={t("hr.scanDescription")}
@@ -85,29 +84,23 @@ export default function HrPage() {
               </>
             }
           >
-            <div className="space-y-3 px-4 py-3">
+            <DialogFormBody>
               <DialogSectionHint>{t("hr.scanDescription")}</DialogSectionHint>
-              <dl className="grid gap-2.5 sm:grid-cols-2">
-                <Field label={t("field.name")} value={scannedProfile.name} />
-                <Field label={t("field.gender")} value={enumLabel(t, "gender", scannedProfile.gender)} />
-                <Field label={t("field.maritalStatus")} value={enumLabel(t, "marital", scannedProfile.maritalStatus)} />
-                <Field label={t("field.hometown")} value={scannedProfile.hometown} />
-                <Field label={t("field.address")} value={scannedProfile.address} />
-                <Field label={t("hr.suggestedDepartment")} value={scannedProfile.department} />
-              </dl>
-            </div>
+              <DialogDetailGrid variant="compact" columns={3}>
+                <DialogDetailField label={t("field.name")} value={scannedProfile.name} layout="full" />
+                <DialogDetailField label={t("field.gender")} value={enumLabel(t, "gender", scannedProfile.gender)} />
+                <DialogDetailField
+                  label={t("field.maritalStatus")}
+                  value={enumLabel(t, "marital", scannedProfile.maritalStatus)}
+                />
+                <DialogDetailField label={t("field.hometown")} value={scannedProfile.hometown} layout="full" />
+                <DialogDetailField label={t("field.address")} value={scannedProfile.address} layout="full" />
+                <DialogDetailField label={t("hr.suggestedDepartment")} value={scannedProfile.department} layout="full" />
+              </DialogDetailGrid>
+            </DialogFormBody>
           </DialogFormShell>
-        </DialogContent>
-      </Dialog>
+      </AppDialog>
     </>
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2">
-      <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm leading-snug">{value}</dd>
-    </div>
-  );
-}

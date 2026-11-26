@@ -1,7 +1,8 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
+import { AppDialog, DialogDetailField, DialogDetailGrid, DialogFormBody } from "@/components/shared/app-dialog";
+import { DialogFormShell } from "@/components/shared/dialog-form-shell";
+import { layoutForFieldKey } from "@/lib/ui/record-form-fields";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { labelForField } from "@/lib/ui/field-labels";
@@ -52,35 +53,36 @@ export function RecordDetailDialog({
   const hint = t("crud.detailHint");
 
   return (
-    <Dialog open={!!record} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+    <AppDialog open={!!record} onOpenChange={onOpenChange} size="xl">
         <DialogFormShell
           title={code}
           description={hint}
           icon={<FileText aria-hidden />}
         >
-          <div className="space-y-3 px-4 py-3">
-            <DialogSectionHint>{hint}</DialogSectionHint>
+          <DialogFormBody>
             {record ? (
-              <dl className="grid gap-2.5 sm:grid-cols-2">
+              <DialogDetailGrid variant="compact" columns={3}>
                 {Object.entries(record)
                   .filter(([, v]) => v == null || typeof v !== "object")
-                  .map(([key, value]) => (
-                    <div key={key} className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2">
-                      <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                        {labelForField(key, t)}
-                      </dt>
-                      <dd className="mt-0.5 text-sm leading-snug">{formatCellValue(key, value, t)}</dd>
-                    </div>
-                  ))}
-              </dl>
+                  .map(([key, value]) => {
+                    const layout = layoutForFieldKey(key);
+                    const detailLayout = layout === "half" ? "half" : "full";
+                    return (
+                      <DialogDetailField
+                        key={key}
+                        label={labelForField(key, t)}
+                        value={formatCellValue(key, value, t)}
+                        layout={detailLayout}
+                      />
+                    );
+                  })}
+              </DialogDetailGrid>
             ) : null}
             {record && Array.isArray(record.lines) ? (
               <NestedTable items={record.lines as Record<string, unknown>[]} />
             ) : null}
-          </div>
+          </DialogFormBody>
         </DialogFormShell>
-      </DialogContent>
-    </Dialog>
+    </AppDialog>
   );
 }
