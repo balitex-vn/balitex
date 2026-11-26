@@ -5,13 +5,11 @@ import { usePathname } from "next/navigation";
 import { ChevronsUpDown, LogOut } from "lucide-react";
 import { navIcons } from "@/lib/auth/nav-meta";
 import { filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
-import { roles } from "@/lib/auth/permissions";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { useAuthStore, type AuthUser } from "@/stores/auth-store";
+import { useAuthStore } from "@/stores/auth-store";
 import type { Role } from "@/lib/schemas/common";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,7 +52,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
-  const setRole = useAuthStore((s) => s.setRole);
   const { t } = useI18n();
 
   const groupedNav = useMemo(() => {
@@ -154,17 +151,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                     </div>
                   </div>
-                  <Badge variant="secondary" className="mx-1 mb-1 mt-1.5">
-                    {t(roleKey(user.role))}
-                  </Badge>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <p className="px-2 py-1 text-xs font-medium text-muted-foreground">{t("common.switchRole")}</p>
-                {roles.map((role) => (
-                  <DropdownMenuItem key={role} onClick={() => setRole(role)}>
-                    {t(roleKey(role))}
-                  </DropdownMenuItem>
-                ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-destructive focus:text-destructive"

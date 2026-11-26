@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
-import { AppSidebar, getInitialsFromName, roleKey } from "@/components/layout/app-sidebar";
+import { AppSidebar } from "@/components/layout/app-sidebar";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { OfficeHeader } from "@/components/layout/office-header";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { authenticate, PROTOTYPE_LOGIN_USERNAME, PROTOTYPE_PASSWORD } from "@/lib/auth/login";
 import { filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { demoUsers, useAuthStore, type AuthUser } from "@/stores/auth-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
 export function OfficeShell({ children }: { children: React.ReactNode }) {
@@ -28,7 +29,6 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!authReady) return;
     if (!user) router.replace("/login");
-    else if (user.role === "employee") router.replace("/mobile/clock");
   }, [authReady, user, router]);
 
   // Auto-collapse sidebar on small screens, expand on large screens
@@ -102,33 +102,57 @@ export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
   const router = useRouter();
   const { t } = useI18n();
+  const [username, setUsername] = useState(PROTOTYPE_LOGIN_USERNAME);
+  const [password, setPassword] = useState(PROTOTYPE_PASSWORD);
+  const [error, setError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onPick = (account: AuthUser) => {
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(false);
+    setSubmitting(true);
+
+    const account = authenticate(username, password);
+    if (!account) {
+      setError(true);
+      setSubmitting(false);
+      return;
+    }
+
     setUser(account);
-    router.push(account.role === "employee" ? "/mobile/clock" : "/dashboard");
+    router.push("/dashboard");
   };
 
   return (
-    <div className="grid gap-2">
-      {demoUsers.map((account) => (
-        <button
-          key={account.id}
-          type="button"
-          onClick={() => onPick(account)}
-          className="group flex items-center gap-3 rounded-lg border bg-card px-3 py-3 text-left transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Avatar className="size-9">
-            <AvatarFallback className="text-xs">{getInitialsFromName(account.name)}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{account.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {t(roleKey(account.role))} · {account.email}
-            </p>
-          </div>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground opacity-0 transition group-hover:opacity-100" />
-        </button>
-      ))}
-    </div>
+    <form className="grid gap-4" onSubmit={onSubmit}>
+      <div className="grid gap-2">
+        <Label htmlFor="login-username">{t("login.username")}</Label>
+        <Input
+          id="login-username"
+          name="username"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder={t("login.usernamePlaceholder")}
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="login-password">{t("login.password")}</Label>
+        <Input
+          id="login-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={t("login.passwordPlaceholder")}
+        />
+      </div>
+      {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
+      <p className="text-xs text-muted-foreground">{t("login.hint")}</p>
+      <Button type="submit" className="w-full" disabled={submitting}>
+        {submitting ? t("login.submitting") : t("login.submit")}
+      </Button>
+    </form>
   );
 }
