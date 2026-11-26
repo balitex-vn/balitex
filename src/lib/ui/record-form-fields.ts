@@ -1,8 +1,8 @@
 import type { MessageKey } from "@/lib/i18n";
-import { hiddenTableFields, readOnlyFormFields } from "@/lib/ui/field-labels";
+import { hiddenFormFields, readOnlyFormFields } from "@/lib/ui/field-labels";
 import { roles } from "@/lib/auth/permissions";
 
-const skipFormFields = new Set([...hiddenTableFields, ...readOnlyFormFields]);
+const skipFormFields = new Set([...hiddenFormFields, ...readOnlyFormFields]);
 
 export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
@@ -175,12 +175,22 @@ export function layoutForFieldKey(
     return "half";
   }
   if (
+    isSystemUserForm(formKeys) &&
     formKeys?.has("role") &&
     formKeys?.has("accountStatus") &&
     formKeys?.has("password") &&
-    (key === "role" || key === "accountStatus" || key === "password")
+    (key === "role" || key === "password")
   ) {
-    return "third";
+    return "half";
+  }
+  if (
+    isSystemUserForm(formKeys) &&
+    formKeys?.has("role") &&
+    formKeys?.has("accountStatus") &&
+    formKeys?.has("password") &&
+    key === "accountStatus"
+  ) {
+    return "thirdLead";
   }
   if (fieldLayoutByKey[key]) return fieldLayoutByKey[key];
   if (key === "note") return "multiline";
@@ -214,11 +224,11 @@ const sectionFieldOrder: string[] = [
   "hireDate",
   "status",
   "role",
-  "accountStatus",
   "password",
   "startTime",
   "endTime",
   "active",
+  "accountStatus",
   "shiftName",
   "punchedAt",
   "direction",
