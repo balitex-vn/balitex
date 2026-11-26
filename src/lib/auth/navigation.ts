@@ -16,10 +16,12 @@ export type NavItem = {
 export const officeNav: NavItem[] = [
   { titleKey: "nav.dashboard", href: "/dashboard", group: "executive", permission: "dashboard.view" },
   { titleKey: "nav.employees", href: "/hr", group: "people", permission: "employees.view" },
-  { titleKey: "nav.career", href: "/career", group: "people", permission: "career.view" },
-  { titleKey: "nav.performance", href: "/performance", group: "people", permission: "performance.view" },
-  { titleKey: "nav.attendance", href: "/attendance", group: "time", permission: "attendance.manage" },
-  { titleKey: "nav.leave", href: "/leave", group: "time", permission: "leave.manage" },
+  // Temporarily hidden — restore when career / performance modules are ready.
+  // { titleKey: "nav.career", href: "/career", group: "people", permission: "career.view" },
+  // { titleKey: "nav.performance", href: "/performance", group: "people", permission: "performance.view" },
+  // Temporarily hidden — restore when timekeeping / leave modules are ready.
+  // { titleKey: "nav.attendance", href: "/attendance", group: "time", permission: "attendance.manage" },
+  // { titleKey: "nav.leave", href: "/leave", group: "time", permission: "leave.manage" },
   { titleKey: "nav.organization", href: "/org", group: "system", permission: "org.manage" },
 ];
 
