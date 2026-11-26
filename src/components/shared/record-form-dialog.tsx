@@ -128,14 +128,17 @@ export function RecordFormDialog({
     return gridColumns;
   }
 
-  function renderField(field: FormFieldDef, cols: DialogGridColumns) {
+  function renderField(field: FormFieldDef, cols: DialogGridColumns, forceWide = false) {
     const overrideOptions = fieldOverrides?.[field.key];
+    // Single-field sections: upgrade "half" to "wide" so the field fills the full row
+    const resolvedField =
+      forceWide && field.layout === "half" ? { ...field, layout: "wide" as const } : field;
     if (overrideOptions) {
       return (
         <FieldInput
-          key={field.key}
-          field={field}
-          value={values[field.key]}
+          key={resolvedField.key}
+          field={resolvedField}
+          value={values[resolvedField.key]}
           gridColumns={cols}
           overrideOptions={overrideOptions}
           onChange={setField}
@@ -144,9 +147,9 @@ export function RecordFormDialog({
     }
     return (
       <FieldInput
-        key={field.key}
-        field={field}
-        value={values[field.key]}
+        key={resolvedField.key}
+        field={resolvedField}
+        value={values[resolvedField.key]}
         gridColumns={cols}
         onChange={setField}
       />
@@ -185,15 +188,19 @@ export function RecordFormDialog({
               </>
             }
           >
-            <DialogFormBody className={useSections ? "space-y-3" : undefined}>
+            <DialogFormBody className={useSections ? "space-y-6" : undefined}>
               {useSections
-                ? fieldSections.map(({ section, fields: sectionFields }) => (
-                    <DialogFormSection key={section} title={t(`form.section.${section}`)}>
-                      <DialogFieldGrid columns={sectionGridColumns(sectionFields)}>
-                        {sectionFields.map((field) => renderField(field, sectionGridColumns(sectionFields)))}
-                      </DialogFieldGrid>
-                    </DialogFormSection>
-                  ))
+                ? fieldSections.map(({ section, fields: sectionFields }) => {
+                    const cols = sectionGridColumns(sectionFields);
+                    const isSingleField = sectionFields.length === 1;
+                    return (
+                      <DialogFormSection key={section} title={t(`form.section.${section}`)}>
+                        <DialogFieldGrid columns={cols}>
+                          {sectionFields.map((field) => renderField(field, cols, isSingleField))}
+                        </DialogFieldGrid>
+                      </DialogFormSection>
+                    );
+                  })
                 : (
                     <DialogFieldGrid columns={gridColumns}>
                       {regularFields.map((field) => renderField(field, gridColumns))}
@@ -238,12 +245,12 @@ function FieldInput({
 
   if (overrideOptions) {
     return (
-      <div className={cn("space-y-1", spanClass)}>
-        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
+      <div className={cn("space-y-1.5", spanClass)}>
+        <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
-          <SelectTrigger id={id} className="h-8">
+          <SelectTrigger id={id} className="h-9">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -263,7 +270,7 @@ function FieldInput({
     return (
       <label
         htmlFor={id}
-        className="flex cursor-pointer select-none items-center gap-2.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2 transition-colors hover:bg-muted/40"
+        className="flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40"
       >
         <div className="relative shrink-0">
           <input
@@ -293,12 +300,12 @@ function FieldInput({
 
   if (field.kind === "select" && field.options) {
     return (
-      <div className={cn("space-y-1", spanClass)}>
-        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
+      <div className={cn("space-y-1.5", spanClass)}>
+        <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
-          <SelectTrigger id={id} className="h-8">
+          <SelectTrigger id={id} className="h-9">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -315,8 +322,8 @@ function FieldInput({
 
   if (field.layout === "multiline" || field.layout === "multilineWide") {
     return (
-      <div className={cn("space-y-1", spanClass)}>
-        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
+      <div className={cn("space-y-1.5", spanClass)}>
+        <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
         <Textarea
@@ -325,18 +332,18 @@ function FieldInput({
           onChange={(e) => onChange(field, e.target.value)}
           className={cn(
             "resize-y text-sm leading-snug",
-            field.layout === "multilineWide" ? "min-h-8 max-h-24 py-1.5" : "min-h-[2.75rem]",
+            field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
           )}
           placeholder="…"
-          rows={field.layout === "multilineWide" ? 1 : 2}
+          rows={field.layout === "multilineWide" ? 2 : 3}
         />
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-1", spanClass)}>
-      <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
+    <div className={cn("space-y-1.5", spanClass)}>
+      <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
         {label}
         {field.required ? <span className="ml-0.5 text-destructive">*</span> : null}
       </Label>
@@ -346,7 +353,7 @@ function FieldInput({
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
-        className="h-8"
+        className="h-9"
       />
     </div>
   );

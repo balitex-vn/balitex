@@ -39,7 +39,7 @@ export function ConfirmDeleteDialog({
             </>
           }
         >
-          <div className="px-4 py-3">
+          <div className="px-5 py-4 sm:px-6">
             <DialogSectionHint>
               {t("crud.deleteLead")}{" "}
               <span className="font-medium text-foreground">{label}</span>. {t("crud.deleteTail")}

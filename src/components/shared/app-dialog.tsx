@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 export type AppDialogSize = "sm" | "md" | "lg" | "xl";
 
 const dialogSizeStyles: Record<AppDialogSize, { width: string; height: string }> = {
-  sm: { width: "sm:max-w-md", height: "max-h-[min(92dvh,28rem)]" },
-  md: { width: "sm:max-w-lg", height: "max-h-[92dvh]" },
+  sm: { width: "sm:max-w-[26rem]", height: "max-h-[min(92dvh,30rem)]" },
+  md: { width: "sm:max-w-xl", height: "max-h-[92dvh]" },
   lg: { width: "sm:max-w-3xl", height: "max-h-[92dvh]" },
   xl: { width: "sm:max-w-4xl", height: "max-h-[92dvh]" },
 };
@@ -51,7 +51,7 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-2.5 px-4 py-2 sm:px-5", className)}>{children}</div>;
+  return <div className={cn("space-y-3 px-5 py-5 sm:px-6", className)}>{children}</div>;
 }
 
 /** Grouped block inside a form dialog (personal, address, work, …). */
@@ -65,8 +65,11 @@ export function DialogFormSection({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-1.5", className)}>
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+    <section className={cn("space-y-2.5", className)}>
+      <div className="flex items-center gap-2">
+        <h3 className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">{title}</h3>
+        <div className="h-px flex-1 bg-border/50" />
+      </div>
       {children}
     </section>
   );
@@ -85,7 +88,7 @@ export function DialogFieldGrid({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-x-2.5 gap-y-2",
+        "grid grid-cols-1 gap-x-4 gap-y-3",
         columns === 3 ? "sm:grid-cols-2 md:grid-cols-3" : "sm:grid-cols-2",
         className,
       )}
@@ -145,7 +148,7 @@ export function DialogDetailGrid({
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-3 gap-y-2 rounded-lg border border-border/70 bg-muted/15 p-2.5 sm:grid-cols-2 sm:gap-x-4 sm:p-3",
+        "grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl border border-border/70 bg-muted/15 p-3 sm:grid-cols-2 sm:gap-x-5 sm:p-4",
         columns === 3 ? "md:grid-cols-3" : null,
         className,
       )}
@@ -175,7 +178,7 @@ export function DialogDetailField({
 
   if (variant === "cards") {
     return (
-      <div className={cn("rounded-lg border border-border/70 bg-muted/20 px-3 py-2", span)}>
+      <div className={cn("rounded-lg border border-border/70 bg-muted/20 px-3.5 py-2.5", span)}>
         <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
         <dd className="mt-0.5 text-sm leading-snug break-words">{value}</dd>
       </div>
@@ -184,7 +187,7 @@ export function DialogDetailField({
 
   return (
     <div className={cn("min-w-0", span)}>
-      <dt className="text-[11px] font-medium leading-none text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] font-semibold uppercase tracking-wide leading-none text-muted-foreground/80">{label}</dt>
       <dd className="mt-1 text-sm leading-snug break-words text-foreground">{value}</dd>
     </div>
   );
