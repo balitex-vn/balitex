@@ -94,11 +94,18 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   paid: "meta",
 };
 
+function isSystemUserForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(formKeys?.has("username") && formKeys?.has("email") && !formKeys?.has("code"));
+}
+
 export function layoutForFieldKey(
   key: string,
   kind?: FormFieldKind,
   formKeys?: ReadonlySet<string>,
 ): FormFieldLayout {
+  if (isSystemUserForm(formKeys) && (key === "email" || key === "employeeName")) {
+    return "half";
+  }
   if (key === "employeeName") {
     return formKeys?.has("code") ? "wide" : "full";
   }

@@ -51,7 +51,7 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-3 px-5 py-5 sm:px-6", className)}>{children}</div>;
+  return <div className={cn("space-y-3 px-4 py-4 sm:px-5", className)}>{children}</div>;
 }
 
 /** Grouped block inside a form dialog (personal, address, work, …). */

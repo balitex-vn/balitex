@@ -24,33 +24,39 @@ export function DialogFormShell({
 }) {
   return (
     <div className={cn("flex flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
-      <DialogHeader className="shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border/60 px-5 py-4 pr-12 sm:px-6">
+      <DialogHeader
+        className={cn(
+          "shrink-0 flex-row gap-2.5 space-y-0 border-b border-border/60 px-4 py-2.5 pr-10 sm:px-5",
+          description ? "items-start" : "items-center",
+        )}
+      >
         {icon ? (
           <div
             className={cn(
-              "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4",
+              "flex size-7 shrink-0 items-center justify-center rounded-lg [&_svg]:size-3.5",
               destructive ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+              description ? "mt-0.5" : null,
             )}
           >
             {icon}
           </div>
         ) : null}
         <div className="min-w-0 flex-1">
-          <DialogTitle className="text-[0.9375rem] font-semibold leading-tight tracking-tight">{title}</DialogTitle>
+          <DialogTitle className="text-sm font-semibold leading-snug tracking-tight">{title}</DialogTitle>
           {description ? (
-            <DialogDescription className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+            <DialogDescription className="mt-0.5 text-xs leading-snug text-muted-foreground">
               {description}
             </DialogDescription>
           ) : null}
         </div>
       </DialogHeader>
 
-      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-8rem)]">
+      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-7rem)]">
         {children}
       </div>
 
       {footer ? (
-        <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card/90 px-5 py-3 sm:px-6">
+        <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card/90 px-4 py-2.5 sm:px-5">
           {footer}
         </DialogFooter>
       ) : null}
