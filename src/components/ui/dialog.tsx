@@ -92,7 +92,7 @@ function DialogContent({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className={cn("absolute", isApp ? "top-2 right-2.5" : "top-4 right-4")}
+                className={cn("absolute", isApp ? "top-2.5 right-3" : "top-4 right-4")}
               />
             }
           >

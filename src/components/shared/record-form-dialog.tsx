@@ -31,7 +31,7 @@ import { Loader2, Pencil, Plus } from "lucide-react";
 
 function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
-  if ("hometown" in sample || "address" in sample) return "lg";
+  if ("hometown" in sample || "address" in sample) return "xl";
   if (Object.keys(sample).length > 8) return "lg";
   if ("parentName" in sample && "type" in sample) return "lg";
   if ("startTime" in sample && "endTime" in sample && !("punchedAt" in sample)) return "lg";
@@ -236,7 +236,7 @@ function RecordFormInner({
               </>
             }
           >
-            <DialogFormBody className={useSections ? "space-y-6" : undefined}>
+            <DialogFormBody className={useSections ? "space-y-5" : undefined}>
               {useSections
                 ? fieldSections.map(({ section, fields: sectionFields }) => (
                     <DialogFormSection key={section} title={t(`form.section.${section}`)}>

@@ -8,11 +8,12 @@ import { cn } from "@/lib/utils";
 /** Shared modal widths — use with DialogFormShell for consistent data-entry UX. */
 export type AppDialogSize = "sm" | "md" | "lg" | "xl";
 
+/** Width caps layout; height follows content up to the viewport (scroll only when necessary). */
 const dialogSizeStyles: Record<AppDialogSize, { width: string; height: string }> = {
-  sm: { width: "sm:max-w-[30rem]", height: "max-h-[min(92dvh,32rem)]" },
-  md: { width: "sm:max-w-xl", height: "max-h-[92dvh]" },
-  lg: { width: "sm:max-w-3xl", height: "max-h-[92dvh]" },
-  xl: { width: "sm:max-w-4xl", height: "max-h-[92dvh]" },
+  sm: { width: "sm:max-w-[28rem]", height: "max-h-[88dvh]" },
+  md: { width: "sm:max-w-[34rem]", height: "max-h-[88dvh]" },
+  lg: { width: "sm:max-w-[40rem]", height: "max-h-[88dvh]" },
+  xl: { width: "sm:max-w-[44rem]", height: "max-h-[88dvh]" },
 };
 
 export function appDialogContentClass(size: AppDialogSize = "md", className?: string) {
@@ -51,7 +52,7 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-3.5 px-4 pt-4 pb-6 sm:px-5", className)}>{children}</div>;
+  return <div className={cn("space-y-3.5 px-4 py-4 sm:px-5 sm:py-4.5", className)}>{children}</div>;
 }
 
 /** Grouped block inside a form dialog (personal, address, work, …). */
@@ -86,7 +87,7 @@ export function DialogFieldGrid({
   columns?: DialogGridColumns;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-3.5 sm:grid-cols-12 sm:gap-x-4", className)}>{children}</div>
+    <div className={cn("grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-12 sm:gap-x-4", className)}>{children}</div>
   );
 }
 
