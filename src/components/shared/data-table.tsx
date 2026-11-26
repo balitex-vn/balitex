@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
   flexRender,
   type ColumnFiltersState,
@@ -22,6 +22,7 @@ import {
 import {
   DataTableColumnHeader,
   DataTablePagination,
+  DataTableRowActions,
   DataTableToolbar,
   facetFiltersFromRows,
   includesSelectedValues,
@@ -29,12 +30,6 @@ import {
 } from "@/components/data-table";
 import { RecordDetailDialog } from "@/components/shared/record-detail-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -67,7 +62,8 @@ const columnClassName: Record<string, string> = {
   phone: "whitespace-nowrap hidden xl:table-cell",
   hometown: "min-w-[7rem] hidden 2xl:table-cell",
   address: "min-w-[16rem] max-w-[20rem]",
-  actions: "sticky right-0 z-20 w-12 whitespace-nowrap bg-card shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)] group-hover:bg-muted/50",
+  actions:
+    "sticky right-0 z-20 w-[3.25rem] whitespace-nowrap bg-card px-1 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
 };
 
 function columnChrome(key: string) {
@@ -205,43 +201,19 @@ export function DataTable({
       id: "actions",
       enableSorting: false,
       enableHiding: false,
-      header: () => <div className="text-right text-xs font-medium text-muted-foreground">{t("common.actions")}</div>,
-      cell: ({ row }) => (
-        <div className="text-right">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={(event) => event.stopPropagation()}
-                disabled={crud.mutating}
-              >
-                <MoreHorizontal className="size-4" />
-                <span className="sr-only">{t("common.actionMenu")}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-              <DropdownMenuItem onClick={() => setSelected(row.original)}>{t("common.view")}</DropdownMenuItem>
-              {crud.mode !== "view" ? (
-                <DropdownMenuItem className="gap-2" onClick={() => crud.onEdit(row.original)}>
-                  <Pencil className="size-3.5" />
-                  {t("common.edit")}
-                </DropdownMenuItem>
-              ) : null}
-              {crud.mode !== "view" ? (
-                <DropdownMenuItem
-                  className="gap-2 text-destructive focus:text-destructive"
-                  onClick={() => crud.onDelete(row.original)}
-                >
-                  <Trash2 className="size-3.5" />
-                  {t("common.delete")}
-                </DropdownMenuItem>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+      header: () => (
+        <div className="text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          {t("common.actions")}
         </div>
+      ),
+      cell: ({ row }) => (
+        <DataTableRowActions
+          disabled={crud.mutating}
+          mode={crud.mode}
+          onView={() => setSelected(row.original)}
+          onEdit={() => crud.onEdit(row.original)}
+          onDelete={() => crud.onDelete(row.original)}
+        />
       ),
     });
 
@@ -354,7 +326,7 @@ export function DataTable({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="group cursor-pointer" onClick={() => setSelected(row.original)}>
+                <TableRow key={row.id} className="group/row cursor-pointer" onClick={() => setSelected(row.original)}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className={cn("px-3 py-2 text-[13px]", columnChrome(cell.column.id))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

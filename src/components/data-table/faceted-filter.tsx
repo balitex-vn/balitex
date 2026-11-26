@@ -77,9 +77,9 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64 max-w-[min(20rem,calc(100vw-2rem))]">
+      <DropdownMenuContent align="start" className="w-64 max-w-[min(20rem,calc(100vw-2rem))] p-1.5">
         {options.length === 0 ? (
-          <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("table.noFilterMatch")}</p>
+          <p className="rounded-lg px-2.5 py-3 text-center text-sm text-muted-foreground">{t("table.noFilterMatch")}</p>
         ) : (
           options.map((option) => {
             const selected = selectedValues.has(option.value);

@@ -4,4 +4,5 @@ export { facetFiltersFromRows, includesSelectedValues, labelForCellValue } from 
 export { DataTablePagination } from "@/components/data-table/pagination";
 export { DataTableToolbar } from "@/components/data-table/toolbar";
 export { DataTableViewOptions } from "@/components/data-table/view-options";
+export { DataTableRowActions } from "@/components/data-table/row-actions";
 export type { DataTableColumn, DataTableFilter, DataTableFilterOption, DataTableInstance } from "@/components/data-table/types";
