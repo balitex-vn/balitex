@@ -260,8 +260,8 @@ export function DataTable({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2",
-        !embedded && "min-h-0 flex-1",
+        "flex flex-col gap-3",
+        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-4 shadow-soft",
         className,
       )}
     >
@@ -285,7 +285,7 @@ export function DataTable({
       <div
         className={cn(
           "min-h-0 overflow-auto rounded-xl bg-card",
-          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border",
+          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border/60",
         )}
       >
         <Table wrapperClassName="overflow-visible" className="min-w-[560px]">

@@ -40,7 +40,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-8 border-dashed px-2.5">
+        <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-muted-foreground">
           <Plus className="size-4" />
           {title}
           {selectedValues.size > 0 ? (

@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarOff, Clock3, TrendingDown, TrendingUp, UserCheck, Users } from "lucide-react";
+import { CalendarOff, Clock3, UserCheck, Users } from "lucide-react";
+import { StatCard } from "@/components/shared/stat-card";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DataTable } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +11,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import type { DashboardPayload } from "@/lib/mock/seed";
-import { cn, formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 
 const chartColor = "var(--primary)";
 
@@ -36,6 +37,7 @@ export default function DashboardPage() {
     ? [
         {
           icon: Users,
+          tone: "blue" as const,
           label: t("dashboard.headcount"),
           hint: t("dashboard.headcountHint"),
           value: formatNumber(data.headcount),
@@ -43,6 +45,7 @@ export default function DashboardPage() {
         },
         {
           icon: UserCheck,
+          tone: "emerald" as const,
           label: t("dashboard.present"),
           hint: t("dashboard.presentHint"),
           value: formatNumber(data.presentToday),
@@ -50,6 +53,7 @@ export default function DashboardPage() {
         },
         {
           icon: CalendarOff,
+          tone: "amber" as const,
           label: t("dashboard.onLeave"),
           hint: t("dashboard.onLeaveHint"),
           value: formatNumber(data.onLeaveToday),
@@ -57,6 +61,7 @@ export default function DashboardPage() {
         },
         {
           icon: Clock3,
+          tone: "violet" as const,
           label: t("dashboard.pending"),
           hint: t("dashboard.pendingHint"),
           value: formatNumber(data.pendingLeave),
@@ -67,45 +72,25 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
-      {loading || !data ? (
-        <Skeleton className="h-40 rounded-xl" />
-      ) : (
-        <Card>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4">
-            {metrics.map((metric, index) => (
-              <div
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {loading || !data
+          ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-[7.5rem] rounded-xl" />)
+          : metrics.map((metric) => (
+              <StatCard
                 key={metric.label}
-                className={cn(
-                  "px-5 py-4",
-                  index > 0 && "border-t sm:border-t-0",
-                  index % 2 === 1 && "sm:border-l",
-                  index > 1 && "lg:border-t-0 lg:border-l",
-                )}
-              >
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <metric.icon className="size-4" strokeWidth={1.75} />
-                  {metric.label}
-                </div>
-                <p className="mt-3 text-xs text-muted-foreground">{metric.hint}</p>
-                <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{metric.value}</p>
-                {metric.trend ? (
-                  <p
-                    className={cn(
-                      "mt-3 flex items-center gap-1 text-xs font-medium",
-                      metric.trend.positive ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
-                    )}
-                  >
-                    {metric.trend.positive ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
-                    {t("dashboard.trend", { value: metric.trend.value })}
-                  </p>
-                ) : (
-                  <p className="mt-3 text-xs text-muted-foreground">&nbsp;</p>
-                )}
-              </div>
+                icon={metric.icon}
+                tone={metric.tone}
+                label={metric.label}
+                hint={metric.hint}
+                value={metric.value}
+                trend={
+                  metric.trend
+                    ? { text: t("dashboard.trend", { value: metric.trend.value }), positive: metric.trend.positive }
+                    : undefined
+                }
+              />
             ))}
-          </div>
-        </Card>
-      )}
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">

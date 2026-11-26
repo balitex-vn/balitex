@@ -249,7 +249,7 @@ function FieldInput({
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
-        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
+        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
           <SelectTrigger id={id} className="h-9">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
@@ -304,7 +304,7 @@ function FieldInput({
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
-        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
+        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
           <SelectTrigger id={id} className="h-9">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>

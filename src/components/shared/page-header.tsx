@@ -19,12 +19,12 @@ export function PageHeader({
   const hasVisibleHeading = showTitle || Boolean(description);
 
   return (
-    <div className={cn("mb-2 flex shrink-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between", className)}>
+    <div className={cn("mb-1 flex shrink-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between", className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="mb-0.5 text-[11px] font-medium text-muted-foreground">{eyebrow}</p> : null}
         {showTitle ? <h2 className="text-sm font-semibold tracking-tight">{title}</h2> : <h2 className="sr-only">{title}</h2>}
         {description ? (
-          <p className={cn("max-w-3xl text-xs leading-snug text-muted-foreground", showTitle && "mt-0.5")}>
+          <p className={cn("max-w-3xl text-sm leading-relaxed text-muted-foreground", showTitle && "mt-0.5")}>
             {description}
           </p>
         ) : !hasVisibleHeading ? (

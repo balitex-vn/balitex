@@ -89,7 +89,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
       <AppSidebar variant="inset" />
       <SidebarInset className="min-h-0 overflow-hidden">
         <OfficeHeader onOpenSearch={() => setCommandOpen(true)} />
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 pt-1.5 sm:p-3 sm:pt-2 md:p-4 md:pt-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-4 md:p-5 md:pt-3">
           {children}
         </div>
       </SidebarInset>

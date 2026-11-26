@@ -1,7 +1,7 @@
 export const en = {
   "brand.product": "Balitex",
   "brand.hr": "People",
-  "brand.stack": "Next.js + shadcn/ui",
+  "brand.stack": "People workspace",
   "brand.lead": "Records, timekeeping, leave, career paths, and reviews in one system.",
   "brand.footer": "© Balitex — People prototype, simulated data",
 
@@ -354,7 +354,7 @@ export type MessageKey = keyof typeof en;
 export const vi: Record<MessageKey, string> = {
   "brand.product": "Balitex",
   "brand.hr": "Nhân sự",
-  "brand.stack": "Next.js + shadcn/ui",
+  "brand.stack": "Workspace nhân sự",
   "brand.lead": "Hồ sơ, chấm công, phép, lộ trình và đánh giá trên một hệ thống.",
   "brand.footer": "© Balitex — Prototype nhân sự, dữ liệu mô phỏng",
 
