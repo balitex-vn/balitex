@@ -8,7 +8,14 @@ export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
 export type FormOption = { value: string; labelKey: MessageKey };
 
-export type FormFieldLayout = "third" | "half" | "wide" | "full" | "multiline" | "multilineWide";
+export type FormFieldLayout =
+  | "third"
+  | "thirdLead"
+  | "half"
+  | "wide"
+  | "full"
+  | "multiline"
+  | "multilineWide";
 
 export type FormFieldSection = "profile" | "location" | "work" | "schedule" | "meta";
 
@@ -112,11 +119,57 @@ export function layoutForFieldKey(
   if (key === "name" && !formKeys?.has("code")) {
     return "half";
   }
+  if (key === "status" && formKeys?.has("hireDate") && formKeys?.has("code")) {
+    return "thirdLead";
+  }
   if (
     formKeys?.has("parentName") &&
     formKeys?.has("type") &&
     formKeys?.has("active") &&
-    (key === "parentName" || key === "type" || key === "active")
+    (key === "parentName" || key === "type")
+  ) {
+    return "half";
+  }
+  if (formKeys?.has("parentName") && formKeys?.has("type") && formKeys?.has("active") && key === "active") {
+    return "third";
+  }
+  if (
+    formKeys?.has("startTime") &&
+    formKeys?.has("endTime") &&
+    formKeys?.has("active") &&
+    !formKeys?.has("punchedAt") &&
+    (key === "startTime" || key === "endTime")
+  ) {
+    return "half";
+  }
+  if (
+    formKeys?.has("startTime") &&
+    formKeys?.has("endTime") &&
+    formKeys?.has("active") &&
+    !formKeys?.has("punchedAt") &&
+    key === "active"
+  ) {
+    return "third";
+  }
+  if (
+    formKeys?.has("department") &&
+    formKeys?.has("grade") &&
+    formKeys?.has("active") &&
+    formKeys?.has("code") &&
+    !formKeys?.has("hireDate") &&
+    !formKeys?.has("position") &&
+    (key === "department" || key === "grade")
+  ) {
+    return "half";
+  }
+  if (
+    formKeys?.has("department") &&
+    formKeys?.has("grade") &&
+    formKeys?.has("active") &&
+    formKeys?.has("code") &&
+    !formKeys?.has("hireDate") &&
+    !formKeys?.has("position") &&
+    key === "active"
   ) {
     return "third";
   }

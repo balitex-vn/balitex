@@ -51,12 +51,12 @@ export function DialogFormShell({
         </div>
       </DialogHeader>
 
-      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-7rem)]">
+      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-7.25rem)]">
         {children}
       </div>
 
       {footer ? (
-        <DialogFooter className="shrink-0 flex-row justify-end gap-2.5 border-t border-border/60 bg-card/90 px-4 py-3 sm:px-5">
+        <DialogFooter className="mt-0 shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card px-4 py-2.5 sm:px-5 [&_button]:min-h-9 [&_button]:px-3.5">
           {footer}
         </DialogFooter>
       ) : null}

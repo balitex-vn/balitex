@@ -33,6 +33,9 @@ function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
   if ("hometown" in sample || "address" in sample) return "lg";
   if (Object.keys(sample).length > 8) return "lg";
+  if ("parentName" in sample && "type" in sample) return "lg";
+  if ("startTime" in sample && "endTime" in sample && !("punchedAt" in sample)) return "lg";
+  if ("department" in sample && "grade" in sample && !("hireDate" in sample)) return "lg";
   return "md";
 }
 
@@ -226,7 +229,7 @@ function RecordFormInner({
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                   {t("common.cancel")}
                 </Button>
-                <Button type="submit" disabled={saving} className="min-w-[7rem]">
+                <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
                   {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
                   {saving ? t("common.saving") : mode === "create" ? t("common.create") : t("common.save")}
                 </Button>
@@ -306,36 +309,38 @@ function FieldInput({
   if (field.kind === "boolean") {
     const checked = Boolean(value);
     return (
-      <label
-        htmlFor={id}
-        className={cn(
-          "flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-ring/25 hover:bg-muted/45 hover:shadow-soft",
-          spanClass,
-        )}
-      >
-        <div className="relative shrink-0">
-          <input
-            id={id}
-            type="checkbox"
-            checked={checked}
-            onChange={(e) => onChange(field, e.target.checked)}
-            className="sr-only"
-          />
-          <div
-            className={cn(
-              "h-[1.125rem] w-8 rounded-full transition-colors duration-200",
-              checked ? "bg-primary" : "bg-input",
-            )}
-          />
-          <div
-            className={cn(
-              "pointer-events-none absolute top-px size-4 rounded-full bg-white shadow-sm transition-transform duration-200",
-              checked ? "translate-x-[0.875rem]" : "translate-x-0.5",
-            )}
-          />
-        </div>
-        <span className="text-sm font-medium leading-none">{label}</span>
-      </label>
+      <div className={cn("min-w-0 space-y-1.5", spanClass)}>
+        <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
+          {label}
+        </Label>
+        <label
+          htmlFor={id}
+          className="flex h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-ring/25 hover:bg-muted/45 hover:shadow-soft"
+        >
+          <div className="relative shrink-0">
+            <input
+              id={id}
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => onChange(field, e.target.checked)}
+              className="sr-only"
+            />
+            <div
+              className={cn(
+                "h-[1.125rem] w-8 rounded-full transition-colors duration-200",
+                checked ? "bg-primary" : "bg-input",
+              )}
+            />
+            <div
+              className={cn(
+                "pointer-events-none absolute top-px size-4 rounded-full bg-white shadow-sm transition-transform duration-200",
+                checked ? "translate-x-[0.875rem]" : "translate-x-0.5",
+              )}
+            />
+          </div>
+          <span className="text-sm text-muted-foreground">{checked ? t("common.inUse") : t("common.stopped")}</span>
+        </label>
+      </div>
     );
   }
 
