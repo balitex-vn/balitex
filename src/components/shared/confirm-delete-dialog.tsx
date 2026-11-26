@@ -30,10 +30,10 @@ export function ConfirmDeleteDialog({
         icon={<Trash2 aria-hidden />}
         footer={
           <>
-            <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={deleting}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={deleting}>
               {t("common.cancel")}
             </Button>
-            <Button type="button" variant="destructive" size="sm" onClick={onConfirm} disabled={deleting}>
+            <Button type="button" variant="destructive" onClick={onConfirm} disabled={deleting}>
               {deleting ? t("crud.deleting") : t("crud.deleteAction")}
             </Button>
           </>

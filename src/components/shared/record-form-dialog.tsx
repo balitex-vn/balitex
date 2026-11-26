@@ -223,16 +223,10 @@ function RecordFormInner({
             }
             footer={
               <>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onOpenChange(false)}
-                  disabled={saving}
-                >
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                   {t("common.cancel")}
                 </Button>
-                <Button type="submit" size="sm" disabled={saving} className="min-w-[6.5rem]">
+                <Button type="submit" disabled={saving} className="min-w-[7rem]">
                   {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
                   {saving ? t("common.saving") : mode === "create" ? t("common.create") : t("common.save")}
                 </Button>
@@ -293,7 +287,7 @@ function FieldInput({
           items={selectItems}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
-          <SelectTrigger id={id} className="h-9 w-full max-w-full">
+          <SelectTrigger id={id} className="w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -315,7 +309,7 @@ function FieldInput({
       <label
         htmlFor={id}
         className={cn(
-          "flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40",
+          "flex min-h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-ring/25 hover:bg-muted/45 hover:shadow-soft",
           spanClass,
         )}
       >
@@ -360,7 +354,7 @@ function FieldInput({
           items={selectItems}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
-          <SelectTrigger id={id} className="h-9 w-full max-w-full">
+          <SelectTrigger id={id} className="w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -411,7 +405,6 @@ function FieldInput({
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
-        className="h-9"
         aria-invalid={error ? true : undefined}
       />
         {error ? <p className="text-[12px] text-destructive">{error}</p> : null}
