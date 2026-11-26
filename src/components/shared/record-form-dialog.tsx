@@ -1,13 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,6 +37,7 @@ export function RecordFormDialog({
   const { t } = useI18n();
   const fields = useMemo(() => buildFormFields(sample, mode), [sample, mode]);
   const [values, setValues] = useState<Record<string, string | boolean>>({});
+  const hint = mode === "create" ? t("crud.createHint") : t("crud.editHint");
 
   useEffect(() => {
     if (!open) return;
@@ -92,84 +88,56 @@ export function RecordFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl p-0 gap-0">
-        {/* ── Header ── */}
-        <DialogHeader className="flex-row items-start gap-3.5 p-5 sm:p-6 pb-5 space-y-0">
-          <div
-            className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-              mode === "create"
-                ? "bg-primary/10 text-primary"
-                : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-            )}
-          >
-            {mode === "create" ? <Plus className="h-4 w-4" /> : <Pencil className="h-3.5 w-3.5" />}
-          </div>
-          <div className="min-w-0">
-            <DialogTitle className="text-base font-semibold leading-snug">{title}</DialogTitle>
-            <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-              {mode === "create" ? t("crud.createHint") : t("crud.editHint")}
-            </p>
-          </div>
-        </DialogHeader>
-
-        <Separator />
-
-        <form onSubmit={handleSubmit}>
-          {/* ── Fields ── */}
-          <div className="p-5 sm:p-6 pt-5 space-y-5">
-            <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-              {regularFields.map((field) => (
-                <FieldInput
-                  key={field.key}
-                  field={field}
-                  value={values[field.key]}
-                  onChange={setField}
-                />
-              ))}
-            </div>
-
-            {/* Boolean toggles */}
-            {booleanFields.length > 0 && (
+      <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl sm:overflow-hidden">
+        <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
+          <DialogFormShell
+            title={title}
+            description={hint}
+            icon={
+              mode === "create" ? (
+                <Plus className="text-primary" aria-hidden />
+              ) : (
+                <Pencil className="text-amber-600 dark:text-amber-400" aria-hidden />
+              )
+            }
+            footer={
               <>
-                {regularFields.length > 0 && <Separator className="mt-1" />}
-                <div className="flex flex-wrap gap-2.5">
-                  {booleanFields.map((field) => (
-                    <FieldInput
-                      key={field.key}
-                      field={field}
-                      value={values[field.key]}
-                      onChange={setField}
-                    />
-                  ))}
-                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onOpenChange(false)}
+                  disabled={saving}
+                >
+                  {t("common.cancel")}
+                </Button>
+                <Button type="submit" size="sm" disabled={saving} className="min-w-[6.5rem]">
+                  {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
+                  {saving ? t("common.saving") : mode === "create" ? t("common.create") : t("common.save")}
+                </Button>
               </>
-            )}
-          </div>
+            }
+          >
+            <div className="space-y-4 px-4 py-3 sm:px-4">
+              <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
+              <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
+                {regularFields.map((field) => (
+                  <FieldInput key={field.key} field={field} value={values[field.key]} onChange={setField} />
+                ))}
+              </div>
 
-          <Separator />
-
-          {/* ── Footer ── */}
-          <DialogFooter className="flex-row items-center justify-end gap-2 p-4 px-5 sm:px-6">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              disabled={saving}
-              className="min-w-[80px]"
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" size="sm" disabled={saving} className="min-w-[110px]">
-              {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              {saving
-                ? t("common.saving")
-                : mode === "create"
-                  ? t("common.create")
-                  : t("common.save")}
-            </Button>
-          </DialogFooter>
+              {booleanFields.length > 0 ? (
+                <>
+                  {regularFields.length > 0 ? <Separator className="bg-border/60" /> : null}
+                  <div className="flex flex-wrap gap-2">
+                    {booleanFields.map((field) => (
+                      <FieldInput key={field.key} field={field} value={values[field.key]} onChange={setField} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </DialogFormShell>
         </form>
       </DialogContent>
     </Dialog>
@@ -189,15 +157,13 @@ function FieldInput({
   const id = `field-${field.key}`;
   const label = labelForField(field.key, t);
 
-  /* ── Boolean toggle ── */
   if (field.kind === "boolean") {
     const checked = Boolean(value);
     return (
       <label
         htmlFor={id}
-        className="flex cursor-pointer select-none items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5 hover:bg-muted/50 transition-colors"
+        className="flex cursor-pointer select-none items-center gap-2.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2 transition-colors hover:bg-muted/40"
       >
-        {/* pill toggle */}
         <div className="relative shrink-0">
           <input
             id={id}
@@ -208,14 +174,14 @@ function FieldInput({
           />
           <div
             className={cn(
-              "h-5 w-9 rounded-full transition-colors duration-200",
+              "h-[1.125rem] w-8 rounded-full transition-colors duration-200",
               checked ? "bg-primary" : "bg-input",
             )}
           />
           <div
             className={cn(
-              "pointer-events-none absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200",
-              checked ? "translate-x-4" : "translate-x-0.5",
+              "pointer-events-none absolute top-px size-4 rounded-full bg-white shadow-sm transition-transform duration-200",
+              checked ? "translate-x-[0.875rem]" : "translate-x-0.5",
             )}
           />
         </div>
@@ -224,15 +190,14 @@ function FieldInput({
     );
   }
 
-  /* ── Select ── */
   if (field.kind === "select" && field.options) {
     return (
-      <div className="space-y-1.5">
-        <Label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="space-y-1">
+        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
-          <SelectTrigger id={id} className="h-10">
+          <SelectTrigger id={id} className="h-9">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -247,28 +212,26 @@ function FieldInput({
     );
   }
 
-  /* ── Textarea for note ── */
   if (field.key === "note") {
     return (
-      <div className="space-y-1.5 sm:col-span-2">
-        <Label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="space-y-1 sm:col-span-2">
+        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
           {label}
         </Label>
         <Textarea
           id={id}
           value={String(value ?? "")}
           onChange={(e) => onChange(field, e.target.value)}
-          className="min-h-[80px] resize-none text-sm"
+          className="min-h-[4.5rem] resize-none text-sm"
           placeholder="…"
         />
       </div>
     );
   }
 
-  /* ── Text / number / date ── */
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
         {label}
         {field.required ? <span className="ml-0.5 text-destructive">*</span> : null}
       </Label>
@@ -278,7 +241,7 @@ function FieldInput({
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
-        className="h-10"
+        className="h-9"
       />
     </div>
   );

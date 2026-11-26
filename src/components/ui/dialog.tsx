@@ -43,7 +43,7 @@ const DialogContent = React.forwardRef<
         "max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:w-full max-sm:flex max-sm:flex-col max-sm:rounded-t-2xl max-sm:max-h-[92dvh] max-sm:gap-0 max-sm:p-0",
         "max-sm:data-[state=open]:slide-in-from-bottom-4 max-sm:data-[state=closed]:slide-out-to-bottom-4",
         // desktop (sm+): centered dialog
-        "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl sm:w-full sm:rounded-xl sm:gap-4 sm:p-6 sm:max-h-[85vh] sm:overflow-y-auto",
+        "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-2xl sm:w-full sm:rounded-xl sm:gap-3 sm:p-5 sm:max-h-[85vh] sm:overflow-y-auto",
         "sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:fade-out-0",
         className,
       )}
@@ -68,18 +68,18 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 text-left max-sm:px-5 max-sm:pt-4 max-sm:pb-3", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1 text-left max-sm:px-4 max-sm:pt-3 max-sm:pb-2", className)} {...props} />
 );
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-2 max-sm:px-5 max-sm:pb-5 sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col gap-2 max-sm:px-4 max-sm:pb-4 sm:flex-row sm:justify-end sm:gap-2", className)} {...props} />
 );
 
 const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref} className={cn("text-lg font-semibold leading-none", className)} {...props} />
+  <DialogPrimitive.Title ref={ref} className={cn("text-base font-semibold leading-tight tracking-tight", className)} {...props} />
 ));
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
@@ -87,7 +87,11 @@ const DialogDescription = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Description>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <DialogPrimitive.Description
+    ref={ref}
+    className={cn("text-xs leading-relaxed text-muted-foreground", className)}
+    {...props}
+  />
 ));
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 

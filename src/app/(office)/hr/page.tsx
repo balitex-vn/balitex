@@ -5,14 +5,9 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { DialogFormShell, DialogSectionHint } from "@/components/shared/dialog-form-shell";
+import { ScanLine } from "lucide-react";
 import { postApi } from "@/services/api";
 import { matchesScope } from "@/lib/auth/scope";
 import { enumLabel } from "@/lib/i18n";
@@ -74,27 +69,34 @@ export default function HrPage() {
       />
 
       <Dialog open={scanOpen} onOpenChange={setScanOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("hr.scanTitle")}</DialogTitle>
-            <DialogDescription>{t("hr.scanDescription")}</DialogDescription>
-          </DialogHeader>
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <Field label={t("field.name")} value={scannedProfile.name} />
-            <Field label={t("field.gender")} value={enumLabel(t, "gender", scannedProfile.gender)} />
-            <Field label={t("field.maritalStatus")} value={enumLabel(t, "marital", scannedProfile.maritalStatus)} />
-            <Field label={t("field.hometown")} value={scannedProfile.hometown} />
-            <Field label={t("field.address")} value={scannedProfile.address} />
-            <Field label={t("hr.suggestedDepartment")} value={scannedProfile.department} />
-          </dl>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setScanOpen(false)} disabled={saving}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="button" onClick={confirmScan} disabled={saving}>
-              {saving ? t("hr.saving") : t("hr.confirm")}
-            </Button>
-          </DialogFooter>
+        <DialogContent className="flex max-h-[min(92dvh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+          <DialogFormShell
+            title={t("hr.scanTitle")}
+            description={t("hr.scanDescription")}
+            icon={<ScanLine aria-hidden />}
+            footer={
+              <>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setScanOpen(false)} disabled={saving}>
+                  {t("common.cancel")}
+                </Button>
+                <Button type="button" size="sm" onClick={confirmScan} disabled={saving}>
+                  {saving ? t("hr.saving") : t("hr.confirm")}
+                </Button>
+              </>
+            }
+          >
+            <div className="space-y-3 px-4 py-3">
+              <DialogSectionHint>{t("hr.scanDescription")}</DialogSectionHint>
+              <dl className="grid gap-2.5 sm:grid-cols-2">
+                <Field label={t("field.name")} value={scannedProfile.name} />
+                <Field label={t("field.gender")} value={enumLabel(t, "gender", scannedProfile.gender)} />
+                <Field label={t("field.maritalStatus")} value={enumLabel(t, "marital", scannedProfile.maritalStatus)} />
+                <Field label={t("field.hometown")} value={scannedProfile.hometown} />
+                <Field label={t("field.address")} value={scannedProfile.address} />
+                <Field label={t("hr.suggestedDepartment")} value={scannedProfile.department} />
+              </dl>
+            </div>
+          </DialogFormShell>
         </DialogContent>
       </Dialog>
     </>
@@ -103,9 +105,9 @@ export default function HrPage() {
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border/80 bg-muted/30 px-3 py-2.5">
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-sm">{value}</dd>
+    <div className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2">
+      <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-sm leading-snug">{value}</dd>
     </div>
   );
 }
