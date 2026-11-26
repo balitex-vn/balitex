@@ -76,7 +76,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               className="data-active:bg-transparent"
               render={<Link href="/dashboard" />}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-sidebar-border bg-card text-xs font-semibold">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground shadow-sm">
                 B
               </span>
               <div className="grid flex-1 text-left text-sm leading-tight">

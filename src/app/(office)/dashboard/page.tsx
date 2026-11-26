@@ -12,7 +12,7 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import type { DashboardPayload } from "@/lib/mock/seed";
 import { cn, formatNumber } from "@/lib/utils";
 
-const chartColor = "var(--foreground)";
+const chartColor = "var(--primary)";
 
 function trendLabel(current: number, prior: number) {
   if (!prior) return null;
@@ -111,13 +111,13 @@ export default function DashboardPage() {
         <Card className="lg:col-span-3">
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
             <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-md border">
+              <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <UserCheck className="size-4" strokeWidth={1.75} />
               </div>
               <CardTitle>{t("dashboard.weekly")}</CardTitle>
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="size-2 rounded-full bg-foreground" />
+              <span className="size-2 rounded-full bg-primary" />
               {t("dashboard.legendWeek")}
             </div>
           </CardHeader>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-foreground" style={{ width: `${(row.total / maxReview) * 100}%` }} />
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(row.total / maxReview) * 100}%` }} />
                     </div>
                   </div>
                 ))}
