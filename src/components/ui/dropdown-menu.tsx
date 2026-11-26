@@ -43,6 +43,7 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 6,
   className,
+  children,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
@@ -65,14 +66,22 @@ function DropdownMenuContent({
             className,
           )}
           {...props}
-        />
+        >
+          <MenuPrimitive.List className="flex flex-col gap-0.5 outline-none">
+            {children}
+          </MenuPrimitive.List>
+        </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   )
 }
 
-function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
-  return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
+function DropdownMenuGroup({ children, ...props }: MenuPrimitive.Group.Props) {
+  return (
+    <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props}>
+      {children}
+    </MenuPrimitive.Group>
+  )
 }
 
 function DropdownMenuLabel({
