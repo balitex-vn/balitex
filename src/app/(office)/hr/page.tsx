@@ -68,7 +68,7 @@ export default function HrPage() {
         rowFilter={(row) => matchesScope(user, row)}
       />
 
-      <AppDialog open={scanOpen} onOpenChange={setScanOpen} size="xl">
+      <AppDialog open={scanOpen} onOpenChange={setScanOpen} size="lg">
           <DialogFormShell
             title={t("hr.scanTitle")}
             description={t("hr.scanDescription")}
@@ -86,16 +86,24 @@ export default function HrPage() {
           >
             <DialogFormBody>
               <DialogSectionHint>{t("hr.scanDescription")}</DialogSectionHint>
-              <DialogDetailGrid variant="compact" columns={3}>
-                <DialogDetailField label={t("field.name")} value={scannedProfile.name} layout="full" />
+              <DialogDetailGrid variant="compact" columns={3} className="mt-2">
+                <DialogDetailField label={t("field.code")} value="—" />
+                <DialogDetailField label={t("field.name")} value={scannedProfile.name} layout="wide" />
                 <DialogDetailField label={t("field.gender")} value={enumLabel(t, "gender", scannedProfile.gender)} />
                 <DialogDetailField
                   label={t("field.maritalStatus")}
                   value={enumLabel(t, "marital", scannedProfile.maritalStatus)}
                 />
-                <DialogDetailField label={t("field.hometown")} value={scannedProfile.hometown} layout="full" />
-                <DialogDetailField label={t("field.address")} value={scannedProfile.address} layout="full" />
-                <DialogDetailField label={t("hr.suggestedDepartment")} value={scannedProfile.department} layout="full" />
+                <DialogDetailField label={t("field.phone")} value={scannedProfile.phone} />
+                <DialogDetailField label={t("field.hireDate")} value={scannedProfile.hireDate} />
+                <DialogDetailField label={t("field.hometown")} value={scannedProfile.hometown} />
+                <DialogDetailField label={t("field.address")} value={scannedProfile.address} layout="wide" />
+                <DialogDetailField label={t("field.department")} value={scannedProfile.department} />
+                <DialogDetailField label={t("field.position")} value={scannedProfile.position} />
+                <DialogDetailField
+                  label={t("field.status")}
+                  value={enumLabel(t, "employment", scannedProfile.status)}
+                />
               </DialogDetailGrid>
             </DialogFormBody>
           </DialogFormShell>

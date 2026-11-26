@@ -8,6 +8,7 @@ import {
   type DialogGridColumns,
   DialogFieldGrid,
   DialogFormBody,
+  DialogFormSection,
   fieldLayoutClass,
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
@@ -18,14 +19,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { buildFormFields, coerceFormValue, type FormFieldDef } from "@/lib/ui/record-form-fields";
+import {
+  buildFormFields,
+  coerceFormValue,
+  groupFieldsBySection,
+  type FormFieldDef,
+} from "@/lib/ui/record-form-fields";
 import { labelForField } from "@/lib/ui/field-labels";
 import { cn } from "@/lib/utils";
 import { Loader2, Pencil, Plus } from "lucide-react";
 
 function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
-  if ("hometown" in sample || "address" in sample) return "xl";
+  if ("hometown" in sample || "address" in sample) return "lg";
   if (Object.keys(sample).length > 8) return "lg";
   return "md";
 }
@@ -109,11 +115,18 @@ export function RecordFormDialog({
   const booleanFields = fields.filter((f) => f.kind === "boolean");
   const regularFields = fields.filter((f) => f.kind !== "boolean");
   const gridColumns = gridColumnsForFields(regularFields.length, dialogSize);
+  const fieldSections = groupFieldsBySection(regularFields);
+  const useSections = fieldSections.length > 1 && regularFields.length >= 6;
+
+  function sectionGridColumns(sectionFields: FormFieldDef[]) {
+    if (gridColumns === 3 && sectionFields.length === 4) return 2;
+    return gridColumns;
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
-        <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
+        <form className="flex flex-col max-sm:min-h-0 max-sm:flex-1" onSubmit={handleSubmit}>
           <DialogFormShell
             title={title}
             description={hint}
@@ -142,18 +155,36 @@ export function RecordFormDialog({
               </>
             }
           >
-            <DialogFormBody>
-              <DialogFieldGrid columns={gridColumns}>
-                {regularFields.map((field) => (
-                  <FieldInput
-                    key={field.key}
-                    field={field}
-                    value={values[field.key]}
-                    gridColumns={gridColumns}
-                    onChange={setField}
-                  />
-                ))}
-              </DialogFieldGrid>
+            <DialogFormBody className={useSections ? "space-y-3" : undefined}>
+              {useSections
+                ? fieldSections.map(({ section, fields: sectionFields }) => (
+                    <DialogFormSection key={section} title={t(`form.section.${section}`)}>
+                      <DialogFieldGrid columns={sectionGridColumns(sectionFields)}>
+                        {sectionFields.map((field) => (
+                          <FieldInput
+                            key={field.key}
+                            field={field}
+                            value={values[field.key]}
+                            gridColumns={sectionGridColumns(sectionFields)}
+                            onChange={setField}
+                          />
+                        ))}
+                      </DialogFieldGrid>
+                    </DialogFormSection>
+                  ))
+                : (
+                    <DialogFieldGrid columns={gridColumns}>
+                      {regularFields.map((field) => (
+                        <FieldInput
+                          key={field.key}
+                          field={field}
+                          value={values[field.key]}
+                          gridColumns={gridColumns}
+                          onChange={setField}
+                        />
+                      ))}
+                    </DialogFieldGrid>
+                  )}
 
               {booleanFields.length > 0 ? (
                 <>
@@ -244,7 +275,7 @@ function FieldInput({
     );
   }
 
-  if (field.layout === "multiline") {
+  if (field.layout === "multiline" || field.layout === "multilineWide") {
     return (
       <div className={cn("space-y-1", spanClass)}>
         <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
@@ -254,9 +285,12 @@ function FieldInput({
           id={id}
           value={String(value ?? "")}
           onChange={(e) => onChange(field, e.target.value)}
-          className="min-h-[2.75rem] resize-y text-sm leading-snug"
+          className={cn(
+            "resize-y text-sm leading-snug",
+            field.layout === "multilineWide" ? "min-h-8 max-h-24 py-1.5" : "min-h-[2.75rem]",
+          )}
           placeholder="…"
-          rows={field.key === "address" ? 2 : 2}
+          rows={field.layout === "multilineWide" ? 1 : 2}
         />
       </div>
     );

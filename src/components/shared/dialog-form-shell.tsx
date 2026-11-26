@@ -21,7 +21,7 @@ export function DialogFormShell({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
+    <div className={cn("flex flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
       <DialogHeader className="shrink-0 flex-row items-center gap-2 space-y-0 border-b border-border/60 px-4 py-2 pr-11 sm:px-5">
         {icon ? (
           <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground [&_svg]:size-3.5">
@@ -34,7 +34,9 @@ export function DialogFormShell({
         </div>
       </DialogHeader>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">{children}</div>
+      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-5.25rem)]">
+        {children}
+      </div>
 
       {footer ? (
         <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card px-4 py-2 sm:px-5">

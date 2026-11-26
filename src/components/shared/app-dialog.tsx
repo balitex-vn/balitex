@@ -51,7 +51,25 @@ export type DialogGridColumns = 2 | 3;
 
 /** Scrollable dialog body padding — matches shell header/footer insets. */
 export function DialogFormBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("space-y-3 px-4 py-2.5 sm:px-5 sm:py-3", className)}>{children}</div>;
+  return <div className={cn("space-y-2.5 px-4 py-2 sm:px-5", className)}>{children}</div>;
+}
+
+/** Grouped block inside a form dialog (personal, address, work, …). */
+export function DialogFormSection({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("space-y-1.5", className)}>
+      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
 }
 
 /** Form grid; use 3 columns on wide dialogs to reduce vertical scroll. */
@@ -67,8 +85,8 @@ export function DialogFieldGrid({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-x-3 gap-y-2.5",
-        columns === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2",
+        "grid grid-cols-1 gap-x-2.5 gap-y-2",
+        columns === 3 ? "sm:grid-cols-2 md:grid-cols-3" : "sm:grid-cols-2",
         className,
       )}
     >
@@ -79,7 +97,21 @@ export function DialogFieldGrid({
 
 export function fieldLayoutClass(layout: FormFieldLayout = "half", columns: DialogGridColumns = 2) {
   if (layout === "half") return undefined;
-  return columns === 3 ? "sm:col-span-2 lg:col-span-3" : "sm:col-span-2";
+  if (layout === "wide" || layout === "multilineWide") {
+    return columns === 3 ? "md:col-span-2" : "sm:col-span-2";
+  }
+  if (layout === "multiline" || layout === "full") {
+    return columns === 3 ? "sm:col-span-2 md:col-span-3" : "sm:col-span-2";
+  }
+  return undefined;
+}
+
+export type DialogDetailLayout = "half" | "wide" | "full";
+
+export function detailLayoutForField(layout: FormFieldLayout): DialogDetailLayout {
+  if (layout === "wide" || layout === "multilineWide") return "wide";
+  if (layout === "full" || layout === "multiline") return "full";
+  return "half";
 }
 
 export type DialogDetailVariant = "cards" | "compact";
@@ -101,7 +133,7 @@ export function DialogDetailGrid({
       <dl
         className={cn(
           "grid grid-cols-1 gap-2 sm:grid-cols-2",
-          columns === 3 ? "lg:grid-cols-3" : null,
+          columns === 3 ? "md:grid-cols-3" : null,
           className,
         )}
       >
@@ -113,8 +145,8 @@ export function DialogDetailGrid({
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-4 gap-y-2.5 rounded-lg border border-border/70 bg-muted/15 p-3 sm:grid-cols-2 sm:gap-x-5 sm:p-3.5",
-        columns === 3 ? "lg:grid-cols-3" : null,
+        "grid grid-cols-1 gap-x-3 gap-y-2 rounded-lg border border-border/70 bg-muted/15 p-2.5 sm:grid-cols-2 sm:gap-x-4 sm:p-3",
+        columns === 3 ? "md:grid-cols-3" : null,
         className,
       )}
     >
@@ -131,11 +163,15 @@ export function DialogDetailField({
 }: {
   label: string;
   value: ReactNode;
-  layout?: "half" | "full";
+  layout?: DialogDetailLayout;
   variant?: DialogDetailVariant;
 }) {
   const span =
-    layout === "full" ? "sm:col-span-2 lg:col-span-3" : undefined;
+    layout === "full"
+      ? "sm:col-span-2 md:col-span-3"
+      : layout === "wide"
+        ? "md:col-span-2"
+        : undefined;
 
   if (variant === "cards") {
     return (

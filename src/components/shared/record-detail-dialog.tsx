@@ -1,6 +1,12 @@
 "use client";
 
-import { AppDialog, DialogDetailField, DialogDetailGrid, DialogFormBody } from "@/components/shared/app-dialog";
+import {
+  AppDialog,
+  detailLayoutForField,
+  DialogDetailField,
+  DialogDetailGrid,
+  DialogFormBody,
+} from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { layoutForFieldKey } from "@/lib/ui/record-form-fields";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -53,7 +59,7 @@ export function RecordDetailDialog({
   const hint = t("crud.detailHint");
 
   return (
-    <AppDialog open={!!record} onOpenChange={onOpenChange} size="xl">
+    <AppDialog open={!!record} onOpenChange={onOpenChange} size="lg">
         <DialogFormShell
           title={code}
           description={hint}
@@ -66,7 +72,7 @@ export function RecordDetailDialog({
                   .filter(([, v]) => v == null || typeof v !== "object")
                   .map(([key, value]) => {
                     const layout = layoutForFieldKey(key);
-                    const detailLayout = layout === "half" ? "half" : "full";
+                    const detailLayout = detailLayoutForField(layout);
                     return (
                       <DialogDetailField
                         key={key}

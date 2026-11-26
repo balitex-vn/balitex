@@ -7,7 +7,9 @@ export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
 export type FormOption = { value: string; labelKey: MessageKey };
 
-export type FormFieldLayout = "half" | "full" | "multiline";
+export type FormFieldLayout = "half" | "wide" | "full" | "multiline" | "multilineWide";
+
+export type FormFieldSection = "profile" | "location" | "work" | "schedule" | "meta";
 
 export type FormFieldDef = {
   key: string;
@@ -18,21 +20,100 @@ export type FormFieldDef = {
 };
 
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
-  name: "full",
-  employeeName: "full",
+  code: "half",
+  name: "wide",
+  employeeName: "wide",
   hometown: "half",
-  address: "multiline",
+  address: "multilineWide",
   note: "multiline",
   department: "half",
   position: "half",
   phone: "half",
-  code: "half",
+};
+
+const fieldSectionByKey: Record<string, FormFieldSection> = {
+  code: "profile",
+  name: "profile",
+  employeeName: "profile",
+  gender: "profile",
+  maritalStatus: "profile",
+  phone: "profile",
+  hometown: "location",
+  address: "location",
+  hireDate: "work",
+  department: "work",
+  position: "work",
+  status: "work",
+  parentName: "work",
+  grade: "work",
+  type: "work",
+  reason: "work",
+  recommendation: "work",
+  startTime: "schedule",
+  endTime: "schedule",
+  date: "schedule",
+  fromDate: "schedule",
+  toDate: "schedule",
+  days: "schedule",
+  punchedAt: "schedule",
+  direction: "schedule",
+  source: "schedule",
+  shiftName: "schedule",
+  createdAt: "meta",
+  note: "meta",
+  active: "meta",
+  paid: "meta",
 };
 
 export function layoutForFieldKey(key: string): FormFieldLayout {
   if (fieldLayoutByKey[key]) return fieldLayoutByKey[key];
   if (key === "note") return "multiline";
   return "half";
+}
+
+export function sectionForFieldKey(key: string): FormFieldSection {
+  return fieldSectionByKey[key] ?? "meta";
+}
+
+const formSectionOrder: FormFieldSection[] = ["profile", "location", "work", "schedule", "meta"];
+
+const sectionFieldOrder: string[] = [
+  "code",
+  "name",
+  "employeeName",
+  "gender",
+  "maritalStatus",
+  "phone",
+  "hometown",
+  "address",
+  "hireDate",
+  "department",
+  "position",
+  "status",
+];
+
+export function groupFieldsBySection(fields: FormFieldDef[]): { section: FormFieldSection; fields: FormFieldDef[] }[] {
+  const groups = new Map<FormFieldSection, FormFieldDef[]>();
+  for (const field of fields) {
+    const section = sectionForFieldKey(field.key);
+    const list = groups.get(section) ?? [];
+    list.push(field);
+    groups.set(section, list);
+  }
+  return formSectionOrder
+    .filter((section) => groups.has(section))
+    .map((section) => {
+      const sectionFields = groups.get(section)!;
+      sectionFields.sort((a, b) => {
+        const ai = sectionFieldOrder.indexOf(a.key);
+        const bi = sectionFieldOrder.indexOf(b.key);
+        if (ai === -1 && bi === -1) return a.key.localeCompare(b.key);
+        if (ai === -1) return 1;
+        if (bi === -1) return -1;
+        return ai - bi;
+      });
+      return { section, fields: sectionFields };
+    });
 }
 
 function options(group: string, values: string[]): FormOption[] {
@@ -124,9 +205,9 @@ export function buildFormFields(
     "gender",
     "maritalStatus",
     "phone",
-    "hireDate",
     "hometown",
     "address",
+    "hireDate",
     "department",
     "position",
     "status",
