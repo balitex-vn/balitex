@@ -13,6 +13,7 @@ import { matchesScope } from "@/lib/auth/scope";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useAuthStore } from "@/stores/auth-store";
+import { useApiResource } from "@/hooks/use-api-resource";
 
 const scannedProfile = {
   name: "Phạm Thị Hồng",
@@ -35,6 +36,18 @@ export default function HrPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [scanOpen, setScanOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const { data: orgUnits } = useApiResource<{ name: string; active?: boolean }[]>("org-units");
+  const { data: positions } = useApiResource<{ name: string; active?: boolean }[]>("positions");
+
+  const employeeFieldOverrides = {
+    department: (orgUnits ?? [])
+      .filter((u) => u.active !== false)
+      .map((u) => ({ label: u.name, value: u.name })),
+    position: (positions ?? [])
+      .filter((p) => p.active !== false)
+      .map((p) => ({ label: p.name, value: p.name })),
+  };
 
   async function confirmScan() {
     setSaving(true);
@@ -66,6 +79,7 @@ export default function HrPage() {
         apiPath="employees"
         entityLabel={t("entity.employee")}
         rowFilter={(row) => matchesScope(user, row)}
+        fieldOverrides={employeeFieldOverrides}
       />
 
       <AppDialog open={scanOpen} onOpenChange={setScanOpen} size="lg">

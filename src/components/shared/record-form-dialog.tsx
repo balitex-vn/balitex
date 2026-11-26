@@ -41,6 +41,8 @@ function gridColumnsForFields(count: number, size: AppDialogSize): DialogGridCol
   return 2;
 }
 
+export type FieldSelectOption = { label: string; value: string };
+
 export function RecordFormDialog({
   open,
   mode,
@@ -49,6 +51,7 @@ export function RecordFormDialog({
   initial,
   saving,
   size,
+  fieldOverrides,
   onOpenChange,
   onSubmit,
 }: {
@@ -59,6 +62,8 @@ export function RecordFormDialog({
   initial?: Record<string, unknown>;
   saving?: boolean;
   size?: AppDialogSize;
+  /** Dynamic select options that override auto-inferred field types. */
+  fieldOverrides?: Record<string, FieldSelectOption[]>;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
@@ -123,6 +128,31 @@ export function RecordFormDialog({
     return gridColumns;
   }
 
+  function renderField(field: FormFieldDef, cols: DialogGridColumns) {
+    const overrideOptions = fieldOverrides?.[field.key];
+    if (overrideOptions) {
+      return (
+        <FieldInput
+          key={field.key}
+          field={field}
+          value={values[field.key]}
+          gridColumns={cols}
+          overrideOptions={overrideOptions}
+          onChange={setField}
+        />
+      );
+    }
+    return (
+      <FieldInput
+        key={field.key}
+        field={field}
+        value={values[field.key]}
+        gridColumns={cols}
+        onChange={setField}
+      />
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
@@ -160,29 +190,13 @@ export function RecordFormDialog({
                 ? fieldSections.map(({ section, fields: sectionFields }) => (
                     <DialogFormSection key={section} title={t(`form.section.${section}`)}>
                       <DialogFieldGrid columns={sectionGridColumns(sectionFields)}>
-                        {sectionFields.map((field) => (
-                          <FieldInput
-                            key={field.key}
-                            field={field}
-                            value={values[field.key]}
-                            gridColumns={sectionGridColumns(sectionFields)}
-                            onChange={setField}
-                          />
-                        ))}
+                        {sectionFields.map((field) => renderField(field, sectionGridColumns(sectionFields)))}
                       </DialogFieldGrid>
                     </DialogFormSection>
                   ))
                 : (
                     <DialogFieldGrid columns={gridColumns}>
-                      {regularFields.map((field) => (
-                        <FieldInput
-                          key={field.key}
-                          field={field}
-                          value={values[field.key]}
-                          gridColumns={gridColumns}
-                          onChange={setField}
-                        />
-                      ))}
+                      {regularFields.map((field) => renderField(field, gridColumns))}
                     </DialogFieldGrid>
                   )}
 
@@ -208,17 +222,41 @@ function FieldInput({
   field,
   value,
   gridColumns = 2,
+  overrideOptions,
   onChange,
 }: {
   field: FormFieldDef;
   value: string | boolean | undefined;
   gridColumns?: DialogGridColumns;
+  overrideOptions?: FieldSelectOption[];
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
   const { t } = useI18n();
   const id = `field-${field.key}`;
   const label = labelForField(field.key, t);
   const spanClass = fieldLayoutClass(field.layout, gridColumns);
+
+  if (overrideOptions) {
+    return (
+      <div className={cn("space-y-1", spanClass)}>
+        <Label htmlFor={id} className="text-xs font-medium text-foreground/90">
+          {label}
+        </Label>
+        <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v)}>
+          <SelectTrigger id={id} className="h-8">
+            <SelectValue placeholder={t("common.select")} />
+          </SelectTrigger>
+          <SelectContent>
+            {overrideOptions.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
 
   if (field.kind === "boolean") {
     const checked = Boolean(value);

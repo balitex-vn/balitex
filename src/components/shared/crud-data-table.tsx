@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
-import { RecordFormDialog } from "@/components/shared/record-form-dialog";
+import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -17,6 +17,7 @@ export function CrudDataTable({
   emptyMessage,
   className,
   rowFilter,
+  fieldOverrides,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -25,6 +26,7 @@ export function CrudDataTable({
   emptyMessage?: string;
   className?: string;
   rowFilter?: (row: Record<string, unknown>) => boolean;
+  fieldOverrides?: Record<string, FieldSelectOption[]>;
 }) {
   const { t } = useI18n();
   const label = entityLabel ?? t("entity.record");
@@ -86,6 +88,7 @@ export function CrudDataTable({
         sample={sample}
         initial={formMode === "edit" ? (editing ?? undefined) : undefined}
         saving={mutating}
+        fieldOverrides={fieldOverrides}
         onOpenChange={setFormOpen}
         onSubmit={handleFormSubmit}
       />
