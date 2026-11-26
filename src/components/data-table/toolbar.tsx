@@ -37,7 +37,7 @@ export function DataTableToolbar<TData extends RowData>({
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3", className)}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {searchable ? (
-          <div className="relative w-full min-w-[12rem] sm:min-w-[20rem] sm:max-w-lg sm:flex-1">
+          <div className="relative w-full min-w-0 max-w-full sm:w-56 sm:max-w-[min(14rem,calc(100vw-20rem))] md:w-60 md:max-w-[min(15rem,calc(100vw-22rem))] lg:w-64 lg:max-w-64 sm:flex-none">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder ?? t("common.searchTable")}

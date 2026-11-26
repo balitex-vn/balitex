@@ -291,7 +291,7 @@ export function DataTable({
             {crud && crud.mode !== "view" ? (
               <Button type="button" size="sm" className="h-10 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
-                {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+                {t("common.add")}
               </Button>
             ) : null}
           </div>
@@ -326,7 +326,7 @@ export function DataTable({
             {crud && crud.mode !== "view" ? (
               <Button type="button" size="sm" className="h-10 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
-                {t("common.addEntity", { entity: crud.entityLabel ?? t("entity.record") })}
+                {t("common.add")}
               </Button>
             ) : null}
           </>

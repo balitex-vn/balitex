@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -94,27 +95,29 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80 rounded-xl">
-              <DropdownMenuLabel className="flex items-center justify-between font-normal">
-                <span className="text-sm font-semibold">{t("shell.notifications")}</span>
-                {unread > 0 ? (
-                  <span className="text-xs text-muted-foreground">{t("shell.unread", { count: unread })}</span>
-                ) : null}
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {notices.map((key) => (
-                <DropdownMenuItem key={key} className="items-start whitespace-normal py-2">
-                  <span className={cn("mt-1 size-1.5 shrink-0 rounded-full", unread > 0 ? "bg-destructive" : "bg-muted-foreground/40")} />
-                  <span className="text-sm leading-5">{t(key)}</span>
-                </DropdownMenuItem>
-              ))}
-              {unread > 0 ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="justify-center text-xs" onClick={() => setUnread(0)}>
-                    {t("shell.markRead")}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="flex items-center justify-between font-normal">
+                  <span className="text-sm font-semibold">{t("shell.notifications")}</span>
+                  {unread > 0 ? (
+                    <span className="text-xs text-muted-foreground">{t("shell.unread", { count: unread })}</span>
+                  ) : null}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {notices.map((key) => (
+                  <DropdownMenuItem key={key} className="items-start whitespace-normal py-2">
+                    <span className={cn("mt-1 size-1.5 shrink-0 rounded-full", unread > 0 ? "bg-destructive" : "bg-muted-foreground/40")} />
+                    <span className="text-sm leading-5">{t(key)}</span>
                   </DropdownMenuItem>
-                </>
-              ) : null}
+                ))}
+                {unread > 0 ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="justify-center text-xs" onClick={() => setUnread(0)}>
+                      {t("shell.markRead")}
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
