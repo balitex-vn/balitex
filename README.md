@@ -5,8 +5,8 @@ Next.js 16 + TypeScript + Tailwind + mock API (`/api/v1/*`).
 ## Chạy local
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người dùng mẫu.
@@ -31,7 +31,7 @@ Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người d
 ## Kiểm thử E2E
 
 ```bash
-npm run test:e2e
+pnpm test:e2e
 ```
 
 ## API backend (tương lai)

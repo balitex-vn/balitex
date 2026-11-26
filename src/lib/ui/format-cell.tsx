@@ -4,7 +4,7 @@ import type { MessageKey } from "@/lib/i18n";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
-import { formatNumber } from "@/lib/utils";
+import { formatDate, formatDateTime, formatNumber, isDateOnlyString, isDateTimeString } from "@/lib/utils";
 import { documentStatusSchema } from "@/lib/schemas/common";
 
 function statusBadge(value: string, t: Translator): ReactNode | null {
@@ -51,15 +51,12 @@ export function formatCellValue(key: string, value: unknown, t: Translator): Rea
     return <Badge variant="secondary" className="min-w-[88px]">{t(`role.${value}` as MessageKey)}</Badge>;
   }
 
-  if (key === "lastLoginAt" && typeof value === "string") {
-    const parsed = new Date(value);
-    if (!Number.isNaN(parsed.getTime())) {
-      return (
-        <span className="tabular-nums text-sm">
-          {parsed.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
-        </span>
-      );
-    }
+  if (typeof value === "string" && (isDateOnlyString(value) || isDateTimeString(value))) {
+    return (
+      <span className="tabular-nums text-sm">
+        {isDateOnlyString(value) ? formatDate(value) : formatDateTime(value)}
+      </span>
+    );
   }
 
   if (key === "type" && typeof value === "string") {

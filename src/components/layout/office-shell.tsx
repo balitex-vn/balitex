@@ -74,9 +74,11 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
     );
   }, [user, t]);
 
-  useEffect(() => {
-    setCommandOpen(false);
-  }, [pathname]);
+  const [pathForCommand, setPathForCommand] = useState(pathname);
+  if (pathForCommand !== pathname) {
+    setPathForCommand(pathname);
+    if (commandOpen) setCommandOpen(false);
+  }
 
   if (!authReady || !user) return <div className="hidden">{children}</div>;
 
@@ -87,9 +89,9 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
       onOpenChange={(open) => setSidebarCollapsed(!open)}
     >
       <AppSidebar variant="inset" />
-      <SidebarInset className="min-h-0 overflow-hidden">
+      <SidebarInset className="min-h-0 min-w-0 overflow-hidden bg-background">
         <OfficeHeader onOpenSearch={() => setCommandOpen(true)} />
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-4 md:p-5 md:pt-3">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden p-4 sm:p-5 md:p-6 md:pt-5">
           {children}
         </div>
       </SidebarInset>
@@ -134,6 +136,7 @@ export function LoginForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder={t("login.usernamePlaceholder")}
+          className="h-11 rounded-xl"
         />
       </div>
       <div className="grid gap-2">
@@ -146,11 +149,12 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder={t("login.passwordPlaceholder")}
+          className="h-11 rounded-xl"
         />
       </div>
       {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
       <p className="text-xs text-muted-foreground">{t("login.hint")}</p>
-      <Button type="submit" className="w-full" disabled={submitting}>
+      <Button type="submit" className="mt-1 h-11 w-full rounded-xl bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>
         {submitting ? t("login.submitting") : t("login.submit")}
       </Button>
     </form>

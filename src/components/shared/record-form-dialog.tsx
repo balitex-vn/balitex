@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   appDialogContentClass,
   type AppDialogSize,
-  type DialogGridColumns,
   DialogFieldGrid,
   DialogFormBody,
   DialogFormSection,
@@ -17,12 +16,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import {
   buildFormFields,
   coerceFormValue,
+  formUsesSections,
   groupFieldsBySection,
+  sortFieldKeys,
   type FormFieldDef,
 } from "@/lib/ui/record-form-fields";
 import { labelForField } from "@/lib/ui/field-labels";
@@ -36,12 +36,39 @@ function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   return "md";
 }
 
-function gridColumnsForFields(count: number, size: AppDialogSize): DialogGridColumns {
-  if (size === "xl" || (size === "lg" && count >= 9)) return 3;
-  return 2;
+export type FieldSelectOption = { label: string; value: string };
+function initialFormValues(
+  fields: FormFieldDef[],
+  mode: "create" | "edit",
+  initial?: Record<string, unknown>,
+): Record<string, string | boolean> {
+  const next: Record<string, string | boolean> = {};
+  for (const field of fields) {
+    const raw = initial?.[field.key];
+    if (mode === "create") {
+      if (field.kind === "boolean") {
+        next[field.key] = field.key === "paid" ? false : true;
+      } else if (field.kind === "select" && field.options?.[0]) {
+        next[field.key] = field.options[0].value;
+      } else if (field.kind === "date" && field.key === "createdAt") {
+        next[field.key] = new Date().toISOString().slice(0, 10);
+      } else {
+        next[field.key] = "";
+      }
+      continue;
+    }
+    if (field.kind === "boolean") {
+      next[field.key] = Boolean(raw);
+    } else if (raw === null || raw === undefined) {
+      next[field.key] = "";
+    } else {
+      next[field.key] = String(raw);
+    }
+  }
+  return next;
 }
 
-export type FieldSelectOption = { label: string; value: string };
+
 
 export function RecordFormDialog({
   open,
@@ -67,46 +94,78 @@ export function RecordFormDialog({
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
-  const { t } = useI18n();
   const fields = useMemo(() => buildFormFields(sample, mode), [sample, mode]);
-  const [values, setValues] = useState<Record<string, string | boolean>>({});
-  const hint = mode === "create" ? t("crud.createHint") : t("crud.editHint");
   const dialogSize = size ?? defaultDialogSize(sample);
 
-  useEffect(() => {
-    if (!open) return;
-    const next: Record<string, string | boolean> = {};
-    for (const field of fields) {
-      const raw = initial?.[field.key];
-      if (mode === "create") {
-        if (field.kind === "boolean") {
-          next[field.key] = field.key === "paid" ? false : true;
-        } else if (field.kind === "select" && field.options?.[0]) {
-          next[field.key] = field.options[0].value;
-        } else if (field.kind === "date" && field.key === "createdAt") {
-          next[field.key] = new Date().toISOString().slice(0, 10);
-        } else {
-          next[field.key] = "";
-        }
-        continue;
-      }
-      if (field.kind === "boolean") {
-        next[field.key] = Boolean(raw);
-      } else if (raw === null || raw === undefined) {
-        next[field.key] = "";
-      } else {
-        next[field.key] = String(raw);
-      }
-    }
-    setValues(next);
-  }, [open, fields, initial, mode]);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
+        {open ? (
+          <RecordFormInner
+            key={`${mode}:${String(initial?.id ?? "new")}`}
+            mode={mode}
+            title={title}
+            fields={fields}
+            initial={initial}
+            saving={saving}
+            fieldOverrides={fieldOverrides}
+            onOpenChange={onOpenChange}
+            onSubmit={onSubmit}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RecordFormInner({
+  mode,
+  title,
+  fields,
+  initial,
+  saving,
+  fieldOverrides,
+  onOpenChange,
+  onSubmit,
+}: {
+  mode: "create" | "edit";
+  title: string;
+  fields: FormFieldDef[];
+  initial?: Record<string, unknown>;
+  saving?: boolean;
+  fieldOverrides?: Record<string, FieldSelectOption[]>;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (values: Record<string, unknown>) => void;
+}) {
+  const { t } = useI18n();
+  const [values, setValues] = useState(() => initialFormValues(fields, mode, initial));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const hint = mode === "create" ? t("crud.createHint") : t("crud.editHint");
 
   function setField(field: FormFieldDef, value: string | boolean) {
     setValues((prev) => ({ ...prev, [field.key]: value }));
+    setErrors((prev) => {
+      if (!prev[field.key]) return prev;
+      const next = { ...prev };
+      delete next[field.key];
+      return next;
+    });
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    for (const field of fields) {
+      if (field.required && field.kind !== "boolean") {
+        const raw = values[field.key];
+        if (raw === "" || raw === undefined || raw === null) {
+          nextErrors[field.key] = t("form.required");
+        }
+      }
+    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
     const payload: Record<string, unknown> = {};
     for (const field of fields) {
       const raw = values[field.key];
@@ -119,46 +178,41 @@ export function RecordFormDialog({
 
   const booleanFields = fields.filter((f) => f.kind === "boolean");
   const regularFields = fields.filter((f) => f.kind !== "boolean");
-  const gridColumns = gridColumnsForFields(regularFields.length, dialogSize);
   const fieldSections = groupFieldsBySection(regularFields);
-  const useSections = fieldSections.length > 1 && regularFields.length >= 6;
+  const useSections = formUsesSections(fields);
+  const flatFields = useMemo(() => {
+    const order = sortFieldKeys(fields.map((f) => f.key));
+    return order
+      .map((key) => fields.find((f) => f.key === key))
+      .filter((f): f is FormFieldDef => f !== undefined);
+  }, [fields]);
 
-  function sectionGridColumns(sectionFields: FormFieldDef[]) {
-    if (gridColumns === 3 && sectionFields.length === 4) return 2;
-    return gridColumns;
-  }
-
-  function renderField(field: FormFieldDef, cols: DialogGridColumns, forceWide = false) {
+  function renderField(field: FormFieldDef) {
     const overrideOptions = fieldOverrides?.[field.key];
-    // Single-field sections: upgrade "half" to "wide" so the field fills the full row
-    const resolvedField =
-      forceWide && field.layout === "half" ? { ...field, layout: "wide" as const } : field;
     if (overrideOptions) {
       return (
         <FieldInput
-          key={resolvedField.key}
-          field={resolvedField}
-          value={values[resolvedField.key]}
-          gridColumns={cols}
+          key={field.key}
+          field={field}
+          value={values[field.key]}
           overrideOptions={overrideOptions}
+          error={errors[field.key]}
           onChange={setField}
         />
       );
     }
     return (
       <FieldInput
-        key={resolvedField.key}
-        field={resolvedField}
-        value={values[resolvedField.key]}
-        gridColumns={cols}
+        key={field.key}
+        field={field}
+        value={values[field.key]}
+        error={errors[field.key]}
         onChange={setField}
       />
     );
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
         <form className="flex flex-col max-sm:min-h-0 max-sm:flex-1" onSubmit={handleSubmit}>
           <DialogFormShell
             title={title}
@@ -190,67 +244,54 @@ export function RecordFormDialog({
           >
             <DialogFormBody className={useSections ? "space-y-6" : undefined}>
               {useSections
-                ? fieldSections.map(({ section, fields: sectionFields }) => {
-                    const cols = sectionGridColumns(sectionFields);
-                    const isSingleField = sectionFields.length === 1;
-                    return (
-                      <DialogFormSection key={section} title={t(`form.section.${section}`)}>
-                        <DialogFieldGrid columns={cols}>
-                          {sectionFields.map((field) => renderField(field, cols, isSingleField))}
-                        </DialogFieldGrid>
-                      </DialogFormSection>
-                    );
-                  })
+                ? fieldSections.map(({ section, fields: sectionFields }) => (
+                    <DialogFormSection key={section} title={t(`form.section.${section}`)}>
+                      <DialogFieldGrid>
+                        {sectionFields.map((field) => renderField(field))}
+                      </DialogFieldGrid>
+                    </DialogFormSection>
+                  ))
                 : (
-                    <DialogFieldGrid columns={gridColumns}>
-                      {regularFields.map((field) => renderField(field, gridColumns))}
-                    </DialogFieldGrid>
+                    <DialogFieldGrid>{flatFields.map((field) => renderField(field))}</DialogFieldGrid>
                   )}
 
-              {booleanFields.length > 0 ? (
-                <>
-                  {regularFields.length > 0 ? <Separator className="bg-border/60" /> : null}
-                  <div className="flex flex-wrap gap-2">
-                    {booleanFields.map((field) => (
-                      <FieldInput key={field.key} field={field} value={values[field.key]} onChange={setField} />
-                    ))}
-                  </div>
-                </>
+              {useSections && booleanFields.length > 0 ? (
+                <DialogFieldGrid>
+                  {booleanFields.map((field) => renderField(field))}
+                </DialogFieldGrid>
               ) : null}
             </DialogFormBody>
           </DialogFormShell>
         </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 
 function FieldInput({
   field,
   value,
-  gridColumns = 2,
   overrideOptions,
+  error,
   onChange,
 }: {
   field: FormFieldDef;
   value: string | boolean | undefined;
-  gridColumns?: DialogGridColumns;
   overrideOptions?: FieldSelectOption[];
+  error?: string;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
   const { t } = useI18n();
   const id = `field-${field.key}`;
   const label = labelForField(field.key, t);
-  const spanClass = fieldLayoutClass(field.layout, gridColumns);
+  const spanClass = fieldLayoutClass(field.layout);
 
   if (overrideOptions) {
     return (
-      <div className={cn("space-y-1.5", spanClass)}>
+      <div className={cn("min-w-0 space-y-1.5", spanClass)}>
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
-          <SelectTrigger id={id} className="h-9">
+          <SelectTrigger id={id} className="h-9 w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -261,6 +302,7 @@ function FieldInput({
             ))}
           </SelectContent>
         </Select>
+        {error ? <p className="text-[12px] text-destructive">{error}</p> : null}
       </div>
     );
   }
@@ -270,7 +312,10 @@ function FieldInput({
     return (
       <label
         htmlFor={id}
-        className="flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40"
+        className={cn(
+          "flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5 transition-colors hover:bg-muted/40",
+          spanClass,
+        )}
       >
         <div className="relative shrink-0">
           <input
@@ -300,12 +345,12 @@ function FieldInput({
 
   if (field.kind === "select" && field.options) {
     return (
-      <div className={cn("space-y-1.5", spanClass)}>
+      <div className={cn("min-w-0 space-y-1.5", spanClass)}>
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
         <Select value={String(value ?? "")} onValueChange={(v) => onChange(field, v ?? "")}>
-          <SelectTrigger id={id} className="h-9">
+          <SelectTrigger id={id} className="h-9 w-full max-w-full">
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -316,13 +361,14 @@ function FieldInput({
             ))}
           </SelectContent>
         </Select>
+        {error ? <p className="text-[12px] text-destructive">{error}</p> : null}
       </div>
     );
   }
 
   if (field.layout === "multiline" || field.layout === "multilineWide") {
     return (
-      <div className={cn("space-y-1.5", spanClass)}>
+      <div className={cn("min-w-0 space-y-1.5", spanClass)}>
         <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
           {label}
         </Label>
@@ -336,13 +382,15 @@ function FieldInput({
           )}
           placeholder="…"
           rows={field.layout === "multilineWide" ? 2 : 3}
+          aria-invalid={error ? true : undefined}
         />
+        {error ? <p className="text-[12px] text-destructive">{error}</p> : null}
       </div>
     );
   }
 
   return (
-    <div className={cn("space-y-1.5", spanClass)}>
+    <div className={cn("min-w-0 space-y-1.5", spanClass)}>
       <Label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground/90">
         {label}
         {field.required ? <span className="ml-0.5 text-destructive">*</span> : null}
@@ -354,7 +402,9 @@ function FieldInput({
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
         className="h-9"
+        aria-invalid={error ? true : undefined}
       />
+        {error ? <p className="text-[12px] text-destructive">{error}</p> : null}
     </div>
   );
 }

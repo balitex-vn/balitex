@@ -75,87 +75,83 @@ export function DialogFormSection({
   );
 }
 
-/** Form grid; use 3 columns on wide dialogs to reduce vertical scroll. */
+/** Form grid: 12 columns on sm+ so fields can be 1/3, 1/2, or full dialog width. */
 export function DialogFieldGrid({
   children,
   className,
-  columns = 2,
 }: {
   children: ReactNode;
   className?: string;
+  /** @deprecated Ignored — layout uses a 12-column grid via `fieldLayoutClass`. */
   columns?: DialogGridColumns;
 }) {
   return (
-    <div
-      className={cn(
-        "grid grid-cols-1 gap-x-4 gap-y-3",
-        columns === 3 ? "sm:grid-cols-2 md:grid-cols-3" : "sm:grid-cols-2",
-        className,
-      )}
-    >
-      {children}
-    </div>
+    <div className={cn("grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-12", className)}>{children}</div>
   );
 }
 
-export function fieldLayoutClass(layout: FormFieldLayout = "half", columns: DialogGridColumns = 2) {
-  if (layout === "half") return undefined;
-  if (layout === "wide" || layout === "multilineWide") {
-    return columns === 3 ? "md:col-span-2" : "sm:col-span-2";
+export function fieldLayoutClass(layout: FormFieldLayout = "half") {
+  switch (layout) {
+    case "third":
+      return "sm:col-span-4";
+    case "half":
+      return "sm:col-span-6";
+    case "wide":
+    case "multilineWide":
+      return "sm:col-span-8";
+    case "full":
+    case "multiline":
+      return "sm:col-span-12";
+    default:
+      return "sm:col-span-6";
   }
-  if (layout === "multiline" || layout === "full") {
-    return columns === 3 ? "sm:col-span-2 md:col-span-3" : "sm:col-span-2";
-  }
-  return undefined;
 }
 
+/** @deprecated Use `FormFieldLayout` on `DialogDetailField` — same spans as form fields. */
 export type DialogDetailLayout = "half" | "wide" | "full";
 
-export function detailLayoutForField(layout: FormFieldLayout): DialogDetailLayout {
-  if (layout === "wide" || layout === "multilineWide") return "wide";
-  if (layout === "full" || layout === "multiline") return "full";
-  return "half";
+export function detailLayoutForField(layout: FormFieldLayout): FormFieldLayout {
+  if (layout === "multiline" || layout === "multilineWide") return "full";
+  return layout;
 }
 
 export type DialogDetailVariant = "cards" | "compact";
 
-/** Read-only fields in detail / scan dialogs. */
+/** Read-only fields in detail / scan dialogs — same 12-column proportions as `DialogFieldGrid`. */
 export function DialogDetailGrid({
   children,
   className,
   variant = "compact",
-  columns = 3,
 }: {
   children: ReactNode;
   className?: string;
   variant?: DialogDetailVariant;
+  /** @deprecated Ignored — uses 12-column grid via `fieldLayoutClass`. */
   columns?: DialogGridColumns;
 }) {
   if (variant === "cards") {
     return (
-      <dl
-        className={cn(
-          "grid grid-cols-1 gap-2 sm:grid-cols-2",
-          columns === 3 ? "md:grid-cols-3" : null,
-          className,
-        )}
-      >
-        {children}
-      </dl>
+      <dl className={cn("grid grid-cols-1 gap-2 sm:grid-cols-12", className)}>{children}</dl>
     );
   }
 
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl border border-border/70 bg-muted/15 p-3 sm:grid-cols-2 sm:gap-x-5 sm:p-4",
-        columns === 3 ? "md:grid-cols-3" : null,
+        "grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl border border-border/70 bg-muted/15 p-3 sm:grid-cols-12 sm:gap-x-5 sm:p-4",
         className,
       )}
     >
       {children}
     </dl>
   );
+}
+
+function detailLayoutToFormLayout(layout: FormFieldLayout | DialogDetailLayout): FormFieldLayout {
+  if (layout === "wide") return "wide";
+  if (layout === "full") return "full";
+  if (layout === "half") return "half";
+  return layout;
 }
 
 export function DialogDetailField({
@@ -166,15 +162,10 @@ export function DialogDetailField({
 }: {
   label: string;
   value: ReactNode;
-  layout?: DialogDetailLayout;
+  layout?: FormFieldLayout | DialogDetailLayout;
   variant?: DialogDetailVariant;
 }) {
-  const span =
-    layout === "full"
-      ? "sm:col-span-2 md:col-span-3"
-      : layout === "wide"
-        ? "md:col-span-2"
-        : undefined;
+  const span = fieldLayoutClass(detailLayoutToFormLayout(layout));
 
   if (variant === "cards") {
     return (

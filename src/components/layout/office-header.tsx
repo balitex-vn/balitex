@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Bell, Moon, Search, Sun } from "lucide-react";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import {
@@ -34,11 +34,9 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
   const [unread, setUnread] = useState<number>(notices.length);
-  const [shortcut, setShortcut] = useState("Ctrl K");
-
-  useEffect(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
-  }, []);
+  const [shortcut] = useState(() =>
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K",
+  );
 
   const pageTitle = useMemo(() => {
     const item = officeNav.find((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`));
@@ -46,30 +44,30 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   }, [pathname, t]);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/70 bg-card/90 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <div className="flex w-full items-center gap-2 px-3 sm:px-4 md:px-5">
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/70 bg-card/90 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-16">
+      <div className="flex w-full items-center gap-2 px-3 sm:px-4 md:px-6">
         <SidebarTrigger className="-ml-0.5" />
         <Separator orientation="vertical" className="mr-1 hidden h-4 sm:block" />
         <Breadcrumb className="hidden min-w-0 sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbPage className="truncate text-sm font-semibold tracking-tight">{pageTitle}</BreadcrumbPage>
+              <BreadcrumbPage className="truncate text-[15px] font-semibold tracking-tight">{pageTitle}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="min-w-0 flex-1 truncate text-sm font-medium sm:hidden">{pageTitle}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold sm:hidden">{pageTitle}</h1>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="hidden h-8 gap-2 text-muted-foreground sm:inline-flex"
+            className="hidden h-10 w-64 justify-start gap-2 rounded-xl border-border bg-muted/80 text-muted-foreground sm:inline-flex"
             onClick={onOpenSearch}
           >
             <Search className="size-4 opacity-50" />
-            <span className="text-xs">{t("shell.search")}</span>
-            <kbd className="pointer-events-none rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <span className="flex-1 text-left text-[13px]">{t("shell.search")}</span>
+            <kbd className="pointer-events-none rounded-md border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
               {shortcut}
             </kbd>
           </Button>
@@ -86,7 +84,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" size="icon-sm" className="relative" aria-label={t("shell.notifications")}>
+              <Button type="button" variant="outline" size="icon-sm" className="relative rounded-xl" aria-label={t("shell.notifications")}>
                 <Bell className="size-4" />
                 {unread > 0 ? (
                   <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-medium text-white">
@@ -95,7 +93,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
                 ) : null}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuContent align="end" className="w-80 rounded-xl">
               <DropdownMenuLabel className="flex items-center justify-between font-normal">
                 <span className="text-sm font-semibold">{t("shell.notifications")}</span>
                 {unread > 0 ? (
@@ -120,15 +118,15 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div className="inline-flex items-center rounded-full border p-0.5" role="group" aria-label={t("shell.theme")}>
+          <div className="inline-flex items-center rounded-xl border p-0.5" role="group" aria-label={t("shell.theme")}>
             <button
               type="button"
               aria-label={t("shell.themeLight")}
               aria-pressed={theme === "light"}
               onClick={() => setTheme("light")}
               className={cn(
-                "flex size-6 items-center justify-center rounded-full",
-                theme === "light" ? "bg-foreground text-background" : "text-muted-foreground",
+                "flex size-7 items-center justify-center rounded-lg",
+                theme === "light" ? "bg-primary text-primary-foreground" : "text-muted-foreground",
               )}
             >
               <Sun className="size-3.5" />
@@ -139,8 +137,8 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               aria-pressed={theme === "dark"}
               onClick={() => setTheme("dark")}
               className={cn(
-                "flex size-6 items-center justify-center rounded-full",
-                theme === "dark" ? "bg-foreground text-background" : "text-muted-foreground",
+                "flex size-7 items-center justify-center rounded-lg",
+                theme === "dark" ? "bg-primary text-primary-foreground" : "text-muted-foreground",
               )}
             >
               <Moon className="size-3.5" />

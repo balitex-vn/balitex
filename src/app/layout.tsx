@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Be_Vietnam_Pro, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,13 @@ import { cn } from "@/lib/utils";
 const appFont = Plus_Jakarta_Sans({
   variable: "--font-app",
   subsets: ["latin", "vietnamese"],
+  display: "swap",
+});
+
+const beVietnam = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -22,13 +29,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f8f8fa",
+  themeColor: "#F5F7FC",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth" className={cn("h-full", "antialiased", appFont.variable, geistMono.variable, "font-sans")}>
-      <body className="min-h-full font-sans text-sm leading-relaxed">
+    <html
+      lang="vi"
+      data-scroll-behavior="smooth"
+      className={cn("h-full", "antialiased", appFont.variable, beVietnam.variable, geistMono.variable, "font-sans")}
+    >
+      <body className="min-h-full font-sans text-[15px] leading-relaxed">
         <Providers>{children}</Providers>
       </body>
     </html>

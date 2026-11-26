@@ -20,6 +20,30 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(enabled);
   const [mutating, setMutating] = useState(false);
+  const [requestKey, setRequestKey] = useState(`${enabled}:${path}`);
+  const nextKey = `${enabled}:${path}`;
+  if (requestKey !== nextKey) {
+    setRequestKey(nextKey);
+    setLoading(enabled);
+  }
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    fetchApi<Record<string, unknown>[]>(path)
+      .then((data) => {
+        if (!cancelled) setRows(data);
+      })
+      .catch((e) => {
+        if (!cancelled) toast.error(e instanceof Error ? e.message : "Không tải được dữ liệu");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, path]);
 
   const reload = useCallback(async () => {
     if (!enabled) {
@@ -36,10 +60,6 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       setLoading(false);
     }
   }, [enabled, path]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
 
   const create = async (body: Record<string, unknown>) => {
     setMutating(true);

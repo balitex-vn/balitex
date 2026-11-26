@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LogOut } from "lucide-react";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { filterNav, mobileNav } from "@/lib/auth/navigation";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -29,20 +31,15 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   if (!authReady || !user) return <div className="hidden">{children}</div>;
 
   const nav = filterNav(mobileNav, user.role);
-  const initials = user.name
-    .split(" ")
-    .slice(-2)
-    .map((part) => part[0])
-    .join("");
+  const initials = getInitials(user.name);
+  const colors = avatarStyle(user.name);
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col bg-background">
       <header className="border-b border-border/80 bg-card px-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
-              B
-            </div>
+            <BrandMark className="size-9" />
             <div>
               <h1 className="text-sm font-semibold">{t("brand.product")}</h1>
               <p className="text-xs text-muted-foreground">{t(`role.${user.role}` as MessageKey)}</p>
@@ -51,7 +48,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <LocaleSwitcher />
             <Avatar className="h-8 w-8">
-              <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+              <AvatarFallback className="text-[11px] font-semibold" style={{ background: colors.bg, color: colors.fg }}>
+                {initials}
+              </AvatarFallback>
             </Avatar>
             <Button
               type="button"

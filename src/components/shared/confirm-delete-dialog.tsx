@@ -24,28 +24,29 @@ export function ConfirmDeleteDialog({
 
   return (
     <AppDialog open={open} onOpenChange={onOpenChange} size="sm">
-        <DialogFormShell
-          title={t("crud.deleteTitle")}
-          description={description}
-          icon={<Trash2 className="text-destructive" aria-hidden />}
-          footer={
-            <>
-              <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={deleting}>
-                {t("common.cancel")}
-              </Button>
-              <Button type="button" variant="destructive" size="sm" onClick={onConfirm} disabled={deleting}>
-                {deleting ? t("crud.deleting") : t("crud.deleteAction")}
-              </Button>
-            </>
-          }
-        >
-          <div className="px-5 py-4 sm:px-6">
-            <DialogSectionHint>
-              {t("crud.deleteLead")}{" "}
-              <span className="font-medium text-foreground">{label}</span>. {t("crud.deleteTail")}
-            </DialogSectionHint>
-          </div>
-        </DialogFormShell>
+      <DialogFormShell
+        title={t("crud.deleteTitle")}
+        description={description}
+        destructive
+        icon={<Trash2 aria-hidden />}
+        footer={
+          <>
+            <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={deleting}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="button" variant="destructive" size="sm" onClick={onConfirm} disabled={deleting}>
+              {deleting ? t("crud.deleting") : t("crud.deleteAction")}
+            </Button>
+          </>
+        }
+      >
+        <div className="px-5 py-4 sm:px-6">
+          <DialogSectionHint>
+            {t("crud.deleteLead")}{" "}
+            <span className="font-medium text-foreground">{label}</span>. {t("crud.deleteTail")}
+          </DialogSectionHint>
+        </div>
+      </DialogFormShell>
     </AppDialog>
   );
 }

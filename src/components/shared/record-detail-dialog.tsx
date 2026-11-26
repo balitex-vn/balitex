@@ -8,7 +8,7 @@ import {
   DialogFormBody,
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
-import { layoutForFieldKey } from "@/lib/ui/record-form-fields";
+import { layoutForFieldKey, sortFieldKeys } from "@/lib/ui/record-form-fields";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { labelForField } from "@/lib/ui/field-labels";
@@ -67,21 +67,23 @@ export function RecordDetailDialog({
         >
           <DialogFormBody>
             {record ? (
-              <DialogDetailGrid variant="compact" columns={3}>
-                {Object.entries(record)
-                  .filter(([, v]) => v == null || typeof v !== "object")
-                  .map(([key, value]) => {
-                    const layout = layoutForFieldKey(key);
-                    const detailLayout = detailLayoutForField(layout);
-                    return (
-                      <DialogDetailField
-                        key={key}
-                        label={labelForField(key, t)}
-                        value={formatCellValue(key, value, t)}
-                        layout={detailLayout}
-                      />
-                    );
-                  })}
+              <DialogDetailGrid variant="compact">
+                {sortFieldKeys(
+                  Object.entries(record)
+                    .filter(([, v]) => v == null || typeof v !== "object")
+                    .map(([key]) => key),
+                ).map((key) => {
+                  const value = record[key];
+                  const layout = detailLayoutForField(layoutForFieldKey(key));
+                  return (
+                    <DialogDetailField
+                      key={key}
+                      label={labelForField(key, t)}
+                      value={formatCellValue(key, value, t)}
+                      layout={layout}
+                    />
+                  );
+                })}
               </DialogDetailGrid>
             ) : null}
             {record && Array.isArray(record.lines) ? (

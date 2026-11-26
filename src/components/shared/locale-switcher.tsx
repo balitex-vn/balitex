@@ -17,8 +17,8 @@ export function LocaleSwitcher({ tone = "light" }: { tone?: "light" | "dark" }) 
       role="group"
       aria-label={t("common.language")}
       className={cn(
-        "inline-flex rounded-full p-0.5 text-[11px] font-semibold tracking-wide",
-        tone === "dark" ? "bg-white/8 text-sidebar-muted" : "border border-border bg-muted/70 text-muted-foreground",
+        "inline-flex overflow-hidden rounded-xl text-[12px] font-semibold",
+        tone === "dark" ? "border border-white/20 bg-white/10 text-white/70" : "border border-border bg-white text-muted-foreground",
       )}
     >
       {locales.map((code) => {
@@ -30,9 +30,9 @@ export function LocaleSwitcher({ tone = "light" }: { tone?: "light" | "dark" }) 
             aria-pressed={active}
             onClick={() => setLocale(code)}
             className={cn(
-              "rounded-full px-2.5 py-1 transition",
-              active && tone === "dark" && "bg-white text-sidebar",
-              active && tone === "light" && "bg-card text-foreground shadow-sm",
+              "px-2.5 py-1.5 transition",
+              active && tone === "dark" && "bg-white text-slate-900",
+              active && tone === "light" && "bg-primary text-primary-foreground",
               !active && "hover:text-foreground",
             )}
           >

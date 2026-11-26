@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -31,15 +31,10 @@ export default function CareerPage() {
     [people.data, user],
   );
   const [employeeId, setEmployeeId] = useState("e1");
-
-  useEffect(() => {
-    if (!visible.length) return;
-    if (!visible.some((row) => row.id === employeeId)) setEmployeeId(visible[0].id);
-  }, [visible, employeeId]);
-
-  const selected = visible.find((row) => row.id === employeeId);
+  const selectedId = visible.some((row) => row.id === employeeId) ? employeeId : (visible[0]?.id ?? employeeId);
+  const selected = visible.find((row) => row.id === selectedId);
   const timeline = (history.data ?? [])
-    .filter((row) => row.employeeId === employeeId)
+    .filter((row) => row.employeeId === selectedId)
     .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
 
   return (
@@ -50,7 +45,7 @@ export default function CareerPage() {
           <CardTitle className="text-base font-semibold">{selected ? selected.name : t("career.select")}</CardTitle>
           <select
             className="h-10 rounded-xl border border-border bg-background px-3 text-sm shadow-sm"
-            value={employeeId}
+            value={selectedId}
             onChange={(event) => setEmployeeId(event.target.value)}
           >
             {visible.map((row) => (

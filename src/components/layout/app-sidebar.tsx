@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronsUpDown, LogOut } from "lucide-react";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { navIcons } from "@/lib/auth/nav-meta";
 import { filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Role } from "@/lib/schemas/common";
+import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -31,20 +33,25 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 export function getInitialsFromName(name: string) {
-  return name
-    .split(" ")
-    .slice(-2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  return getInitials(name);
 }
 
 export function roleKey(role: Role): MessageKey {
   return `role.${role}` as MessageKey;
+}
+
+function InitialsAvatar({ name, className }: { name: string; className?: string }) {
+  const { bg, fg } = avatarStyle(name);
+  return (
+    <Avatar className={className ?? "size-8 rounded-full"}>
+      <AvatarFallback className="rounded-full text-[11px] font-semibold" style={{ background: bg, color: fg }}>
+        {getInitials(name)}
+      </AvatarFallback>
+    </Avatar>
+  );
 }
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
@@ -76,9 +83,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               className="data-active:bg-transparent"
               render={<Link href="/dashboard" />}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground shadow-soft">
-                B
-              </span>
+              <BrandMark className="size-8" />
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{t("brand.product")}</span>
                 <span className="truncate text-xs text-sidebar-foreground/70">{t("brand.stack")}</span>
@@ -102,6 +107,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                         isActive={active}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
+                        className="h-10 rounded-xl"
                       >
                         {Icon ? <Icon /> : null}
                         <span>{item.title}</span>
@@ -123,29 +129,23 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   size="lg"
                   className="data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground"
                 >
-                  <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg bg-primary text-[11px] text-primary-foreground">
-                      {getInitialsFromName(user.name)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <InitialsAvatar name={user.name} />
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">{user.name}</span>
-                    <span className="truncate text-xs text-sidebar-foreground/70">{user.email}</span>
+                    <span className="truncate text-xs text-sidebar-foreground/70">{t(roleKey(user.role))}</span>
                   </div>
                   <ChevronsUpDown className="ml-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-(--anchor-width) min-w-56 rounded-lg"
+                className="w-(--anchor-width) min-w-56 rounded-xl"
                 side="top"
                 align="end"
                 sideOffset={4}
               >
                 <DropdownMenuLabel className="p-0 font-normal">
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="size-8 rounded-lg">
-                      <AvatarFallback className="rounded-lg">{getInitialsFromName(user.name)}</AvatarFallback>
-                    </Avatar>
+                    <InitialsAvatar name={user.name} />
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">{user.name}</span>
                       <span className="truncate text-xs text-muted-foreground">{user.email}</span>

@@ -12,6 +12,7 @@ export function DialogFormShell({
   children,
   footer,
   className,
+  destructive,
 }: {
   title: ReactNode;
   description?: string;
@@ -19,27 +20,37 @@ export function DialogFormShell({
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  destructive?: boolean;
 }) {
   return (
     <div className={cn("flex flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
-      <DialogHeader className="shrink-0 flex-row items-center gap-3 space-y-0 border-b border-border/60 px-5 py-3 pr-12 sm:px-6">
+      <DialogHeader className="shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border/60 px-5 py-4 pr-12 sm:px-6">
         {icon ? (
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary [&_svg]:size-4">
+          <div
+            className={cn(
+              "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl [&_svg]:size-4",
+              destructive ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+            )}
+          >
             {icon}
           </div>
         ) : null}
         <div className="min-w-0 flex-1">
-          <DialogTitle className="truncate text-[0.9375rem] font-semibold leading-tight">{title}</DialogTitle>
-          {description ? <DialogDescription className="sr-only">{description}</DialogDescription> : null}
+          <DialogTitle className="text-[0.9375rem] font-semibold leading-tight tracking-tight">{title}</DialogTitle>
+          {description ? (
+            <DialogDescription className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              {description}
+            </DialogDescription>
+          ) : null}
         </div>
       </DialogHeader>
 
-      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-7rem)]">
+      <div className="overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:flex-1 sm:max-h-[calc(92dvh-8rem)]">
         {children}
       </div>
 
       {footer ? (
-        <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card/80 px-5 py-3 sm:px-6">
+        <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border/60 bg-card/90 px-5 py-3 sm:px-6">
           {footer}
         </DialogFooter>
       ) : null}
@@ -49,5 +60,5 @@ export function DialogFormShell({
 
 /** Title-only bar; optional helper text goes in the body instead of the header. */
 export function DialogSectionHint({ children }: { children: ReactNode }) {
-  return <p className="text-xs leading-snug text-muted-foreground">{children}</p>;
+  return <p className="text-[13px] leading-snug text-muted-foreground">{children}</p>;
 }

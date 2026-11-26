@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
@@ -52,6 +53,42 @@ export type DataTableCrudProps = {
 };
 
 export type DataTableCrudMode = "full" | "view";
+
+/** Layout hints for dense tables such as employee records. */
+const columnClassName: Record<string, string> = {
+  code: "whitespace-nowrap",
+  name: "min-w-[9rem]",
+  gender: "whitespace-nowrap hidden 2xl:table-cell",
+  maritalStatus: "whitespace-nowrap hidden 2xl:table-cell",
+  status: "whitespace-nowrap",
+  department: "min-w-[8rem]",
+  position: "min-w-[8rem]",
+  hireDate: "whitespace-nowrap",
+  phone: "whitespace-nowrap hidden xl:table-cell",
+  hometown: "min-w-[7rem] hidden 2xl:table-cell",
+  address: "min-w-[16rem] max-w-[20rem]",
+  actions: "sticky right-0 z-20 w-12 whitespace-nowrap bg-card shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)] group-hover:bg-muted/50",
+};
+
+function columnChrome(key: string) {
+  return columnClassName[key] ?? "";
+}
+
+function TruncatedCell({ value }: { value: unknown }) {
+  const text = value == null || value === "" ? "" : String(value);
+  if (!text) return <span className="text-muted-foreground/70">—</span>;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span className="block max-w-[20rem] truncate text-left font-normal" />}>
+        {text}
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-sm text-left leading-relaxed">
+        {text}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 
 const preferredOrder = [
   "username",
@@ -71,6 +108,7 @@ const preferredOrder = [
   "hireDate",
   "phone",
   "hometown",
+  "address",
   "date",
   "punchedAt",
   "direction",
@@ -149,7 +187,12 @@ export function DataTable({
       id: key,
       accessorFn: (row) => row[key],
       header: ({ column }) => <DataTableColumnHeader column={column} title={labelForField(key, t)} />,
-      cell: ({ row }) => formatCellValue(key, row.original[key], t),
+      cell: ({ row }) =>
+        key === "address" ? (
+          <TruncatedCell value={row.original[key]} />
+        ) : (
+          formatCellValue(key, row.original[key], t)
+        ),
       filterFn: (row, columnId, value) => includesSelectedValues(row, columnId, value),
     }));
 
@@ -260,7 +303,7 @@ export function DataTable({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex min-w-0 flex-col gap-3",
         !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-4 shadow-soft",
         className,
       )}
@@ -284,16 +327,16 @@ export function DataTable({
 
       <div
         className={cn(
-          "min-h-0 overflow-auto rounded-xl bg-card",
+          "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-xl bg-card",
           embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border/60",
         )}
       >
-        <Table wrapperClassName="overflow-visible" className="min-w-[560px]">
+        <Table wrapperClassName="overflow-visible" className="min-w-max">
           <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/40">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className="h-9 bg-muted/40 px-3 text-xs">
+                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-9 bg-muted/40 px-3 text-xs", columnChrome(header.column.id), header.column.id === "actions" && "bg-muted/40 shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -303,9 +346,9 @@ export function DataTable({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="cursor-pointer" onClick={() => setSelected(row.original)}>
+                <TableRow key={row.id} className="group cursor-pointer" onClick={() => setSelected(row.original)}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-3 py-2 text-[13px]">
+                    <TableCell key={cell.id} className={cn("px-3 py-2 text-[13px]", columnChrome(cell.column.id))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

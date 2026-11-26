@@ -203,7 +203,8 @@ export function updateMockRecord(
   if (idx === -1) return { ok: false, error: "Không tìm thấy bản ghi" };
 
   const prev = list[idx];
-  const { id: _ignored, ...rest } = body;
+  const rest = { ...body };
+  delete rest.id;
   const record: Record<string, unknown> = { ...prev, ...rest, id: prev.id };
   if (apiPath === "employees" || apiPath === "org-units") linkOrg(db, record);
   if (apiPath === "system-users") {

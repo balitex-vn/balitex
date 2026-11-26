@@ -4,10 +4,10 @@ Scaffold giai đoạn 14+: PostgreSQL + Prisma.
 
 ```bash
 cd apps/api
-npm install
+pnpm install
 export DATABASE_URL=postgresql://user:pass@localhost:5432/balitex
 npx prisma generate
-npm run start:dev
+pnpm start:dev
 ```
 
 Health: http://localhost:4000/api/health

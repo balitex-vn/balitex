@@ -8,7 +8,7 @@ export type FormFieldKind = "text" | "number" | "boolean" | "date" | "select";
 
 export type FormOption = { value: string; labelKey: MessageKey };
 
-export type FormFieldLayout = "half" | "wide" | "full" | "multiline" | "multilineWide";
+export type FormFieldLayout = "third" | "half" | "wide" | "full" | "multiline" | "multilineWide";
 
 export type FormFieldSection = "profile" | "location" | "work" | "schedule" | "meta";
 
@@ -21,26 +21,47 @@ export type FormFieldDef = {
 };
 
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
-  code: "half",
+  code: "third",
   username: "half",
-  email: "wide",
-  name: "half",
-  employeeName: "wide",
-  hometown: "half",
+  email: "full",
+  name: "wide",
+  hometown: "third",
   address: "wide",
   note: "multiline",
   department: "half",
   position: "half",
-  phone: "half",
+  phone: "third",
+  gender: "third",
+  maritalStatus: "third",
+  hireDate: "third",
+  status: "third",
+  role: "half",
+  password: "half",
+  parentName: "half",
+  reason: "half",
+  type: "third",
+  grade: "half",
+  startTime: "half",
+  endTime: "half",
+  punchedAt: "third",
+  direction: "third",
+  source: "third",
+  shiftName: "half",
+  fromDate: "third",
+  toDate: "third",
+  days: "third",
+  accountStatus: "half",
+  createdAt: "third",
+  active: "third",
 };
 
 const fieldSectionByKey: Record<string, FormFieldSection> = {
   code: "profile",
   username: "profile",
   email: "profile",
-  role: "work",
-  accountStatus: "meta",
-  password: "meta",
+  role: "profile",
+  accountStatus: "profile",
+  password: "profile",
   name: "profile",
   employeeName: "profile",
   gender: "profile",
@@ -52,13 +73,13 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   department: "work",
   position: "work",
   status: "work",
-  parentName: "work",
-  grade: "work",
-  type: "work",
+  parentName: "profile",
+  grade: "profile",
+  type: "profile",
   reason: "work",
   recommendation: "work",
-  startTime: "schedule",
-  endTime: "schedule",
+  startTime: "profile",
+  endTime: "profile",
   date: "schedule",
   fromDate: "schedule",
   toDate: "schedule",
@@ -73,9 +94,40 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   paid: "meta",
 };
 
-export function layoutForFieldKey(key: string): FormFieldLayout {
+export function layoutForFieldKey(
+  key: string,
+  kind?: FormFieldKind,
+  formKeys?: ReadonlySet<string>,
+): FormFieldLayout {
+  if (key === "employeeName") {
+    return formKeys?.has("code") ? "wide" : "full";
+  }
+  if (key === "name" && !formKeys?.has("code")) {
+    return "half";
+  }
+  if (
+    formKeys?.has("parentName") &&
+    formKeys?.has("type") &&
+    formKeys?.has("active") &&
+    (key === "parentName" || key === "type" || key === "active")
+  ) {
+    return "third";
+  }
+  if (key === "type" && formKeys?.has("parentName")) {
+    return "half";
+  }
+  if (
+    formKeys?.has("role") &&
+    formKeys?.has("accountStatus") &&
+    formKeys?.has("password") &&
+    (key === "role" || key === "accountStatus" || key === "password")
+  ) {
+    return "third";
+  }
   if (fieldLayoutByKey[key]) return fieldLayoutByKey[key];
   if (key === "note") return "multiline";
+  if (kind === "select") return "third";
+  if (dateKeys.has(key) || numberKeys.has(key)) return "third";
   return "half";
 }
 
@@ -96,11 +148,51 @@ const sectionFieldOrder: string[] = [
   "phone",
   "hometown",
   "address",
-  "hireDate",
   "department",
   "position",
+  "parentName",
+  "type",
+  "active",
+  "grade",
+  "hireDate",
   "status",
+  "role",
+  "accountStatus",
+  "password",
+  "startTime",
+  "endTime",
+  "shiftName",
+  "punchedAt",
+  "direction",
+  "source",
+  "fromDate",
+  "toDate",
+  "days",
+  "createdAt",
+  "note",
+  "reason",
 ];
+
+export function sortFieldKeys(keys: string[]): string[] {
+  return [...keys].sort((a, b) => {
+    const ai = sectionFieldOrder.indexOf(a);
+    const bi = sectionFieldOrder.indexOf(b);
+    if (ai === -1 && bi === -1) return a.localeCompare(b);
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+}
+
+/** Section blocks only for long employee-style forms (address block or many fields). */
+export function formUsesSections(fields: FormFieldDef[]): boolean {
+  const regular = fields.filter((f) => f.kind !== "boolean");
+  const sections = groupFieldsBySection(regular);
+  if (sections.length <= 1) return false;
+  const location = sections.find((s) => s.section === "location");
+  if (location && location.fields.length > 0) return true;
+  return regular.length >= 9;
+}
 
 export function groupFieldsBySection(fields: FormFieldDef[]): { section: FormFieldSection; fields: FormFieldDef[] }[] {
   const groups = new Map<FormFieldSection, FormFieldDef[]>();
@@ -216,59 +308,21 @@ export function buildFormFields(
   }
 
   const keys = Object.keys(sample).filter((key) => !skipFormFields.has(key));
-  const order = [
-    "code",
-    "username",
-    "name",
-    "email",
-    "role",
-    "accountStatus",
-    "password",
-    "employeeName",
-    "gender",
-    "maritalStatus",
-    "phone",
-    "hometown",
-    "address",
-    "hireDate",
-    "department",
-    "position",
-    "status",
-    "parentName",
-    "grade",
-    "startTime",
-    "endTime",
-    "active",
-    "date",
-    "punchedAt",
-    "direction",
-    "source",
-    "shiftName",
-    "type",
-    "fromDate",
-    "toDate",
-    "days",
-    "note",
-    "reason",
-  ];
-  keys.sort((a, b) => {
-    const ai = order.indexOf(a);
-    const bi = order.indexOf(b);
-    if (ai === -1 && bi === -1) return a.localeCompare(b);
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
+  const formKeys = new Set(keys);
+  const sortedKeys = sortFieldKeys(keys);
 
-  return keys
+  return sortedKeys
     .filter((key) => mode === "edit" || key !== "id")
-    .map((key) => ({
-      key,
-      kind: inferKind(key, sample),
-      options: optionsFor(key, sample),
-      required: key === "name" || key === "employeeName" || key === "username",
-      layout: layoutForFieldKey(key),
-    }));
+    .map((key) => {
+      const kind = inferKind(key, sample);
+      return {
+        key,
+        kind,
+        options: optionsFor(key, sample),
+        required: key === "name" || key === "employeeName" || key === "username",
+        layout: layoutForFieldKey(key, kind, formKeys),
+      };
+    });
 }
 
 export function coerceFormValue(kind: FormFieldKind, raw: string | boolean): unknown {
