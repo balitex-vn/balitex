@@ -25,3 +25,17 @@ export function labelForField(key: string, t: Translator, locale: Locale = defau
   if (locale === "vi") return spaced.toLowerCase();
   return spaced.replace(/^./, (s) => s.toUpperCase());
 }
+
+type PlaceholderFieldKind = "text" | "number" | "date" | "boolean" | "select";
+
+export function placeholderForField(
+  key: string,
+  t: Translator,
+  kind?: PlaceholderFieldKind,
+): string | undefined {
+  if (kind === "boolean" || kind === "select" || kind === "date") return undefined;
+  if (key === "code") return t("crud.codePlaceholder");
+  const messageKey = `placeholder.${key}`;
+  if (hasMessage(messageKey)) return t(messageKey as MessageKey);
+  return undefined;
+}

@@ -40,25 +40,34 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-muted-foreground">
-          <Plus className="size-4" />
-          {title}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-10 max-w-none shrink-0 px-3 text-xs font-normal text-muted-foreground"
+        >
+          <Plus className="size-3.5 shrink-0" />
+          <span className="whitespace-nowrap">{title}</span>
           {selectedValues.size > 0 ? (
             <>
               <Separator orientation="vertical" className="mx-1 h-4" />
-              <Badge variant="secondary" className="rounded-sm px-1 font-normal lg:hidden">
+              <Badge variant="secondary" className="rounded-sm px-1 text-[11px] font-normal lg:hidden">
                 {selectedValues.size}
               </Badge>
               <div className="hidden gap-1 lg:flex">
                 {selectedValues.size > 2 ? (
-                  <Badge variant="secondary" className="rounded-sm px-1 font-normal">
+                  <Badge variant="secondary" className="rounded-sm px-1 text-[11px] font-normal">
                     {selectedValues.size}
                   </Badge>
                 ) : (
                   options
                     .filter((option) => selectedValues.has(option.value))
                     .map((option) => (
-                      <Badge key={option.value} variant="secondary" className="rounded-sm px-1 font-normal">
+                      <Badge
+                        key={option.value}
+                        variant="secondary"
+                        className="max-w-[9rem] truncate rounded-sm px-1 text-[11px] font-normal"
+                      >
                         {option.label}
                       </Badge>
                     ))
@@ -68,7 +77,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent align="start" className="w-64 max-w-[min(20rem,calc(100vw-2rem))]">
         {options.length === 0 ? (
           <p className="px-2 py-1.5 text-sm text-muted-foreground">{t("table.noFilterMatch")}</p>
         ) : (
@@ -84,7 +93,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   {option.icon ? <option.icon className="size-4 text-muted-foreground" /> : null}
-                  <span className="truncate">{option.label}</span>
+                  <span className="min-w-0 whitespace-normal text-xs leading-snug">{option.label}</span>
                 </span>
                 {facets?.get(option.value) ? (
                   <span className="ms-auto font-mono text-xs text-muted-foreground">{facets.get(option.value)}</span>

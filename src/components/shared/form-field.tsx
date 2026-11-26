@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { labelForField } from "@/lib/ui/field-labels";
+import { labelForField, placeholderForField } from "@/lib/ui/field-labels";
 import type { FormFieldDef, FormFieldLayout } from "@/lib/ui/record-form-fields";
 import { cn } from "@/lib/utils";
 
@@ -224,6 +224,7 @@ export function RecordFormField({
   const { t, locale } = useI18n();
   const id = `field-${field.key}`;
   const label = field.labelKey ? t(field.labelKey) : labelForField(field.key, t, locale);
+  const placeholder = placeholderForField(field.key, t, field.kind);
 
   if (overrideOptions) {
     const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
@@ -299,7 +300,7 @@ export function RecordFormField({
             "resize-y text-sm leading-snug",
             field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
           )}
-          placeholder="…"
+          placeholder={placeholder ?? t("placeholder.note")}
           rows={field.layout === "multilineWide" ? 2 : 3}
           aria-invalid={error ? true : undefined}
         />
@@ -314,7 +315,7 @@ export function RecordFormField({
         type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
-        placeholder={field.key === "code" ? t("crud.codePlaceholder") : undefined}
+        placeholder={placeholder}
         aria-invalid={error ? true : undefined}
       />
     </FormFieldShell>

@@ -37,13 +37,13 @@ export function DataTableToolbar<TData extends RowData>({
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3", className)}>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {searchable ? (
-          <div className="relative w-full min-w-[11rem] sm:w-52 sm:max-w-xs sm:flex-none">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative w-full min-w-[12rem] sm:min-w-[20rem] sm:max-w-lg sm:flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder ?? t("common.searchTable")}
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="h-9 w-full pl-8"
+              className="h-10 w-full pl-9 text-xs placeholder:text-xs"
             />
           </div>
         ) : null}
@@ -64,7 +64,7 @@ export function DataTableToolbar<TData extends RowData>({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 px-2 text-muted-foreground"
+            className="h-10 px-2.5 text-xs text-muted-foreground"
             onClick={() => {
               table.resetColumnFilters();
               table.setGlobalFilter("");

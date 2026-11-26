@@ -26,8 +26,8 @@ export function DataTableViewOptions<TData extends RowData>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-8">
-          <SlidersHorizontal className="size-4" />
+        <Button type="button" variant="outline" size="sm" className="h-10 text-xs">
+          <SlidersHorizontal className="size-3.5" />
           <span className="hidden sm:inline">{t("table.view")}</span>
         </Button>
       </DropdownMenuTrigger>

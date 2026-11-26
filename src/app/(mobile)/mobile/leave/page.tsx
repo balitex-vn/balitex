@@ -120,13 +120,14 @@ export default function MobileLeavePage() {
             min={1}
             value={days}
             onChange={setDays}
+            placeholder={t("placeholder.days")}
           />
           <FormTextField
             id="note"
             label={t("field.reason")}
             value={note}
             onChange={setNote}
-            placeholder={t("mobile.reasonPlaceholder")}
+            placeholder={t("placeholder.reason")}
           />
           <Button type="button" className="w-full" disabled={saving || !employee} onClick={submit}>
             {saving ? t("mobile.submitting") : t("mobile.submit")}
