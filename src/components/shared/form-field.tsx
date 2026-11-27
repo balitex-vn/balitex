@@ -14,6 +14,17 @@ import { cn } from "@/lib/utils";
 export const formFieldLabelClass = "text-[0.8125rem] font-medium text-foreground/90";
 export const formFieldErrorClass = "text-[12px] text-destructive";
 
+/** Dialog inputs keep layout; placeholder sizing is scoped in `globals.css` under `[data-slot="dialog-content"]`. */
+export const dialogFieldControlClass =
+  "min-w-0 text-sm leading-snug placeholder:leading-snug placeholder:text-muted-foreground";
+
+function placeholderHint(placeholder: string | undefined, value: string | boolean | undefined) {
+  if (!placeholder) return undefined;
+  if (typeof value === "boolean") return undefined;
+  if (String(value ?? "").trim().length > 0) return undefined;
+  return placeholder;
+}
+
 export type FieldSelectOption = { label: string; value: string };
 
 export function FormFieldShell({
@@ -118,6 +129,8 @@ export function FormTextField({
         value={value}
         min={min}
         placeholder={placeholder}
+        title={placeholderHint(placeholder, value)}
+        className={dialogFieldControlClass}
         aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
         {...inputProps}
@@ -156,8 +169,9 @@ export function FormTextareaField({
         value={value}
         rows={rows}
         placeholder={placeholder}
+        title={placeholderHint(placeholder, value)}
         aria-invalid={error ? true : undefined}
-        className="resize-y text-sm leading-snug min-h-[4.5rem]"
+        className={cn("min-h-[4.5rem] resize-y", dialogFieldControlClass)}
         onChange={(e) => onChange(e.target.value)}
       />
     </FormFieldShell>
@@ -192,7 +206,11 @@ export function FormSelectField({
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
       <Select value={value} items={selectItems} onValueChange={(v) => onValueChange(v ?? "")}>
-        <SelectTrigger id={id} className="w-full max-w-full">
+        <SelectTrigger
+          id={id}
+          className="w-full max-w-full"
+          title={placeholderHint(placeholder ?? t("common.select"), value)}
+        >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
         </SelectTrigger>
         <SelectContent>
@@ -235,7 +253,11 @@ export function RecordFormField({
           items={selectItems}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
-          <SelectTrigger id={id} className="w-full max-w-full">
+          <SelectTrigger
+            id={id}
+            className="w-full max-w-full"
+            title={placeholderHint(t("common.select"), value)}
+          >
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -274,7 +296,11 @@ export function RecordFormField({
           items={selectItems}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
-          <SelectTrigger id={id} className="w-full max-w-full">
+          <SelectTrigger
+            id={id}
+            className="w-full max-w-full"
+            title={placeholderHint(t("common.select"), value)}
+          >
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
@@ -297,10 +323,12 @@ export function RecordFormField({
           value={String(value ?? "")}
           onChange={(e) => onChange(field, e.target.value)}
           className={cn(
-            "resize-y text-sm leading-snug",
+            "resize-y",
+            dialogFieldControlClass,
             field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
           )}
           placeholder={placeholder ?? t("placeholder.note")}
+          title={placeholderHint(placeholder ?? t("placeholder.note"), value)}
           rows={field.layout === "multilineWide" ? 2 : 3}
           aria-invalid={error ? true : undefined}
         />
@@ -316,6 +344,8 @@ export function RecordFormField({
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}
+        title={placeholderHint(placeholder, value)}
+        className={dialogFieldControlClass}
         aria-invalid={error ? true : undefined}
       />
     </FormFieldShell>

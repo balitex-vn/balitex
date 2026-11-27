@@ -30,7 +30,7 @@ export function LocaleSwitcher({ tone = "light" }: { tone?: "light" | "dark" }) 
             aria-pressed={active}
             onClick={() => setLocale(code)}
             className={cn(
-              "px-2.5 py-1.5 transition",
+              "cursor-pointer px-2.5 py-1.5 transition",
               active && tone === "dark" && "bg-white text-slate-900",
               active && tone === "light" && "bg-primary text-primary-foreground",
               !active && "hover:text-foreground",

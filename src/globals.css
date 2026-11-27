@@ -819,6 +819,26 @@
   ::selection {
     background: color-mix(in oklab, var(--primary) 18%, transparent);
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  [data-slot="tabs-trigger"]:not([aria-disabled="true"]):not([data-disabled="true"]),
+  [data-slot="sidebar-menu-button"]:not([aria-disabled="true"]),
+  [data-slot="breadcrumb-link"],
+  [data-slot="select-trigger"]:not(:disabled),
+  [data-slot="dialog-close"]:not(:disabled),
+  label:has(> input.sr-only) {
+    cursor: pointer;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(
+      :disabled
+    ),
+  textarea:not(:disabled) {
+    cursor: text;
+  }
 }
 
 @layer utilities {
@@ -880,6 +900,18 @@
     background: color-mix(in oklab, var(--card) 92%, var(--muted));
     border-color: color-mix(in oklab, var(--border) 82%, transparent);
     box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  /** Dialog fields: smaller placeholder text fits long hints without changing grid or control height. */
+  [data-slot="dialog-content"]
+    :is(input:not([type="checkbox"]):not([type="radio"]), textarea)::placeholder {
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  [data-slot="dialog-content"] [data-slot="select-trigger"][data-placeholder] [data-slot="select-value"] {
+    font-size: 0.6875rem;
+    line-height: 1.35;
   }
 }
 

@@ -128,7 +128,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               aria-pressed={theme === "light"}
               onClick={() => setTheme("light")}
               className={cn(
-                "flex size-7 items-center justify-center rounded-lg",
+                "flex size-7 cursor-pointer items-center justify-center rounded-lg",
                 theme === "light" ? "bg-primary text-primary-foreground" : "text-muted-foreground",
               )}
             >
@@ -140,7 +140,7 @@ export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               aria-pressed={theme === "dark"}
               onClick={() => setTheme("dark")}
               className={cn(
-                "flex size-7 items-center justify-center rounded-lg",
+                "flex size-7 cursor-pointer items-center justify-center rounded-lg",
                 theme === "dark" ? "bg-primary text-primary-foreground" : "text-muted-foreground",
               )}
             >
