@@ -14,11 +14,9 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { buildOrgTree, type OrgTreeNode } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
-import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +107,7 @@ function TreeRow({
     <>
       <div
         className={cn(
-          "group/tree-row relative flex min-h-9 items-center rounded-lg transition-colors",
+          "group/tree-row relative rounded-lg transition-colors",
           "hover:bg-muted/65",
           selected && "bg-primary/8 ring-1 ring-primary/12",
         )}
@@ -117,19 +115,24 @@ function TreeRow({
         <button
           type="button"
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-1.5 rounded-lg py-2 text-left",
+            "flex w-full min-w-0 items-start gap-1.5 rounded-lg py-2 text-left",
             treeLabelClass,
             selected ? "font-medium text-primary" : "font-normal text-foreground",
             node.active === false && "opacity-50",
-            showActions ? "pr-0.5" : "pr-2",
+            "pr-2",
+            showActions && "max-md:pr-[4.5rem]",
+            showActions &&
+              "md:group-hover/tree-row:pr-[4.5rem] md:group-focus-within/tree-row:pr-[4.5rem]",
+            showActions && selected && "md:pr-[4.5rem]",
           )}
           style={{ paddingLeft: `${depth * 14 + 6}px` }}
           onClick={() => onSelect(node.id)}
           onDoubleClick={() => onEdit?.(node.id)}
+          title={node.name}
         >
           {hasChildren ? (
             <span
-              className="flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-muted/90"
+              className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-muted/90"
               onClick={(e) => {
                 e.stopPropagation();
                 onToggle(node.id);
@@ -140,34 +143,30 @@ function TreeRow({
               {isOpen ? <ChevronDown className={treeChevronClass} /> : <ChevronRight className={treeChevronClass} />}
             </span>
           ) : (
-            <span className="size-7 shrink-0" />
+            <span className="mt-0.5 size-7 shrink-0" />
           )}
           <Icon
             className={cn(
               treeTypeIconClass,
+              "mt-0.5",
               selected ? "text-primary/75" : "text-muted-foreground/75",
             )}
           />
-          <span className="min-w-0 flex-1 truncate">{node.name}</span>
-          {node.segment ? (
-            <Badge
-              variant="outline"
-              className={cn(
-                "ml-0.5 hidden max-w-[5rem] shrink truncate border-border/60 px-1.5 py-0 text-[11px] leading-4 font-normal sm:inline-flex",
-                selected ? "text-primary/80" : "text-muted-foreground",
-              )}
-            >
-              {enumLabel(t, "orgSegment", node.segment)}
-            </Badge>
-          ) : null}
+          <span className="min-w-0 flex-1 hyphens-auto break-words text-pretty [overflow-wrap:anywhere]">
+            {node.name}
+          </span>
         </button>
         {showActions ? (
           <div
             className={cn(
-              "flex shrink-0 items-center gap-px pr-1.5",
-              "opacity-100 md:opacity-0 md:transition-opacity duration-150",
-              "md:group-hover/tree-row:opacity-100 md:group-focus-within/tree-row:opacity-100",
-              selected && "md:opacity-100",
+              "absolute inset-y-0 right-0 z-[1] flex items-center gap-px rounded-r-lg pr-1.5 pl-5",
+              "bg-gradient-to-l from-card from-55% via-card/88 to-transparent",
+              "group-hover/tree-row:from-muted/65 group-hover/tree-row:via-muted/55",
+              selected && "from-primary/[0.08] via-primary/[0.06]",
+              "opacity-100 md:pointer-events-none md:opacity-0 md:transition-opacity duration-150",
+              "md:group-hover/tree-row:pointer-events-auto md:group-hover/tree-row:opacity-100",
+              "md:group-focus-within/tree-row:pointer-events-auto md:group-focus-within/tree-row:opacity-100",
+              selected && "md:pointer-events-auto md:opacity-100",
             )}
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}

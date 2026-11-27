@@ -179,7 +179,7 @@ function CatalogPageInner() {
                   </SheetContent>
                 </Sheet>
               ) : (
-                <aside className="w-full max-w-xs shrink-0">{treePanel}</aside>
+                <aside className="w-full max-w-sm shrink-0">{treePanel}</aside>
               )}
               <CrudDataTable
                 className="min-h-[360px] min-w-0 flex-1"
