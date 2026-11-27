@@ -1,6 +1,6 @@
 # Balitex — Prototype nhân sự
 
-Next.js 16 + TypeScript + Tailwind + mock API (`/api/v1/*`).
+React 19 + Vite 7 + TypeScript + Tailwind + mock API (`/api/v1/*`).
 
 ## Chạy local
 
@@ -10,6 +10,8 @@ pnpm dev
 ```
 
 Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người dùng mẫu.
+
+`pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`).
 
 ## Phạm vi màn hình
 
@@ -23,10 +25,10 @@ Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người d
 
 ## Cấu trúc
 
-- `src/app/(office)/*` — văn phòng
-- `src/app/(mobile)/mobile/*` — điện thoại nhân viên
+- `src/pages/*` — màn hình (văn phòng + mobile + login)
+- `src/router.tsx` — định tuyến React Router
+- `server/dev-api.ts` — mock HTTP API trong dev
 - `src/lib/mock/*` — dữ liệu mẫu in-memory
-- `apps/api` — NestJS scaffold (PostgreSQL — giai đoạn sau, chưa dùng)
 
 ## Kiểm thử E2E
 
@@ -34,6 +36,4 @@ Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người d
 pnpm test:e2e
 ```
 
-## API backend (tương lai)
-
-Xem `apps/api/README.md`. Frontend gọi qua `src/services/api.ts`.
+Frontend gọi API qua `src/services/api.ts` (proxy `/api/v1` khi dev).
