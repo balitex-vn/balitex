@@ -1,6 +1,6 @@
-import { createMockRecord, crudCollections, deleteMockRecord, updateMockRecord } from "@/lib/mock/crud";
-import { buildDashboard } from "@/lib/mock/seed";
-import { mockDb } from "@/lib/mock/store";
+import { createMockRecord, crudCollections, deleteMockRecord, updateMockRecord } from "./crud.js";
+import { buildDashboard } from "./seed.js";
+import { mockDb } from "./store.js";
 
 export type MockApiResult = {
   status: number;

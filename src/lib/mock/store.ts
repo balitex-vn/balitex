@@ -1,4 +1,4 @@
-import { createSeedData, type MockDatabase } from "./seed";
+import { createSeedData, type MockDatabase } from "./seed.js";
 
 const MOCK_VERSION = 4;
 

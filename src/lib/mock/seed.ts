@@ -1,5 +1,5 @@
-import { DEMO_SYSTEM_PASSWORD } from "@/lib/auth/demo-credentials";
-import type { DocumentStatus, Role } from "@/lib/schemas/common";
+import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+import type { DocumentStatus, Role } from "../schemas/common.js";
 
 export const asOfDate = "2026-11-25";
 

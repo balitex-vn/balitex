@@ -1,5 +1,5 @@
-import { DEMO_SYSTEM_PASSWORD } from "@/lib/auth/demo-credentials";
-import type { MockDatabase } from "./seed";
+import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+import type { MockDatabase } from "./seed.js";
 
 /** API path segment → field on in-memory mock DB (array collections only). */
 export const crudCollections: Record<string, keyof MockDatabase> = {
