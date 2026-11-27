@@ -1,0 +1,155 @@
+import type { OrgSegment, OrgUnit } from "@/lib/org/types";
+
+export type OrgTreeNode = OrgUnit & { children: OrgTreeNode[] };
+
+export function buildOrgTree(units: OrgUnit[]): OrgTreeNode[] {
+  const byParent = new Map<string, OrgUnit[]>();
+  for (const unit of units) {
+    const key = unit.parentId || "__root__";
+    const list = byParent.get(key) ?? [];
+    list.push(unit);
+    byParent.set(key, list);
+  }
+  for (const list of byParent.values()) {
+    list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.name.localeCompare(b.name, "vi"));
+  }
+
+  function toNode(unit: OrgUnit): OrgTreeNode {
+    return {
+      ...unit,
+      children: (byParent.get(unit.id) ?? []).map(toNode),
+    };
+  }
+
+  const roots = byParent.get("__root__") ?? [];
+  return roots.map(toNode);
+}
+
+export function getUnitPath(units: OrgUnit[], unitId: string): OrgUnit[] {
+  const byId = new Map(units.map((u) => [u.id, u]));
+  const path: OrgUnit[] = [];
+  let current = byId.get(unitId);
+  while (current) {
+    path.unshift(current);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return path;
+}
+
+export function formatUnitPath(units: OrgUnit[], unitId: string, separator = " / "): string {
+  return getUnitPath(units, unitId)
+    .map((u) => u.name)
+    .join(separator);
+}
+
+export function getDescendantIds(units: OrgUnit[], rootId: string): Set<string> {
+  const childrenByParent = new Map<string, string[]>();
+  for (const unit of units) {
+    if (!unit.parentId) continue;
+    const list = childrenByParent.get(unit.parentId) ?? [];
+    list.push(unit.id);
+    childrenByParent.set(unit.parentId, list);
+  }
+  const out = new Set<string>([rootId]);
+  const stack = [rootId];
+  while (stack.length) {
+    const id = stack.pop()!;
+    for (const childId of childrenByParent.get(id) ?? []) {
+      if (!out.has(childId)) {
+        out.add(childId);
+        stack.push(childId);
+      }
+    }
+  }
+  return out;
+}
+
+export function inferSegment(unit: OrgUnit, units: OrgUnit[]): OrgSegment {
+  if (unit.segment) return unit.segment;
+  const path = getUnitPath(units, unit.id);
+  for (const node of path) {
+    if (node.segment) return node.segment;
+  }
+  if (unit.type === "team") return "production_direct";
+  if (unit.type === "department") {
+    const parent = units.find((u) => u.id === unit.parentId);
+    if (parent?.type === "division" && parent.segment !== "office") return "production_support";
+  }
+  if (unit.type === "division" && unit.id !== path[0]?.id) return "production_support";
+  return "office";
+}
+
+export function isOfficeWorkUnit(units: OrgUnit[], unitId: string): boolean {
+  const unit = units.find((u) => u.id === unitId);
+  if (!unit) return false;
+  return inferSegment(unit, units) === "office";
+}
+
+export function getOrgRootUnit(units: OrgUnit[]): OrgUnit | undefined {
+  return units.find((u) => !u.parentId);
+}
+
+export function hasOrgRoot(units: OrgUnit[]): boolean {
+  return getOrgRootUnit(units) !== undefined;
+}
+
+export function validateOrgUnit(
+  units: OrgUnit[],
+  draft: Pick<OrgUnit, "id" | "parentId" | "type">,
+): string | null {
+  if (draft.type === "company" && draft.parentId) return "Company root cannot have a parent";
+  const otherRoot = units.find((u) => !u.parentId && u.id !== draft.id);
+  if (!draft.parentId && otherRoot) return "Only one root organization unit is allowed";
+  const otherCompany = units.find((u) => u.type === "company" && u.id !== draft.id);
+  if (draft.type === "company" && otherCompany) return "Company root already exists";
+  if (draft.type !== "company" && !draft.parentId) return "Parent unit is required";
+  if (draft.parentId === draft.id) return "Parent cannot be the unit itself";
+  if (draft.parentId) {
+    const descendants = getDescendantIds(units, draft.id);
+    if (descendants.has(draft.parentId)) return "Parent cannot be a descendant";
+    const parent = units.find((u) => u.id === draft.parentId);
+    if (!parent) return "Parent unit not found";
+    if (parent.type === "team") return "A team cannot have child units";
+  }
+  return null;
+}
+
+export function flattenOrgTree(nodes: OrgTreeNode[]): OrgTreeNode[] {
+  const out: OrgTreeNode[] = [];
+  function walk(list: OrgTreeNode[]) {
+    for (const node of list) {
+      out.push(node);
+      walk(node.children);
+    }
+  }
+  walk(nodes);
+  return out;
+}
+
+export function orgUnitSelectOptions(units: OrgUnit[], activeOnly = true): { value: string; label: string }[] {
+  const list = activeOnly ? units.filter((u) => u.active !== false) : units;
+  const tree = buildOrgTree(list);
+  const flat = flattenOrgTree(tree);
+  return flat
+    .filter((u) => u.type !== "company")
+    .map((u) => ({
+      value: u.id,
+      label: formatUnitPath(list, u.id),
+    }));
+}
+
+/** Parent picker — includes company root (Balitex) so new units can attach under the org root. */
+export function orgUnitParentSelectOptions(
+  units: OrgUnit[],
+  activeOnly = true,
+): { value: string; label: string }[] {
+  const list = activeOnly ? units.filter((u) => u.active !== false) : units;
+  const tree = buildOrgTree(list);
+  const flat = flattenOrgTree(tree);
+  return flat
+    .filter((u) => u.type !== "team")
+    .map((u) => ({
+      value: u.id,
+      label: u.type === "company" ? u.name : formatUnitPath(list, u.id),
+    }));
+}

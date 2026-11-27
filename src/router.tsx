@@ -9,7 +9,7 @@ import LeavePage from "@/pages/leave-page";
 import LoginPage from "@/pages/login-page";
 import MobileClockPage from "@/pages/mobile-clock-page";
 import MobileLeavePage from "@/pages/mobile-leave-page";
-import OrgPage from "@/pages/org-page";
+import CatalogPage from "@/pages/catalog-page";
 import PerformancePage from "@/pages/performance-page";
 import UsersPage from "@/pages/users-page";
 
@@ -38,7 +38,8 @@ export function AppRouter() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/hr" element={<HrPage />} />
         <Route path="/users" element={<UsersPage />} />
-        <Route path="/org" element={<OrgPage />} />
+        <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/org" element={<Navigate to="/catalog" replace />} />
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/leave" element={<LeavePage />} />
         <Route path="/career" element={<CareerPage />} />

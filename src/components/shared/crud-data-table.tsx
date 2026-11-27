@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { DataTable, type DataTableCrudMode } from "@/components/shared/data-table";
 import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -18,6 +18,17 @@ export function CrudDataTable({
   className,
   rowFilter,
   fieldOverrides,
+  fieldOverridesResolver,
+  omitFormFieldsResolver,
+  onFormValuesChange,
+  defaultCreateValues,
+  openCreateSignal,
+  openEditSignal,
+  editTarget: externalEditTarget,
+  openDeleteSignal,
+  deleteTarget: externalDeleteRow,
+  onFormOpenChange,
+  onBeforeCreate,
   crudMode = "full",
   resource,
   toolbarActions,
@@ -30,6 +41,27 @@ export function CrudDataTable({
   className?: string;
   rowFilter?: (row: Record<string, unknown>) => boolean;
   fieldOverrides?: Record<string, FieldSelectOption[]>;
+  fieldOverridesResolver?: (ctx: {
+    mode: "create" | "edit";
+    initial: Record<string, unknown> | null;
+  }) => Record<string, FieldSelectOption[]>;
+  omitFormFieldsResolver?: (ctx: {
+    mode: "create" | "edit";
+    initial: Record<string, unknown> | null;
+  }) => string[];
+  onFormValuesChange?: (values: Record<string, string | boolean>) => void;
+  defaultCreateValues?: Record<string, unknown>;
+  /** Increment to open the create dialog (e.g. “add child unit”). */
+  openCreateSignal?: number;
+  /** Increment to open the edit dialog for `editTarget` (e.g. from org tree). */
+  openEditSignal?: number;
+  editTarget?: Record<string, unknown> | null;
+  /** Increment to open delete confirm for `deleteTarget`. */
+  openDeleteSignal?: number;
+  deleteTarget?: Record<string, unknown> | null;
+  onFormOpenChange?: (open: boolean) => void;
+  /** Called before opening create from the table toolbar (clears tree-prefilled defaults). */
+  onBeforeCreate?: () => void;
   crudMode?: DataTableCrudMode;
   /** Client-side prototype data — skips `/api/v1` fetch when set. */
   resource?: CrudResourceHandlers;
@@ -44,6 +76,49 @@ export function CrudDataTable({
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Record<string, unknown> | null>(null);
+  /** Snapshot when `openCreateSignal` fires so create initial matches the tree action. */
+  const [createDefaultsSnapshot, setCreateDefaultsSnapshot] = useState<Record<string, unknown>>({});
+
+  const createFormInitial = useMemo(() => {
+    const base = crudFormSamples[apiPath] ? { ...crudFormSamples[apiPath] } : {};
+    const pending =
+      Object.keys(defaultCreateValues ?? {}).length > 0 ? (defaultCreateValues ?? {}) : createDefaultsSnapshot;
+    return { ...base, ...createDefaultsSnapshot, ...pending };
+  }, [apiPath, createDefaultsSnapshot, defaultCreateValues]);
+
+  const createFormResetKey = `${openCreateSignal ?? 0}:${String(createFormInitial.parentId ?? "")}`;
+
+  const formInitial = formMode === "edit" ? editing : createFormInitial;
+  const resolvedFieldOverrides = useMemo(() => {
+    if (fieldOverridesResolver) {
+      return fieldOverridesResolver({ mode: formMode, initial: formInitial ?? null });
+    }
+    return fieldOverrides;
+  }, [fieldOverrides, fieldOverridesResolver, formInitial, formMode]);
+  const resolvedOmitFormFields = useMemo(() => {
+    return omitFormFieldsResolver?.({ mode: formMode, initial: formInitial ?? null }) ?? [];
+  }, [formInitial, formMode, omitFormFieldsResolver]);
+
+  useLayoutEffect(() => {
+    if (!openCreateSignal) return;
+    const defaults = defaultCreateValues ?? {};
+    setCreateDefaultsSnapshot(defaults);
+    setFormMode("create");
+    setEditing(null);
+    setFormOpen(true);
+  }, [defaultCreateValues, openCreateSignal]);
+
+  useEffect(() => {
+    if (!openEditSignal || !externalEditTarget) return;
+    setFormMode("edit");
+    setEditing(externalEditTarget);
+    setFormOpen(true);
+  }, [externalEditTarget, openEditSignal]);
+
+  useEffect(() => {
+    if (!openDeleteSignal || !externalDeleteRow) return;
+    setDeleteTarget(externalDeleteRow);
+  }, [externalDeleteRow, openDeleteSignal]);
 
   const rowSample = rows[0] ?? crudFormSamples[apiPath];
   const sample = useMemo(() => {
@@ -85,6 +160,8 @@ export function CrudDataTable({
           mutating,
           mode: crudMode,
           onAdd: () => {
+            onBeforeCreate?.();
+            setCreateDefaultsSnapshot({});
             setFormMode("create");
             setEditing(null);
             setFormOpen(true);
@@ -103,10 +180,17 @@ export function CrudDataTable({
         mode={formMode}
         title={formMode === "create" ? t("crud.addTitle", { entity: label }) : t("crud.editTitle", { entity: label })}
         sample={sample}
-        initial={formMode === "edit" ? (editing ?? undefined) : undefined}
+        initial={formInitial ?? undefined}
         saving={mutating}
-        fieldOverrides={fieldOverrides}
-        onOpenChange={setFormOpen}
+        fieldOverrides={resolvedFieldOverrides}
+        omitFormFields={resolvedOmitFormFields}
+        formResetKey={createFormResetKey}
+        onValuesChange={onFormValuesChange}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+          if (!open) setCreateDefaultsSnapshot({});
+          onFormOpenChange?.(open);
+        }}
         onSubmit={handleFormSubmit}
       />
 

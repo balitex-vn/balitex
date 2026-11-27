@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { fetchApi } from "@/services/api";
+import { subscribeApiResource } from "@/hooks/api-resource-events";
 
 export function useApiResource<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
@@ -49,6 +50,8 @@ export function useApiResource<T>(path: string) {
       })
       .finally(() => setLoading(false));
   }, [path]);
+
+  useEffect(() => subscribeApiResource(path, () => void refresh()), [path, refresh]);
 
   return { data, loading, error, refresh, setData };
 }

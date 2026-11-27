@@ -38,15 +38,38 @@ function initialFormValues(
   fields: FormFieldDef[],
   mode: "create" | "edit",
   initial?: Record<string, unknown>,
+  fieldOverrides?: Record<string, FieldSelectOption[]>,
 ): Record<string, string | boolean> {
   const next: Record<string, string | boolean> = {};
   for (const field of fields) {
     const raw = initial?.[field.key];
     if (mode === "create") {
+      const overrideOpts = fieldOverrides?.[field.key];
+      const hasInitial =
+        raw !== null && raw !== undefined && !(typeof raw === "string" && raw === "");
+      if (overrideOpts?.length) {
+        if (hasInitial) {
+          next[field.key] = String(raw);
+        } else {
+          const fallback = overrideOpts.find((o) => o.value !== "") ?? overrideOpts[0];
+          next[field.key] = fallback?.value ?? "";
+        }
+        continue;
+      }
+      if (hasInitial) {
+        if (field.kind === "boolean") next[field.key] = Boolean(raw);
+        else next[field.key] = String(raw);
+        continue;
+      }
       if (field.kind === "boolean") {
         next[field.key] = field.key === "paid" ? false : true;
       } else if (field.kind === "select" && field.options?.[0]) {
-        next[field.key] = field.options[0].value;
+        const sampleVal = initial?.[field.key];
+        const sampleUsable =
+          sampleVal !== null &&
+          sampleVal !== undefined &&
+          !(typeof sampleVal === "string" && sampleVal === "");
+        next[field.key] = sampleUsable ? String(sampleVal) : field.options[0].value;
       } else if (field.kind === "date" && field.key === "createdAt") {
         next[field.key] = new Date().toISOString().slice(0, 10);
       } else {
@@ -76,8 +99,11 @@ export function RecordFormDialog({
   saving,
   size,
   fieldOverrides,
+  omitFormFields,
+  onValuesChange,
   onOpenChange,
   onSubmit,
+  formResetKey,
 }: {
   open: boolean;
   mode: "create" | "edit";
@@ -86,8 +112,12 @@ export function RecordFormDialog({
   initial?: Record<string, unknown>;
   saving?: boolean;
   size?: AppDialogSize;
+  /** Bumps inner form state when opening create with new defaults */
+  formResetKey?: string | number;
   /** Dynamic select options that override auto-inferred field types. */
   fieldOverrides?: Record<string, FieldSelectOption[]>;
+  omitFormFields?: string[];
+  onValuesChange?: (values: Record<string, string | boolean>) => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
@@ -99,13 +129,15 @@ export function RecordFormDialog({
       <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
         {open ? (
           <RecordFormInner
-            key={`${mode}:${String(initial?.id ?? "new")}`}
+            key={`${mode}:${String(initial?.id ?? "new")}:${formResetKey ?? 0}`}
             mode={mode}
             title={title}
             fields={fields}
             initial={initial}
             saving={saving}
             fieldOverrides={fieldOverrides}
+            omitFormFields={omitFormFields}
+            onValuesChange={onValuesChange}
             onOpenChange={onOpenChange}
             onSubmit={onSubmit}
           />
@@ -122,6 +154,8 @@ function RecordFormInner({
   initial,
   saving,
   fieldOverrides,
+  omitFormFields,
+  onValuesChange,
   onOpenChange,
   onSubmit,
 }: {
@@ -131,14 +165,24 @@ function RecordFormInner({
   initial?: Record<string, unknown>;
   saving?: boolean;
   fieldOverrides?: Record<string, FieldSelectOption[]>;
+  omitFormFields?: string[];
+  onValuesChange?: (values: Record<string, string | boolean>) => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
 }) {
   const { t } = useI18n();
-  const [values, setValues] = useState(() => initialFormValues(fields, mode, initial));
+  const visibleFields = useMemo(
+    () => fields.filter((field) => !omitFormFields?.includes(field.key)),
+    [fields, omitFormFields],
+  );
+  const [values, setValues] = useState(() => initialFormValues(visibleFields, mode, initial, fieldOverrides));
   const [errors, setErrors] = useState<Record<string, string>>({});
   function setField(field: FormFieldDef, value: string | boolean) {
-    setValues((prev) => ({ ...prev, [field.key]: value }));
+    setValues((prev) => {
+      const next = { ...prev, [field.key]: value };
+      onValuesChange?.(next);
+      return next;
+    });
     setErrors((prev) => {
       if (!prev[field.key]) return prev;
       const next = { ...prev };
@@ -150,7 +194,7 @@ function RecordFormInner({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
-    for (const field of fields) {
+    for (const field of visibleFields) {
       if (field.required && field.kind !== "boolean") {
         const raw = values[field.key];
         if (raw === "" || raw === undefined || raw === null) {
@@ -158,29 +202,47 @@ function RecordFormInner({
         }
       }
     }
+    const unitType = String(values.type ?? initial?.type ?? "");
+    if (
+      visibleFields.some((field) => field.key === "parentId") &&
+      unitType &&
+      unitType !== "company" &&
+      !String(values.parentId ?? "").trim()
+    ) {
+      nextErrors.parentId = t("form.required");
+    }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     const payload: Record<string, unknown> = {};
-    for (const field of fields) {
+    for (const field of visibleFields) {
       const raw = values[field.key];
       if (raw === "" && field.kind !== "boolean") continue;
       payload[field.key] = coerceFormValue(field.kind, raw ?? "");
     }
     if (mode === "edit" && initial?.id) payload.id = initial.id;
+    const draftType = String(payload.type ?? initial?.type ?? "");
+    if (
+      mode === "create" &&
+      draftType !== "company" &&
+      !payload.parentId &&
+      initial?.parentId
+    ) {
+      payload.parentId = String(initial.parentId);
+    }
     onSubmit(payload);
   }
 
-  const booleanFields = fields.filter((f) => f.kind === "boolean");
-  const regularFields = fields.filter((f) => f.kind !== "boolean");
+  const booleanFields = visibleFields.filter((f) => f.kind === "boolean");
+  const regularFields = visibleFields.filter((f) => f.kind !== "boolean");
   const fieldSections = groupFieldsBySection(regularFields);
-  const useSections = formUsesSections(fields);
+  const useSections = formUsesSections(visibleFields);
   const flatFields = useMemo(() => {
-    const order = sortFieldKeys(fields.map((f) => f.key));
+    const order = sortFieldKeys(visibleFields.map((f) => f.key));
     return order
-      .map((key) => fields.find((f) => f.key === key))
+      .map((key) => visibleFields.find((f) => f.key === key))
       .filter((f): f is FormFieldDef => f !== undefined);
-  }, [fields]);
+  }, [visibleFields]);
 
   function renderField(field: FormFieldDef) {
     const overrideOptions = fieldOverrides?.[field.key];

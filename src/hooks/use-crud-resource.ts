@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createApi, deleteApi, fetchApi, updateApi } from "@/services/api";
 import { toast } from "sonner";
+import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 
 export type CrudResourceHandlers = {
   rows: Record<string, unknown>[];
@@ -66,6 +67,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     try {
       const created = await createApi<Record<string, unknown>>(path, body);
       setRows((prev) => [...prev, created]);
+      notifyApiResourceChanged(path);
       toast.success(`Đã tạo ${String(created.code ?? "bản ghi mới")}`);
       return created;
     } catch (e) {
@@ -81,6 +83,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     try {
       const updated = await updateApi<Record<string, unknown>>(path, id, body);
       setRows((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      notifyApiResourceChanged(path);
       toast.success(`Đã cập nhật ${String(updated.code ?? id)}`);
       return updated;
     } catch (e) {
@@ -96,6 +99,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     try {
       await deleteApi(path, id);
       setRows((prev) => prev.filter((r) => r.id !== id));
+      notifyApiResourceChanged(path);
       toast.success("Đã xóa bản ghi");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Xóa thất bại");

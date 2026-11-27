@@ -38,6 +38,7 @@ const enumGroups: Record<string, string> = {
   recommendation: "recommendation",
   action: "action",
   cycle: "cycle",
+  segment: "orgSegment",
 };
 
 export function formatCellValue(key: string, value: unknown, t: Translator, locale: Locale = defaultLocale): ReactNode {

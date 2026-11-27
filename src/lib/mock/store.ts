@@ -1,6 +1,6 @@
 import { createSeedData, type MockDatabase } from "./seed.js";
 
-const MOCK_VERSION = 4;
+const MOCK_VERSION = 5;
 
 const globalForMock = globalThis as unknown as {
   balitexMockDb?: MockDatabase;

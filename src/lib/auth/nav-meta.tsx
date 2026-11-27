@@ -17,6 +17,7 @@ export const navIcons: Record<string, LucideIcon> = {
   "/performance": Star,
   "/attendance": Timer,
   "/leave": CalendarCheck,
+  "/catalog": Building2,
   "/org": Building2,
   "/users": UserCog,
 };

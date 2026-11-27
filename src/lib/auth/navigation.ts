@@ -22,7 +22,7 @@ export const officeNav: NavItem[] = [
   // Temporarily hidden — restore when timekeeping / leave modules are ready.
   // { titleKey: "nav.attendance", href: "/attendance", group: "time", permission: "attendance.manage" },
   // { titleKey: "nav.leave", href: "/leave", group: "time", permission: "leave.manage" },
-  { titleKey: "nav.organization", href: "/org", group: "system", permission: "org.manage" },
+  { titleKey: "nav.catalog", href: "/catalog", group: "system", permission: "org.manage" },
   { titleKey: "nav.users", href: "/users", group: "system", permission: "users.view" },
 ];
 

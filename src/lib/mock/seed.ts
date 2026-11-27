@@ -1,17 +1,11 @@
 import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+import { isOfficeWorkUnit } from "../org/tree.js";
 import type { DocumentStatus, Role } from "../schemas/common.js";
+import { buildDemoOrgUnits, demoLineUnitIds } from "./demo-org-units.js";
 
 export const asOfDate = "2026-11-25";
 
-export type OrgUnit = {
-  id: string;
-  code: string;
-  name: string;
-  parentId: string;
-  parentName: string;
-  type: "company" | "division" | "department" | "team";
-  active: boolean;
-};
+export type { OrgSegment, OrgUnit, OrgUnitType } from "../org/types.js";
 
 export type Position = {
   id: string;
@@ -196,19 +190,15 @@ const workers: WorkerSeed[] = [
 ];
 
 export function createSeedData() {
-  const orgUnits: OrgUnit[] = [
-    { id: "ou-co", code: "CTY", name: "Balitex", parentId: "", parentName: "", type: "company", active: true },
-    { id: "ou-office", code: "VP", name: "Văn phòng", parentId: "ou-co", parentName: "Balitex", type: "department", active: true },
-    { id: "ou-plant", code: "XN", name: "Xưởng", parentId: "ou-co", parentName: "Balitex", type: "division", active: true },
-    { id: "ou-l1", code: "CH-01", name: "Chuyền may 01", parentId: "ou-plant", parentName: "Xưởng", type: "team", active: true },
-    { id: "ou-l2", code: "CH-02", name: "Chuyền may 02", parentId: "ou-plant", parentName: "Xưởng", type: "team", active: true },
-  ];
+  const orgUnits = buildDemoOrgUnits();
+  const unitName = (id: string) => orgUnits.find((u) => u.id === id)?.name ?? "";
 
   const positions: Position[] = [
-    { id: "p-gd", code: "CD-GD", name: "Giám đốc", orgUnitId: "ou-office", department: "Văn phòng", grade: "B1", active: true },
-    { id: "p-hr", code: "CD-NS", name: "Chuyên viên nhân sự", orgUnitId: "ou-office", department: "Văn phòng", grade: "C2", active: true },
-    { id: "p-tt", code: "CD-TT", name: "Tổ trưởng", orgUnitId: "ou-plant", department: "Xưởng", grade: "C1", active: true },
-    { id: "p-cn", code: "CD-CN", name: "Công nhân may", orgUnitId: "ou-plant", department: "Xưởng", grade: "D1", active: true },
+    { id: "p-gd", code: "CD-GD", name: "Giám đốc", orgUnitId: "ou-vp-bgd", department: unitName("ou-vp-bgd"), grade: "B1", active: true },
+    { id: "p-hr", code: "CD-NS", name: "Chuyên viên nhân sự", orgUnitId: "ou-vp-ns", department: unitName("ou-vp-ns"), grade: "C2", active: true },
+    { id: "p-qd", code: "CD-QD", name: "Quản đốc", orgUnitId: "ou-nm1-ql", department: unitName("ou-nm1-ql"), grade: "B2", active: true },
+    { id: "p-tt", code: "CD-TT", name: "Tổ trưởng", orgUnitId: "ou-nm1-ch1", department: unitName("ou-nm1-ch1"), grade: "C1", active: true },
+    { id: "p-cn", code: "CD-CN", name: "Công nhân may", orgUnitId: "ou-nm1-ch1", department: unitName("ou-nm1-ch1"), grade: "D1", active: true },
   ];
 
   const shifts: Shift[] = [
@@ -231,7 +221,7 @@ export function createSeedData() {
       hometown: "Nghệ An",
       address: "KCN VSIP 1, Thuận An, Bình Dương",
       phone: "0901000001",
-      orgUnitId: "ou-l1",
+      orgUnitId: "ou-nm1-ch1",
       positionId: "p-cn",
       status: "active",
     },
@@ -244,7 +234,7 @@ export function createSeedData() {
       hometown: "Hà Nội",
       address: "12 Đại lộ Bình Dương, Thủ Dầu Một",
       phone: "0901000002",
-      orgUnitId: "ou-office",
+      orgUnitId: "ou-vp-ns",
       positionId: "p-hr",
       status: "active",
     },
@@ -257,7 +247,7 @@ export function createSeedData() {
       hometown: "Bình Dương",
       address: "45 Yersin, Thủ Dầu Một",
       phone: "0901000003",
-      orgUnitId: "ou-office",
+      orgUnitId: "ou-vp-bgd",
       positionId: "p-gd",
       status: "active",
     },
@@ -270,8 +260,8 @@ export function createSeedData() {
       hometown: "Quảng Nam",
       address: "Khu phố 3, Thuận An, Bình Dương",
       phone: "0901000004",
-      orgUnitId: "ou-l1",
-      positionId: "p-tt",
+      orgUnitId: "ou-nm1",
+      positionId: "p-qd",
       status: "active",
     },
     {
@@ -283,7 +273,7 @@ export function createSeedData() {
       hometown: "Quảng Ngãi",
       address: "Khu phố 5, Dĩ An, Bình Dương",
       phone: "0901000005",
-      orgUnitId: "ou-l2",
+      orgUnitId: "ou-nm1-ch2",
       positionId: "p-tt",
       status: "active",
     },
@@ -292,7 +282,7 @@ export function createSeedData() {
   const generated: Omit<Employee, "code" | "department" | "position">[] = workers.map((worker, index) => {
     const n = index + 6;
     const id = `e${n}`;
-    const orgUnitId = index % 2 === 0 ? "ou-l1" : "ou-l2";
+    const orgUnitId = demoLineUnitIds[index % demoLineUnitIds.length];
     const status = id === "e10" ? "probation" : id === "e24" ? "resigned" : "active";
     const year = 2021 + (index % 4);
     return {
@@ -365,7 +355,7 @@ export function createSeedData() {
   for (const day of [...week].reverse()) {
     employees.forEach((emp, index) => {
       if (emp.status === "resigned") return;
-      const shiftId = emp.orgUnitId === "ou-office" ? "sh-hc" : emp.id === "e6" ? "sh-ca2" : "sh-ca1";
+      const shiftId = isOfficeWorkUnit(orgUnits, emp.orgUnitId) ? "sh-hc" : emp.id === "e6" ? "sh-ca2" : "sh-ca1";
       let status: Workday["status"] = "present";
       if (day.off) status = "off";
       else if (day.date === asOfDate && (emp.id === "e7" || emp.id === "e12")) status = "leave";
@@ -540,8 +530,8 @@ export function createSeedData() {
           id: "as-e1-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l2",
-          department: "Chuyền may 02",
+          orgUnitId: "ou-nm1-ch2",
+          department: unitName("ou-nm1-ch2"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2023-04-01",
@@ -553,8 +543,8 @@ export function createSeedData() {
           id: "as-e1-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l1",
-          department: "Chuyền may 01",
+          orgUnitId: "ou-nm1-ch1",
+          department: unitName("ou-nm1-ch1"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2025-08-01",
@@ -571,12 +561,12 @@ export function createSeedData() {
           id: "as-e4-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l1",
-          department: "Chuyền may 01",
-          positionId: "p-cn",
-          position: "Công nhân may",
+          orgUnitId: "ou-nm1-ch1",
+          department: unitName("ou-nm1-ch1"),
+          positionId: "p-tt",
+          position: "Tổ trưởng",
           effectiveFrom: "2020-01-15",
-          effectiveTo: "2024-01-31",
+          effectiveTo: "2024-12-31",
           reason: "hire",
           note: "",
         },
@@ -584,14 +574,14 @@ export function createSeedData() {
           id: "as-e4-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l1",
-          department: "Chuyền may 01",
-          positionId: "p-tt",
-          position: "Tổ trưởng",
-          effectiveFrom: "2024-02-01",
+          orgUnitId: "ou-nm1",
+          department: unitName("ou-nm1"),
+          positionId: "p-qd",
+          position: "Quản đốc",
+          effectiveFrom: "2025-01-01",
           effectiveTo: "",
           reason: "promotion",
-          note: "Bổ nhiệm tổ trưởng chuyền 1",
+          note: "Bổ nhiệm quản đốc nhà máy 1",
         },
       );
       continue;
@@ -602,8 +592,8 @@ export function createSeedData() {
           id: "as-e16-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l2",
-          department: "Chuyền may 02",
+          orgUnitId: "ou-nm1-ch2",
+          department: unitName("ou-nm1-ch2"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: emp.hireDate,
@@ -615,8 +605,8 @@ export function createSeedData() {
           id: "as-e16-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-l1",
-          department: "Chuyền may 01",
+          orgUnitId: "ou-nm1-ch1",
+          department: unitName("ou-nm1-ch1"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2026-02-01",

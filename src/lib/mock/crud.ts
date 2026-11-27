@@ -1,3 +1,5 @@
+import { inferSegment, validateOrgUnit } from "../org/tree.js";
+import type { OrgUnit } from "../org/types.js";
 import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
 import type { MockDatabase } from "./seed.js";
 
@@ -114,17 +116,82 @@ function linkEmployee(db: MockDatabase, record: Record<string, unknown>) {
   record.department = emp.department;
 }
 
+function syncUnitDenormalizedName(db: MockDatabase, unitId: string, name: string) {
+  for (const emp of db.employees) {
+    if (emp.orgUnitId === unitId) emp.department = name;
+  }
+  for (const pos of db.positions) {
+    if (pos.orgUnitId === unitId) pos.department = name;
+  }
+}
+
+function finalizeOrgUnit(db: MockDatabase, record: Record<string, unknown>) {
+  const units = db.orgUnits as OrgUnit[];
+  if (typeof record.parentId === "string" && record.parentId) {
+    const parent = units.find((item) => item.id === record.parentId);
+    if (parent) {
+      record.parentName = parent.name;
+    }
+  } else if (typeof record.parentName === "string" && record.parentName) {
+    const parent = units.find((item) => item.name === record.parentName);
+    if (parent) {
+      record.parentId = parent.id;
+      record.parentName = parent.name;
+    }
+  } else if (!record.parentId && !record.parentName) {
+    record.parentId = "";
+    record.parentName = "";
+  }
+
+  const draft = {
+    id: String(record.id),
+    parentId: String(record.parentId ?? ""),
+    type: record.type as OrgUnit["type"],
+  };
+  const validationError = validateOrgUnit(units, draft);
+  if (validationError) throw new Error(validationError);
+
+  const unit = record as unknown as OrgUnit;
+  if (!unit.segment) unit.segment = inferSegment(unit, units);
+  if (record.sortOrder === undefined || record.sortOrder === null || record.sortOrder === "") {
+    record.sortOrder = 0;
+  }
+}
+
 function linkOrg(db: MockDatabase, record: Record<string, unknown>) {
-  if (typeof record.department === "string" && !record.orgUnitId) {
-    const unit = db.orgUnits.find((item) => item.name === record.department);
-    if (unit) record.orgUnitId = unit.id;
+  const units = db.orgUnits;
+
+  if (typeof record.orgUnitId === "string" && record.orgUnitId) {
+    const unit = units.find((item) => item.id === record.orgUnitId);
+    if (unit) record.department = unit.name;
+  } else if (typeof record.department === "string" && record.department) {
+    const unit = units.find((item) => item.name === record.department);
+    if (unit) {
+      record.orgUnitId = unit.id;
+      record.department = unit.name;
+    }
   }
-  if (typeof record.position === "string" && !record.positionId) {
-    const position = db.positions.find((item) => item.name === record.position);
-    if (position) record.positionId = position.id;
+
+  if (typeof record.position === "string" && record.position) {
+    const scoped =
+      typeof record.orgUnitId === "string"
+        ? db.positions.find((item) => item.name === record.position && item.orgUnitId === record.orgUnitId)
+        : undefined;
+    const position = scoped ?? db.positions.find((item) => item.name === record.position);
+    if (position) {
+      record.positionId = position.id;
+      record.position = position.name;
+    }
+  } else if (typeof record.positionId === "string" && record.positionId) {
+    const position = db.positions.find((item) => item.id === record.positionId);
+    if (position) record.position = position.name;
   }
-  if (typeof record.parentName === "string" && record.parentName && !record.parentId) {
-    const parent = db.orgUnits.find((item) => item.name === record.parentName);
+
+  if (typeof record.parentId === "string" && record.parentId) {
+    const parent = units.find((item) => item.id === record.parentId);
+    if (parent) record.parentName = parent.name;
+  } else if (typeof record.parentName === "string" && record.parentName) {
+    const parent = units.find((item) => item.name === record.parentName);
     if (parent) record.parentId = parent.id;
   }
 }
@@ -152,10 +219,17 @@ export function createMockRecord(
     id,
   };
 
-  if (apiPath === "employees") linkOrg(db, record);
+  if (apiPath === "org-units") {
+    try {
+      linkOrg(db, record);
+      finalizeOrgUnit(db, record);
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Invalid org unit" };
+    }
+  } else if (apiPath === "employees") linkOrg(db, record);
   else if (apiPath === "system-users") linkSystemUser(db, record);
   else linkEmployee(db, record);
-  if (apiPath === "org-units") linkOrg(db, record);
+  if (apiPath === "positions") linkOrg(db, record);
 
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
@@ -206,7 +280,19 @@ export function updateMockRecord(
   const rest = { ...body };
   delete rest.id;
   const record: Record<string, unknown> = { ...prev, ...rest, id: prev.id };
-  if (apiPath === "employees" || apiPath === "org-units") linkOrg(db, record);
+  const prevName = apiPath === "org-units" ? String(prev.name ?? "") : "";
+  if (apiPath === "org-units") {
+    try {
+      linkOrg(db, record);
+      finalizeOrgUnit(db, record);
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Invalid org unit" };
+    }
+    const nextName = String(record.name ?? "");
+    if (prevName && nextName && prevName !== nextName) {
+      syncUnitDenormalizedName(db, String(record.id), nextName);
+    }
+  } else if (apiPath === "employees" || apiPath === "positions") linkOrg(db, record);
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
     if (!username) return { ok: false, error: "Username is required" };
@@ -240,6 +326,19 @@ export function deleteMockRecord(
   if (idx === -1) return { ok: false, error: "Không tìm thấy bản ghi" };
 
   const removed = list[idx];
+
+  if (apiPath === "org-units") {
+    const unitId = String(removed.id);
+    const hasChild = db.orgUnits.some((u) => u.parentId === unitId);
+    if (hasChild) return { ok: false, error: "Cannot delete: unit has child departments" };
+    if (db.employees.some((e) => e.orgUnitId === unitId)) {
+      return { ok: false, error: "Cannot delete: employees are assigned to this unit" };
+    }
+    if (db.positions.some((p) => p.orgUnitId === unitId)) {
+      return { ok: false, error: "Cannot delete: positions are linked to this unit" };
+    }
+  }
+
   list.splice(idx, 1);
 
   db.auditLogs.unshift({

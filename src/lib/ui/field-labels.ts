@@ -12,7 +12,9 @@ export const hiddenTableFields = new Set([
 
 /** Hidden in create/edit dialogs (table-only keys stay out; password allowed for system users). */
 export const hiddenFormFields = new Set(
-  [...hiddenTableFields].filter((key) => key !== "password"),
+  [...hiddenTableFields].filter(
+    (key) => key !== "password" && key !== "orgUnitId" && key !== "parentId",
+  ),
 );
 
 /** Shown in tables/detail but not editable in create/edit dialogs. */

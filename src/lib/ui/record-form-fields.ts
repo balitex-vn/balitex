@@ -60,6 +60,10 @@ const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   reason: "half",
   type: "third",
   grade: "half",
+  segment: "half",
+  sortOrder: "half",
+  parentId: "wide",
+  orgUnitId: "wide",
   startTime: "half",
   endTime: "half",
   punchedAt: "third",
@@ -90,9 +94,13 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   address: "location",
   hireDate: "work",
   department: "work",
+  orgUnitId: "work",
   position: "work",
   status: "work",
   parentName: "profile",
+  parentId: "profile",
+  segment: "profile",
+  sortOrder: "meta",
   grade: "profile",
   type: "profile",
   reason: "work",
@@ -141,6 +149,14 @@ export function layoutForFieldKey(
     (key === "parentName" || key === "type")
   ) {
     return "half";
+  }
+  if (
+    formKeys?.has("parentId") &&
+    formKeys?.has("type") &&
+    formKeys?.has("segment") &&
+    (key === "parentId" || key === "type" || key === "segment")
+  ) {
+    return key === "parentId" ? "wide" : "half";
   }
   if (formKeys?.has("parentName") && formKeys?.has("type") && formKeys?.has("active") && key === "active") {
     return "third";
@@ -224,7 +240,10 @@ const sectionFieldOrder: string[] = [
   "department",
   "position",
   "parentName",
+  "parentId",
   "type",
+  "segment",
+  "sortOrder",
   "grade",
   "hireDate",
   "status",
@@ -326,6 +345,7 @@ const workdayStatusOptions = options("workday", ["present", "absent", "leave", "
 const documentStatusOptions = options("document", ["draft", "submitted", "approved", "rejected", "cancelled"]);
 const leaveTypeOptions = options("leave", ["annual", "sick", "unpaid"]);
 const orgTypeOptions = options("org", ["company", "division", "department", "team"]);
+const orgSegmentOptions = options("orgSegment", ["office", "production_direct", "production_support"]);
 
 const roleOptions: FormOption[] = roles.map((value) => ({
   value,
@@ -354,6 +374,7 @@ const dateKeys = new Set([
   "effectiveTo",
 ]);
 const numberKeys = new Set([
+  "sortOrder",
   "days",
   "year",
   "entitled",
@@ -381,6 +402,7 @@ function optionsFor(key: string, sample: Record<string, unknown>) {
     if (value in { annual: 1, unpaid: 1, sick: 1 }) return leaveTypeOptions;
     if (value in { company: 1, division: 1, department: 1, team: 1 }) return orgTypeOptions;
   }
+  if (key === "segment") return orgSegmentOptions;
   return selectOptions[key];
 }
 
