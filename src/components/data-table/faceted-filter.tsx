@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
 
@@ -28,6 +28,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
   const { t } = useI18n();
   const facets = column?.getFacetedUniqueValues();
   const selectedValues = new Set((column?.getFilterValue() as string[] | undefined) ?? []);
+  const hasSelection = selectedValues.size > 0;
 
   function toggle(value: string, checked: boolean) {
     const next = new Set(selectedValues);
@@ -44,19 +45,28 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
           type="button"
           variant="outline"
           size="sm"
-          className="h-10 max-w-none shrink-0 px-3 text-xs font-normal text-muted-foreground"
+          className={cn(
+            "max-w-none shrink-0 gap-1 shadow-none",
+            hasSelection
+              ? "border-primary/30 bg-primary/5 font-medium text-foreground hover:border-primary/40 hover:bg-primary/10"
+              : "font-medium text-muted-foreground hover:text-foreground",
+          )}
         >
-          <Plus className="size-3.5 shrink-0" />
           <span className="whitespace-nowrap">{title}</span>
-          {selectedValues.size > 0 ? (
+          {hasSelection ? (
             <>
-              <Separator orientation="vertical" className="mx-1 h-4" />
-              <Badge variant="secondary" className="rounded-sm px-1 text-[11px] font-normal lg:hidden">
+              <Badge
+                variant="secondary"
+                className="h-5 min-w-5 shrink-0 rounded-full border-transparent bg-primary/15 px-1.5 py-0 text-[10px] font-semibold leading-5 text-primary lg:hidden"
+              >
                 {selectedValues.size}
               </Badge>
-              <div className="hidden gap-1 lg:flex">
+              <div className="hidden items-center gap-1 lg:flex">
                 {selectedValues.size > 2 ? (
-                  <Badge variant="secondary" className="rounded-sm px-1 text-[11px] font-normal">
+                  <Badge
+                    variant="secondary"
+                    className="h-5 min-w-5 rounded-full border-transparent bg-primary/15 px-1.5 py-0 text-[10px] font-semibold leading-5 text-primary"
+                  >
                     {selectedValues.size}
                   </Badge>
                 ) : (
@@ -66,7 +76,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
                       <Badge
                         key={option.value}
                         variant="secondary"
-                        className="max-w-[9rem] truncate rounded-sm px-1 text-[11px] font-normal"
+                        className="h-5 max-w-[7.5rem] truncate rounded-md border-transparent bg-muted px-1.5 py-0 text-[10px] font-medium leading-5"
                       >
                         {option.label}
                       </Badge>
@@ -75,6 +85,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
               </div>
             </>
           ) : null}
+          <ChevronDown className="size-3 shrink-0 opacity-50" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64 max-w-[min(20rem,calc(100vw-2rem))] p-1.5">

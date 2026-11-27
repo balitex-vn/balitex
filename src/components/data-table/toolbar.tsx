@@ -34,16 +34,16 @@ export function DataTableToolbar<TData extends RowData>({
   if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered) return null;
 
   return (
-    <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3", className)}>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5", className)}>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {searchable ? (
-          <div className="relative w-full min-w-0 max-w-full sm:w-56 sm:max-w-[min(14rem,calc(100vw-20rem))] md:w-60 md:max-w-[min(15rem,calc(100vw-22rem))] lg:w-64 lg:max-w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[min(13rem,calc(100vw-20rem))] md:w-56 md:max-w-[min(14rem,calc(100vw-22rem))] lg:w-60 lg:max-w-60 sm:flex-none">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder ?? t("common.searchTable")}
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="h-9 w-full pl-9 text-xs placeholder:text-xs"
+              className="h-8 w-full rounded-[min(var(--radius-md),12px)] px-2.5 py-0 pl-8 text-xs shadow-none placeholder:text-xs"
             />
           </div>
         ) : null}
@@ -64,20 +64,20 @@ export function DataTableToolbar<TData extends RowData>({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-10 px-2.5 text-xs text-muted-foreground"
+            className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
               table.resetColumnFilters();
               table.setGlobalFilter("");
             }}
           >
             {t("table.reset")}
-            <X className="size-3.5" />
+            <X className="size-3" />
           </Button>
         ) : null}
       </div>
 
       {showViewOptions || actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end">
           {showViewOptions ? <DataTableViewOptions table={table} labels={columnLabels} /> : null}
           {actions}
         </div>

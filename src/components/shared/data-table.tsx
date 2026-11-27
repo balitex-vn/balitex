@@ -261,7 +261,7 @@ export function DataTable({
           <div className="flex flex-wrap justify-end gap-2">
             {toolbarActions}
             {crud && crud.mode !== "view" ? (
-              <Button type="button" size="sm" className="h-9 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Button type="button" size="sm" className="h-8 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
               </Button>
@@ -296,7 +296,7 @@ export function DataTable({
           <>
             {toolbarActions}
             {crud && crud.mode !== "view" ? (
-              <Button type="button" size="sm" className="h-9 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Button type="button" size="sm" className="h-8 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
               </Button>
