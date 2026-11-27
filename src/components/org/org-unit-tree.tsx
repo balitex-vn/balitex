@@ -1,27 +1,78 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Building2,
   ChevronDown,
   ChevronRight,
   Factory,
   Layers,
+  ListTree,
+  Pencil,
+  Plus,
+  Trash2,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { buildOrgTree, type OrgTreeNode } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
+/** Shared tree typography — between xs/sm for dense but readable rows. */
+const treeLabelClass = "text-[13px] leading-5 tracking-[-0.01em]";
+const treeTypeIconClass = "size-[15px] shrink-0 stroke-[1.75]";
+const treeChevronClass = "size-3.5 stroke-[2] text-muted-foreground";
+const treeActionIconClass = "size-[13px] stroke-[2.25]";
+
 function typeIcon(type: OrgUnit["type"]) {
   if (type === "company") return Building2;
   if (type === "division") return Factory;
   if (type === "team") return Users;
   return Layers;
+}
+
+function TreeRowAction({
+  label,
+  onClick,
+  destructive,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  destructive?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className={cn(
+              "size-6 shrink-0 rounded-[8px] text-muted-foreground/90 shadow-none",
+              "hover:bg-background/90 hover:text-foreground",
+              destructive && "hover:bg-destructive/10 hover:text-destructive",
+            )}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+          />
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side="top" className="text-xs">
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 function TreeRow({
@@ -32,6 +83,8 @@ function TreeRow({
   onToggle,
   onSelect,
   onEdit,
+  onAddChild,
+  onDelete,
 }: {
   node: OrgTreeNode;
   depth: number;
@@ -40,49 +93,103 @@ function TreeRow({
   onToggle: (id: string) => void;
   onSelect: (id: string) => void;
   onEdit?: (id: string) => void;
+  onAddChild?: (parentId: string) => void;
+  onDelete?: (id: string) => void;
 }) {
   const { t } = useI18n();
   const hasChildren = node.children.length > 0;
   const isOpen = expanded.has(node.id);
   const Icon = typeIcon(node.type);
   const selected = selectedId === node.id;
+  const canAddChild = Boolean(onAddChild) && node.type !== "team";
+  const canDelete = Boolean(onDelete);
+  const showActions = canAddChild || onEdit || canDelete;
 
   return (
     <>
-      <button
-        type="button"
+      <div
         className={cn(
-          "flex w-full items-center gap-1 rounded-md py-1.5 pr-2 text-left text-sm transition-colors hover:bg-muted/80",
-          selected && "bg-primary/10 font-medium text-primary",
-          node.active === false && "opacity-50",
+          "group/tree-row relative flex min-h-9 items-center rounded-lg transition-colors",
+          "hover:bg-muted/65",
+          selected && "bg-primary/8 ring-1 ring-primary/12",
         )}
-        style={{ paddingLeft: `${depth * 12 + 8}px` }}
-        onClick={() => onSelect(node.id)}
-        onDoubleClick={() => onEdit?.(node.id)}
       >
-        {hasChildren ? (
-          <span
-            className="flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle(node.id);
-            }}
-            onKeyDown={(e) => e.stopPropagation()}
-            role="presentation"
+        <button
+          type="button"
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-1.5 rounded-lg py-2 text-left",
+            treeLabelClass,
+            selected ? "font-medium text-primary" : "font-normal text-foreground",
+            node.active === false && "opacity-50",
+            showActions ? "pr-0.5" : "pr-2",
+          )}
+          style={{ paddingLeft: `${depth * 14 + 6}px` }}
+          onClick={() => onSelect(node.id)}
+          onDoubleClick={() => onEdit?.(node.id)}
+        >
+          {hasChildren ? (
+            <span
+              className="flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-muted/90"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle(node.id);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              role="presentation"
+            >
+              {isOpen ? <ChevronDown className={treeChevronClass} /> : <ChevronRight className={treeChevronClass} />}
+            </span>
+          ) : (
+            <span className="size-7 shrink-0" />
+          )}
+          <Icon
+            className={cn(
+              treeTypeIconClass,
+              selected ? "text-primary/75" : "text-muted-foreground/75",
+            )}
+          />
+          <span className="min-w-0 flex-1 truncate">{node.name}</span>
+          {node.segment ? (
+            <Badge
+              variant="outline"
+              className={cn(
+                "ml-0.5 hidden max-w-[5rem] shrink truncate border-border/60 px-1.5 py-0 text-[11px] leading-4 font-normal sm:inline-flex",
+                selected ? "text-primary/80" : "text-muted-foreground",
+              )}
+            >
+              {enumLabel(t, "orgSegment", node.segment)}
+            </Badge>
+          ) : null}
+        </button>
+        {showActions ? (
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-px pr-1.5",
+              "opacity-100 md:opacity-0 md:transition-opacity duration-150",
+              "md:group-hover/tree-row:opacity-100 md:group-focus-within/tree-row:opacity-100",
+              selected && "md:opacity-100",
+            )}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           >
-            {isOpen ? <ChevronDown className="size-3.5 opacity-70" /> : <ChevronRight className="size-3.5 opacity-70" />}
-          </span>
-        ) : (
-          <span className="size-6 shrink-0" />
-        )}
-        <Icon className="size-3.5 shrink-0 opacity-60" />
-        <span className="min-w-0 flex-1 truncate">{node.name}</span>
-        {node.segment ? (
-          <Badge variant="outline" className="hidden max-w-[5.5rem] truncate px-1 py-0 text-[10px] font-normal sm:inline-flex">
-            {enumLabel(t, "orgSegment", node.segment)}
-          </Badge>
+            {canAddChild ? (
+              <TreeRowAction label={t("catalog.addChild")} onClick={() => onAddChild!(node.id)}>
+                <Plus className={treeActionIconClass} />
+              </TreeRowAction>
+            ) : null}
+            {onEdit ? (
+              <TreeRowAction label={t("common.edit")} onClick={() => onEdit(node.id)}>
+                <Pencil className={treeActionIconClass} />
+              </TreeRowAction>
+            ) : null}
+            {canDelete ? (
+              <TreeRowAction destructive label={t("common.delete")} onClick={() => onDelete!(node.id)}>
+                <Trash2 className={treeActionIconClass} />
+              </TreeRowAction>
+            ) : null}
+          </div>
         ) : null}
-      </button>
+      </div>
       {hasChildren && isOpen
         ? node.children.map((child) => (
             <TreeRow
@@ -94,6 +201,8 @@ function TreeRow({
               onToggle={onToggle}
               onSelect={onSelect}
               onEdit={onEdit}
+              onAddChild={onAddChild}
+              onDelete={onDelete}
             />
           ))
         : null}
@@ -115,7 +224,7 @@ export function OrgUnitTree({
   onSelect: (id: string | null) => void;
   onAddChild?: (parentId: string) => void;
   onEdit?: (id: string) => void;
-  onDelete?: () => void;
+  onDelete?: (id: string) => void;
   className?: string;
 }) {
   const { t } = useI18n();
@@ -148,11 +257,21 @@ export function OrgUnitTree({
   }
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm", className)}>
-      <Button variant="ghost" size="sm" className="h-7 justify-start px-2 text-xs" onClick={() => onSelect(null)}>
+    <div className={cn("flex min-h-0 flex-col gap-1.5 rounded-xl border bg-card p-2.5 shadow-sm", className)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className={cn(
+          "h-9 w-full justify-start gap-2 rounded-lg px-2.5 font-medium",
+          treeLabelClass,
+          !selectedId ? "bg-muted/55 text-foreground" : "text-muted-foreground hover:text-foreground",
+        )}
+        onClick={() => onSelect(null)}
+      >
+        <ListTree className="size-4 shrink-0 stroke-[1.75] opacity-70" />
         {t("catalog.allUnits")}
       </Button>
-      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-0 pb-0.5 pt-0.5">
         {tree.map((node) => (
           <TreeRow
             key={node.id}
@@ -163,30 +282,11 @@ export function OrgUnitTree({
             onToggle={toggle}
             onSelect={onSelect}
             onEdit={onEdit}
+            onAddChild={onAddChild}
+            onDelete={onDelete}
           />
         ))}
       </div>
-      {selectedId ? (
-        <div className="flex flex-col gap-1 px-1">
-          {onAddChild ? (
-            <Button variant="secondary" size="sm" onClick={() => onAddChild(selectedId)}>
-              {t("catalog.addChild")}
-            </Button>
-          ) : null}
-          <div className="flex gap-1">
-            {onEdit ? (
-              <Button variant="outline" size="sm" className="flex-1" onClick={() => onEdit(selectedId)}>
-                {t("common.edit")}
-              </Button>
-            ) : null}
-            {onDelete ? (
-              <Button variant="outline" size="sm" className="flex-1 text-destructive" onClick={onDelete}>
-                {t("common.delete")}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -100,13 +100,6 @@ function CatalogPageInner() {
     [selectedUnitId, units],
   );
 
-  const selectedUnitRow = useMemo(() => {
-    if (!selectedUnitId) return null;
-    return orgUnitsCrud.rows.find((row) => row.id === selectedUnitId) ?? null;
-  }, [orgUnitsCrud.rows, selectedUnitId]);
-
-  const selectedUnitType = selectedUnitRow?.type as OrgUnit["type"] | undefined;
-
   function openTreeEdit(row: Record<string, unknown>) {
     setTreeActionRow(row);
     setOpenEditSignal((n) => n + 1);
@@ -133,11 +126,10 @@ function CatalogPageInner() {
         const row = orgUnitsCrud.rows.find((r) => r.id === id);
         if (row) openTreeEdit(row);
       }}
-      onDelete={
-        selectedUnitType && selectedUnitType !== "company"
-          ? () => selectedUnitRow && openTreeDelete(selectedUnitRow)
-          : undefined
-      }
+      onDelete={(id) => {
+        const row = orgUnitsCrud.rows.find((r) => r.id === id);
+        if (row) openTreeDelete(row);
+      }}
       className={cn("min-h-[280px]", !isMobile && "h-full min-h-0")}
     />
   );
@@ -209,7 +201,7 @@ function CatalogPageInner() {
                   }))
                 }
                 onFormOpenChange={(open) => {
-                  if (!open) setTreeCreateOpen((prev) => ({ ...prev, defaults: {} }));
+                  if (!open) setTreeCreateOpen({ signal: 0, defaults: {} });
                 }}
                 fieldOverridesResolver={({ mode, initial }) => resolveOrgUnitForm({ mode, initial }).overrides}
                 omitFormFieldsResolver={({ mode, initial }) => resolveOrgUnitForm({ mode, initial }).omit}

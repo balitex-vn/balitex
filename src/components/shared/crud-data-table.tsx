@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type DataTableCrudMode } from "@/components/shared/data-table";
 import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -78,6 +78,7 @@ export function CrudDataTable({
   const [deleteTarget, setDeleteTarget] = useState<Record<string, unknown> | null>(null);
   /** Snapshot when `openCreateSignal` fires so create initial matches the tree action. */
   const [createDefaultsSnapshot, setCreateDefaultsSnapshot] = useState<Record<string, unknown>>({});
+  const handledCreateSignalRef = useRef(0);
 
   const createFormInitial = useMemo(() => {
     const base = crudFormSamples[apiPath] ? { ...crudFormSamples[apiPath] } : {};
@@ -100,7 +101,13 @@ export function CrudDataTable({
   }, [formInitial, formMode, omitFormFieldsResolver]);
 
   useLayoutEffect(() => {
-    if (!openCreateSignal) return;
+    const signal = openCreateSignal ?? 0;
+    if (signal === 0) {
+      handledCreateSignalRef.current = 0;
+      return;
+    }
+    if (signal === handledCreateSignalRef.current) return;
+    handledCreateSignalRef.current = signal;
     const defaults = defaultCreateValues ?? {};
     setCreateDefaultsSnapshot(defaults);
     setFormMode("create");
