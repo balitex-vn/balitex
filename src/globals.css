@@ -799,6 +799,12 @@
   --shadow-elevated: var(--shadow-elevated);
 }
 
+:root {
+  --font-app: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-be-vietnam: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, monospace;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

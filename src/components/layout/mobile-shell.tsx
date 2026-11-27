@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { LogOut } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
@@ -16,8 +15,8 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function MobileShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const authReady = useAuthStore((s) => s.hasHydrated);
   const setUser = useAuthStore((s) => s.setUser);
@@ -25,8 +24,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!authReady) return;
-    if (!user) router.replace("/login");
-  }, [authReady, user, router]);
+    if (!user) navigate("/login", { replace: true });
+  }, [authReady, user, navigate]);
 
   if (!authReady || !user) return <div className="hidden">{children}</div>;
 
@@ -58,7 +57,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               size="icon"
               onClick={() => {
                 setUser(null);
-                router.push("/login");
+                navigate("/login");
               }}
               aria-label={t("common.signOut")}
             >
@@ -78,7 +77,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
           return (
             <Link
               key={item.href}
-              href={item.href}
+              to={item.href}
               className={cn(
                 "relative py-3.5 text-center text-sm font-medium transition",
                 active ? "text-foreground" : "text-muted-foreground",

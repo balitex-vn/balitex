@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import {
   Command,
   CommandDialog,
@@ -30,7 +30,7 @@ export function CommandMenu({
   items: CommandItem[];
 }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const byGroup = useMemo(() => {
     const map = new Map<string, CommandItem[]>();
@@ -64,7 +64,7 @@ export function CommandMenu({
                     value={`${group} ${item.title} ${item.href}`}
                     onSelect={() => {
                       onOpenChange(false);
-                      router.push(item.href);
+                      navigate(item.href);
                     }}
                   >
                     {Icon ? <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} /> : null}

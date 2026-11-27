@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { CommandMenu } from "@/components/layout/command-menu";
@@ -16,8 +16,8 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
 export function OfficeShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const authReady = useAuthStore((s) => s.hasHydrated);
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
@@ -28,8 +28,8 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!authReady) return;
-    if (!user) router.replace("/login");
-  }, [authReady, user, router]);
+    if (!user) navigate("/login", { replace: true });
+  }, [authReady, user, navigate]);
 
   // Auto-collapse sidebar on small screens, expand on large screens
   useEffect(() => {
@@ -102,7 +102,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
 
 export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
-  const router = useRouter();
+  const navigate = useNavigate();
   const { t } = useI18n();
   const [username, setUsername] = useState(PROTOTYPE_LOGIN_USERNAME);
   const [password, setPassword] = useState(PROTOTYPE_PASSWORD);
@@ -122,7 +122,7 @@ export function LoginForm() {
     }
 
     setUser(account);
-    router.push("/dashboard");
+    navigate("/dashboard");
   };
 
   return (

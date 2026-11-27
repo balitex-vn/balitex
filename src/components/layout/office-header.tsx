@@ -25,12 +25,12 @@ import { officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores/ui-store";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router-dom";
 
 const notices = ["shell.noticeLeave", "shell.noticeAttendance"] as const;
 
 export function OfficeHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { t } = useI18n();
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);

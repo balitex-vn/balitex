@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronsUpDown, LogOut } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { navIcons } from "@/lib/auth/nav-meta";
@@ -56,8 +55,8 @@ function InitialsAvatar({ name, className }: { name: string; className?: string 
 }
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const { t } = useI18n();
@@ -82,7 +81,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton
               size="lg"
               className="data-active:bg-transparent"
-              render={<Link href="/dashboard" />}
+              render={<Link to="/dashboard" />}
             >
               <BrandMark className="size-8" />
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -107,7 +106,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={item.title}
-                        render={<Link href={item.href} />}
+                        render={<Link to={item.href} />}
                         className="h-10 rounded-xl"
                       >
                         {Icon ? <Icon /> : null}
@@ -159,7 +158,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     className="text-destructive focus:text-destructive"
                     onClick={() => {
                       setUser(null);
-                      router.push("/login");
+                      navigate("/login");
                     }}
                   >
                     <LogOut className="size-4" />

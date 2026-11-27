@@ -1,0 +1,54 @@
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { OfficeShell } from "@/components/layout/office-shell";
+import { MobileShell } from "@/components/layout/mobile-shell";
+import AttendancePage from "@/pages/attendance-page";
+import CareerPage from "@/pages/career-page";
+import DashboardPage from "@/pages/dashboard-page";
+import HrPage from "@/pages/hr-page";
+import LeavePage from "@/pages/leave-page";
+import LoginPage from "@/pages/login-page";
+import MobileClockPage from "@/pages/mobile-clock-page";
+import MobileLeavePage from "@/pages/mobile-leave-page";
+import OrgPage from "@/pages/org-page";
+import PerformancePage from "@/pages/performance-page";
+import UsersPage from "@/pages/users-page";
+
+function OfficeLayout() {
+  return (
+    <OfficeShell>
+      <Outlet />
+    </OfficeShell>
+  );
+}
+
+function MobileLayout() {
+  return (
+    <MobileShell>
+      <Outlet />
+    </MobileShell>
+  );
+}
+
+export function AppRouter() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<OfficeLayout />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/hr" element={<HrPage />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/org" element={<OrgPage />} />
+        <Route path="/attendance" element={<AttendancePage />} />
+        <Route path="/leave" element={<LeavePage />} />
+        <Route path="/career" element={<CareerPage />} />
+        <Route path="/performance" element={<PerformancePage />} />
+      </Route>
+      <Route element={<MobileLayout />}>
+        <Route path="/mobile/clock" element={<MobileClockPage />} />
+        <Route path="/mobile/leave" element={<MobileLeavePage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
