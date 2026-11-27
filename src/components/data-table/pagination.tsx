@@ -11,7 +11,7 @@ import type { DataTableInstance } from "@/components/data-table/types";
 export function DataTablePagination<TData extends RowData>({
   table,
   className,
-  pageSizeOptions = [15, 20, 30, 50],
+  pageSizeOptions = [20, 30, 50, 100],
   compact = false,
 }: {
   table: DataTableInstance<TData>;

@@ -8,21 +8,23 @@ import { defaultLocale, type Locale } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatNumber, isDateOnlyString, isDateTimeString } from "@/lib/utils";
 import { documentStatusSchema } from "@/lib/schemas/common";
 
+const tableBadgeClass = "min-w-[4.5rem] px-2 py-0 text-[11px] leading-5";
+
 function statusBadge(value: string, t: Translator): ReactNode | null {
   if (documentStatusSchema.safeParse(value).success) {
     return <StatusBadge status={value as DocumentStatus} />;
   }
   if (hasMessage(`enum.employment.${value}`)) {
     const variant = value === "active" ? "success" : value === "probation" ? "warning" : "outline";
-    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "employment", value)}</Badge>;
+    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "employment", value)}</Badge>;
   }
   if (hasMessage(`enum.workday.${value}`)) {
     const variant = value === "present" ? "success" : value === "absent" ? "danger" : "warning";
-    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "workday", value)}</Badge>;
+    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "workday", value)}</Badge>;
   }
   if (hasMessage(`enum.account.${value}`)) {
     const variant = value === "active" ? "success" : "outline";
-    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "account", value)}</Badge>;
+    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "account", value)}</Badge>;
   }
   return null;
 }
@@ -49,12 +51,12 @@ export function formatCellValue(key: string, value: unknown, t: Translator, loca
   }
 
   if (key === "role" && typeof value === "string" && hasMessage(`role.${value}` as MessageKey)) {
-    return <Badge variant="secondary" className="min-w-[88px]">{t(`role.${value}` as MessageKey)}</Badge>;
+    return <Badge variant="secondary" className={tableBadgeClass}>{t(`role.${value}` as MessageKey)}</Badge>;
   }
 
   if (typeof value === "string" && (isDateOnlyString(value) || isDateTimeString(value))) {
     return (
-      <span className="tabular-nums text-sm">
+      <span className="tabular-nums">
         {isDateOnlyString(value) ? formatDate(value) : formatDateTime(value)}
       </span>
     );
@@ -67,12 +69,12 @@ export function formatCellValue(key: string, value: unknown, t: Translator, loca
 
   if (key === "recommendation" && typeof value === "string" && hasMessage(`enum.recommendation.${value}`)) {
     const variant = value === "promote" ? "success" : value === "bonus" ? "warning" : "secondary";
-    return <Badge variant={variant} className="min-w-[88px]">{enumLabel(t, "recommendation", value)}</Badge>;
+    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "recommendation", value)}</Badge>;
   }
 
   if (key === "active" && typeof value === "boolean") {
     return (
-      <Badge variant={value ? "success" : "outline"} className="min-w-[88px]">
+      <Badge variant={value ? "success" : "outline"} className={tableBadgeClass}>
         {value ? t("common.inUse") : t("common.stopped")}
       </Badge>
     );

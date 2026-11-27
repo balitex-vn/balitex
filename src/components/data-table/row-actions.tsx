@@ -45,7 +45,7 @@ export function DataTableRowActions({
             variant="outline"
             size="icon-sm"
             className={cn(
-              "size-8 shrink-0 rounded-lg border-transparent bg-transparent text-muted-foreground shadow-none",
+              "size-7 shrink-0 rounded-md border-transparent bg-transparent text-muted-foreground shadow-none",
               "opacity-60 transition-[opacity,background-color,border-color,box-shadow,color,transform] duration-150",
               "hover:border-border/70 hover:bg-muted/65 hover:text-foreground hover:opacity-100 hover:shadow-sm",
               "group-hover/row:opacity-100 group-hover/row:text-foreground",
@@ -55,7 +55,7 @@ export function DataTableRowActions({
             disabled={disabled}
             aria-label={t("common.actionMenu")}
           >
-            <MoreVertical className="size-[1.05rem]" strokeWidth={2.25} />
+            <MoreVertical className="size-3.5" strokeWidth={2.25} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent

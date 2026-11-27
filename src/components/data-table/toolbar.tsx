@@ -43,7 +43,7 @@ export function DataTableToolbar<TData extends RowData>({
               placeholder={searchPlaceholder ?? t("common.searchTable")}
               value={(table.getState().globalFilter as string) ?? ""}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="h-10 w-full pl-9 text-xs placeholder:text-xs"
+              className="h-9 w-full pl-9 text-xs placeholder:text-xs"
             />
           </div>
         ) : null}

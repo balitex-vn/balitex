@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function CrudDataTable({
   apiPath,
   entityLabel,
-  pageSize = 15,
+  pageSize = 20,
   searchable = true,
   emptyMessage,
   className,

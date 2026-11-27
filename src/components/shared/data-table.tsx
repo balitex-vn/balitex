@@ -63,7 +63,7 @@ const columnClassName: Record<string, string> = {
   hometown: "min-w-[7rem] hidden 2xl:table-cell",
   address: "min-w-[16rem] max-w-[20rem]",
   actions:
-    "sticky right-0 z-20 w-[3.25rem] whitespace-nowrap bg-card px-1 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
+    "sticky right-0 z-20 w-10 whitespace-nowrap bg-card px-0.5 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
 };
 
 function columnChrome(key: string) {
@@ -141,7 +141,7 @@ export function DataTable({
   loading,
   searchable = true,
   filterable,
-  pageSize = 15,
+  pageSize = 20,
   variant = "default",
   className,
   emptyMessage,
@@ -261,7 +261,7 @@ export function DataTable({
           <div className="flex flex-wrap justify-end gap-2">
             {toolbarActions}
             {crud && crud.mode !== "view" ? (
-              <Button type="button" size="sm" className="h-10 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Button type="button" size="sm" className="h-9 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
               </Button>
@@ -275,13 +275,13 @@ export function DataTable({
     );
   }
 
-  const pageSizeOptions = [...new Set([pageSize, 15, 20, 30, 50])].sort((a, b) => a - b);
+  const pageSizeOptions = [...new Set([pageSize, 20, 30, 50, 100])].sort((a, b) => a - b);
 
   return (
     <div
       className={cn(
         "flex min-w-0 flex-col gap-2",
-        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-3 shadow-soft",
+        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-2 shadow-soft",
         className,
       )}
     >
@@ -296,7 +296,7 @@ export function DataTable({
           <>
             {toolbarActions}
             {crud && crud.mode !== "view" ? (
-              <Button type="button" size="sm" className="h-10 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
+              <Button type="button" size="sm" className="h-9 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
               </Button>
@@ -316,7 +316,7 @@ export function DataTable({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-9 bg-muted/40 px-3 text-xs", columnChrome(header.column.id), header.column.id === "actions" && "bg-muted/40 shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
+                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/40 px-2.5", columnChrome(header.column.id), header.column.id === "actions" && "bg-muted/40 shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
@@ -328,7 +328,7 @@ export function DataTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="group/row cursor-pointer" onClick={() => setSelected(row.original)}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={cn("px-3 py-2 text-[13px]", columnChrome(cell.column.id))}>
+                    <TableCell key={cell.id} className={cn("px-2.5 py-1", columnChrome(cell.column.id))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

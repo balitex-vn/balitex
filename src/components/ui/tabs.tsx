@@ -90,14 +90,18 @@ function TabsIndicator({
   )
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  animated = true,
+  ...props
+}: TabsPrimitive.Panel.Props & { animated?: boolean }) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
       className={cn(
-        "flex-1 text-sm outline-none motion-safe:transition-[opacity,transform] motion-safe:duration-200 motion-safe:ease-out",
-        "motion-safe:data-[starting-style]:opacity-0 motion-safe:data-[starting-style]:translate-y-1",
-        "motion-safe:data-[ending-style]:opacity-0 motion-safe:data-[ending-style]:translate-y-0.5",
+        "flex-1 text-sm outline-none",
+        animated &&
+          "motion-safe:transition-[opacity,transform] motion-safe:duration-200 motion-safe:ease-out motion-safe:data-[starting-style]:opacity-0 motion-safe:data-[starting-style]:translate-y-1 motion-safe:data-[ending-style]:opacity-0 motion-safe:data-[ending-style]:translate-y-0.5",
         className
       )}
       {...props}
