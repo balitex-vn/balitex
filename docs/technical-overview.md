@@ -942,8 +942,8 @@ flowchart LR
     end
 
     ATT -->|"công chuẩn đã chốt"| b1
-    ATT -->|"overtime hours"| b3
-    PROD -->|"output per operation"| b2
+    ATT -->|"giờ tăng ca"| b3
+    PROD -->|"sản lượng theo công đoạn"| b2
     SELF -->|"chi phí lương"| ACC
     SELF -->|"nhân công"| COST
     c4 --> BANK
@@ -1024,7 +1024,7 @@ flowchart LR
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 72}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
@@ -1054,7 +1054,7 @@ flowchart LR
         b1 --> c2 --> c3
     end
 
-    ORD -->|"kế hoạch đơn, định mức thời gian"| a2
+    ORD -->|"kế hoạch đơn · định mức TG"| PLAN
     HR -->|"công nhân, tay nghề"| a3
     SELF -->|"sản lượng"| PAY
     SELF -->|"sản phẩm cần kiểm"| QC
