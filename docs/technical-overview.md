@@ -190,6 +190,20 @@ h3 { margin-top: 1.25em; color: #24292f; }
   margin: 0 0 1.25rem;
   overflow-x: auto;
 }
+/* Mermaid: tránh cắt nhãn HTML (mặc định wrappingWidth ≈ 200px) */
+.diagram-panel pre,
+.diagram-panel .mermaid {
+  overflow: visible;
+}
+.diagram-panel svg {
+  overflow: visible;
+}
+.diagram-panel foreignObject div {
+  overflow: visible !important;
+  white-space: normal !important;
+  line-height: 1.35;
+  text-align: center;
+}
 .diagram-caption {
   font-size: 0.88rem;
   color: #57606a;
@@ -382,7 +396,7 @@ Tầng API, bus sự kiện, CSDL quan hệ, lưu tệp và kho audit trong Hìn
 <div class="diagram-panel diagram-panel--context">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart TB
     subgraph CLIENT["Người dùng và thiết bị"]
         direction LR
@@ -527,7 +541,7 @@ flowchart TB
 <div class="diagram-panel diagram-panel--context">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart TB
     subgraph BASE["Nền tảng"]
         direction LR
@@ -623,7 +637,7 @@ Thứ tự gợi ý: <strong>M01 → M02 → M03/M04 → M05 → M06</strong> (n
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     USER(["Người dùng<br/>công nhân · quản lý · giám đốc"]):::act
     ORG["Cơ cấu tổ chức"]:::ext
@@ -661,8 +675,6 @@ flowchart LR
 </div>
 
 Quản lý ai được đăng nhập, làm được gì (quyền chức năng) và thấy dữ liệu nào (phạm vi theo cây tổ chức). Audit ghi mọi thao tác quan trọng; phân hệ khác chỉ gọi để xác thực và kiểm tra quyền.
-
-**Prototype (đã xác minh):** đăng nhập phía client với danh sách người dùng lưu cục bộ, 4 vai trò, 14 quyền, lọc menu điều hướng và lọc dòng theo phạm vi dữ liệu — xem [6.5](#s65-auth). Chưa có phiên/token, chưa kiểm tra phía server, chưa audit theo từng người dùng.
 </div>
 
 <div class="report-item">
@@ -673,7 +685,7 @@ Quản lý ai được đăng nhập, làm được gì (quyền chức năng) v
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     AUTH["Người dùng<br/>và Phân quyền"]:::ext
     WF["Quy trình phê duyệt<br/>và Thông báo"]:::ext
@@ -710,8 +722,6 @@ flowchart LR
 </div>
 
 Nguồn duy nhất của cấu trúc doanh nghiệp; mọi phạm vi dữ liệu và luồng duyệt bám vào cây này. Thay đổi lưu theo ngày hiệu lực để xem lại cơ cấu quá khứ.
-
-**Prototype (đã xác minh):** cây đơn vị với kiểu `company | division | department | team`, kiểm tra cây, chức danh và ca trong `/catalog`. Chưa có lịch sử theo ngày hiệu lực, trưởng đơn vị, định biên — xem [6.6](#s66-data-model).
 </div>
 
 <div class="report-item">
@@ -722,7 +732,7 @@ Nguồn duy nhất của cấu trúc doanh nghiệp; mọi phạm vi dữ liệu
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ORG["Cơ cấu tổ chức"]:::ext
     ATT["Chấm công"]:::ext
@@ -763,8 +773,6 @@ flowchart LR
 </div>
 
 Bộ máy phê duyệt dùng chung cho nghỉ phép, tăng ca, đề nghị mua, điều chuyển… Phân hệ khác chỉ khai báo loại yêu cầu và luồng duyệt, không tự viết logic duyệt.
-
-**Prototype (đã xác minh):** chưa có bộ máy phê duyệt. Enum trạng thái (`draft | submitted | approved | rejected | cancelled`) trong `src/lib/schemas/common.ts`; đơn nghỉ có `status`. `approvalStepSchema` và component `approval-timeline` có định nghĩa nhưng không trang nào dùng.
 </div>
 
 <h3 id="s41-khoi-con-nguoi" class="module-block-header">Khối Con người</h3>
@@ -777,7 +785,7 @@ Bộ máy phê duyệt dùng chung cho nghỉ phép, tăng ca, đề nghị mua,
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ORG["Cơ cấu tổ chức"]:::ext
     ATT["Chấm công"]:::ext
@@ -825,8 +833,6 @@ flowchart LR
 </div>
 
 Một nhân viên là một hồ sơ gốc; hợp đồng, đơn vị, mức lương lưu theo hiệu lực ngày. Tay nghề phục vụ xếp công nhân vào chuyền.
-
-**Prototype (đã xác minh):** CRUD nhân viên tại `/hr` (mã, tên, giới tính, hôn nhân, ngày vào, quê, địa chỉ, điện thoại, đơn vị, chức danh, trạng thái `active | probation | resigned`); `assignments` (lý do `hire | transfer | promotion`, hiệu lực từ/đến) trên trang lộ trình. Chưa có hợp đồng, tay nghề, tuyển dụng, quy trình nghỉ việc.
 </div>
 
 <div class="report-item">
@@ -837,7 +843,7 @@ Một nhân viên là một hồ sơ gốc; hợp đồng, đơn vị, mức lư
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     WF["Quy trình phê duyệt<br/>và Thông báo"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
@@ -888,8 +894,6 @@ flowchart LR
 </div>
 
 Biến dữ liệu thô từ thiết bị thành công chuẩn từng ngày; chốt kỳ xong thì khóa để tính lương.
-
-**Prototype (đã xác minh):** `shifts`, `punches` (hướng `in | out`; nguồn `device | import | mobile | manual`), `workdays` (trạng thái `present | absent | leave | holiday | off`; phút công, trễ, tăng ca), `leave-requests` (loại `annual | unpaid | sick`), `leave-balances`. Mobile `/mobile/clock` và `/mobile/leave` gọi API. Trang office `/attendance`, `/leave` có route nhưng ẩn menu. Chưa tích hợp thiết bị, đăng ký tăng ca, đổi ca, chốt kỳ.
 </div>
 
 <div class="report-item">
@@ -900,7 +904,7 @@ Biến dữ liệu thô từ thiết bị thành công chuẩn từng ngày; ch�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ATT["Chấm công"]:::ext
     PROD["Quản lý sản xuất"]:::ext
@@ -957,8 +961,6 @@ flowchart LR
 </div>
 
 Gộp công và sản lượng thành lương theo kỳ; kết quả chuyển sang kế toán và giá thành nhân công; người lao động xem phiếu lương trên mobile.
-
-**Prototype (đã xác minh):** không có. Menu mobile chỉ có chấm công và xin nghỉ; chưa có màn phiếu lương.
 </div>
 
 <h3 id="s41-khoi-san-xuat-kd" class="module-block-header">Khối Sản xuất – KD</h3>
@@ -971,7 +973,7 @@ Gộp công và sản lượng thành lương theo kỳ; kết quả chuyển sa
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     CUS["Khách hàng"]:::act
     PROD["Quản lý sản xuất"]:::ext
@@ -1012,8 +1014,6 @@ flowchart LR
 </div>
 
 Điểm khởi đầu chuỗi sản xuất; định mức là chuẩn đối chiếu thực tế ở kho và giá thành.
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <div class="report-item">
@@ -1024,7 +1024,7 @@ flowchart LR
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
@@ -1071,8 +1071,6 @@ flowchart LR
 </div>
 
 Biến đơn hàng thành kế hoạch chuyền và ghi sản lượng thực; sản lượng là đầu vào lương sản phẩm.
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <div class="report-item">
@@ -1083,7 +1081,7 @@ Biến đơn hàng thành kế hoạch chuyền và ghi sản lượng thực; s
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     ACC["Kế toán"]:::ext
@@ -1131,8 +1129,6 @@ flowchart LR
 </div>
 
 Kiểm soát vật tư vào/ra theo đơn; chênh lệch so định mức là cách phát hiện thất thoát chính.
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <div class="report-item">
@@ -1143,7 +1139,7 @@ Kiểm soát vật tư vào/ra theo đơn; chênh lệch so định mức là c�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     PROD["Quản lý sản xuất"]:::ext
     COST["Giá thành<br/>và Lãi/lỗ"]:::ext
@@ -1185,8 +1181,6 @@ flowchart LR
 </div>
 
 Gắn lỗi với công đoạn, chuyền và công nhân để tìm nguyên nhân và đưa chi phí làm lại vào giá thành.
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <h3 id="s41-khoi-tai-chinh" class="module-block-header">Khối Tài chính</h3>
@@ -1199,7 +1193,7 @@ Gắn lỗi với công đoạn, chuyền và công nhân để tìm nguyên nh�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     PAY["Tính lương"]:::ext
     INV["Kho<br/>và Vật tư"]:::ext
@@ -1244,8 +1238,6 @@ flowchart LR
 </div>
 
 Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và kho. Tích hợp phần mềm kế toán sẵn có là câu hỏi mở (xem [business-overview.md](./business-overview.md)).
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <div class="report-item">
@@ -1256,7 +1248,7 @@ Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và k
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     INV["Kho<br/>và Vật tư"]:::ext
@@ -1302,8 +1294,6 @@ flowchart LR
 </div>
 
 Trả lời «đơn này lời hay lỗ» bằng cách gộp vật tư, nhân công, làm lại và chi phí chung vào từng đơn.
-
-**Prototype (đã xác minh):** không có.
 </div>
 
 <h3 id="s41-khoi-lanh-dao" class="module-block-header">Khối Lãnh đạo</h3>
@@ -1316,7 +1306,7 @@ Trả lời «đơn này lời hay lỗ» bằng cách gộp vật tư, nhân c�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false, 'wrappingWidth': 600, 'padding': 18, 'nodeSpacing': 50, 'rankSpacing': 55}}}%%
 flowchart LR
     ATT["Chấm công"]:::ext
     PROD["Quản lý sản xuất"]:::ext
@@ -1363,8 +1353,6 @@ flowchart LR
 </div>
 
 Chỉ đọc dữ liệu phân hệ khác (qua sự kiện hoặc view), không ghi ngược; tôn trọng phạm vi dữ liệu theo vai trò người xem.
-
-**Prototype (đã xác minh):** `GET /api/v1/dashboard` trả headcount, có mặt hôm nay, đang nghỉ, đơn chờ duyệt, chuỗi chấm công 7 ngày, top 5 đánh giá, 8 audit gần nhất; hiển thị tại `/dashboard`. Trang đánh giá (`/performance`) có route nhưng ẩn. Chưa có bộ KPI, cảnh báo, so kế hoạch, xuất báo cáo.
 </div>
 
 <div class="section-header"><h2 id="s6-technology">Mục 6 — Công nghệ và prototype hiện trạng</h2></div>
