@@ -53,36 +53,35 @@ flowchart TB
     GW["API Layer<br/>REST · xác thực · kiểm tra quyền"]
 
     subgraph APP["Application — các phân hệ"]
-        direction TB
+        direction LR
         subgraph BASE["Nền tảng"]
-            direction LR
+            direction TB
             p1["Người dùng<br/>& Phân quyền"]
             p2["Cơ cấu<br/>tổ chức"]
             p3["Phê duyệt<br/>& Thông báo"]
         end
         subgraph PPL["Con người"]
-            direction LR
+            direction TB
             p4["Hồ sơ<br/>nhân sự"]
             p5["Chấm công"]
             p6["Tính lương"]
         end
         subgraph OPS["Sản xuất – Kinh doanh"]
-            direction LR
+            direction TB
             p7["Đơn hàng"]
             p8["Sản xuất"]
             p9["Kho<br/>& Vật tư"]
             p10["Chất lượng"]
         end
         subgraph FIN["Tài chính"]
-            direction LR
+            direction TB
             p11["Kế toán"]
             p12["Giá thành<br/>& Lãi/lỗ"]
         end
         subgraph MGT["Lãnh đạo"]
-            direction LR
+            direction TB
             p13["Thống kê<br/>& Báo cáo"]
         end
-        BASE ~~~ PPL ~~~ OPS ~~~ FIN ~~~ MGT
     end
 
     BUS(["Event Bus<br/>sự kiện giữa phân hệ"])
@@ -120,6 +119,14 @@ flowchart TB
     class p13 mgt
     class BUS api
     class DB,FILE,AUD store
+    style CLIENT fill:#fffbeb,stroke:#d97706
+    style APP fill:#faf5ff,stroke:#7c3aed,stroke-width:2px
+    style BASE fill:#eff6ff,stroke:#2563eb
+    style PPL fill:#f0fdf4,stroke:#16a34a
+    style OPS fill:#fff7ed,stroke:#ea580c
+    style FIN fill:#fdf2f8,stroke:#db2777
+    style MGT fill:#fef2f2,stroke:#dc2626
+    style DATA fill:#f8fafc,stroke:#475569
 ```
 
 Mô tả ngắn:
@@ -158,8 +165,9 @@ Danh sách này khớp 13 phân hệ trong [business-overview.md](./business-ove
 Mũi tên `A --> B` nghĩa là **B phụ thuộc A** (B dùng dữ liệu hoặc dịch vụ của A). Nhãn trên mũi tên là dữ liệu được dùng.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph BASE["Nền tảng"]
+        direction LR
         auth["Người dùng<br/>& Phân quyền"]
         org["Cơ cấu<br/>tổ chức"]
         wf["Phê duyệt<br/>& Thông báo"]
@@ -215,6 +223,11 @@ flowchart LR
     class ord,prod,inv,qc ops
     class acc,cost fin
     class rpt mgt
+    style BASE fill:#eff6ff,stroke:#2563eb
+    style PPL fill:#f0fdf4,stroke:#16a34a
+    style OPS fill:#fff7ed,stroke:#ea580c
+    style FIN fill:#fdf2f8,stroke:#db2777
+    style MGT fill:#fef2f2,stroke:#dc2626
 ```
 
 Tầng thực thi: **M01 → M02 → M03/M04 → M05 → M06** (nền tảng và nhân sự), song song **M07 → M08/M09 → M10** (sản xuất), hội tụ ở **M12 → M13**. Phân hệ nào cần M01–M03 đều dùng chung, không tự viết lại đăng nhập, phân quyền hay duyệt.
