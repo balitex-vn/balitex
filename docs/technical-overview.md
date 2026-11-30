@@ -247,17 +247,9 @@ h3 { margin-top: 1.25em; color: #24292f; }
 - [4. Phụ thuộc giữa các phân hệ](#s4-dependencies)
   - [4.1 Cấu trúc bên trong từng phân hệ](#s41-module-structures)
     - [M01](#m01) · [M02](#m02) · [M03](#m03) · [M04](#m04) · [M05](#m05) · [M06](#m06) · [M07](#m07) · [M08](#m08) · [M09](#m09) · [M10](#m10) · [M11](#m11) · [M12](#m12) · [M13](#m13)
-- [5. Nguyên tắc kiến trúc (mục tiêu)](#s5-principles)
 - [6. Công nghệ và prototype hiện trạng](#s6-technology)
-  - [6.1 Stack công nghệ](#s61-stack)
   - [6.5 Xác thực, vai trò và phạm vi dữ liệu](#s65-auth)
   - [6.6 Mô hình dữ liệu prototype](#s66-data-model)
-  - [6.7 Trạng thái client và i18n](#s67-state)
-- [7. Khung chuẩn tài liệu phân hệ](#s7-module-template)
-- [8. Bảng thuật ngữ](#s8-glossary)
-- [9. Câu hỏi mở](#s9-open-questions)
-- [10. Độ phủ prototype so với mục tiêu](#s10-coverage)
-- [11. Nhật ký xác minh](#s11-verification)
 - [Tự rà soát đối kháng](#adversarial-self-revision)
 
 
@@ -265,7 +257,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 <div class="stats-wrap">
 <table class="stats-table">
-<thead><tr><th colspan="2">Thiết kế mục tiêu (mục 2–5)</th></tr></thead>
+<thead><tr><th colspan="2">Thiết kế mục tiêu (mục 2–4)</th></tr></thead>
 <tbody>
 <tr><th>Phân hệ (M01–M13)</th><td>13</td></tr>
 <tr><th>Khối</th><td>5</td></tr>
@@ -289,15 +281,15 @@ h3 { margin-top: 1.25em; color: #24292f; }
 <div class="conclusion-panel">
 <div class="conclusion-header">Tình trạng kỹ thuật tóm lược</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">Tài liệu mô tả <strong>kiến trúc mục tiêu 13 phân hệ</strong> cho doanh nghiệp may mặc, nhưng repository hiện là <strong>prototype frontend</strong> (React 19 + Vite 7) với <strong>mock API in-memory</strong>; chỉ phủ một phần khối con người, chưa có backend, CSDL, xác thực phía server hay bus sự kiện. Xem <a href="#s10-coverage">mục 10</a> cho từng phân hệ và <a href="#s11-verification">mục 11</a> cho mục chưa xác minh.</p>
+<p class="conclusion-lead">Tài liệu mô tả <strong>kiến trúc mục tiêu 13 phân hệ</strong> cho doanh nghiệp may mặc, nhưng repository hiện là <strong>prototype frontend</strong> (React 19 + Vite 7) với <strong>mock API in-memory</strong>; chỉ phủ một phần khối con người, chưa có backend, CSDL, xác thực phía server hay bus sự kiện. Xem <a href="#executive-summary">tóm tắt điều hành</a> cho phạm vi prototype và <a href="#s66-data-model">mục 6.6</a> cho mô hình dữ liệu.</p>
 </div>
 </div>
 
 <div class="change-box">
 <h3>Cách đọc tài liệu</h3>
-Mục 1–5 và 7–9 mô tả <strong>thiết kế mục tiêu</strong> (cần xây). Mục 6 (6.1, 6.5–6.7) và 10 mô tả <strong>prototype hiện trạng</strong>, đã xác minh qua <code>package.json</code>, <code>vite.config.ts</code>, <code>vercel.json</code>, <code>src/router.tsx</code>, <code>src/lib/**</code> và mock API trong <code>src/lib/mock/</code>. Tóm tắt prototype: <a href="#executive-summary">phần tóm tắt</a> và <a href="#s66-data-model">mục 6.6</a>.
+Mục 1–4 mô tả <strong>thiết kế mục tiêu</strong> (cần xây). Mục 6 (6.5–6.6) mô tả <strong>prototype hiện trạng</strong>, đã xác minh qua <code>package.json</code>, <code>vite.config.ts</code>, <code>vercel.json</code>, <code>src/router.tsx</code>, <code>src/lib/**</code> và mock API trong <code>src/lib/mock/</code>. Tóm tắt prototype: <a href="#executive-summary">phần tóm tắt</a> và <a href="#s66-data-model">mục 6.6</a>.
 <div class="unchanged">
-Ký hiệu trong bảng: <span class="tag-ok">Đã xác minh</span> = khớp mã nguồn; <span class="tag-review">Thiết kế</span> = thiết kế mục tiêu, chưa triển khai; <span class="tag-skip">Chưa xác minh</span> = không xác nhận được từ repository (tổng hợp ở <a href="#s11-verification">mục 11</a>).
+Ký hiệu trong bảng: <span class="tag-ok">Đã xác minh</span> = khớp mã nguồn; <span class="tag-review">Thiết kế</span> = thiết kế mục tiêu, chưa triển khai; <span class="tag-skip">Chưa xác minh</span> = không xác nhận được từ repository.
 </div>
 </div>
 
@@ -334,19 +326,18 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
 2. **Không chép, chỉ liên kết.** Một thông tin chỉ được định nghĩa ở một chỗ. Chỗ khác dùng liên kết tương đối, ví dụ `[M05 Chấm công](./modules/attendance.md)`.
 3. **Thứ tự ưu tiên khi mâu thuẫn:** business-overview.md (nghiệp vụ) > technical-overview.md (kỹ thuật chung) > tài liệu phân hệ. Tài liệu cấp thấp mâu thuẫn với cấp cao thì sửa cấp thấp, trừ khi đã thống nhất đổi cấp cao trước.
 4. **Thay đổi phải đồng bộ.** Sửa tên, phạm vi hoặc phụ thuộc của một phân hệ thì kiểm tra và cập nhật: bảng mục 3, sơ đồ mục 2 và 4 (kể cả 4.1) của file này, danh sách phân hệ và sơ đồ trong business-overview.md, và file `docs/modules/` của phân hệ đó.
-5. **Phụ thuộc chỉ đi một chiều.** Phân hệ chỉ phụ thuộc phân hệ ở tầng thấp hơn (mục 4). Chiều ngược lại dùng sự kiện (mục 5.3), không gọi trực tiếp.
-6. **Mọi file phân hệ dùng cùng khung mục** (mục 7) và ghi đầu file: mã, tên, phụ thuộc, phiên bản.
-7. **Thuật ngữ thống nhất.** Dùng đúng thuật ngữ ở mục 8; không dùng đồng nghĩa khác trong tài liệu.
-8. **Không đưa công nghệ ngoài danh sách ở mục 6.1** vào tài liệu hoặc mã nguồn khi chưa cập nhật mục 6.1 (ví dụ không thêm Next.js).
-9. **Ghi ngày cập nhật cuối** ở đầu mỗi tài liệu. Chưa quyết định thì ghi vào "Câu hỏi mở", không viết như đã chốt.
-10. **Sơ đồ chỉ ghi tên phân hệ, không ghi mã** (cho dễ đọc). Mã `Mxx` dùng ở bảng, tiêu đề và văn bản. Tên trong sơ đồ phải khớp bảng mục 3 (được phép viết gọn nếu không gây nhầm).
-11. **Checklist trước khi gộp thay đổi tài liệu:**
+5. **Phụ thuộc chỉ đi một chiều.** Phân hệ chỉ phụ thuộc phân hệ ở tầng thấp hơn (mục 4). Chiều ngược lại dùng sự kiện, không gọi trực tiếp.
+6. **Mọi file phân hệ** (`docs/modules/<slug>.md`) ghi đầu file: mã, tên, phụ thuộc, phiên bản.
+7. **Thuật ngữ thống nhất** với [business-overview.md](./business-overview.md) và bảng mục 3; không dùng đồng nghĩa khác trong tài liệu.
+8. **Ghi ngày cập nhật cuối** ở đầu mỗi tài liệu. Chưa quyết định thì ghi rõ «chưa chốt», không viết như đã chốt.
+9. **Sơ đồ chỉ ghi tên phân hệ, không ghi mã** (cho dễ đọc). Mã `Mxx` dùng ở bảng, tiêu đề và văn bản. Tên trong sơ đồ phải khớp bảng mục 3 (được phép viết gọn nếu không gây nhầm).
+10. **Checklist trước khi gộp thay đổi tài liệu:**
     - [ ] Mã và tên phân hệ khớp bảng mục 3
     - [ ] Không có thông tin trùng lặp với tài liệu khác (đã thay bằng liên kết)
     - [ ] Sơ đồ khớp bảng phụ thuộc (mục 4 và 4.1)
     - [ ] Sơ đồ không ghi mã `Mxx`
     - [ ] Liên kết tương đối còn hoạt động
-    - [ ] Thuật ngữ khớp mục 8
+    - [ ] Thuật ngữ khớp business-overview.md
 
 </div>
 
@@ -362,24 +353,24 @@ Tầng API, bus sự kiện, CSDL quan hệ, lưu tệp và kho audit trong Hìn
 <div class="diagram-panel diagram-panel--context">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart TB
     subgraph CLIENT["Người dùng và thiết bị"]
         direction LR
         WEB["Web văn phòng<br/>React"]
-        MOB["Mobile web<br/>chấm công · xin phép · xem lương"]
+        MOB["Mobile web<br/>chấm công · xin phép<br/>xem lương"]
         DEV["Máy chấm công"]
     end
 
-    GW["Tầng API<br/>REST · xác thực · kiểm tra quyền"]
+    GW["Tầng API<br/>REST · xác thực<br/>kiểm tra quyền"]
 
     subgraph APP["Ứng dụng — các phân hệ"]
         direction LR
         subgraph BASE["Nền tảng"]
             direction TB
-            p1["Người dùng<br/>& Phân quyền"]
+            p1["Người dùng<br/>và Phân quyền"]
             p2["Cơ cấu<br/>tổ chức"]
-            p3["Phê duyệt<br/>& Thông báo"]
+            p3["Phê duyệt<br/>và Thông báo"]
         end
         subgraph PPL["Con người"]
             direction TB
@@ -391,17 +382,17 @@ flowchart TB
             direction TB
             p7["Đơn hàng"]
             p8["Sản xuất"]
-            p9["Kho<br/>& Vật tư"]
+            p9["Kho<br/>và Vật tư"]
             p10["Chất lượng"]
         end
         subgraph FIN["Tài chính"]
             direction TB
             p11["Kế toán"]
-            p12["Giá thành<br/>& Lãi/lỗ"]
+            p12["Giá thành<br/>và Lãi/lỗ"]
         end
         subgraph MGT["Lãnh đạo"]
             direction TB
-            p13["Thống kê<br/>& Báo cáo"]
+            p13["Thống kê<br/>và Báo cáo"]
         end
     end
 
@@ -496,7 +487,7 @@ flowchart TB
 </tbody>
 </table>
 
-<p class="section-desc">Cột «Ghi chú prototype»: <span class="tag-review">Một phần</span> = đã có màn hình/dữ liệu trong mã; <span class="tag-skip">Không có</span> = chưa thấy trong <code>src/</code>. Chi tiết từng phân hệ ở <a href="#s10-coverage">mục 10</a>.</p>
+<p class="section-desc">Cột «Ghi chú prototype»: <span class="tag-review">Một phần</span> = đã có màn hình/dữ liệu trong mã; <span class="tag-skip">Không có</span> = chưa thấy trong <code>src/</code>.</p>
 
 <div class="section-header"><h2 id="s4-dependencies">Mục 4 — Phụ thuộc giữa các phân hệ</h2></div>
 
@@ -507,13 +498,13 @@ flowchart TB
 <div class="diagram-panel diagram-panel--context">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart TB
     subgraph BASE["Nền tảng"]
         direction LR
-        auth["Người dùng<br/>& Phân quyền"]
+        auth["Người dùng<br/>và Phân quyền"]
         org["Cơ cấu<br/>tổ chức"]
-        wf["Phê duyệt<br/>& Thông báo"]
+        wf["Phê duyệt<br/>và Thông báo"]
     end
     subgraph PPL["Con người"]
         hr["Hồ sơ<br/>nhân sự"]
@@ -523,25 +514,25 @@ flowchart TB
     subgraph OPS["Sản xuất – KD"]
         ord["Đơn hàng"]
         prod["Sản xuất"]
-        inv["Kho<br/>& Vật tư"]
+        inv["Kho<br/>và Vật tư"]
         qc["Chất lượng"]
     end
     subgraph FIN["Tài chính"]
         acc["Kế toán"]
-        cost["Giá thành<br/>& Lãi/lỗ"]
+        cost["Giá thành<br/>và Lãi/lỗ"]
     end
     subgraph MGT["Lãnh đạo"]
-        rpt["Thống kê<br/>& Báo cáo"]
+        rpt["Thống kê<br/>và Báo cáo"]
     end
 
     auth -->|"tài khoản, quyền"| org
     org -->|"cây đơn vị"| wf
     org -->|"đơn vị, chức danh"| hr
-    wf -->|"luồng duyệt nghỉ, tăng ca"| att
+    wf -->|"luồng duyệt nghỉ/tăng ca"| att
     hr -->|"nhân viên, hợp đồng"| att
     att -->|"công chuẩn đã chốt"| pay
     hr -->|"công nhân, tay nghề"| prod
-    ord -->|"kế hoạch đơn, định mức thời gian"| prod
+    ord -->|"kế hoạch đơn · định mức TG"| prod
     prod -->|"sản lượng"| pay
     ord -->|"định mức vật tư"| inv
     prod -->|"sản phẩm cần kiểm"| qc
@@ -600,19 +591,19 @@ Thứ tự gợi ý: <strong>M01 → M02 → M03/M04 → M05 → M06</strong> (n
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     USER(["Người dùng<br/>công nhân · quản lý · giám đốc"]):::act
     ORG["Cơ cấu tổ chức"]:::ext
     ALL["Mọi phân hệ"]:::ext
 
-    subgraph SELF["Người dùng & Phân quyền"]
+    subgraph SELF["Người dùng và Phân quyền"]
         subgraph AUTH["Xác thực"]
-            a1["Tài khoản"] --> a2["Đăng nhập<br/>đổi mật khẩu · khóa tài khoản"] --> a3["Phiên & token<br/>hết hạn · thu hồi"]
+            a1["Tài khoản"] --> a2["Đăng nhập<br/>đổi mật khẩu · khóa tài khoản"] --> a3["Phiên và token<br/>hết hạn · thu hồi"]
         end
         subgraph AUTHZ["Phân quyền"]
             b1["Danh mục quyền<br/>theo chức năng"] --> b2["Vai trò"] --> b3["Gán vai trò<br/>cho tài khoản"]
-            b4["Phạm vi dữ liệu<br/>công ty · nhà máy · phòng ban · bản thân"] --> b3
+            b4["Phạm vi dữ liệu<br/>công ty · nhà máy<br/>phòng ban · bản thân"] --> b3
         end
         subgraph TRACE["Giám sát"]
             c1["Nhật ký audit<br/>ai làm gì, khi nào"]
@@ -624,7 +615,7 @@ flowchart LR
 
     USER -->|"đăng nhập"| AUTH
     ORG -.->|"sự kiện: đổi đơn vị"| b4
-    SELF -->|"xác thực & kiểm tra quyền"| ALL
+    SELF -->|"xác thực và kiểm tra quyền"| ALL
 
     classDef me fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef ext fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-dasharray:4 3
@@ -650,10 +641,10 @@ Quản lý ai được đăng nhập, làm được gì (quyền chức năng) v
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
-    AUTH["Người dùng & Phân quyền"]:::ext
-    WF["Quy trình phê duyệt & Thông báo"]:::ext
+    AUTH["Người dùng<br/>và Phân quyền"]:::ext
+    WF["Quy trình phê duyệt<br/>và Thông báo"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
 
     subgraph SELF["Cơ cấu tổ chức"]
@@ -672,7 +663,7 @@ flowchart LR
     end
 
     AUTH -->|"tài khoản, quyền"| SELF
-    SELF -->|"cây đơn vị, trưởng đơn vị"| WF
+    SELF -->|"cây ĐV · trưởng ĐV"| WF
     SELF -->|"đơn vị, chức danh"| HR
     SELF -.->|"sự kiện: đổi đơn vị"| AUTH
 
@@ -699,13 +690,13 @@ Nguồn duy nhất của cấu trúc doanh nghiệp; mọi phạm vi dữ liệu
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ORG["Cơ cấu tổ chức"]:::ext
     ATT["Chấm công"]:::ext
     BUS(["Bus sự kiện"]):::ext
 
-    subgraph SELF["Quy trình phê duyệt & Thông báo"]
+    subgraph SELF["Phê duyệt và Thông báo"]
         subgraph CFG["Cấu hình"]
             a1["Loại yêu cầu<br/>nghỉ · tăng ca · điều chuyển · đề nghị mua"]
             a2["Luồng duyệt<br/>nhiều cấp · theo đơn vị · có điều kiện"]
@@ -716,7 +707,7 @@ flowchart LR
         end
         subgraph NOTI["Thông báo"]
             c1["Mẫu thông báo"] --> c2["Kênh<br/>trong app · email · push"]
-            c2 --> c3["Hộp thư & nhắc việc"]
+            c2 --> c3["Hộp thư và nhắc việc"]
         end
         a1 --> a2
         a2 --> b2
@@ -725,7 +716,7 @@ flowchart LR
         b3 --> c1
     end
 
-    ORG -->|"cây đơn vị, trưởng đơn vị"| SELF
+    ORG -->|"cây ĐV · trưởng ĐV"| SELF
     SELF -->|"bộ duyệt: nghỉ, tăng ca"| ATT
     SELF -.->|"sự kiện: duyệt / từ chối"| BUS
 
@@ -752,7 +743,7 @@ Bộ máy phê duyệt dùng chung cho nghỉ phép, tăng ca, đề nghị mua,
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ORG["Cơ cấu tổ chức"]:::ext
     ATT["Chấm công"]:::ext
@@ -763,12 +754,12 @@ flowchart LR
         core["Hồ sơ lõi<br/>cá nhân · liên hệ · CCCD"]
         subgraph WORK["Quá trình công tác"]
             b1["Hợp đồng lao động<br/>loại · thời hạn · mức lương"]
-            b2["Điều chuyển<br/>& thăng chức"]
-            b3["Khen thưởng<br/>& kỷ luật"]
+            b2["Điều chuyển<br/>và thăng chức"]
+            b3["Khen thưởng<br/>và kỷ luật"]
         end
         subgraph SKILL["Năng lực"]
             c1["Tay nghề<br/>công đoạn thành thạo · bậc thợ"]
-            c2["Chứng chỉ & đào tạo"]
+            c2["Chứng chỉ và đào tạo"]
         end
         subgraph LIFE["Vòng đời"]
             d1["Tuyển dụng<br/>ứng viên · phỏng vấn"] --> d2["Tiếp nhận"] --> d3["Nghỉ việc<br/>bàn giao · đóng hồ sơ"]
@@ -812,19 +803,19 @@ Một nhân viên là một hồ sơ gốc; hợp đồng, đơn vị, mức lư
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
-    WF["Quy trình phê duyệt & Thông báo"]:::ext
+    WF["Quy trình phê duyệt<br/>và Thông báo"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
-    DEV["Máy chấm công<br/>& mobile"]:::act
+    DEV["Máy chấm công<br/>và mobile"]:::act
     PAY["Tính lương"]:::ext
-    RPT["Thống kê & Báo cáo"]:::ext
+    RPT["Thống kê<br/>và Báo cáo"]:::ext
 
     subgraph SELF["Chấm công"]
         subgraph CFG["Cấu hình"]
             a1["Ca làm việc"]
-            a2["Lịch làm việc<br/>& ngày nghỉ"]
-            a3["Loại phép<br/>& quy tắc được hưởng"]
+            a2["Lịch làm việc<br/>và ngày nghỉ"]
+            a3["Loại phép<br/>và quy tắc được hưởng"]
         end
         subgraph RAW["Thu thập"]
             b1["Nhận dữ liệu thiết bị"] --> b2["Nhật ký vào/ra"]
@@ -837,7 +828,7 @@ flowchart LR
             c3["Đổi ca"]
         end
         d1["Tổng hợp ngày công<br/>đi trễ · về sớm · vắng · tăng ca"]
-        d2["Đối soát<br/>& xử lý ngoại lệ"]
+        d2["Đối soát<br/>và xử lý ngoại lệ"]
         d3["Chốt kỳ<br/>khóa dữ liệu"]
         CFG --> d1
         b2 --> d1
@@ -845,7 +836,7 @@ flowchart LR
         d1 --> d2 --> d3
     end
 
-    WF -->|"luồng duyệt nghỉ và tăng ca"| REQ
+    WF -->|"luồng duyệt nghỉ/tăng ca"| REQ
     HR -->|"nhân viên, hợp đồng"| SELF
     DEV -->|"dữ liệu vào/ra thô"| RAW
     SELF -->|"công chuẩn đã chốt"| PAY
@@ -875,30 +866,30 @@ Biến dữ liệu thô từ thiết bị thành công chuẩn từng ngày; ch�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ATT["Chấm công"]:::ext
     PROD["Quản lý sản xuất"]:::ext
     ACC["Kế toán"]:::ext
-    COST["Giá thành & Lãi/lỗ"]:::ext
+    COST["Giá thành<br/>và Lãi/lỗ"]:::ext
     BANK["Ngân hàng"]:::act
     WORKER["Người lao động"]:::act
 
     subgraph SELF["Tính lương"]
         subgraph CFG["Cấu hình"]
             a1["Thang lương"]
-            a2["Phụ cấp & khấu trừ"]
+            a2["Phụ cấp và khấu trừ"]
             a3["Đơn giá sản phẩm<br/>theo công đoạn"]
-            a4["Tham số BHXH & thuế"]
+            a4["Tham số BHXH và thuế"]
         end
         subgraph CALC["Tính toán"]
             b1["Lương thời gian"]
             b2["Lương sản phẩm"]
-            b3["Tăng ca & phụ cấp"]
-            b4["BHXH<br/>& thuế TNCN"]
+            b3["Tăng ca và phụ cấp"]
+            b4["BHXH<br/>và thuế TNCN"]
         end
         subgraph OUT["Kết quả"]
-            c1["Bảng lương kỳ"] --> c2["Duyệt & chốt kỳ lương"]
+            c1["Bảng lương kỳ"] --> c2["Duyệt và chốt kỳ lương"]
             c2 --> c3["Phiếu lương"]
             c2 --> c4["File chuyển khoản"]
         end
@@ -944,15 +935,15 @@ Gộp công và sản lượng thành lương theo kỳ; kết quả chuyển sa
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     CUS["Khách hàng"]:::act
     PROD["Quản lý sản xuất"]:::ext
-    INV["Kho & Vật tư"]:::ext
-    COST["Giá thành & Lãi/lỗ"]:::ext
+    INV["Kho<br/>và Vật tư"]:::ext
+    COST["Giá thành<br/>và Lãi/lỗ"]:::ext
 
     subgraph SELF["Quản lý đơn hàng"]
-        a1["Khách hàng<br/>& liên hệ"] --> a2["Đơn hàng<br/>số lượng · giá bán · hạn giao"]
+        a1["Khách hàng<br/>và liên hệ"] --> a2["Đơn hàng<br/>số lượng · giá bán · hạn giao"]
         a2 --> a3["Mã hàng"]
         a3 --> a4["Size · màu<br/>số lượng chi tiết"]
         subgraph NORM["Định mức"]
@@ -962,7 +953,7 @@ flowchart LR
         a3 --> NORM
         subgraph STAT["Theo dõi đơn"]
             s1["Trạng thái<br/>mới · đang SX · hoàn thành · đã giao"]
-            s2["Hạn giao & cảnh báo trễ"]
+            s2["Hạn giao và cảnh báo trễ"]
             s3["Thay đổi đơn<br/>lịch sử sửa"]
         end
         a2 --> STAT
@@ -997,17 +988,17 @@ flowchart LR
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     HR["Hồ sơ nhân sự"]:::ext
     PAY["Tính lương"]:::ext
     QC["Chất lượng"]:::ext
-    RPT["Thống kê & Báo cáo"]:::ext
+    RPT["Thống kê<br/>và Báo cáo"]:::ext
 
     subgraph SELF["Quản lý sản xuất"]
         subgraph PLAN["Kế hoạch"]
-            a1["Danh mục chuyền & công đoạn"] --> a2["Kế hoạch chuyền<br/>đơn nào · chuyền nào · khi nào"]
+            a1["Danh mục chuyền<br/>và công đoạn"] --> a2["Kế hoạch chuyền<br/>đơn · chuyền · thời gian"]
             a2 --> a3["Phân công<br/>công nhân"]
         end
         subgraph EXEC["Thực thi"]
@@ -1056,17 +1047,17 @@ Biến đơn hàng thành kế hoạch chuyền và ghi sản lượng thực; s
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
     ACC["Kế toán"]:::ext
-    COST["Giá thành & Lãi/lỗ"]:::ext
+    COST["Giá thành<br/>và Lãi/lỗ"]:::ext
     SUP["Nhà cung cấp"]:::act
 
-    subgraph SELF["Kho & Vật tư"]
+    subgraph SELF["Kho và Vật tư"]
         subgraph MASTER["Danh mục"]
             a1["Vật tư<br/>vải · phụ liệu · bao bì"]
-            a2["Kho & vị trí"]
+            a2["Kho và vị trí"]
             a3["Nhà cung cấp"]
         end
         subgraph FLOW["Nhập xuất"]
@@ -1078,7 +1069,7 @@ flowchart LR
             c1["Tồn kho<br/>theo kho · lô"]
             c2["Kiểm kê"]
             c3["Định mức so thực dùng"]
-            c4["Hao hụt<br/>& cảnh báo vượt định mức"]
+            c4["Hao hụt<br/>và cảnh báo vượt định mức"]
         end
         MASTER --> FLOW
         b2 --> c1
@@ -1116,15 +1107,15 @@ Kiểm soát vật tư vào/ra theo đơn; chênh lệch so định mức là c�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     PROD["Quản lý sản xuất"]:::ext
-    COST["Giá thành & Lãi/lỗ"]:::ext
+    COST["Giá thành<br/>và Lãi/lỗ"]:::ext
     BUS(["Bus sự kiện"]):::ext
 
     subgraph SELF["Chất lượng"]
         subgraph STD["Tiêu chuẩn"]
-            a1["Danh mục lỗi<br/>& mức độ"]
+            a1["Danh mục lỗi<br/>và mức độ"]
             a2["Tiêu chuẩn kiểm<br/>mức chấp nhận"]
         end
         subgraph CHECK["Kiểm tra"]
@@ -1170,18 +1161,18 @@ Gắn lỗi với công đoạn, chuyền và công nhân để tìm nguyên nh�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     PAY["Tính lương"]:::ext
-    INV["Kho & Vật tư"]:::ext
-    RPT["Thống kê & Báo cáo"]:::ext
+    INV["Kho<br/>và Vật tư"]:::ext
+    RPT["Thống kê<br/>và Báo cáo"]:::ext
     OLD["Phần mềm kế toán hiện có<br/>câu hỏi mở"]:::act
 
     subgraph SELF["Kế toán"]
         subgraph MASTER["Danh mục"]
             a1["Hệ thống tài khoản"]
             a2["Đối tượng<br/>khách · NCC"]
-            a3["Ngân hàng & quỹ tiền mặt"]
+            a3["Ngân hàng và quỹ tiền mặt"]
         end
         subgraph TX["Giao dịch"]
             b1["Thu chi<br/>tiền mặt · ngân hàng"]
@@ -1191,8 +1182,8 @@ flowchart LR
             b5["Hạch toán tự động<br/>từ lương và kho"]
         end
         subgraph BOOK["Sổ sách"]
-            c1["Bút toán & sổ cái"] --> c2["Khóa kỳ kế toán"]
-            c1 --> c3["Báo cáo tài chính & thuế"]
+            c1["Bút toán và sổ cái"] --> c2["Khóa kỳ kế toán"]
+            c1 --> c3["Báo cáo tài chính và thuế"]
         end
         MASTER --> TX
         TX --> c1
@@ -1214,7 +1205,7 @@ flowchart LR
 
 </div>
 
-Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và kho. Tích hợp phần mềm kế toán sẵn có là câu hỏi mở ([mục 9](#s9-open-questions)).
+Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và kho. Tích hợp phần mềm kế toán sẵn có là câu hỏi mở (xem [business-overview.md](./business-overview.md)).
 
 **Prototype (đã xác minh):** không có.
 </div>
@@ -1227,19 +1218,19 @@ Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và k
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ORD["Quản lý đơn hàng"]:::ext
-    INV["Kho & Vật tư"]:::ext
+    INV["Kho<br/>và Vật tư"]:::ext
     PAY["Tính lương"]:::ext
     QC["Chất lượng"]:::ext
-    RPT["Thống kê & Báo cáo"]:::ext
+    RPT["Thống kê<br/>và Báo cáo"]:::ext
 
-    subgraph SELF["Giá thành & Lãi/lỗ"]
+    subgraph SELF["Giá thành và Lãi/lỗ"]
         subgraph COLLECT["Thu thập chi phí"]
             a1["Vật tư trực tiếp"]
             a2["Nhân công trực tiếp"]
-            a3["Làm lại & hao hụt"]
+            a3["Làm lại và hao hụt"]
             a4["Chi phí chung<br/>điện · khấu hao · quản lý<br/>nhập theo kỳ"]
         end
         subgraph CALC["Tính toán"]
@@ -1285,15 +1276,15 @@ Trả lời «đơn này lời hay lỗ» bằng cách gộp vật tư, nhân c�
 <div class="diagram-panel diagram-panel--flow">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '13px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'useMaxWidth': false}}}%%
 flowchart LR
     ATT["Chấm công"]:::ext
     PROD["Quản lý sản xuất"]:::ext
     ACC["Kế toán"]:::ext
-    COST["Giá thành & Lãi/lỗ"]:::ext
+    COST["Giá thành<br/>và Lãi/lỗ"]:::ext
     LD["Lãnh đạo<br/>trưởng phòng ban"]:::act
 
-    subgraph SELF["Thống kê & Báo cáo"]
+    subgraph SELF["Thống kê và Báo cáo"]
         subgraph DATA["Dữ liệu"]
             a1["Thu thập số liệu<br/>sự kiện · view"] --> a2["Kho báo cáo<br/>bảng tổng hợp"]
             a3["Lọc theo<br/>phạm vi dữ liệu"]
@@ -1336,85 +1327,9 @@ Chỉ đọc dữ liệu phân hệ khác (qua sự kiện hoặc view), không 
 **Prototype (đã xác minh):** `GET /api/v1/dashboard` trả headcount, có mặt hôm nay, đang nghỉ, đơn chờ duyệt, chuỗi chấm công 7 ngày, top 5 đánh giá, 8 audit gần nhất; hiển thị tại `/dashboard`. Trang đánh giá (`/performance`) có route nhưng ẩn. Chưa có bộ KPI, cảnh báo, so kế hoạch, xuất báo cáo.
 </div>
 
-<div class="section-header"><h2 id="s5-principles">Mục 5 — Nguyên tắc kiến trúc (mục tiêu)</h2></div>
-
-<div class="callout callout-warning">
-<div class="callout-title">Thiết kế mục tiêu — mức đáp ứng</div>
-Các nguyên tắc dưới đây là yêu cầu hệ thống production. Prototype chỉ đáp ứng một phần 5.3–5.5 (xem dòng «Hiện trạng»). Một mock API nên 5.1 và 5.3 chưa được kiểm chứng.
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s51"><span class="item-badge">5.1</span> Tách phân hệ</h2>
-
-- Mỗi phân hệ sở hữu bảng dữ liệu và logic của mình; phân hệ khác chỉ đọc qua giao diện công bố (service hoặc API), không truy cập thẳng bảng của nhau.
-- Phân hệ tầng thấp không biết phân hệ tầng cao.
-
-**Hiện trạng:** một object in-memory (`MockDatabase`) dùng chung cho mọi handler trong `src/lib/mock/`; không có ranh giới phân hệ.
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s52"><span class="item-badge">5.2</span> Phân quyền</h2>
-
-- Hai lớp: **quyền chức năng** (được làm gì) và **phạm vi dữ liệu** (công ty, nhà máy, phòng ban, bản thân) dựa vào cây M02.
-- Kiểm tra quyền ở tầng API và lặp lại ở tầng dữ liệu; UI chỉ ẩn nút để thân thiện.
-
-**Hiện trạng:** quyền chức năng và phạm vi dữ liệu chỉ được đánh giá **trên trình duyệt** (`src/lib/auth/permissions.ts`, `scope.ts`); mock API không xác thực. Xem [6.5](#s65-auth).
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s53"><span class="item-badge">5.3</span> Giao tiếp giữa phân hệ</h2>
-
-- Truy vấn: gọi giao diện công bố của phân hệ tầng thấp.
-- Thông báo ngược chiều: phát sự kiện (ví dụ `LeaveApproved`, `ProductionRecorded`, `PayrollClosed`) để phân hệ tầng cao và M13 lắng nghe.
-
-**Hiện trạng:** chưa có bus sự kiện. Tín hiệu liên thành phần duy nhất là map listener phía client (`src/hooks/api-resource-events.ts`) refetch tài nguyên sau mutation.
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s54"><span class="item-badge">5.4</span> Dữ liệu</h2>
-
-- Mọi bản ghi quan trọng có người tạo, người sửa, thời gian; thay đổi nhạy cảm ghi audit.
-- Dữ liệu có hiệu lực theo thời gian (cơ cấu tổ chức, lương, hợp đồng) lưu kèm ngày hiệu lực, không ghi đè.
-- Xóa mềm cho dữ liệu nghiệp vụ; kỳ công và kỳ lương đã chốt thì khóa.
-
-**Hiện trạng:** bản ghi không có trường người tạo/sửa; mock API append audit khi create/update/delete với tên user mẫu cố định; xóa cứng (`splice`); `assignments` có `effectiveFrom`/`effectiveTo`; chưa khóa kỳ.
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s55"><span class="item-badge">5.5</span> Phi chức năng</h2>
-
-- Bảo mật: mật khẩu băm, phiên có hạn, nhật ký truy cập dữ liệu nhạy cảm (lương, CCCD).
-- Hiệu năng: báo cáo nặng đọc từ bảng tổng hợp, không quét bảng nghiệp vụ.
-- Sao lưu và khôi phục định kỳ.
-- Giao diện: dùng được trên máy văn phòng và điện thoại công nhân.
-
-**Hiện trạng:** mật khẩu văn bản thuần trong dữ liệu demo (mật khẩu demo dùng chung trong `src/lib/auth/demo-credentials.ts`); không có phiên; không backup. Giao diện thích ứng: `OfficeShell` tự thu thanh bên dưới 1024 px, `MobileShell` cột `max-w-lg`.
-</div>
-
 <div class="section-header"><h2 id="s6-technology">Mục 6 — Công nghệ và prototype hiện trạng</h2></div>
 
-<p class="section-desc">Đã xác minh với repository ngày 2026-11-30. Backend và CSDL thật <strong>chưa chốt</strong> (<a href="#s9-open-questions">mục 9</a>).</p>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s61-stack"><span class="item-badge">6.1</span> Stack công nghệ</h2>
-
-| Tầng | Công nghệ | Nguồn | Trạng thái |
-|---|---|---|---|
-| Ngôn ngữ / build | TypeScript ^5, Vite ^7.2.2, `@vitejs/plugin-react` ^5.1.0; `pnpm` 10.23.0 | `package.json`, `vite.config.ts` | <span class="tag-ok">Đã xác minh</span> |
-| Khung UI | React 19.3.0 (ghim phiên bản), React Router ^7.9.4 (`BrowserRouter` + `<Routes>`) | `package.json`, `src/App.tsx`, `src/router.tsx` | <span class="tag-ok">Đã xác minh</span> |
-| Giao diện (CSS) | Tailwind CSS 4.3.3 (`@tailwindcss/vite`), `tw-animate-css`, `class-variance-authority`, `clsx`, `tailwind-merge` | `package.json`, `vite.config.ts` | <span class="tag-ok">Đã xác minh</span> |
-| Thành phần UI | `@base-ui/react` ^1.9.0, `cmdk` (menu lệnh), `lucide-react`, `sonner` (thông báo toast) | `package.json`, `src/components/ui/*` | <span class="tag-ok">Đã xác minh</span> |
-| Bảng / biểu đồ | `@tanstack/react-table` ^9.3.1 (`src/components/data-table/*`), `recharts` ^3.11.1 (bảng điều khiển) | `package.json`, `src/pages/dashboard-page.tsx` | <span class="tag-ok">Đã xác minh</span> |
-| Trạng thái client | `zustand` ^5.1.0 kèm middleware `persist` | `src/stores/*` | <span class="tag-ok">Đã xác minh</span> |
-| Kiểm tra dữ liệu | `zod` ^4.6.7 — chỉ dùng cho `roleSchema`, `documentStatusSchema`, `approvalStepSchema` | `src/lib/schemas/common.ts` | <span class="tag-ok">Đã xác minh</span> |
-| Phát triển | `pnpm dev`: mock API (`server/dev-api.ts`, cổng 5001) + Vite (cổng 5000, proxy `/api` tới mock); cổng mock cấu hình qua `MOCK_API_PORT` | `package.json`, `vite.config.ts`, `server/dev-api.ts` | <span class="tag-ok">Đã xác minh</span> |
-| Dữ liệu mock | `src/lib/mock/*`; xử lý request trong `src/lib/mock/http.ts` | mã nguồn | <span class="tag-ok">Đã xác minh</span> |
-| Cấu hình hosting | `vercel.json`: hàm serverless `api/v1/[...path].ts` (gồm `src/lib/**`) và rewrite SPA cho path không phải `/api/` | `vercel.json`, `api/v1/[...path].ts` | <span class="tag-ok">Đã xác minh cấu hình</span> · <span class="tag-skip">Chưa xác minh triển khai</span> |
-| Công cụ chất lượng | ESLint 9 + `typescript-eslint`; `tsc --noEmit` trong `pnpm build`; Playwright (`e2e/smoke.spec.ts`) | `package.json`, `playwright.config.ts` | <span class="tag-ok">Đã xác minh</span> |
-| Không dùng | Next.js (`next`, App Router, `NEXT_PUBLIC_*`) | `package.json`, `AGENTS.md` | <span class="tag-ok">Đã xác minh</span> |
-| Backend và CSDL thật | **Chưa chốt** — xem [mục 9](#s9-open-questions) | — | <span class="tag-review">Thiết kế</span> |
-
-</div>
+<p class="section-desc">Đã xác minh với repository ngày 2026-11-30. Backend và CSDL production <strong>chưa chốt</strong>. Trọng tâm: <a href="#s66-data-model">mục 6.6 — mô hình dữ liệu prototype</a>.</p>
 
 <div class="report-item">
 <h2 class="report-item-title" id="s65-auth"><span class="item-badge">6.5</span> Xác thực, vai trò và phạm vi dữ liệu</h2>
@@ -1468,13 +1383,13 @@ Phạm vi áp dụng bằng lọc trên trình duyệt (`useScopedRowFilter` ở
 <div class="diagram-panel diagram-panel--catalog">
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontSize': '14px'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontSize': '12px'}}}%%
 erDiagram
     OrgUnit {
         string id PK
         string parentId FK
-        string type "company division department team"
-        string segment "office production_direct production_support"
+        string type "company | division | department | team"
+        string segment "office | prod_direct | prod_support"
     }
     Position {
         string id PK
@@ -1490,35 +1405,35 @@ erDiagram
         string id PK
         string orgUnitId FK
         string positionId FK
-        string status "active probation resigned"
+        string status "active | probation | resigned"
     }
     SystemUser {
         string id PK
         string employeeId FK "optional"
         string orgUnitId FK "optional"
-        string role "director hr manager employee"
-        string accountStatus "active locked"
+        string role "director | hr | manager | employee"
+        string accountStatus "active | locked"
     }
     Punch {
         string id PK
         string employeeId FK
         string orgUnitId FK
-        string direction "in out"
-        string source "device import mobile manual"
+        string direction "in | out"
+        string source "device | import | mobile | manual"
     }
     Workday {
         string id PK
         string employeeId FK
         string orgUnitId FK
         string shiftId FK
-        string status "present absent leave holiday off"
+        string status "present | absent | leave | holiday | off"
     }
     LeaveRequest {
         string id PK
         string employeeId FK
         string orgUnitId FK
-        string type "annual unpaid sick"
-        string status "draft submitted approved rejected cancelled"
+        string type "annual | unpaid | sick"
+        string status "draft | submitted | approved | rejected | cancelled"
     }
     LeaveBalance {
         string id PK
@@ -1530,13 +1445,13 @@ erDiagram
         string employeeId FK
         string orgUnitId FK
         string positionId FK
-        string reason "hire transfer promotion"
+        string reason "hire | transfer | promotion"
     }
     Review {
         string id PK
         string employeeId FK
         string orgUnitId FK
-        string recommendation "bonus promote maintain"
+        string recommendation "bonus | promote | maintain"
     }
     AuditLog {
         string id PK
@@ -1587,133 +1502,6 @@ erDiagram
 <li><code>Assignment</code> và <code>Review</code> (lộ trình, đánh giá) chưa có phân hệ tương ứng ở mục 3.</li>
 </ul>
 </div>
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title" id="s67-state"><span class="item-badge">6.7</span> Trạng thái client và i18n</h2>
-
-| Hạng mục | Triển khai | Khóa lưu trữ |
-|---|---|---|
-| Người dùng đã đăng nhập | `useAuthStore` (`auth-store.ts`) có cờ `hasHydrated` | `balitex-hr-auth` |
-| Ngôn ngữ giao diện | `useLocaleStore`; locale `vi` (mặc định) và `en` | `balitex-hr-locale` |
-| Tùy chọn UI | `useUiStore`: thu gọn thanh bên, giao diện `light` hoặc `dark` | `balitex-hr-ui` |
-| Người dùng hệ thống | `useSystemUsersStore`, khởi tạo từ `createSeedData()` | `balitex-system-users-prototype` |
-| Dữ liệu server | `useApiResource` (đọc, refetch khi có sự kiện thay đổi) và `useCrudResource` (tạo/sửa/xóa kèm toast); `src/services/api.ts` bọc `fetch` | — (không lớp cache client) |
-| Bản dịch | `src/lib/i18n/messages.ts` (từ điển `en` và `vi`), `useI18n()`, `enumLabel(t, group, value)` | — |
-
-</div>
-
-<div class="section-header"><h2 id="s7-module-template">Mục 7 — Khung chuẩn tài liệu phân hệ</h2></div>
-
-Mỗi `docs/modules/<slug>.md` phải bắt đầu bằng:
-
-```text
-# Mxx — Module name
-Mã: Mxx | Slug: <slug> | Phụ thuộc: Mxx, Mxx | Cập nhật: YYYY-MM-DD
-```
-
-và gồm các mục theo thứ tự:
-
-1. Mục tiêu và phạm vi (liên kết business-overview.md; không chép)
-2. Người dùng và quyền
-3. Mô hình dữ liệu
-4. Chức năng và luồng xử lý
-5. API / giao diện công bố
-6. Sự kiện phát và nhận
-7. Quy tắc nghiệp vụ và ràng buộc
-8. Màn hình
-9. Phi chức năng riêng phân hệ
-10. Kiểm thử
-11. Câu hỏi mở
-
-<div class="section-header"><h2 id="s8-glossary">Mục 8 — Bảng thuật ngữ</h2></div>
-
-<p class="section-desc">Dùng thuật ngữ ở cột đầu. Cột tiếng Việt là thuật ngữ trong tài liệu VN để hai ngôn ngữ đồng bộ.</p>
-
-| Dùng | Không dùng | Thuật ngữ tiếng Việt |
-|---|---|---|
-| Module (phân hệ) | subsystem, component (trừ khi chỉ mã nguồn ES module) | Phân hệ |
-| Organization structure | company tree, org chart | Cơ cấu tổ chức |
-| Unit | node, organizational unit (một nút trên cây M02) | Đơn vị |
-| Role | group of permissions, permission group | Vai trò |
-| Phạm vi dữ liệu | scope | Phạm vi dữ liệu |
-| Norm | BOM (BOM chỉ cho danh sách vật tư) | Định mức |
-| Attendance period, payroll period | work month, pay month | Kỳ công, kỳ lương |
-| Period close | period lock, book closing | Chốt kỳ |
-
-<div class="section-header"><h2 id="s9-open-questions">Mục 9 — Câu hỏi mở</h2></div>
-
-1. Backend dùng ngôn ngữ và framework nào? CSDL nào?
-2. Triển khai tại chỗ hay cloud? (khớp câu hỏi 7 trong business-overview.md). `vercel.json` có cho prototype nhưng chưa chốt hosting production.
-3. Kiến trúc triển khai: một khối (modular monolith) hay tách dịch vụ? Gợi ý ban đầu: modular monolith, tách sau nếu cần.
-4. Giao thức kết nối máy chấm công cụ thể (phụ thuộc câu hỏi 4 trong business-overview.md).
-5. Tích hợp phần mềm kế toán nào (phụ thuộc câu hỏi 5 trong business-overview.md)?
-6. *(mới)* Phân hệ nào sở hữu lộ trình nghề (`assignments`) và đánh giá KPI (`reviews`) — có trong prototype nhưng chưa trong mục 3? Ứng viên: lộ trình trong M04, review trong phân hệ mới hoặc hiện có.
-7. *(mới)* Có khôi phục các trang office ẩn (`/attendance`, `/leave`, `/career`, `/performance`) lên menu không? `navigation.ts` ghi «tạm ẩn».
-
-<div class="section-header"><h2 id="s10-coverage">Mục 10 — Độ phủ prototype so với mục tiêu</h2></div>
-
-<p class="section-desc">Ánh xạ từng phân hệ mục tiêu với mã trong repository. «Một phần» = có thực thể/màn hình; không đồng nghĩa đủ năng lực mục 3.</p>
-
-<table class="impact-table">
-<colgroup>
-<col style="width:6%"><col style="width:17%"><col style="width:20%"><col style="width:27%"><col style="width:30%">
-</colgroup>
-<thead>
-<tr><th>Mã</th><th>Phân hệ</th><th>Mã tìm thấy</th><th>Đã có</th><th>Thiếu so với mục tiêu</th></tr>
-</thead>
-<tbody>
-<tr><td class="col-num">M01</td><td>Người dùng &amp; Phân quyền</td><td><code>lib/auth/*</code>, <code>stores/auth-store.ts</code>, <code>stores/system-users-store.ts</code>, <code>pages/users-page.tsx</code></td><td>Đăng nhập client, 4 vai trò, 14 quyền, lọc menu, lọc dòng theo phạm vi, CRUD người dùng</td><td>Phiên/token, băm mật khẩu, kiểm tra server, audit theo user, nhật ký truy cập</td></tr>
-<tr><td class="col-num">M02</td><td>Cơ cấu tổ chức</td><td><code>lib/org/*</code>, <code>pages/catalog-page.tsx</code>, <code>components/org/*</code></td><td>Cây đơn vị có kiểm tra, chức danh, danh mục ca</td><td>Lịch sử ngày hiệu lực, trưởng đơn vị, định biên</td></tr>
-<tr><td class="col-num">M03</td><td>Quy trình phê duyệt &amp; Thông báo</td><td><code>lib/schemas/common.ts</code>, <code>components/shared/approval-timeline.tsx</code> (chưa dùng)</td><td>Enum trạng thái trên đơn nghỉ</td><td>Bộ máy phê duyệt, luồng duyệt, ủy quyền, thông báo</td></tr>
-<tr><td class="col-num">M04</td><td>Hồ sơ nhân sự</td><td><code>pages/hr-page.tsx</code>, <code>pages/career-page.tsx</code></td><td>CRUD nhân viên, lịch sử phân công</td><td>Hợp đồng, tay nghề, tuyển dụng, nghỉ việc, tài liệu</td></tr>
-<tr><td class="col-num">M05</td><td>Chấm công</td><td><code>pages/attendance-page.tsx</code>, <code>leave-page.tsx</code>, <code>mobile-*.tsx</code></td><td>Chấm công, ngày công, ca, đơn nghỉ và số dư phép, mobile chấm công và xin nghỉ</td><td>Tích hợp thiết bị, đăng ký tăng ca/đổi ca, đối soát, chốt kỳ</td></tr>
-<tr><td class="col-num">M06</td><td>Tính lương</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M07</td><td>Quản lý đơn hàng</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M08</td><td>Quản lý sản xuất</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M09</td><td>Kho &amp; Vật tư</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M10</td><td>Chất lượng</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M11</td><td>Kế toán</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M12</td><td>Giá thành &amp; Lãi/lỗ</td><td>—</td><td>—</td><td>Toàn bộ</td></tr>
-<tr><td class="col-num">M13</td><td>Thống kê &amp; Báo cáo</td><td><code>pages/dashboard-page.tsx</code>, <code>buildDashboard</code> in <code>seed.ts</code></td><td>Bảng điều khiển nhân sự, trang xếp hạng đánh giá (ẩn)</td><td>KPI, cảnh báo, kế hoạch so thực tế, xuất báo cáo, dữ liệu liên phân hệ</td></tr>
-</tbody>
-</table>
-
-<div class="section-header"><h2 id="s11-verification">Mục 11 — Nhật ký xác minh và mục chưa xác minh</h2></div>
-
-<div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">V1</span> Phát biểu bản trước, đã đối chiếu</h2>
-
-| Phát biểu trước | Kết quả | Bằng chứng |
-|---|---|---|
-| Stack: React 19, TypeScript, Vite 7, React Router 7, Tailwind CSS 4 | <span class="tag-ok">Đã xác minh</span> | `package.json` |
-| `pnpm dev` chạy mock API cổng 5001 và Vite cổng 5000 với proxy `/api` | <span class="tag-ok">Đã xác minh</span> | `package.json` script `dev`, `vite.config.ts`, `server/dev-api.ts` |
-| Dữ liệu mock trong `src/lib/mock/*`, xử lý tại `src/lib/mock/http.ts` | <span class="tag-ok">Đã xác minh</span> | cây file, `http.ts` |
-| Không dùng Next.js | <span class="tag-ok">Đã xác minh</span> | không có dependency `next`; `AGENTS.md` |
-| Chưa chốt backend và CSDL thật | <span class="tag-ok">Đã xác minh</span> | không có mã backend ngoài `server/dev-api.ts` và `api/` lớp bọc mock |
-| Kiến trúc mục tiêu có tầng API với xác thực và kiểm tra quyền | <span class="tag-review">Chỉ thiết kế</span> | `handleMockApi` không có logic xác thực |
-| Bus sự kiện và sự kiện `LeaveApproved`, `ProductionRecorded`, `PayrollClosed` | <span class="tag-review">Chỉ thiết kế</span> | không thấy trong `src/` |
-| Audit ghi mọi thao tác quan trọng | <span class="tag-review">Chỉ thiết kế</span> | mock chỉ ghi khi tạo/sửa/xóa, user mẫu cố định |
-| Quyền kiểm tra ở tầng API và dữ liệu | <span class="tag-review">Chỉ thiết kế</span> | chỉ phía client |
-| Mobile web chấm công, xin nghỉ, phiếu lương | <span class="tag-skip">Xác minh một phần</span> | có chấm công và xin nghỉ; chưa có phiếu lương |
-
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">V2</span> Mục chưa xác minh hoặc ngoài phạm vi</h2>
-
-<div class="callout callout-warning">
-<div class="callout-title">Chưa xác minh</div>
-<ol>
-<li><strong>Triển khai Vercel:</strong> có <code>vercel.json</code> và file hàm; không xác nhận được triển khai đang chạy và hành vi mock giữa các lần gọi chỉ từ repository.</li>
-<li><strong>Tài liệu/test phụ lỗi thời:</strong> <code>README.md</code> mô tả đăng nhập «chọn user mẫu» và <code>e2e/smoke.spec.ts</code> click nút user trên <code>/login</code>, nhưng đăng nhập hiện là form user/mật khẩu. Đã đọc chưa chạy; chưa chạy e2e nên chưa biết pass hay không. README còn nhắc đối soát/import CCCD — chưa truy vết trong mã.</li>
-<li><strong>Truy cập route khi không có menu:</strong> không thấy chặn tuyến (route guard); chưa thử trình duyệt với <code>employee</code> mở URL office trực tiếp.</li>
-<li><strong>Cạnh phụ thuộc mục 4, sơ đồ 4.1, mục 5.1–5.5:</strong> kế thừa bản trước là thiết kế mục tiêu; không đối chiếu được với mã, nghĩa không đổi. Số cạnh 21 trong tóm tắt đếm từ Hình 4.1.</li>
-<li><strong>Mã không dùng:</strong> <code>approval-timeline.tsx</code>, <code>approvalStepSchema</code>, <code>document-upload.tsx</code>, <code>org-page.tsx</code> không được trang route tham chiếu (đã grep); ý định chưa rõ.</li>
-<li><strong>Tên phân hệ tiếng Anh</strong> trong bản gốc EN là bản dịch; chủ nghiệp vụ chưa xác nhận.</li>
-</ol>
-</div>
-
 </div>
 
 ## Tự rà soát đối kháng
