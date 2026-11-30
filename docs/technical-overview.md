@@ -165,6 +165,18 @@ h3 { margin-top: 1.25em; color: #24292f; }
 }
 .report-item h4, .test-case h4 { color: #4a5866; margin-top: 1rem; font-size: 0.92rem; }
 
+.module-block-header {
+  margin: 2.25rem 0 0.75rem;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #f6f8fa 0%, #eef2f6 100%);
+  border-left: 4px solid #57606a;
+  border-radius: 0 6px 6px 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #24292f;
+}
+.module-block-header:first-of-type { margin-top: 1.25rem; }
+
 .appendix-table { font-size: 0.88rem; table-layout: fixed; width: 100%; }
 .appendix-table .col-tc { width: 6%; text-align: center; font-weight: 600; }
 .appendix-table .col-verdict { width: 8%; text-align: center; }
@@ -246,7 +258,24 @@ h3 { margin-top: 1.25em; color: #24292f; }
 - [3. Danh mục phân hệ](#s3-module-catalog)
 - [4. Phụ thuộc giữa các phân hệ](#s4-dependencies)
   - [4.1 Cấu trúc bên trong từng phân hệ](#s41-module-structures)
-    - [M01](#m01) · [M02](#m02) · [M03](#m03) · [M04](#m04) · [M05](#m05) · [M06](#m06) · [M07](#m07) · [M08](#m08) · [M09](#m09) · [M10](#m10) · [M11](#m11) · [M12](#m12) · [M13](#m13)
+    - [Khối Nền tảng](#s41-khoi-nen-tang)
+      - [4.1.1 M01 — Người dùng &amp; Phân quyền](#s41-1)
+      - [4.1.2 M02 — Cơ cấu tổ chức](#s41-2)
+      - [4.1.3 M03 — Quy trình phê duyệt &amp; Thông báo](#s41-3)
+    - [Khối Con người](#s41-khoi-con-nguoi)
+      - [4.1.4 M04 — Hồ sơ nhân sự](#s41-4)
+      - [4.1.5 M05 — Chấm công](#s41-5)
+      - [4.1.6 M06 — Tính lương](#s41-6)
+    - [Khối Sản xuất – KD](#s41-khoi-san-xuat-kd)
+      - [4.1.7 M07 — Quản lý đơn hàng](#s41-7)
+      - [4.1.8 M08 — Quản lý sản xuất](#s41-8)
+      - [4.1.9 M09 — Kho &amp; Vật tư](#s41-9)
+      - [4.1.10 M10 — Chất lượng](#s41-10)
+    - [Khối Tài chính](#s41-khoi-tai-chinh)
+      - [4.1.11 M11 — Kế toán](#s41-11)
+      - [4.1.12 M12 — Giá thành &amp; Lãi/lỗ](#s41-12)
+    - [Khối Lãnh đạo](#s41-khoi-lanh-dao)
+      - [4.1.13 M13 — Thống kê &amp; Báo cáo](#s41-13)
 - [6. Công nghệ và prototype hiện trạng](#s6-technology)
   - [6.5 Xác thực, vai trò và phạm vi dữ liệu](#s65-auth)
   - [6.6 Mô hình dữ liệu prototype](#s66-data-model)
@@ -580,11 +609,14 @@ Thứ tự gợi ý: <strong>M01 → M02 → M03/M04 → M05 → M06</strong> (n
 <li>Ô <strong>viền đứt xám</strong> là phân hệ liên quan hoặc đối tượng ngoài; ô <strong>vàng</strong> là người, thiết bị, tổ chức bên ngoài hệ thống.</li>
 <li>Mũi tên liền <code>--&gt;</code> = phụ thuộc như mục 4 (nhãn = dữ liệu). Mũi tên đứt <code>-.-&gt;</code> = <strong>sự kiện</strong> phát đi (chiều ngược phụ thuộc, không gọi trực tiếp).</li>
 <li>Sơ đồ chỉ ghi tên phân hệ; mã nằm ở tiêu đề thẻ.</li>
+<li>Đầu mục <strong>4.1.1–4.1.13</strong> khớp <strong>M01–M13</strong> và số <strong>Hình 4.1.1–4.1.13</strong> (một phân hệ = một mục con).</li>
 </ul>
 </div>
 
+<h3 id="s41-khoi-nen-tang" class="module-block-header">Khối Nền tảng</h3>
+
 <div class="report-item">
-<h2 class="report-item-title" id="m01"><span class="item-badge">M01</span> Người dùng &amp; Phân quyền (<code>auth-rbac</code>)</h2>
+<h2 class="report-item-title" id="s41-1"><span class="item-badge">4.1.1</span> M01 — Người dùng &amp; Phân quyền (<code>auth-rbac</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.1</strong> — M01 Người dùng &amp; Phân quyền: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -634,7 +666,7 @@ Quản lý ai được đăng nhập, làm được gì (quyền chức năng) v
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m02"><span class="item-badge">M02</span> Cơ cấu tổ chức (<code>organization</code>)</h2>
+<h2 class="report-item-title" id="s41-2"><span class="item-badge">4.1.2</span> M02 — Cơ cấu tổ chức (<code>organization</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.2</strong> — M02 Cơ cấu tổ chức: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -683,7 +715,7 @@ Nguồn duy nhất của cấu trúc doanh nghiệp; mọi phạm vi dữ liệu
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m03"><span class="item-badge">M03</span> Quy trình phê duyệt &amp; Thông báo (<code>workflow-notify</code>)</h2>
+<h2 class="report-item-title" id="s41-3"><span class="item-badge">4.1.3</span> M03 — Quy trình phê duyệt &amp; Thông báo (<code>workflow-notify</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.3</strong> — M03 Quy trình phê duyệt &amp; Thông báo: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -735,8 +767,10 @@ Bộ máy phê duyệt dùng chung cho nghỉ phép, tăng ca, đề nghị mua,
 **Prototype (đã xác minh):** chưa có bộ máy phê duyệt. Enum trạng thái (`draft | submitted | approved | rejected | cancelled`) trong `src/lib/schemas/common.ts`; đơn nghỉ có `status`. `approvalStepSchema` và component `approval-timeline` có định nghĩa nhưng không trang nào dùng.
 </div>
 
+<h3 id="s41-khoi-con-nguoi" class="module-block-header">Khối Con người</h3>
+
 <div class="report-item">
-<h2 class="report-item-title" id="m04"><span class="item-badge">M04</span> Hồ sơ nhân sự (<code>employee</code>)</h2>
+<h2 class="report-item-title" id="s41-4"><span class="item-badge">4.1.4</span> M04 — Hồ sơ nhân sự (<code>employee</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.4</strong> — M04 Hồ sơ nhân sự: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -796,7 +830,7 @@ Một nhân viên là một hồ sơ gốc; hợp đồng, đơn vị, mức lư
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m05"><span class="item-badge">M05</span> Chấm công (<code>attendance</code>)</h2>
+<h2 class="report-item-title" id="s41-5"><span class="item-badge">4.1.5</span> M05 — Chấm công (<code>attendance</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.5</strong> — M05 Chấm công: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -859,7 +893,7 @@ Biến dữ liệu thô từ thiết bị thành công chuẩn từng ngày; ch�
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m06"><span class="item-badge">M06</span> Tính lương (<code>payroll</code>)</h2>
+<h2 class="report-item-title" id="s41-6"><span class="item-badge">4.1.6</span> M06 — Tính lương (<code>payroll</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.6</strong> — M06 Tính lương: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -927,8 +961,10 @@ Gộp công và sản lượng thành lương theo kỳ; kết quả chuyển sa
 **Prototype (đã xác minh):** không có. Menu mobile chỉ có chấm công và xin nghỉ; chưa có màn phiếu lương.
 </div>
 
+<h3 id="s41-khoi-san-xuat-kd" class="module-block-header">Khối Sản xuất – KD</h3>
+
 <div class="report-item">
-<h2 class="report-item-title" id="m07"><span class="item-badge">M07</span> Quản lý đơn hàng (<code>orders</code>)</h2>
+<h2 class="report-item-title" id="s41-7"><span class="item-badge">4.1.7</span> M07 — Quản lý đơn hàng (<code>orders</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.7</strong> — M07 Quản lý đơn hàng: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -981,7 +1017,7 @@ flowchart LR
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m08"><span class="item-badge">M08</span> Quản lý sản xuất (<code>production</code>)</h2>
+<h2 class="report-item-title" id="s41-8"><span class="item-badge">4.1.8</span> M08 — Quản lý sản xuất (<code>production</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.8</strong> — M08 Quản lý sản xuất: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -1040,7 +1076,7 @@ Biến đơn hàng thành kế hoạch chuyền và ghi sản lượng thực; s
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m09"><span class="item-badge">M09</span> Kho &amp; Vật tư (<code>inventory</code>)</h2>
+<h2 class="report-item-title" id="s41-9"><span class="item-badge">4.1.9</span> M09 — Kho &amp; Vật tư (<code>inventory</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.9</strong> — M09 Kho &amp; Vật tư: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -1100,7 +1136,7 @@ Kiểm soát vật tư vào/ra theo đơn; chênh lệch so định mức là c�
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m10"><span class="item-badge">M10</span> Chất lượng (<code>quality</code>)</h2>
+<h2 class="report-item-title" id="s41-10"><span class="item-badge">4.1.10</span> M10 — Chất lượng (<code>quality</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.10</strong> — M10 Chất lượng: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -1153,8 +1189,10 @@ Gắn lỗi với công đoạn, chuyền và công nhân để tìm nguyên nh�
 **Prototype (đã xác minh):** không có.
 </div>
 
+<h3 id="s41-khoi-tai-chinh" class="module-block-header">Khối Tài chính</h3>
+
 <div class="report-item">
-<h2 class="report-item-title" id="m11"><span class="item-badge">M11</span> Kế toán (<code>accounting</code>)</h2>
+<h2 class="report-item-title" id="s41-11"><span class="item-badge">4.1.11</span> M11 — Kế toán (<code>accounting</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.11</strong> — M11 Kế toán: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -1211,7 +1249,7 @@ Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và k
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title" id="m12"><span class="item-badge">M12</span> Giá thành &amp; Lãi/lỗ (<code>costing</code>)</h2>
+<h2 class="report-item-title" id="s41-12"><span class="item-badge">4.1.12</span> M12 — Giá thành &amp; Lãi/lỗ (<code>costing</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.12</strong> — M12 Giá thành &amp; Lãi/lỗ: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
@@ -1268,8 +1306,10 @@ Trả lời «đơn này lời hay lỗ» bằng cách gộp vật tư, nhân c�
 **Prototype (đã xác minh):** không có.
 </div>
 
+<h3 id="s41-khoi-lanh-dao" class="module-block-header">Khối Lãnh đạo</h3>
+
 <div class="report-item">
-<h2 class="report-item-title" id="m13"><span class="item-badge">M13</span> Thống kê &amp; Báo cáo (<code>reporting</code>)</h2>
+<h2 class="report-item-title" id="s41-13"><span class="item-badge">4.1.13</span> M13 — Thống kê &amp; Báo cáo (<code>reporting</code>)</h2>
 
 <p class="diagram-caption"><strong>Hình 4.1.13</strong> — M13 Thống kê &amp; Báo cáo: cấu trúc và láng giềng (thiết kế mục tiêu)</p>
 
