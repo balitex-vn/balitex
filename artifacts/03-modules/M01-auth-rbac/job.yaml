@@ -9,7 +9,7 @@ customer_name: Balitex
 project_name: Balitex ERP — Quản trị sản xuất may mặc
 locale: vi
 
-status: platform
+status: draft
 
 output_dir: artifacts/03-modules/M01-auth-rbac
 template_module: templates/module-overview-template.md
@@ -30,7 +30,7 @@ source:
     section: "4.1.1"
 
 platform:
-  ready: false
+  ready: true
   proposal_rounds: 0
 
 scope:
@@ -97,6 +97,8 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: platform
+  next_role: V
   completed_roles:
+    - platform
     - scope
+    - A
