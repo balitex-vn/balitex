@@ -24,6 +24,7 @@ quality_gate:
 artifacts:
   job: artifacts/business-discovery/job.yaml
   domain_context: artifacts/business-discovery/domain_context.md
+  business_overview_draft: artifacts/business-discovery/business_overview_draft.md
   review_report: artifacts/business-discovery/review_report.md
   business_overview: artifacts/business-discovery/business_overview.md
 
@@ -45,42 +46,7 @@ blocking_questions:
       labels: ["Chưa chốt — tạm dùng giả định A4 (FOB)"]
 
 review:
-  overall_score: 90
+  overall_score: 93
   verdict: PASS_WITH_NOTES
-  re_review_cycle: 3
-  artifact_target: business_overview.md v1.3.1
-  dimension_scores:
-    D1_domain_coverage: 18
-    D2_problem_goals: 22
-    D3_solution_shape: 23
-    D4_traceability: 14
-    D5_template_readiness: 13
-
-user_gate:
-  approved_for_writer: true
-  override_threshold: false
-  feedback: ""
-  decision: approve_writer
-
-retry:
-  research: 0
-  ba: 1
-  max_per_role: 2
-
-interactive:
-  next_role: done
-  completed_roles: [R, B, V, W]
-
-writer:
-  version: v1.3.2
-  completed_at: "2026-11-30"
-  mode: diagram_render_fix
-
-notes:
-  - "Writer W — v1.3.2 Mermaid: blank line in diagram-panel (16 sơ đồ); sửa bảng §1.3"
-  - "Layout: migrated legacy artifacts/business-discovery/balitex-garment-erp/ → flat artifacts/business-discovery/"
-  - "Writer W — v1.3.1 format fix (P13 table, P5 benefits) sau re-V cycle 3"
-  - "Review V — re-review cycle 3 on business_overview v1.3: 90/100 PASS_WITH_NOTES (P13 table, P5 benefits)"
-  - "Writer W — business_overview.md v1.3 visual-first (§B.1 Mermaid)"
-  - "Writer W — styled business_overview.md v1.2; draft removed"
-  - "User gate: approve_writer via AskQuestion"
+  re_review_cycle: 4
+  artifact_target: business_overview_draft.md v2.0.0-draft

@@ -18,6 +18,7 @@
 /build
 
 # misc
+/cursor-agents
 .DS_Store
 *.pem
 
