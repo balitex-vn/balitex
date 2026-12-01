@@ -1,0 +1,106 @@
+# TechnicalOverviewJob — runtime snapshot (skill: technical-overview-orchestrator)
+job_type: technical_overview
+job_id: balitex-garment-erp
+trigger: chat
+execution_mode: interactive
+
+customer_name: Balitex
+project_name: Balitex ERP — Quản trị sản xuất may mặc
+locale: vi
+
+status: completed
+
+output_dir: artifacts/technical-overview
+template_path: templates/technical-overview-template.md
+
+source:
+  business_overview: artifacts/business-discovery/business_overview.md
+  business_job: artifacts/business-discovery/job.yaml
+  content_hash: 853d83b5b1054c04b32d33ae32f4e7ebec72ff7c8bef2ca7f94c125d18919d9a
+  module_index:
+    - id: 2.2-1
+      name: M01 — Người dùng và phân quyền
+    - id: 2.2-2
+      name: M02 — Cơ cấu tổ chức
+    - id: 2.2-3
+      name: M03 — Phê duyệt và thông báo
+    - id: 2.2-4
+      name: M04 — Hồ sơ nhân sự
+    - id: 2.2-5
+      name: M05 — Chấm công
+    - id: 2.2-6
+      name: M06 — Tính lương
+    - id: 2.2-7
+      name: M07 — Quản lý đơn hàng
+    - id: 2.2-8
+      name: M08 — Quản lý sản xuất
+    - id: 2.2-9
+      name: M09 — Kho và vật tư
+    - id: 2.2-10
+      name: M10 — Chất lượng
+    - id: 2.2-11
+      name: M11 — Kế toán
+    - id: 2.2-12
+      name: M12 — Giá thành và lãi lỗ
+    - id: 2.2-13
+      name: M13 — Thống kê và báo cáo
+  repo_path: c:/Users/EVN0031/Desktop/Ewoosoft/repositories/vtsw/balitex
+
+quality_gate:
+  score_threshold: 75
+  min_dimension_score: 60
+  require_user_approve: true
+
+artifacts:
+  job: artifacts/technical-overview/job.yaml
+  technical_overview_draft: artifacts/technical-overview/technical_overview_draft.md
+  review_report: artifacts/technical-overview/review_report.md
+  decisions: artifacts/technical-overview/decisions.md
+  technical_overview: artifacts/technical-overview/technical_overview.md
+
+blocking_questions:
+  count: 4
+  resolved: true
+  answers:
+    - id: Q-sites
+      selected: [use_overview]
+      labels: ["Làm đúng business overview, không thêm giả định"]
+    - id: Q-auth
+      selected: [local]
+      labels: ["Tài khoản nội bộ"]
+    - id: Q-approval
+      selected: [use_overview]
+      labels: ["Làm đúng business overview"]
+    - id: Q-scope
+      selected: [use_overview]
+      labels: ["Làm đúng business overview, không thêm giả định"]
+
+stale:
+  is_stale: false
+  changed_sections: []
+
+review:
+  overall_score: 95
+  verdict: PASS_WITH_NOTES
+  dimension_scores:
+    D1: 24
+    D2: 19
+    D3: 24
+    D4: 14
+    D5: 14
+
+user_gate:
+  approved_for_writer: true
+  override_threshold: false
+  feedback: ""
+
+retry:
+  decomposition: 0
+  max_per_role: 2
+
+interactive:
+  next_role: done
+  completed_roles:
+    - P
+    - V
+    - W

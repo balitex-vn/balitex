@@ -33,10 +33,11 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 & "$env:USERPROFILE\.cursor\cursor-agents\scripts\setup.ps1"
 ```
 
-- **Agents**: `~/.cursor/agents` → `cursor-agents/agents/` (orchestrator, ba-agent, writer-agent, …).
-- **Skills**: `~/.cursor/skills/*` → `cursor-agents/skills/*`.
+- **Agents**: `~/.cursor/agents` → `cursor-agents/agents/` (orchestrator, ba-agent, **solution-decomposition-agent**, writer-agent, …).
+- **Skills**: `~/.cursor/skills/*` → `cursor-agents/skills/*` — **4 skill**: `appsec-research-orchestrator`, **`@business-discovery-orchestrator`**, **`@technical-overview-orchestrator`**, `kb-write-topic`.
 - Business discovery: **`@business-discovery-orchestrator`** (thay tên cũ `brd-discovery-orchestrator`).
-- Reload Cursor nếu `@` không gợi ý skill.
+- Technical overview (sau khi business overview **completed**): **`@technical-overview-orchestrator`** hoặc `@orchestrator` + `Pipeline: TechnicalOverview` — pipeline **P → V → user → W**; nguồn SSoT: `artifacts/business-discovery/business_overview.md`.
+- Reload Cursor nếu `@` không gợi ý skill/agent mới.
 
 ## Business discovery (đã xong job Balitex)
 
@@ -46,6 +47,13 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 - **Snapshot**: `artifacts/business-discovery/job.yaml` — `status: completed`, `next_role: done`.
 - **Legacy**: `artifacts/brd/balitex-garment-erp/` (chỉ tham chiếu).
 - User gate: dùng **AskQuestion**, không bắt user gõ `Answers:` / `Proceed` trừ khi form không chạy được.
+
+## Technical overview (chưa chạy pipeline cursor-agents)
+
+- **Điều kiện**: business discovery `status: completed` (đạt — xem `artifacts/business-discovery/job.yaml`).
+- **Output dự kiến**: `artifacts/technical-overview/` (file phẳng; `job_id` trong `job.yaml`) → `technical_overview.md`, đồng bộ / thay thế dần `docs/technical-overview.md` khi user chốt.
+- **Template**: `cursor-agents/templates/technical-overview-template.md` (junction `balitex/cursor-agents/…`).
+- **Gọi**: `@technical-overview-orchestrator` — đọc `artifacts/business-discovery/business_overview.md` (mục 2.2 + 3.x) trước khi viết.
 
 ### BLOCKING đã chốt (ảnh hưởng thiết kế)
 
@@ -61,6 +69,7 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 | Ý user | Hành động agent |
 |--------|------------------|
 | Revise business overview | `Revise BA` / `Revise research` theo skill; đọc `job.yaml` + `domain_context.md` |
-| `@business-discovery-orchestrator` job mới | `artifacts/business-discovery/<job_id>/` — không dùng `artifacts/brd/` |
+| Technical overview từ bản BA đã chốt | `@technical-overview-orchestrator`; output `artifacts/technical-overview/` |
+| `@business-discovery-orchestrator` job mới | `artifacts/business-discovery/` (phẳng) — không dùng `artifacts/brd/` |
 | Code M03 / M07 / khác | Implement theo `docs/implementation-roadmap.md` + `business_overview.md` |
 | `Proceed code …` | Coi như chuyển sang implement; giữ artifact discovery để resume sau |
