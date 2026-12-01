@@ -1,8 +1,8 @@
 # Review report — Technical Overview
 
-**Artifact:** `artifacts/technical-overview/technical_overview_draft.md`  
+**Artifact:** `artifacts/02-technical-overview/technical_overview_draft.md`  
 **Artifact type:** Technical Overview  
-**Source:** `artifacts/business-discovery/business_overview.md` (hash `853d83b5…19d9a`)  
+**Source:** `artifacts/01-business-discovery/business_overview.md` (hash `853d83b5…19d9a`)  
 **Date:** 2026-12-01
 
 ## Summary

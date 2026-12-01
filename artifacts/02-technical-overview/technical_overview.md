@@ -259,7 +259,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
   <strong>Đối tượng:</strong> Kiến trúc sư, trưởng nhóm kỹ thuật, lập trình viên frontend/backend &nbsp;|&nbsp;
   <strong>Cập nhật:</strong> 2026-11-30 &nbsp;|&nbsp;
   <strong>Ngôn ngữ:</strong> Tiếng Việt &nbsp;|&nbsp;
-  <strong>Tài liệu liên quan:</strong> <a href="../business-discovery/business_overview.md">../business-discovery/business_overview.md</a> (phạm vi nghiệp vụ)
+  <strong>Tài liệu liên quan:</strong> <a href="../01-business-discovery/business_overview.md">../01-business-discovery/business_overview.md</a> (phạm vi nghiệp vụ)
 </p>
 
 ## Mục lục
@@ -338,16 +338,16 @@ Ký hiệu trong bảng: <span class="tag-ok">Đã xác minh</span> = khớp mã
 
 <div class="callout callout-warning">
 <div class="callout-title">Cảnh báo độ chính xác tài liệu</div>
-Bản tiếng Việt trước đây của file này mô tả thiết kế mục tiêu như kiến trúc đang chạy. Nhiều ý không đúng với mã hiện tại, ví dụ: «tầng API … xác thực và kiểm tra quyền», «bus sự kiện», «audit ghi mọi thao tác quan trọng», «quyền kiểm tra ở API và lặp ở tầng dữ liệu». Repository chưa có các thành phần đó; chúng được giữ bên dưới là <strong>thiết kế mục tiêu</strong> và gắn nhãn rõ. Tên phân hệ tiếng Việt trong <a href="../business-discovery/business_overview.md">../business-discovery/business_overview.md</a> là chuẩn nghiệp vụ.
+Bản tiếng Việt trước đây của file này mô tả thiết kế mục tiêu như kiến trúc đang chạy. Nhiều ý không đúng với mã hiện tại, ví dụ: «tầng API … xác thực và kiểm tra quyền», «bus sự kiện», «audit ghi mọi thao tác quan trọng», «quyền kiểm tra ở API và lặp ở tầng dữ liệu». Repository chưa có các thành phần đó; chúng được giữ bên dưới là <strong>thiết kế mục tiêu</strong> và gắn nhãn rõ. Tên phân hệ tiếng Việt trong <a href="../01-business-discovery/business_overview.md">../01-business-discovery/business_overview.md</a> là chuẩn nghiệp vụ.
 </div>
 
 <div class="section-header"><h2 id="s1-consistency-rules">Mục 1 — Quy tắc nhất quán giữa các tài liệu (BẮT BUỘC)</h2></div>
 
-<p class="section-desc">Các quy tắc giữ file này, <code>../business-discovery/business_overview.md</code> và tài liệu phân hệ tương lai (<code>docs/modules/&lt;slug&gt;.md</code>) nhất quán. Ý định giữ như bản trước; tham chiếu mục đã cập nhật theo bố cục mới.</p>
+<p class="section-desc">Các quy tắc giữ file này, <code>../01-business-discovery/business_overview.md</code> và tài liệu phân hệ tương lai (<code>docs/modules/&lt;slug&gt;.md</code>) nhất quán. Ý định giữ như bản trước; tham chiếu mục đã cập nhật theo bố cục mới.</p>
 
 <div class="callout callout-warning">
 <div class="callout-title">Cảnh báo độ chính xác — <code>docs/modules/</code> chưa tồn tại</div>
-Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code> hiện chỉ có <code>../business-discovery/business_overview.md</code> và file này. Liên kết như <code>./modules/attendance.md</code> chỉ minh họa cho đến khi có file.
+Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code> hiện chỉ có <code>../01-business-discovery/business_overview.md</code> và file này. Liên kết như <code>./modules/attendance.md</code> chỉ minh họa cho đến khi có file.
 </div>
 
 <div class="report-item">
@@ -356,7 +356,7 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
 | Nội dung | Nguồn sự thật | Các tài liệu khác phải |
 |---|---|---|
 | Tên, mã, mục đích phân hệ (M01–M13) | **Mục 3 file này** | Dùng đúng mã và tên; không tự đặt thêm |
-| Mục tiêu, quy trình nghiệp vụ, vai trò người dùng, KPI | [../business-discovery/business_overview.md](../business-discovery/business_overview.md) | Liên kết tới; không chép lại |
+| Mục tiêu, quy trình nghiệp vụ, vai trò người dùng, KPI | [../01-business-discovery/business_overview.md](../01-business-discovery/business_overview.md) | Liên kết tới; không chép lại |
 | Kiến trúc tổng thể, công nghệ, nguyên tắc kỹ thuật | **File này** | Liên kết tới |
 | Thiết kế chi tiết một phân hệ | `docs/modules/<slug>.md` | Chỉ mô tả phân hệ đó |
 
@@ -367,11 +367,11 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
 
 1. **Một mã, một tên.** Mỗi phân hệ có mã `Mxx` và slug cố định (bảng mục 3). Mọi tài liệu dùng đúng mã và tên. Đổi tên hoặc mã chỉ ở bảng mục 3, rồi cập nhật mọi tham chiếu trong cùng một thay đổi.
 2. **Không chép, chỉ liên kết.** Một thông tin chỉ được định nghĩa ở một chỗ. Chỗ khác dùng liên kết tương đối, ví dụ `[M05 Chấm công](./modules/attendance.md)`.
-3. **Thứ tự ưu tiên khi mâu thuẫn:** ../business-discovery/business_overview.md (nghiệp vụ) > technical-overview.md (kỹ thuật chung) > tài liệu phân hệ. Tài liệu cấp thấp mâu thuẫn với cấp cao thì sửa cấp thấp, trừ khi đã thống nhất đổi cấp cao trước.
-4. **Thay đổi phải đồng bộ.** Sửa tên, phạm vi hoặc phụ thuộc của một phân hệ thì kiểm tra và cập nhật: bảng mục 3, sơ đồ mục 2 và 4 (kể cả 4.1) của file này, danh sách phân hệ và sơ đồ trong ../business-discovery/business_overview.md, và file `docs/modules/` của phân hệ đó.
+3. **Thứ tự ưu tiên khi mâu thuẫn:** ../01-business-discovery/business_overview.md (nghiệp vụ) > technical-overview.md (kỹ thuật chung) > tài liệu phân hệ. Tài liệu cấp thấp mâu thuẫn với cấp cao thì sửa cấp thấp, trừ khi đã thống nhất đổi cấp cao trước.
+4. **Thay đổi phải đồng bộ.** Sửa tên, phạm vi hoặc phụ thuộc của một phân hệ thì kiểm tra và cập nhật: bảng mục 3, sơ đồ mục 2 và 4 (kể cả 4.1) của file này, danh sách phân hệ và sơ đồ trong ../01-business-discovery/business_overview.md, và file `docs/modules/` của phân hệ đó.
 5. **Phụ thuộc chỉ đi một chiều.** Phân hệ chỉ phụ thuộc phân hệ ở tầng thấp hơn (mục 4). Chiều ngược lại dùng sự kiện, không gọi trực tiếp.
 6. **Mọi file phân hệ** (`docs/modules/<slug>.md`) ghi đầu file: mã, tên, phụ thuộc, phiên bản.
-7. **Thuật ngữ thống nhất** với [../business-discovery/business_overview.md](../business-discovery/business_overview.md) và bảng mục 3; không dùng đồng nghĩa khác trong tài liệu.
+7. **Thuật ngữ thống nhất** với [../01-business-discovery/business_overview.md](../01-business-discovery/business_overview.md) và bảng mục 3; không dùng đồng nghĩa khác trong tài liệu.
 8. **Ghi ngày cập nhật cuối** ở đầu mỗi tài liệu. Chưa quyết định thì ghi rõ «chưa chốt», không viết như đã chốt.
 9. **Sơ đồ chỉ ghi tên phân hệ, không ghi mã** (cho dễ đọc). Mã `Mxx` dùng ở bảng, tiêu đề và văn bản. Tên trong sơ đồ phải khớp bảng mục 3 (được phép viết gọn nếu không gây nhầm).
 10. **Checklist trước khi gộp thay đổi tài liệu:**
@@ -380,7 +380,7 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
     - [ ] Sơ đồ khớp bảng phụ thuộc (mục 4 và 4.1)
     - [ ] Sơ đồ không ghi mã `Mxx`
     - [ ] Liên kết tương đối còn hoạt động
-    - [ ] Thuật ngữ khớp ../business-discovery/business_overview.md
+    - [ ] Thuật ngữ khớp ../01-business-discovery/business_overview.md
 
 </div>
 
@@ -504,7 +504,7 @@ flowchart TB
 
 <div class="section-header"><h2 id="s3-module-catalog">Mục 3 — Danh mục phân hệ</h2></div>
 
-<p class="section-desc">13 phân hệ, khớp <a href="../business-discovery/business_overview.md">../business-discovery/business_overview.md</a> mục 3: cột <code>#</code> là số mã (<code>#3</code> = <code>M03</code>), cùng tên và thứ tự. Mã chỉ ở bảng, tiêu đề, văn bản; sơ đồ chỉ ghi tên (quy tắc 10). Tên tiếng Việt trong ../business-discovery/business_overview.md là chuẩn.</p>
+<p class="section-desc">13 phân hệ, khớp <a href="../01-business-discovery/business_overview.md">../01-business-discovery/business_overview.md</a> mục 3: cột <code>#</code> là số mã (<code>#3</code> = <code>M03</code>), cùng tên và thứ tự. Mã chỉ ở bảng, tiêu đề, văn bản; sơ đồ chỉ ghi tên (quy tắc 10). Tên tiếng Việt trong ../01-business-discovery/business_overview.md là chuẩn.</p>
 
 <table class="impact-table">
 <colgroup>
@@ -1237,7 +1237,7 @@ flowchart LR
 
 </div>
 
-Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và kho. Tích hợp phần mềm kế toán sẵn có là câu hỏi mở (xem [../business-discovery/business_overview.md](../business-discovery/business_overview.md)).
+Hạch toán tiền, công nợ và hóa đơn; nhận số liệu lương và kho. Tích hợp phần mềm kế toán sẵn có là câu hỏi mở (xem [../01-business-discovery/business_overview.md](../01-business-discovery/business_overview.md)).
 </div>
 
 <div class="report-item">

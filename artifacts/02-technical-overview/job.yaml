@@ -10,12 +10,12 @@ locale: vi
 
 status: completed
 
-output_dir: artifacts/technical-overview
+output_dir: artifacts/02-technical-overview
 template_path: templates/technical-overview-template.md
 
 source:
-  business_overview: artifacts/business-discovery/business_overview.md
-  business_job: artifacts/business-discovery/job.yaml
+  business_overview: artifacts/01-business-discovery/business_overview.md
+  business_job: artifacts/01-business-discovery/job.yaml
   content_hash: 853d83b5b1054c04b32d33ae32f4e7ebec72ff7c8bef2ca7f94c125d18919d9a
   module_index:
     - id: 2.2-1
@@ -52,11 +52,11 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: artifacts/technical-overview/job.yaml
-  technical_overview_draft: artifacts/technical-overview/technical_overview_draft.md
-  review_report: artifacts/technical-overview/review_report.md
-  decisions: artifacts/technical-overview/decisions.md
-  technical_overview: artifacts/technical-overview/technical_overview.md
+  job: artifacts/02-technical-overview/job.yaml
+  technical_overview_draft: artifacts/02-technical-overview/technical_overview_draft.md
+  review_report: artifacts/02-technical-overview/review_report.md
+  decisions: artifacts/02-technical-overview/decisions.md
+  technical_overview: artifacts/02-technical-overview/technical_overview.md
 
 blocking_questions:
   count: 4

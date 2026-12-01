@@ -13,7 +13,7 @@ brief: >-
 
 status: completed
 
-output_dir: artifacts/business-discovery
+output_dir: artifacts/01-business-discovery
 template_path: templates/brd-template.md
 
 quality_gate:
@@ -22,11 +22,11 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: artifacts/business-discovery/job.yaml
-  domain_context: artifacts/business-discovery/domain_context.md
-  business_overview_draft: artifacts/business-discovery/business_overview_draft.md
-  review_report: artifacts/business-discovery/review_report.md
-  business_overview: artifacts/business-discovery/business_overview.md
+  job: artifacts/01-business-discovery/job.yaml
+  domain_context: artifacts/01-business-discovery/domain_context.md
+  business_overview_draft: artifacts/01-business-discovery/business_overview_draft.md
+  review_report: artifacts/01-business-discovery/review_report.md
+  business_overview: artifacts/01-business-discovery/business_overview.md
 
 blocking_questions:
   count: 4

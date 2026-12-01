@@ -1,0 +1,8 @@
+project_name: Balitex ERP — Quản trị sản xuất may mặc
+customer_name: Balitex
+modules:
+  - id: M01
+    slug: auth-rbac
+    name: Người dùng & Phân quyền
+    path: artifacts/03-modules/M01-auth-rbac
+    status: platform
