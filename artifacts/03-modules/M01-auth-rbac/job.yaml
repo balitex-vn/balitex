@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: tests
+status: scope
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -33,38 +33,10 @@ platform:
   ready: true
 
 choices:
-  resolved: true
-  for_features: [auth, permission]
+  resolved: false
+  for_features: []
   proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
-  accepted:
-    - id: M-permission-check
-      layer: module
-      feature_id: ""
-      decision: "Where a request reads role and data scope"
-      chosen: "Role and data scope claims inside the JWT, trusted until the access token expires."
-      rejected: "Database lookup on each request. The JWT carries only the account id."
-      status: accepted
-    - id: F-auth-access-ttl
-      layer: feature
-      feature_id: auth
-      decision: "Access token lifetime"
-      chosen: "15 minutes"
-      rejected: "8 hours"
-      status: accepted
-    - id: F-auth-refresh
-      layer: feature
-      feature_id: auth
-      decision: "Refresh token"
-      chosen: "Refresh token, 8 hours, rotated on each use"
-      rejected: "No refresh token"
-      status: accepted
-    - id: F-auth-lockout
-      layer: feature
-      feature_id: auth
-      decision: "Failed sign-in lock"
-      chosen: "Lock the account after 5 failed attempts"
-      rejected: "No automatic lock"
-      status: accepted
+  accepted: []
 
 scope:
   resolved: true
@@ -93,6 +65,10 @@ artifacts:
   index: "artifacts/03-modules/index.yaml"
   platform_decisions: "artifacts/03-modules/platform_decisions.md"
   platform_proposal: "artifacts/03-modules/platform_proposal.md"
+  api_contract: "artifacts/03-modules/api_contract.md"
+  api_contract_proposal: "artifacts/03-modules/api_contract_proposal.md"
+  coding_conventions: "artifacts/03-modules/coding_conventions.md"
+  coding_convention_proposal: "artifacts/03-modules/coding_convention_proposal.md"
   choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
   module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
@@ -128,7 +104,7 @@ security:
   verdict: PASS_WITH_NOTES
 
 user_gate:
-  approved_for_writer: true
+  approved_for_writer: false
   override_threshold: false
   feedback: ""
   feedback_class: ""
@@ -146,5 +122,5 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_tests
-  completed_roles: [A, V, S, W]
+  next_role: user_scope
+  completed_roles: [platform, contract, conventions]
