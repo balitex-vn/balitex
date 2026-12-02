@@ -1,51 +1,84 @@
-# ModuleDesignJob — runtime snapshot (skill: module-design-orchestrator)
 job_type: module_design
-job_id: m01-auth-rbac
+job_id: "m01-auth-rbac"
 trigger: chat
 
 execution_mode: interactive
 
 customer_name: Balitex
-project_name: Balitex ERP — Quản trị sản xuất may mặc
+project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: draft
+status: completed
 
-output_dir: artifacts/03-modules/M01-auth-rbac
-template_module: templates/module-overview-template.md
-template_feature: templates/feature-design-template.md
+output_dir: "artifacts/03-modules/M01-auth-rbac"
+template_module: "templates/module-overview-template.md"
+template_feature: "templates/feature-design-template.md"
 
 source:
-  business_overview: artifacts/01-business-discovery/business_overview.md
-  business_job: artifacts/01-business-discovery/job.yaml
-  technical_overview: artifacts/02-technical-overview/technical_overview.md
-  technical_job: artifacts/02-technical-overview/job.yaml
-  technical_decisions: artifacts/02-technical-overview/decisions.md
-  business_hash: 853d83b5b1054c04b32d33ae32f4e7ebec72ff7c8bef2ca7f94c125d18919d9a
-  technical_hash: 2460c4f465ae4eff751cf48667b62e5f8b1eb91baf3fd86c1c9dad38a61fd034
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
+  technical_job: "artifacts/02-technical-overview/job.yaml"
+  technical_decisions: "artifacts/02-technical-overview/decisions.md"
+  business_hash: "853d83b5b1054c04b32d33ae32f4e7ebec72ff7c8bef2ca7f94c125d18919d9a"
+  technical_hash: "2460c4f465ae4eff751cf48667b62e5f8b1eb91baf3fd86c1c9dad38a61fd034"
   module:
     id: M01
-    name: Người dùng & Phân quyền
+    name: "Người dùng & Phân quyền"
     slug: auth-rbac
     section: "4.1.1"
 
 platform:
   ready: true
-  proposal_rounds: 0
+
+choices:
+  resolved: true
+  for_features: [auth, permission]
+  proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
+  accepted:
+    - id: M-permission-check
+      layer: module
+      feature_id: ""
+      decision: "Where a request reads role and data scope"
+      chosen: "Role and data scope claims inside the JWT, trusted until the access token expires."
+      rejected: "Database lookup on each request. The JWT carries only the account id."
+      status: accepted
+    - id: F-auth-access-ttl
+      layer: feature
+      feature_id: auth
+      decision: "Access token lifetime"
+      chosen: "15 minutes"
+      rejected: "8 hours"
+      status: accepted
+    - id: F-auth-refresh
+      layer: feature
+      feature_id: auth
+      decision: "Refresh token"
+      chosen: "Refresh token, 8 hours, rotated on each use"
+      rejected: "No refresh token"
+      status: accepted
+    - id: F-auth-lockout
+      layer: feature
+      feature_id: auth
+      decision: "Failed sign-in lock"
+      chosen: "Lock the account after 5 failed attempts"
+      rejected: "No automatic lock"
+      status: accepted
 
 scope:
   resolved: true
+  note: ""
   features:
     - id: auth
-      name: Xác thực
+      name: "Xác thực"
       status: in_scope
       security_sensitive: true
     - id: permission
-      name: Phân quyền
+      name: "Phân quyền"
       status: in_scope
       security_sensitive: true
     - id: audit
-      name: Giám sát
+      name: "Giám sát"
       status: deferred
       security_sensitive: false
 
@@ -55,39 +88,42 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: artifacts/03-modules/M01-auth-rbac/job.yaml
-  index: artifacts/03-modules/index.yaml
-  platform_decisions: artifacts/03-modules/platform_decisions.md
-  platform_proposal: artifacts/03-modules/platform_proposal.md
-  module_overview_draft: artifacts/03-modules/M01-auth-rbac/module_overview_draft.md
-  module_overview: artifacts/03-modules/M01-auth-rbac/module_overview.md
-  review_report: artifacts/03-modules/M01-auth-rbac/review_report.md
-  security_report: artifacts/03-modules/M01-auth-rbac/security_report.md
-  upstream_change_request: artifacts/03-modules/M01-auth-rbac/upstream_change_request.md
+  job: "artifacts/03-modules/M01-auth-rbac/job.yaml"
+  index: "artifacts/03-modules/index.yaml"
+  platform_decisions: "artifacts/03-modules/platform_decisions.md"
+  platform_proposal: "artifacts/03-modules/platform_proposal.md"
+  choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
+  module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
+  module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
+  review_report: "artifacts/03-modules/M01-auth-rbac/review_report.md"
+  security_report: "artifacts/03-modules/M01-auth-rbac/security_report.md"
+  upstream_change_request: "artifacts/03-modules/M01-auth-rbac/upstream_change_request.md"
   features:
     - id: auth
-      draft: artifacts/03-modules/M01-auth-rbac/features/auth/feature_draft.md
-      final: artifacts/03-modules/M01-auth-rbac/features/auth/feature.md
+      draft: "artifacts/03-modules/M01-auth-rbac/features/auth/feature_draft.md"
+      final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
     - id: permission
-      draft: artifacts/03-modules/M01-auth-rbac/features/permission/feature_draft.md
-      final: artifacts/03-modules/M01-auth-rbac/features/permission/feature.md
+      draft: "artifacts/03-modules/M01-auth-rbac/features/permission/feature_draft.md"
+      final: "artifacts/03-modules/M01-auth-rbac/features/permission/feature.md"
 
 stale:
   is_stale: false
   changed_features: []
 
 review:
-  module_score: null
-  module_verdict: null
-  features: {}
-  gate: null
+  module_score: 97
+  module_verdict: PASS_WITH_NOTES
+  features:
+    auth: { score: 94, verdict: PASS_WITH_NOTES }
+    permission: { score: 93, verdict: PASS_WITH_NOTES }
+  gate: PASS_WITH_NOTES
 
 security:
   required: true
-  verdict: null
+  verdict: PASS_WITH_NOTES
 
 user_gate:
-  approved_for_writer: false
+  approved_for_writer: true
   override_threshold: false
   feedback: ""
   feedback_class: ""
@@ -97,8 +133,5 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: V
-  completed_roles:
-    - platform
-    - scope
-    - A
+  next_role: done
+  completed_roles: [A, V, S, W]

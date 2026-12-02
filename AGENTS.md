@@ -34,10 +34,12 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 ```
 
 - **Agents**: `~/.cursor/agents` → `cursor-agents/agents/` (orchestrator, ba-agent, **solution-decomposition-agent**, writer-agent, …).
-- **Skills**: `~/.cursor/skills/*` → `cursor-agents/skills/*` — **4 skill**: `appsec-research-orchestrator`, **`@business-discovery-orchestrator`**, **`@technical-overview-orchestrator`**, `kb-write-topic`.
+- **Skills**: `~/.cursor/skills/*` → `cursor-agents/skills/*` — **5 skill**: `appsec-research-orchestrator`, **`@business-discovery-orchestrator`**, **`@technical-overview-orchestrator`**, **`@module-design-orchestrator`**, `kb-write-topic`.
+- Thứ tự thiết kế: **business discovery** → **technical overview** → **module design** (mỗi skill một job; xong bước trước không tự chạy bước sau).
 - Business discovery: **`@business-discovery-orchestrator`** (thay tên cũ `brd-discovery-orchestrator`).
-- Technical overview (sau khi business overview **completed**): **`@technical-overview-orchestrator`** hoặc `@orchestrator` + `Pipeline: TechnicalOverview` — pipeline **P → V → user → W**; nguồn SSoT: `artifacts/01-business-discovery/business_overview.md`.
-- Reload Cursor nếu `@` không gợi ý skill/agent mới.
+- Technical overview: **`@technical-overview-orchestrator`** hoặc `@orchestrator` + `Pipeline: TechnicalOverview` — **P → V → user → W**; SSoT: `artifacts/01-business-discovery/business_overview.md`.
+- Module design: **`@module-design-orchestrator`** hoặc `Pipeline: ModuleDesign` — một **Mxx** mỗi job; cần technical overview `completed`; output `artifacts/03-modules/`.
+- Reload Cursor (hoặc **Agent chat mới**) nếu `/` hoặc `@` không gợi ý skill mới.
 
 ## Business discovery (đã xong job Balitex)
 
@@ -48,12 +50,17 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 - **Legacy**: `artifacts/brd/balitex-garment-erp/` (chỉ tham chiếu).
 - User gate: dùng **AskQuestion**, không bắt user gõ `Answers:` / `Proceed` trừ khi form không chạy được.
 
-## Technical overview (chưa chạy pipeline cursor-agents)
+## Technical overview
 
-- **Điều kiện**: business discovery `status: completed` (đạt — xem `artifacts/01-business-discovery/job.yaml`).
-- **Output dự kiến**: `artifacts/02-technical-overview/` (file phẳng; `job_id` trong `job.yaml`) → `technical_overview.md`, đồng bộ / thay thế dần `docs/technical-overview.md` khi user chốt.
-- **Template**: `cursor-agents/templates/technical-overview-template.md` (junction `balitex/cursor-agents/…`).
-- **Gọi**: `@technical-overview-orchestrator` — đọc `artifacts/01-business-discovery/business_overview.md` (mục 2.2 + 3.x) trước khi viết.
+- **Điều kiện**: business discovery `status: completed` (đạt — `artifacts/01-business-discovery/job.yaml`).
+- **Output**: `artifacts/02-technical-overview/` → `technical_overview.md` (đồng bộ `docs/technical-overview.md` khi user chốt).
+- **Template**: `cursor-agents/templates/technical-overview-template.md`.
+
+## Module design (chưa chạy — sẵn sàng sau technical overview)
+
+- **Điều kiện**: technical overview `status: completed` (đạt — `artifacts/02-technical-overview/job.yaml`).
+- **Output**: `artifacts/03-modules/` — `platform_decisions.md`, `coding_conventions.md`, `index.yaml`, per-module `Mxx-…/module_overview.md` + `features/<id>/feature.md`.
+- **Gọi**: `@module-design-orchestrator` — chọn **một** module (Mxx) + nhóm mục **4.1**; không sửa business/technical overview trong pipeline này.
 
 ### BLOCKING đã chốt (ảnh hưởng thiết kế)
 
@@ -70,6 +77,7 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 |--------|------------------|
 | Revise business overview | `Revise BA` / `Revise research` theo skill; đọc `job.yaml` + `domain_context.md` |
 | Technical overview từ bản BA đã chốt | `@technical-overview-orchestrator`; output `artifacts/02-technical-overview/` |
+| Thiết kế module (M03, M07, …) | `@module-design-orchestrator`; output `artifacts/03-modules/<Mxx-…>/` |
 | `@business-discovery-orchestrator` job mới | `artifacts/01-business-discovery/` (phẳng) — không dùng `artifacts/brd/` |
 | Code M03 / M07 / khác | Implement theo `docs/implementation-roadmap.md` + `business_overview.md` |
 | `Proceed code …` | Coi như chuyển sang implement; giữ artifact discovery để resume sau |
