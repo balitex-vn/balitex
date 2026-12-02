@@ -21,4 +21,4 @@ modules:
     slug: auth-rbac
     name: "Người dùng & Phân quyền"
     path: artifacts/03-modules/M01-auth-rbac
-    status: completed
+    status: tests

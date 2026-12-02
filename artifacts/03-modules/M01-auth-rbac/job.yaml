@@ -8,11 +8,12 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: completed
+status: tests
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
 template_feature: "templates/feature-design-template.md"
+template_tests: "templates/test-scenarios-template.md"
 
 source:
   business_overview: "artifacts/01-business-discovery/business_overview.md"
@@ -102,9 +103,13 @@ artifacts:
     - id: auth
       draft: "artifacts/03-modules/M01-auth-rbac/features/auth/feature_draft.md"
       final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
+      test_draft: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios_draft.md"
+      test_final: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios.md"
     - id: permission
       draft: "artifacts/03-modules/M01-auth-rbac/features/permission/feature_draft.md"
       final: "artifacts/03-modules/M01-auth-rbac/features/permission/feature.md"
+      test_draft: "artifacts/03-modules/M01-auth-rbac/features/permission/test_scenarios_draft.md"
+      test_final: "artifacts/03-modules/M01-auth-rbac/features/permission/test_scenarios.md"
 
 stale:
   is_stale: false
@@ -128,10 +133,18 @@ user_gate:
   feedback: ""
   feedback_class: ""
 
+tests:
+  status: open
+  skipped: []
+  selected: []
+  delivered: []
+  stale: []
+  review_rounds: 0
+
 retry:
   architecture: 0
   max_per_role: 2
 
 interactive:
-  next_role: done
+  next_role: user_tests
   completed_roles: [A, V, S, W]

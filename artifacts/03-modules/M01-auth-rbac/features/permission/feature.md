@@ -239,6 +239,21 @@ h3 { margin-top: 1.25em; color: #24292f; }
 .color-swatch--fulfillment { background: #dafbe1; border-color: #1a7f37; }
 .color-swatch--customer    { background: #fff8c5; border-color: #bf8700; }
 .color-swatch--cross       { background: repeating-linear-gradient(135deg, #f6f8fa, #f6f8fa 3px, #d0d7de 3px, #d0d7de 4px); border-color: #8c959f; }
+
+/* Compact feature type — smaller body, headings, and tables */
+h1 { font-size: 1.28rem !important; margin-bottom: 0.4rem; }
+h2 { font-size: 1.02rem !important; margin-top: 1.1rem; }
+h3 { font-size: 0.92rem !important; }
+p, li { font-size: 0.84rem; line-height: 1.45; }
+.report-meta { font-size: 0.78rem !important; }
+.conclusion-lead { font-size: 0.86rem !important; }
+.diagram-caption { font-size: 0.78rem !important; }
+table { font-size: 0.78rem !important; }
+th, td { padding: 3px 6px !important; }
+.schema-table { font-size: 0.68rem !important; line-height: 1.22 !important; }
+.schema-table th, .schema-table td { padding: 1px 5px !important; }
+.schema-table th { font-size: 0.62rem !important; }
+.schema-table code { font-size: 0.92em !important; }
 </style>
 
 <p class="report-meta">
