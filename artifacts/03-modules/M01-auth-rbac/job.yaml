@@ -133,10 +133,10 @@ tests:
 ui:
   status: completed
   skipped: []
-  selected: []
+  selected: [auth, permission]
   delivered: [auth, permission]
   stale: []
-  review_rounds: 1
+  review_rounds: 3
 
 retry:
   architecture: 0

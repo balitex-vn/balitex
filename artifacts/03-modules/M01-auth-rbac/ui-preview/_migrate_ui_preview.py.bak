@@ -1,0 +1,333 @@
+"""One-shot: flat auth.html / permission.html -> ui-preview/<id>/ screens. Resync theme.css."""
+from __future__ import annotations
+
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+MODULE = ROOT.parent
+THEME = MODULE.parent / "B-design-system" / "theme.css"
+
+SIDEBAR_SCRIPT = """
+    <script>
+      (function () {
+        const storageKey = "balitex-ds-sidebar-collapsed";
+        const sidebars = document.querySelectorAll(".ds-sidebar");
+        const toggles = document.querySelectorAll("[data-ds-sidebar-toggle]");
+        if (sidebars.length && toggles.length) {
+          const apply = (collapsed) => {
+            sidebars.forEach((el) => el.classList.toggle("ds-sidebar--collapsed", collapsed));
+            toggles.forEach((btn) => {
+              btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+              btn.title = collapsed ? "Mở rộng menu (mẫu)" : "Thu gọn menu (mẫu)";
+            });
+          };
+          apply(localStorage.getItem(storageKey) === "1");
+          toggles.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const collapsed = !sidebars[0].classList.contains("ds-sidebar--collapsed");
+              apply(collapsed);
+              localStorage.setItem(storageKey, collapsed ? "1" : "0");
+            });
+          });
+        }
+        document.querySelectorAll("[data-ds-nav-group-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const group = btn.closest("[data-ds-nav-group]");
+            if (!group) return;
+            const closed = group.classList.toggle("ds-nav-group--closed");
+            btn.setAttribute("aria-expanded", closed ? "false" : "true");
+          });
+        });
+      })();
+    </script>
+"""
+
+
+def theme_block() -> str:
+    return THEME.read_text(encoding="utf-8")
+
+
+def head(title: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+{theme_block()}
+    </style>
+  </head>
+"""
+
+
+def page_meta(
+    feature: str,
+    feature_label: str,
+    screen_path: str,
+    depth: int = 2,
+) -> str:
+    up = "../" * depth
+    return f"""    <nav class="ds-meta">
+      <span><strong>Module</strong> M01 auth-rbac</span>
+      <span><strong>Feature</strong> {feature} — {feature_label}</span>
+      <span><strong>Preview</strong> <span class="ds-mono text-xs">{screen_path}</span></span>
+      <span><a href="{up}index.html" class="text-brand hover:underline">← M01 flows</a></span>
+      <span><a href="{up}features/{feature}/feature.md" class="text-brand hover:underline">feature.md</a></span>
+      <span><a href="{up}{'../' * (depth - 1)}B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
+    </nav>"""
+
+
+def steps_nav(items: list[tuple[str, str]], current: str) -> str:
+    parts = []
+    for href, label in items:
+        cls = "ds-step ds-step--done"
+        if href == current:
+            cls = "ds-step ds-step--active"
+        parts.append(f'        <a class="{cls}" href="{href}">{label}</a>')
+    return (
+        '      <nav class="ds-steps" aria-label="Scenario steps">\n'
+        + "\n".join(parts)
+        + "\n      </nav>"
+    )
+
+
+def wrap_page(
+    title: str,
+    feature: str,
+    feature_label: str,
+    screen_path: str,
+    body_main: str,
+    *,
+    depth: int = 2,
+    with_sidebar_script: bool = False,
+) -> str:
+    script = SIDEBAR_SCRIPT if with_sidebar_script or ".ds-sidebar" in body_main else ""
+    return (
+        head(title)
+        + f"""  <body class="ds-page">
+    <header class="ds-banner">Balitex ERP — flow preview</header>
+{page_meta(feature, feature_label, screen_path, depth)}
+    <main class="ds-main ds-stack ds-gap-md">
+{body_main}
+    </main>
+{script}
+  </body>
+</html>
+"""
+    )
+
+
+def auth_frames(html: str) -> list[str]:
+    main = html.split("<main", 1)[1].split("</main>", 1)[0]
+    return re.findall(r"(<section class=\"ds-card ds-frame\">.*?</section>)", main, re.S)
+
+
+def perm_sections(html: str) -> list[str]:
+    main = html.split("<main", 1)[1].split("</main>", 1)[0]
+    return re.findall(r"(<section class=\"ds-card ds-stack\">.*?</section>)", main, re.S)
+
+
+def write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    print("wrote", path.relative_to(ROOT))
+
+
+def migrate_auth(frames: list[str]) -> None:
+    groups: dict[str, list[int]] = {
+        "sign-in.html": [0, 1, 2, 3],
+        "users.html": [4, 5, 7],
+        "change-password.html": [6],
+        "sessions.html": [8, 9],
+    }
+    auth_steps = [
+        ("sign-in.html", "1 · Đăng nhập"),
+        ("users.html", "3–4 · Tài khoản"),
+        ("change-password.html", "5 · Đổi MK"),
+        ("sessions.html", "7–8 · Phiên"),
+    ]
+    intro = """      <section class="ds-card ds-stack">
+        <h1 class="ds-title">Xác thực — kịch bản màn hình</h1>
+        <p class="ds-subheading">Pre-login: <a class="text-brand" href="sign-in.html">sign-in.html</a>. Sau đăng nhập: chrome <code class="ds-mono text-xs">ds-shell</code> từ main layout (mẫu).</p>
+"""
+    out = ROOT / "auth"
+    for fname, indices in groups.items():
+        chunk = "\n\n".join(frames[i] for i in indices if i < len(frames))
+        body = f"""      <section class="ds-card ds-stack ds-gap-sm">
+        <h2 class="ds-heading">Luồng — {fname}</h2>
+{steps_nav(auth_steps, fname)}
+      </section>
+
+{chunk}"""
+        write(
+            out / fname,
+            wrap_page(
+                f"auth · {fname}",
+                "auth",
+                "Xác thực",
+                f"ui-preview/auth/{fname}",
+                body,
+                with_sidebar_script=True,
+            ),
+        )
+
+    catalog_cards = """
+      <div class="grid gap-4 md:grid-cols-2">
+        <article class="ds-card ds-stack">
+          <h2 class="ds-card-h ds-heading text-base">Đăng nhập</h2>
+          <p class="ds-caption">Default, thành công, thất bại, tài khoản khóa — cùng một file.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="sign-in.html">Mở sign-in.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Quản lý tài khoản</h2>
+          <p class="ds-caption">Danh sách, tạo TK, xác nhận khóa.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="users.html">Mở users.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Đổi mật khẩu</h2>
+          <p class="ds-caption">Form trong shell sau login.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="change-password.html">Mở change-password.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Phiên &amp; đăng xuất</h2>
+          <p class="ds-caption">Refresh token và đăng xuất.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="sessions.html">Mở sessions.html</a>
+        </article>
+      </div>"""
+    index_body = (
+        intro
+        + steps_nav(auth_steps, "")
+        + "\n"
+        + catalog_cards
+    )
+    write(
+        out / "index.html",
+        wrap_page(
+            "auth — Xác thực",
+            "auth",
+            "Xác thực",
+            "ui-preview/auth/index.html",
+            index_body,
+        ),
+    )
+
+
+def migrate_permission(sections: list[str]) -> None:
+    groups: dict[str, list[int]] = {
+        "user-assignments.html": [0, 1, 7],
+        "permissions-catalog.html": [2, 3],
+        "roles.html": [4, 5],
+        "access-check.html": [6],
+    }
+    perm_steps = [
+        ("user-assignments.html", "1 · Gán quyền"),
+        ("permissions-catalog.html", "2 · Danh mục"),
+        ("roles.html", "3 · Vai trò"),
+        ("access-check.html", "4 · Kiểm tra"),
+    ]
+    intro = """      <section class="ds-card ds-stack">
+        <h1 class="ds-title">Phân quyền — kịch bản màn hình</h1>
+        <p class="ds-subheading">Sau đăng nhập; mỗi file là một màn hình (nhiều trạng thái trong cùng file khi cùng màn).</p>
+"""
+    out = ROOT / "permission"
+    needs_shell = True
+    for fname, indices in groups.items():
+        chunk = "\n\n".join(sections[i] for i in indices if i < len(sections))
+        body = f"""      <section class="ds-card ds-stack ds-gap-sm">
+        <h2 class="ds-heading">Luồng — {fname}</h2>
+{steps_nav(perm_steps, fname)}
+      </section>
+
+{chunk}"""
+        write(
+            out / fname,
+            wrap_page(
+                f"permission · {fname}",
+                "permission",
+                "Phân quyền",
+                f"ui-preview/permission/{fname}",
+                body,
+                with_sidebar_script=needs_shell,
+            ),
+        )
+
+    catalog = """
+      <div class="grid gap-4 md:grid-cols-2">
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Gán theo người dùng</h2>
+          <p class="ds-caption">List, modal gán, lọc rỗng.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="user-assignments.html">Mở user-assignments.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Danh mục quyền</h2>
+          <p class="ds-caption">List mã quyền và thêm mới.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="permissions-catalog.html">Mở permissions-catalog.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Vai trò</h2>
+          <p class="ds-caption">Danh sách vai trò và gắn quyền.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="roles.html">Mở roles.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Từ chối truy cập</h2>
+          <p class="ds-caption">permission.denied (M-permission-check).</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="access-check.html">Mở access-check.html</a>
+        </article>
+      </div>"""
+    write(
+        out / "index.html",
+        wrap_page(
+            "permission — Phân quyền",
+            "permission",
+            "Phân quyền",
+            "ui-preview/permission/index.html",
+            intro + steps_nav(perm_steps, "") + "\n" + catalog,
+        ),
+    )
+
+
+def hub_index() -> None:
+    body = """      <section class="ds-card ds-stack ds-gap-md">
+        <h1 class="ds-heading">M01 — Người dùng &amp; Phân quyền</h1>
+        <p class="ds-subheading">Một thư mục mỗi feature; mỗi file HTML là một màn hình (các trạng thái nằm trong cùng file).</p>
+        <ul class="list-disc pl-5 ds-stack text-sm">
+          <li><a class="text-brand font-medium" href="auth/index.html">auth/</a> — đăng nhập, tài khoản, phiên</li>
+          <li><a class="text-brand font-medium" href="permission/index.html">permission/</a> — quyền, vai trò, gán, phạm vi</li>
+        </ul>
+        <p class="ds-hint">Bắt đầu từ <code class="ds-mono text-xs">auth/index.html</code> hoặc <code class="ds-mono text-xs">permission/index.html</code> (scenario strip + liên kết tới từng màn).</p>
+      </section>"""
+    write(
+        ROOT / "index.html",
+        wrap_page(
+            "M01 ui-preview",
+            "—",
+            "Hub",
+            "ui-preview/index.html",
+            body,
+            depth=1,
+        ),
+    )
+
+
+def main() -> None:
+    auth_src = (ROOT / "auth.html").read_text(encoding="utf-8")
+    perm_src = (ROOT / "permission.html").read_text(encoding="utf-8")
+    migrate_auth(auth_frames(auth_src))
+    migrate_permission(perm_sections(perm_src))
+    hub_index()
+    for flat in ("auth.html", "permission.html"):
+        p = ROOT / flat
+        if p.exists():
+            p.unlink()
+            print("removed", flat)
+    shutil.copy2(__file__, ROOT / "_migrate_ui_preview.py.bak")
+    Path(__file__).unlink()
+    print("done — removed migrator")
+
+
+if __name__ == "__main__":
+    main()

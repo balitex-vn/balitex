@@ -59,9 +59,13 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-steps` / `ds-step` | Usage-scenario strip on flow previews |
 | `ds-frame` | One screen block in a preview |
 | `ds-spec` | Mono spec line under a frame |
-| `ds-shell` / `ds-sidebar` / `ds-shell-main` / `ds-shell-content` | Post-login app chrome |
-| `ds-nav-group` / `ds-nav` / `ds-nav-item` | Sidebar navigation |
-| `ds-kpi-grid` / `ds-kpi` | Sample dashboard tiles on main layout |
+| `ds-page--app` | Full-height app column (banner + shell) |
+| `ds-shell` / `ds-sidebar` / `ds-sidebar__body` / `ds-sidebar__foot` / `ds-shell-main` / `ds-shell-content` | Post-login app chrome; scrollable nav body; pinned foot for settings and logout |
+| `ds-sidebar--collapsed` / `ds-sidebar__toggle` / `ds-sidebar__head-row` | Sidebar rail (~4.25rem on `lg+`); toggle with `data-ds-sidebar-toggle`; wrap link text in `ds-nav-item__label` |
+| `ds-nav-group` / `ds-nav-group--collapsible` / `ds-nav-group__trigger` / `ds-nav-group__panel` / `ds-nav-group--closed` | Accordion menu sections; `data-ds-nav-group-toggle` on trigger |
+| `ds-nav` / `ds-nav-item` / `ds-nav-item__icon` / `ds-nav-item__label` / `--danger` | Sidebar items with icons; logout uses `--danger` |
+| `ds-topbar__lead` / `ds-user-chip` / `ds-avatar` | Top bar regions and user chip (no locale switcher or global quick-search in app chrome) |
+| `ds-kpi-grid` / `ds-kpi` / `ds-kpi--accent` / `ds-section-head` | Sample dashboard tiles on main layout |
 
 ### Preview frame header
 
