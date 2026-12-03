@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: scope
+status: completed
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -33,14 +33,26 @@ platform:
   ready: true
 
 choices:
-  resolved: false
-  for_features: []
+  resolved: true
+  for_features: [auth, permission]
   proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
-  accepted: []
+  accepted:
+    - id: M-permission-check
+      chosen: "Database lookup on each request. The JWT carries only the account id."
+      home: module_overview
+    - id: F-auth-access-ttl
+      chosen: "15 minutes"
+      home: features/auth/feature.md
+    - id: F-auth-refresh
+      chosen: "Refresh token, 8 hours, rotated on each use"
+      home: features/auth/feature.md
+    - id: F-auth-lockout
+      chosen: "Lock the account after 5 failed attempts"
+      home: features/auth/feature.md
 
 scope:
   resolved: true
-  note: ""
+  note: "Ưu tiên vẽ ui-preview cho auth và permission."
   features:
     - id: auth
       name: "Xác thực"
@@ -104,23 +116,31 @@ security:
   verdict: PASS_WITH_NOTES
 
 user_gate:
-  approved_for_writer: false
+  approved_for_writer: true
   override_threshold: false
   feedback: ""
   feedback_class: ""
 
 tests:
-  status: open
+  status: completed
   skipped: []
   selected: []
-  delivered: []
+  delivered: [auth, permission]
   stale: []
   review_rounds: 0
+
+ui:
+  status: completed
+  skipped: []
+  selected: []
+  delivered: [auth, permission]
+  stale: []
+  review_rounds: 3
 
 retry:
   architecture: 0
   max_per_role: 2
 
 interactive:
-  next_role: user_scope
-  completed_roles: [platform, contract, conventions]
+  next_role: done
+  completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review]

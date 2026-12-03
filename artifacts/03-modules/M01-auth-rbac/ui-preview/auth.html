@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>auth — Xác thực</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-soft: #ccfbf1;
+  --color-brand-fg: #ffffff;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --radius-ds-sm: 0.375rem;
+  --radius-ds-md: 0.5rem;
+  --radius-ds-lg: 0.75rem;
+  --shadow-ds-card: 0 1px 3px 0 rgb(15 23 42 / 0.08);
+}
+
+@layer components {
+  .ds-page {
+    @apply min-h-screen bg-canvas text-ink font-sans text-base antialiased;
+  }
+
+  .ds-banner {
+    @apply bg-brand text-brand-fg px-6 py-3 text-sm font-medium tracking-wide;
+  }
+
+  .ds-meta {
+    @apply bg-surface border-b border-line px-6 py-2 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1;
+  }
+
+  .ds-meta strong {
+    @apply text-ink font-medium;
+  }
+
+  .ds-topbar {
+    @apply bg-surface border-b border-line px-6 py-4 flex items-center justify-between gap-4;
+  }
+
+  .ds-stack {
+    @apply flex flex-col gap-4;
+  }
+
+  .ds-split {
+    @apply flex flex-col lg:flex-row gap-6;
+  }
+
+  .ds-main {
+    @apply max-w-6xl mx-auto px-6 py-6 w-full;
+  }
+
+  .ds-card {
+    @apply bg-surface border border-line rounded-ds-md shadow-ds-card p-5;
+  }
+
+  .ds-panel {
+    @apply bg-surface border border-line rounded-ds-md p-4;
+  }
+
+  .ds-heading {
+    @apply text-lg font-semibold text-ink;
+  }
+
+  .ds-subheading {
+    @apply text-sm text-muted;
+  }
+
+  .ds-form {
+    @apply flex flex-col gap-4 max-w-md;
+  }
+
+  .ds-field {
+    @apply flex flex-col gap-1;
+  }
+
+  .ds-label {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-input,
+  .ds-select {
+    @apply w-full rounded-ds-sm border border-line bg-surface px-3 py-2 text-sm text-ink
+      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-hint {
+    @apply text-xs text-muted;
+  }
+
+  .ds-error {
+    @apply text-xs text-danger;
+  }
+
+  .ds-btn {
+    @apply inline-flex items-center justify-center rounded-ds-sm px-4 py-2 text-sm font-medium transition-colors;
+  }
+
+  .ds-btn--primary {
+    @apply bg-brand text-brand-fg hover:bg-brand-hover;
+  }
+
+  .ds-btn--ghost {
+    @apply border border-line bg-surface text-ink hover:bg-canvas;
+  }
+
+  .ds-btn--danger {
+    @apply bg-danger text-white hover:opacity-90;
+  }
+
+  .ds-form .ds-btn {
+    @apply self-start;
+  }
+
+  .ds-table-wrap {
+    @apply overflow-x-auto rounded-ds-md border border-line;
+  }
+
+  .ds-table {
+    @apply w-full text-sm text-left;
+  }
+
+  .ds-th {
+    @apply bg-canvas px-4 py-2 font-semibold text-ink border-b border-line;
+  }
+
+  .ds-td {
+    @apply px-4 py-2 border-b border-line text-ink;
+  }
+
+  .ds-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .ds-badge--ok {
+    @apply bg-ok-soft text-ok;
+  }
+
+  .ds-badge--danger {
+    @apply bg-danger-soft text-danger;
+  }
+
+  .ds-badge--muted {
+    @apply bg-canvas text-muted;
+  }
+
+  .ds-alert {
+    @apply rounded-ds-sm border px-4 py-3 text-sm;
+  }
+
+  .ds-alert--info {
+    @apply border-line bg-canvas text-ink;
+  }
+
+  .ds-alert--danger {
+    @apply border-danger/30 bg-danger-soft text-danger;
+  }
+
+  .ds-spec {
+    @apply text-xs text-muted font-mono;
+  }
+}
+
+.ds-meta--inset { margin: -1.25rem -1.25rem 0.75rem; border-radius: 0.5rem 0.5rem 0 0; border-left: none; border-right: none; border-top: none; }
+
+    </style>
+    </style>
+    </style>
+  </head>
+  <body class="ds-page">
+    <header class="ds-banner">Balitex ERP — flow preview</header>
+    <nav class="ds-meta">
+      <span><strong>Module</strong> M01 auth-rbac</span>
+      <span><strong>Page</strong> auth — Xác thực</span>
+      <span><a href="index.html" class="text-brand">← index</a></span>
+    </nav>
+    <main class="ds-main ds-stack">
+
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Đăng nhập</span>
+          <span><strong>Operation</strong> POST /sessions</span>
+        </div>
+        <h2 class="ds-heading">Màn đăng nhập</h2>
+        <p class="ds-subheading">Gửi username và password; phát access + refresh khi hợp lệ.</p>
+        
+        <form class="ds-form">
+          <div class="ds-field"><label class="ds-label">Tên đăng nhập</label><input class="ds-input" value="nguyen.van.a" /></div>
+          <div class="ds-field"><label class="ds-label">Mật khẩu</label><input class="ds-input" type="password" value="••••••••" /></div>
+          <button type="button" class="ds-btn ds-btn--primary">Đăng nhập</button>
+        </form>
+        <div class="ds-alert ds-alert--info">Access TTL: 15 phút · Refresh: 8 giờ, rotate mỗi lần dùng (F-auth-refresh)</div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Đăng nhập</span>
+          <span><strong>Operation</strong> Reject sign-in</span>
+        </div>
+        <h2 class="ds-heading">Đăng nhập thất bại</h2>
+        <p class="ds-subheading">Không tiết lộ username có tồn tại hay không.</p>
+        
+        <div class="ds-alert ds-alert--danger">Thông tin đăng nhập không hợp lệ.</div>
+        <p class="ds-spec">auth.invalid_credentials</p>
+        <div class="ds-field"><label class="ds-label">Mật khẩu</label><input class="ds-input" /><span class="ds-error">Vui lòng kiểm tra lại</span></div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Khóa tài khoản</span>
+          <span><strong>Operation</strong> auth.account_locked</span>
+        </div>
+        <h2 class="ds-heading">Tài khoản bị khóa</h2>
+        <p class="ds-subheading">Sau 5 lần sai (F-auth-lockout) hoặc do quản trị khóa.</p>
+        
+        <span class="ds-badge ds-badge--danger">locked</span>
+        <div class="ds-alert ds-alert--danger">Tài khoản đã bị khóa. Liên hệ quản trị.</div>
+        <p class="ds-spec">auth.account_locked</p>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> Danh sách</span>
+        </div>
+        <h2 class="ds-heading">Danh sách người dùng</h2>
+        <p class="ds-subheading">Chỉ người có users.manage (qua M-permission-check).</p>
+        
+        <div class="ds-topbar">
+          <span class="ds-subheading">3 tài khoản</span>
+          <button type="button" class="ds-btn ds-btn--primary">+ Tạo tài khoản</button>
+        </div>
+        <div class="ds-table-wrap"><table class="ds-table"><thead><tr>
+          <th class="ds-th">Username</th><th class="ds-th">Employee</th><th class="ds-th">Trạng thái</th><th class="ds-th">Thao tác</th>
+        </tr></thead><tbody>
+          <tr><td class="ds-td">nguyen.van.a</td><td class="ds-td">NV-1024</td><td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
+              <td class="ds-td"><button class="ds-btn ds-btn--ghost">Đổi MK</button> <button class="ds-btn ds-btn--ghost">Khóa</button></td></tr>
+          <tr><td class="ds-td">tran.thi.b</td><td class="ds-td">—</td><td class="ds-td"><span class="ds-badge ds-badge--danger">locked</span></td>
+              <td class="ds-td"><button class="ds-btn ds-btn--ghost">Mở khóa</button></td></tr>
+        </tbody></table></div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> POST /users</span>
+        </div>
+        <h2 class="ds-heading">Tạo tài khoản</h2>
+        <p class="ds-subheading">users.manage; response không có password_hash.</p>
+        
+        <form class="ds-form w-full max-w-md">
+          <div class="ds-field"><label class="ds-label">Username</label><input class="ds-input" value="le.minh.c" /></div>
+          <div class="ds-field"><label class="ds-label">Mật khẩu ban đầu</label><input class="ds-input" type="password" /></div>
+          <div class="ds-field"><label class="ds-label">Mã nhân sự (tuỳ chọn)</label><input class="ds-input" value="NV-2201" /><span class="ds-hint">Có thể bỏ trống</span></div>
+          <div class="flex gap-2"><button type="button" class="ds-btn ds-btn--ghost">Huỷ</button><button type="button" class="ds-btn ds-btn--primary">Tạo</button></div>
+        </form>
+        <div class="ds-alert ds-alert--info">Toast: «Đã tạo tài khoản le.minh.c»</div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Đăng nhập, đổi mật khẩu</span>
+          <span><strong>Operation</strong> POST /users/{id}/password</span>
+        </div>
+        <h2 class="ds-heading">Đổi mật khẩu</h2>
+        <p class="ds-subheading">Chủ tài khoản gửi thêm mật khẩu hiện tại; thu hồi mọi refresh.</p>
+        
+        <form class="ds-form">
+          <div class="ds-field"><label class="ds-label">Mật khẩu hiện tại</label><input class="ds-input" type="password" /></div>
+          <div class="ds-field"><label class="ds-label">Mật khẩu mới</label><input class="ds-input" type="password" /></div>
+          <button type="button" class="ds-btn ds-btn--primary">Lưu mật khẩu</button>
+        </form>
+        <div class="ds-alert ds-alert--info">Banner: «Đã đổi mật khẩu — mọi phiên khác bị thu hồi»</div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> POST /users/{id}/lock</span>
+        </div>
+        <h2 class="ds-heading">Xác nhận khóa</h2>
+        <p class="ds-subheading">account_status: active | locked</p>
+        
+        <div class="ds-panel ds-stack">
+          <p>Khóa tài khoản <strong>tran.thi.b</strong>?</p>
+          <p class="ds-hint">Hành động này chặn đăng nhập cho đến khi mở khóa.</p>
+          <div class="flex gap-2">
+            <button type="button" class="ds-btn ds-btn--ghost">Huỷ</button>
+            <button type="button" class="ds-btn ds-btn--danger">Xác nhận khóa</button>
+          </div>
+        </div>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Phiên và token</span>
+          <span><strong>Operation</strong> POST /sessions/refresh</span>
+        </div>
+        <h2 class="ds-heading">Làm mới phiên</h2>
+        <p class="ds-subheading">Rotate refresh; lỗi auth.refresh_expired / auth.refresh_reused</p>
+        
+        <div class="ds-form">
+          <div class="ds-field"><label class="ds-label">Refresh token</label><input class="ds-input font-mono text-xs" value="rt_••••••" readonly /></div>
+          <button type="button" class="ds-btn ds-btn--primary">Làm mới</button>
+        </div>
+        <p class="ds-heading text-base">Lỗi minh hoạ</p>
+        <p class="ds-spec">auth.refresh_expired · auth.refresh_reused (thu hồi refresh còn lại)</p>
+
+      </section>
+      <section class="ds-card ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Phiên và token</span>
+          <span><strong>Operation</strong> DELETE /sessions</span>
+        </div>
+        <h2 class="ds-heading">Đăng xuất</h2>
+        <p class="ds-subheading">Thu hồi refresh hiện tại.</p>
+        
+        <div class="ds-topbar">
+          <span class="ds-subheading">Đang đăng nhập: nguyen.van.a</span>
+          <button type="button" class="ds-btn ds-btn--ghost">Đăng xuất</button>
+        </div>
+        <div class="ds-alert ds-alert--info">Toast: «Đã đăng xuất»</div>
+
+      </section>
+    </main>
+  </body>
+</html>

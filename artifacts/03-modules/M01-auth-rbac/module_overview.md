@@ -69,10 +69,10 @@ th, td { border: 1px solid #d0d7de; padding: 6px 10px; vertical-align: top; }
 code { font-size: 0.88em; background: #eff1f3; padding: 1px 5px; border-radius: 4px; }
 
 /* ── Physical / logical schema tables ── */
-.schema-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; line-height: 1.28; margin: 0.25rem 0 0.65rem; }
-.schema-table th, .schema-table td { padding: 2px 6px; border: 1px solid #d0d7de; vertical-align: top; }
-.schema-table th { background: #f6f8fa; font-weight: 600; font-size: 0.7rem; }
-.schema-table code { font-size: 0.9em; padding: 0 2px; }
+.schema-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.45; margin: 0.5rem 0 1rem; }
+.schema-table th, .schema-table td { padding: 6px 10px; border: 1px solid #d0d7de; vertical-align: top; }
+.schema-table th { background: #f6f8fa; font-weight: 600; font-size: 0.86rem; }
+.schema-table code { font-size: 0.92em; padding: 0 3px; }
 .schema-table tr:nth-child(even) td { background: #f6f8fa; }
 
 
@@ -250,6 +250,21 @@ h3 { margin-top: 1.25em; color: #24292f; }
 }
 .tag-ok { background: #dafbe1; color: #1a7f37; border: 1px solid #4ac26b; }
 .tag-skip { background: #fff8c5; color: #7d4e00; border: 1px solid #d4a72c; }
+
+/* Compact feature type — smaller body, headings, and tables */
+h1 { font-size: 1.28rem !important; margin-bottom: 0.4rem; }
+h2 { font-size: 1.02rem !important; margin-top: 1.1rem; }
+h3 { font-size: 0.92rem !important; }
+p, li { font-size: 0.84rem; line-height: 1.45; }
+.report-meta { font-size: 0.78rem !important; }
+.conclusion-lead { font-size: 0.86rem !important; }
+.diagram-caption { font-size: 0.78rem !important; }
+table { font-size: 0.78rem !important; }
+th, td { padding: 3px 6px !important; }
+.schema-table { font-size: 0.92rem !important; line-height: 1.45 !important; }
+.schema-table th, .schema-table td { padding: 6px 10px !important; }
+.schema-table th { font-size: 0.86rem !important; }
+.schema-table code { font-size: 0.92em !important; }
 </style>
 
 <p class="report-meta">

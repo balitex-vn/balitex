@@ -30,9 +30,16 @@ conventions:
     naming: { status: accepted, rounds: 0 }
     source_tree: { status: accepted, rounds: 1 }
     errors_logs_tests: { status: accepted, rounds: 0 }
+design_system:
+  status: accepted
+  review_rounds: 0
+  sections:
+    tokens: { status: accepted, rounds: 0 }
+    components: { status: accepted, rounds: 0 }
+    preview: { status: accepted, rounds: 0 }
 modules:
   - id: M01
     slug: auth-rbac
     name: "Người dùng & Phân quyền"
     path: artifacts/03-modules/M01-auth-rbac
-    status: scope
+    status: completed

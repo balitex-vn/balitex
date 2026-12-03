@@ -1,5 +1,19 @@
 # API contract
 
+<style>
+/* Same compact type as feature design */
+h1 { font-size: 1.28rem !important; margin-bottom: 0.4rem; }
+h2 { font-size: 1.02rem !important; margin-top: 1.1rem; border-bottom: 1px solid #d0d7de; padding-bottom: 0.35em; }
+h3 { font-size: 0.92rem !important; }
+p, li { font-size: 0.84rem; line-height: 1.45; }
+table { border-collapse: collapse; width: 100%; font-size: 0.78rem !important; margin: 0.5rem 0 1rem; }
+th { background: #f6f8fa; font-weight: 600; text-align: left; }
+th, td { border: 1px solid #d0d7de; padding: 3px 6px !important; vertical-align: top; }
+code { font-size: 0.88em; background: #eff1f3; padding: 1px 5px; border-radius: 4px; }
+pre { font-size: 0.78rem; line-height: 1.45; }
+</style>
+
+
 Status: accepted
 
 Shared JSON contract between backend and frontend. Follows the locked P-api bullet.
