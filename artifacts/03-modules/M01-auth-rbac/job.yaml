@@ -136,7 +136,7 @@ ui:
   selected: []
   delivered: [auth, permission]
   stale: []
-  review_rounds: 0
+  review_rounds: 1
 
 retry:
   architecture: 0

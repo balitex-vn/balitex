@@ -393,175 +393,577 @@
   .ds-spec {
     @apply text-xs text-muted font-mono;
   }
+
+  .ds-shell {
+    @apply flex min-h-screen flex-col bg-canvas lg:flex-row;
+  }
+
+  .ds-sidebar {
+    @apply flex w-full flex-col border-line bg-surface lg:w-60 lg:shrink-0 lg:border-r;
+  }
+
+  .ds-sidebar__head {
+    @apply border-b border-line px-4 py-4;
+  }
+
+  .ds-shell-main {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col;
+  }
+
+  .ds-shell-content {
+    @apply flex-1 overflow-auto px-4 py-6 lg:px-6;
+  }
+
+  .ds-nav-group {
+    @apply border-b border-line px-2 py-3 last:border-b-0;
+  }
+
+  .ds-nav-group__label {
+    @apply px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+
+  .ds-nav {
+    @apply flex flex-col gap-0.5;
+  }
+
+  .ds-nav-item {
+    @apply flex cursor-pointer items-center rounded-ds-md px-3 py-2 text-sm text-ink hover:bg-brand-soft/50;
+  }
+
+  .ds-nav-item--active {
+    @apply bg-brand-soft font-medium text-brand;
+  }
+
+  .ds-nav-item--sample {
+    @apply text-muted;
+  }
+
+  .ds-kpi-grid {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .ds-kpi {
+    @apply flex flex-col gap-1;
+  }
+
+  .ds-kpi__value {
+    @apply text-2xl font-semibold text-ink;
+  }
 }
 
+
+.ds-meta--inset {
+  margin: -1.25rem -1.25rem 0.75rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}
     </style>
-    </head>
+  </head>
   <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
     <nav class="ds-meta">
       <span><strong>Module</strong> M01 auth-rbac</span>
       <span><strong>Page</strong> auth — Xác thực</span>
-      <span><a href="index.html" class="text-brand">← index</a></span>
+      <span><a href="index.html" class="text-brand hover:underline">← index</a></span>
     </nav>
-    <main class="ds-main ds-stack">
-
+    <main class="ds-main ds-stack ds-gap-md">
       <section class="ds-card ds-stack">
+        <h1 class="ds-title">Xác thực — kịch bản màn hình</h1>
+        <p class="ds-subheading">Pre-login: màn đăng nhập đầy đủ. Sau đăng nhập: chrome <code class="ds-mono text-xs">ds-shell</code> từ main layout. Chỉ class <code class="ds-mono text-xs">ds-*</code> từ design system.</p>
+        <nav class="ds-steps" aria-label="Scenario steps">
+          <span class="ds-step ds-step--done">1 · Đăng nhập</span>
+          <span class="ds-step ds-step--done">2 · Sai MK / khóa</span>
+          <span class="ds-step ds-step--done">3 · Danh sách TK</span>
+          <span class="ds-step ds-step--done">4 · Tạo TK</span>
+          <span class="ds-step ds-step--done">5 · Đổi MK</span>
+          <span class="ds-step ds-step--done">6 · Khóa TK</span>
+          <span class="ds-step ds-step--done">7 · Refresh</span>
+          <span class="ds-step ds-step--done">8 · Đăng xuất</span>
+        </nav>
+      </section>
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Đăng nhập</span>
           <span><strong>Operation</strong> POST /sessions</span>
         </div>
-        <h2 class="ds-heading">Màn đăng nhập</h2>
-        <p class="ds-subheading">Gửi username và password; phát access + refresh khi hợp lệ.</p>
+        <h2 class="ds-heading">Màn hình đăng nhập (trước khi vào hệ thống)</h2>
+        <p class="ds-subheading">Gửi username và password; không có sidebar.</p>
         
-        <form class="ds-form">
-          <div class="ds-field"><label class="ds-label">Tên đăng nhập</label><input class="ds-input" value="nguyen.van.a" /></div>
-          <div class="ds-field"><label class="ds-label">Mật khẩu</label><input class="ds-input" type="password" value="••••••••" /></div>
-          <button type="button" class="ds-btn ds-btn--primary">Đăng nhập</button>
-        </form>
-        <div class="ds-alert ds-alert--info">Access TTL: 15 phút · Refresh: 8 giờ, rotate mỗi lần dùng (F-auth-refresh)</div>
-
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="flex min-h-[28rem] flex-col items-center justify-center px-4 py-10">
+            <article class="ds-card ds-stack w-full max-w-md shadow-ds-dialog">
+              <div class="flex flex-col items-center gap-2 text-center">
+                <div class="ds-logo">
+                  <span class="ds-logo__mark">B</span>
+                  <span class="ds-logo__wordmark">Balitex ERP</span>
+                </div>
+                <h2 class="ds-heading text-base">Đăng nhập hệ thống</h2>
+                <p class="ds-caption">Chỉ dành cho người có tài khoản (không cấp cho công nhân).</p>
+              </div>
+              
+              
+              <form class="ds-form w-full max-w-none">
+                <div class="ds-field">
+                  <label class="ds-label" for="user-default">Tên đăng nhập</label>
+                  <input class="ds-input" id="user-default" value="nguyen.van.a"  />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label" for="pass-default">Mật khẩu</label>
+                  <input class="ds-input" id="pass-default" type="password" value="••••••••"  />
+                  
+                </div>
+                <div class="ds-form-actions flex-col sm:flex-row sm:justify-between sm:items-center w-full">
+                  <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">VI · EN</button>
+                  <button type="button" class="ds-btn ds-btn--primary ds-btn--lg" >Đăng nhập</button>
+                </div>
+              </form>
+              <p class="ds-hint text-center">Access TTL: 15 phút · Refresh: 8 giờ, xoay mỗi lần dùng</p>
+            </article>
+          </div>
+        </div>
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Đăng nhập</span>
+          <span><strong>Operation</strong> POST /sessions — success</span>
+        </div>
+        <h2 class="ds-heading">Đăng nhập thành công</h2>
+        <p class="ds-subheading">Phát cặp token; client chuyển sang shell sau login.</p>
+        
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="flex min-h-[28rem] flex-col items-center justify-center px-4 py-10">
+            <article class="ds-card ds-stack w-full max-w-md shadow-ds-dialog">
+              <div class="flex flex-col items-center gap-2 text-center">
+                <div class="ds-logo">
+                  <span class="ds-logo__mark">B</span>
+                  <span class="ds-logo__wordmark">Balitex ERP</span>
+                </div>
+                <h2 class="ds-heading text-base">Đăng nhập hệ thống</h2>
+                <p class="ds-caption">Chỉ dành cho người có tài khoản (không cấp cho công nhân).</p>
+              </div>
+              
+              <div class="ds-toast ds-toast--ok relative top-0 right-0 shadow-ds-card w-full max-w-md">Đăng nhập thành công — chuyển tới trang chủ (mẫu).</div>
+              <form class="ds-form w-full max-w-none">
+                <div class="ds-field">
+                  <label class="ds-label" for="user-success">Tên đăng nhập</label>
+                  <input class="ds-input" id="user-success" value="nguyen.van.a"  />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label" for="pass-success">Mật khẩu</label>
+                  <input class="ds-input" id="pass-success" type="password" value="••••••••"  />
+                  
+                </div>
+                <div class="ds-form-actions flex-col sm:flex-row sm:justify-between sm:items-center w-full">
+                  <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">VI · EN</button>
+                  <button type="button" class="ds-btn ds-btn--primary ds-btn--lg" >Đăng nhập</button>
+                </div>
+              </form>
+              <p class="ds-spec">POST /sessions → access (F-auth-access-ttl 15m) + refresh (F-auth-refresh 8h, rotate)</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Đăng nhập</span>
           <span><strong>Operation</strong> Reject sign-in</span>
         </div>
         <h2 class="ds-heading">Đăng nhập thất bại</h2>
-        <p class="ds-subheading">Không tiết lộ username có tồn tại hay không.</p>
+        <p class="ds-subheading">Cùng layout login; thông báo chung.</p>
         
-        <div class="ds-alert ds-alert--danger">Thông tin đăng nhập không hợp lệ.</div>
-        <p class="ds-spec">auth.invalid_credentials</p>
-        <div class="ds-field"><label class="ds-label">Mật khẩu</label><input class="ds-input" /><span class="ds-error">Vui lòng kiểm tra lại</span></div>
-
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="flex min-h-[28rem] flex-col items-center justify-center px-4 py-10">
+            <article class="ds-card ds-stack w-full max-w-md shadow-ds-dialog">
+              <div class="flex flex-col items-center gap-2 text-center">
+                <div class="ds-logo">
+                  <span class="ds-logo__mark">B</span>
+                  <span class="ds-logo__wordmark">Balitex ERP</span>
+                </div>
+                <h2 class="ds-heading text-base">Đăng nhập hệ thống</h2>
+                <p class="ds-caption">Chỉ dành cho người có tài khoản (không cấp cho công nhân).</p>
+              </div>
+              
+              <div class="ds-alert ds-alert--danger w-full max-w-md">Thông tin đăng nhập không hợp lệ.</div>
+              <form class="ds-form w-full max-w-none">
+                <div class="ds-field">
+                  <label class="ds-label" for="user-invalid">Tên đăng nhập</label>
+                  <input class="ds-input" id="user-invalid" value="unknown.user"  />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label" for="pass-invalid">Mật khẩu</label>
+                  <input class="ds-input" id="pass-invalid" type="password" value=""  />
+                  <span class="ds-error">Vui lòng kiểm tra lại</span>
+                </div>
+                <div class="ds-form-actions flex-col sm:flex-row sm:justify-between sm:items-center w-full">
+                  <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">VI · EN</button>
+                  <button type="button" class="ds-btn ds-btn--primary ds-btn--lg" >Đăng nhập</button>
+                </div>
+              </form>
+              <p class="ds-spec">auth.invalid_credentials · không tiết lộ username có tồn tại</p>
+            </article>
+          </div>
+        </div>
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Khóa tài khoản</span>
           <span><strong>Operation</strong> auth.account_locked</span>
         </div>
         <h2 class="ds-heading">Tài khoản bị khóa</h2>
-        <p class="ds-subheading">Sau 5 lần sai (F-auth-lockout) hoặc do quản trị khóa.</p>
+        <p class="ds-subheading">Không cho gửi form (mẫu).</p>
         
-        <span class="ds-badge ds-badge--danger">locked</span>
-        <div class="ds-alert ds-alert--danger">Tài khoản đã bị khóa. Liên hệ quản trị.</div>
-        <p class="ds-spec">auth.account_locked</p>
-
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="flex min-h-[28rem] flex-col items-center justify-center px-4 py-10">
+            <article class="ds-card ds-stack w-full max-w-md shadow-ds-dialog">
+              <div class="flex flex-col items-center gap-2 text-center">
+                <div class="ds-logo">
+                  <span class="ds-logo__mark">B</span>
+                  <span class="ds-logo__wordmark">Balitex ERP</span>
+                </div>
+                <h2 class="ds-heading text-base">Đăng nhập hệ thống</h2>
+                <p class="ds-caption">Chỉ dành cho người có tài khoản (không cấp cho công nhân).</p>
+              </div>
+              <div class="flex justify-center"><span class="ds-badge ds-badge--danger">locked</span></div>
+              <div class="ds-alert ds-alert--danger w-full max-w-md">Tài khoản đã bị khóa. Liên hệ quản trị.</div>
+              <form class="ds-form w-full max-w-none">
+                <div class="ds-field">
+                  <label class="ds-label" for="user-locked">Tên đăng nhập</label>
+                  <input class="ds-input" id="user-locked" value="tran.thi.b" disabled />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label" for="pass-locked">Mật khẩu</label>
+                  <input class="ds-input" id="pass-locked" type="password" value="" disabled />
+                  
+                </div>
+                <div class="ds-form-actions flex-col sm:flex-row sm:justify-between sm:items-center w-full">
+                  <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">VI · EN</button>
+                  <button type="button" class="ds-btn ds-btn--primary ds-btn--lg" disabled>Đăng nhập</button>
+                </div>
+              </form>
+              <p class="ds-spec">auth.account_locked · sau 5 lần sai (F-auth-lockout) hoặc khóa thủ công</p>
+            </article>
+          </div>
+        </div>
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Tài khoản</span>
-          <span><strong>Operation</strong> Danh sách</span>
+          <span><strong>Operation</strong> GET /users (list)</span>
         </div>
-        <h2 class="ds-heading">Danh sách người dùng</h2>
-        <p class="ds-subheading">Chỉ người có users.manage (qua M-permission-check).</p>
+        <h2 class="ds-heading">Danh sách người dùng (sau đăng nhập)</h2>
+        <p class="ds-subheading">Cần quyền <span class="ds-mono text-xs">users.manage</span> qua M-permission-check.</p>
         
-        <div class="ds-topbar">
-          <span class="ds-subheading">3 tài khoản</span>
-          <div class="ds-toolbar-actions">
-            <button type="button" class="ds-btn ds-btn--primary">+ Tạo tài khoản</button>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
+            
+        <aside class="ds-sidebar" aria-label="Điều hướng module">
+          <div class="ds-sidebar__head">
+            <div class="ds-logo">
+              <span class="ds-logo__mark">B</span>
+              <span class="ds-logo__wordmark">Balitex ERP</span>
+            </div>
+          </div>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Nền tảng</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--active">Người dùng &amp; Phân quyền</span>
+              <span class="ds-nav-item ds-nav-item--sample">Cơ cấu tổ chức (mẫu)</span>
+            </div>
+          </nav>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Con người</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample">Nhân sự (mẫu)</span>
+            </div>
+          </nav>
+        </aside>
+            <div class="ds-shell-main">
+              
+            <header class="ds-topbar">
+              <div>
+                <div class="ds-kicker">M01 · Xác thực</div>
+                <h1 class="ds-title">Quản lý tài khoản</h1>
+              </div>
+              <div class="ds-toolbar-actions">
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">VI · EN</button>
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">admin.hr (mẫu)</button>
+              </div>
+            </header>
+              <main class="ds-shell-content">
+                
+            <div class="ds-stack">
+              <div class="ds-topbar border-0 px-0 py-0">
+                <span class="ds-subheading">3 tài khoản (mẫu)</span>
+                <div class="ds-toolbar-actions">
+                  <button type="button" class="ds-btn ds-btn--primary ds-btn--sm">+ Tạo tài khoản</button>
+                </div>
+              </div>
+              <div class="ds-table-wrap">
+                <table class="ds-table">
+                  <thead><tr>
+                    <th class="ds-th">Username</th>
+                    <th class="ds-th">Mã nhân sự</th>
+                    <th class="ds-th">Trạng thái</th>
+                    <th class="ds-th ds-td--actions">Thao tác</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="ds-td"><strong>nguyen.van.a</strong></td>
+                      <td class="ds-td">NV-1024</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <span class="ds-row-actions">
+                          <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Đổi MK</button>
+                          <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Khóa</button>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="ds-td"><strong>tran.thi.b</strong></td>
+                      <td class="ds-td">—</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--danger">locked</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Mở khóa</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="ds-td"><strong>le.minh.c</strong></td>
+                      <td class="ds-td">NV-2201</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <span class="ds-row-actions">
+                          <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Đổi MK</button>
+                          <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Khóa</button>
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+              </main>
+            </div>
           </div>
         </div>
-        <div class="ds-table-wrap"><table class="ds-table"><thead><tr>
-          <th class="ds-th">Username</th><th class="ds-th">Employee</th><th class="ds-th">Trạng thái</th><th class="ds-th">Thao tác</th>
-        </tr></thead><tbody>
-          <tr><td class="ds-td">nguyen.van.a</td><td class="ds-td">NV-1024</td><td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
-              <td class="ds-td"><button class="ds-btn ds-btn--ghost">Đổi MK</button> <button class="ds-btn ds-btn--ghost">Khóa</button></td></tr>
-          <tr><td class="ds-td">tran.thi.b</td><td class="ds-td">—</td><td class="ds-td"><span class="ds-badge ds-badge--danger">locked</span></td>
-              <td class="ds-td"><button class="ds-btn ds-btn--ghost">Mở khóa</button></td></tr>
-        </tbody></table></div>
-
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Tài khoản</span>
           <span><strong>Operation</strong> POST /users</span>
         </div>
         <h2 class="ds-heading">Tạo tài khoản</h2>
-        <p class="ds-subheading">users.manage; response không có password_hash.</p>
-        
-        <form class="ds-form w-full max-w-md">
-          <div class="ds-field"><label class="ds-label">Username</label><input class="ds-input" value="le.minh.c" /></div>
-          <div class="ds-field"><label class="ds-label">Mật khẩu ban đầu</label><input class="ds-input" type="password" /></div>
-          <div class="ds-field"><label class="ds-label">Mã nhân sự (tuỳ chọn)</label><input class="ds-input" value="NV-2201" /><span class="ds-hint">Có thể bỏ trống</span></div>
-          <div class="flex gap-2"><button type="button" class="ds-btn ds-btn--ghost">Huỷ</button><button type="button" class="ds-btn ds-btn--primary">Tạo</button></div>
-        </form>
-        <div class="ds-alert ds-alert--info">Toast: «Đã tạo tài khoản le.minh.c»</div>
-
+        <p class="ds-subheading">Response không chứa <span class="ds-mono text-xs">password_hash</span>.</p>
+        <div class="ds-dialog-scene">
+          <div class="ds-dialog ds-dialog--wide">
+            <div class="ds-dialog__header">
+              <h3 class="ds-dialog__title">Tạo tài khoản mới</h3>
+            </div>
+            <div class="ds-dialog__body">
+              <form class="ds-form w-full max-w-none">
+                <div class="ds-field">
+                  <label class="ds-label">Username</label>
+                  <input class="ds-input" value="le.minh.new" />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label">Mật khẩu ban đầu</label>
+                  <input class="ds-input" type="password" />
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label">Mã nhân sự (tuỳ chọn)</label>
+                  <input class="ds-input" value="NV-2201" />
+                  <span class="ds-hint">Có thể bỏ trống</span>
+                </div>
+              </form>
+            </div>
+            <div class="ds-dialog__footer">
+              <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Huỷ</button>
+              <button type="button" class="ds-btn ds-btn--primary ds-btn--sm">Tạo</button>
+            </div>
+          </div>
+        </div>
+        <p class="ds-caption">Toast (mẫu): «Đã tạo tài khoản le.minh.new»</p>
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Đăng nhập, đổi mật khẩu</span>
           <span><strong>Operation</strong> POST /users/{id}/password</span>
         </div>
         <h2 class="ds-heading">Đổi mật khẩu</h2>
-        <p class="ds-subheading">Chủ tài khoản gửi thêm mật khẩu hiện tại; thu hồi mọi refresh.</p>
+        <p class="ds-subheading">Chủ tài khoản gửi mật khẩu hiện tại; thu hồi mọi refresh.</p>
         
-        <form class="ds-form">
-          <div class="ds-field"><label class="ds-label">Mật khẩu hiện tại</label><input class="ds-input" type="password" /></div>
-          <div class="ds-field"><label class="ds-label">Mật khẩu mới</label><input class="ds-input" type="password" /></div>
-          <div class="ds-form-actions"><button type="button" class="ds-btn ds-btn--primary">Lưu mật khẩu</button></div>
-        </form>
-        <div class="ds-alert ds-alert--info">Banner: «Đã đổi mật khẩu — mọi phiên khác bị thu hồi»</div>
-
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
+            
+        <aside class="ds-sidebar" aria-label="Điều hướng module">
+          <div class="ds-sidebar__head">
+            <div class="ds-logo">
+              <span class="ds-logo__mark">B</span>
+              <span class="ds-logo__wordmark">Balitex ERP</span>
+            </div>
+          </div>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Nền tảng</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--active">Người dùng &amp; Phân quyền</span>
+              <span class="ds-nav-item ds-nav-item--sample">Cơ cấu tổ chức (mẫu)</span>
+            </div>
+          </nav>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Con người</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample">Nhân sự (mẫu)</span>
+            </div>
+          </nav>
+        </aside>
+            <div class="ds-shell-main">
+              
+            <header class="ds-topbar">
+              <div>
+                <div class="ds-kicker">Tài khoản</div>
+                <h1 class="ds-title">Đổi mật khẩu</h1>
+              </div>
+              <div class="ds-toolbar-actions">
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">nguyen.van.a</button>
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Đăng xuất</button>
+              </div>
+            </header>
+              <main class="ds-shell-content">
+                
+            <form class="ds-form max-w-lg">
+              <div class="ds-field">
+                <label class="ds-label">Mật khẩu hiện tại</label>
+                <input class="ds-input" type="password" />
+              </div>
+              <div class="ds-field">
+                <label class="ds-label">Mật khẩu mới</label>
+                <input class="ds-input" type="password" />
+                <span class="ds-hint">Thu hồi mọi phiên khác khi lưu thành công</span>
+              </div>
+              <div class="ds-form-actions">
+                <button type="button" class="ds-btn ds-btn--ghost">Huỷ</button>
+                <button type="button" class="ds-btn ds-btn--primary">Lưu mật khẩu</button>
+              </div>
+            </form>
+            <div class="ds-alert ds-alert--info">Banner: «Đã đổi mật khẩu — mọi phiên khác bị thu hồi»</div>
+              </main>
+            </div>
+          </div>
+        </div>
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Tài khoản</span>
           <span><strong>Operation</strong> POST /users/{id}/lock</span>
         </div>
-        <h2 class="ds-heading">Xác nhận khóa</h2>
-        <p class="ds-subheading">account_status: active | locked</p>
-        
-        <div class="ds-panel ds-stack">
-          <p>Khóa tài khoản <strong>tran.thi.b</strong>?</p>
-          <p class="ds-hint">Hành động này chặn đăng nhập cho đến khi mở khóa.</p>
-          <div class="flex gap-2">
-            <button type="button" class="ds-btn ds-btn--ghost">Huỷ</button>
-            <button type="button" class="ds-btn ds-btn--danger">Xác nhận khóa</button>
+        <h2 class="ds-heading">Xác nhận khóa tài khoản</h2>
+        <p class="ds-subheading"><span class="ds-mono text-xs">account_status</span>: active | locked</p>
+        <div class="ds-dialog-scene">
+          <div class="ds-dialog" role="dialog">
+            <div class="ds-dialog__header">
+              <h3 class="ds-dialog__title">Khóa tài khoản tran.thi.b?</h3>
+            </div>
+            <div class="ds-dialog__body">
+              <p class="ds-body">Hành động này chặn đăng nhập cho đến khi mở khóa.</p>
+            </div>
+            <div class="ds-dialog__footer">
+              <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Huỷ</button>
+              <button type="button" class="ds-btn ds-btn--danger ds-btn--sm">Xác nhận khóa</button>
+            </div>
           </div>
         </div>
-
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Phiên và token</span>
           <span><strong>Operation</strong> POST /sessions/refresh</span>
         </div>
-        <h2 class="ds-heading">Làm mới phiên</h2>
-        <p class="ds-subheading">Rotate refresh; lỗi auth.refresh_expired / auth.refresh_reused</p>
-        
-        <div class="ds-form">
-          <div class="ds-field"><label class="ds-label">Refresh token</label><input class="ds-input font-mono text-xs" value="rt_••••••" readonly /></div>
-          <button type="button" class="ds-btn ds-btn--primary">Làm mới</button>
+        <h2 class="ds-heading">Làm mới phiên (nền / client)</h2>
+        <p class="ds-subheading">Xoay refresh (F-auth-refresh); lỗi minh hoạ.</p>
+        <div class="ds-panel ds-stack max-w-xl">
+          <div class="ds-field">
+            <label class="ds-label">Refresh token (mẫu)</label>
+            <input class="ds-input font-mono text-xs" value="rt_sample_••••••" readonly />
+          </div>
+          <button type="button" class="ds-btn ds-btn--primary ds-btn--sm w-fit">Làm mới phiên</button>
+          <div class="ds-alert ds-alert--info">Thành công: cặp token mới; token cũ bị thu hồi.</div>
+          <p class="ds-spec">auth.refresh_expired · auth.refresh_reused (thu hồi cả chuỗi refresh)</p>
         </div>
-        <p class="ds-heading text-base">Lỗi minh hoạ</p>
-        <p class="ds-spec">auth.refresh_expired · auth.refresh_reused (thu hồi refresh còn lại)</p>
-
       </section>
-      <section class="ds-card ds-stack">
+
+      <section class="ds-card ds-frame">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> auth</span>
           <span><strong>Node</strong> Phiên và token</span>
           <span><strong>Operation</strong> DELETE /sessions</span>
         </div>
         <h2 class="ds-heading">Đăng xuất</h2>
-        <p class="ds-subheading">Thu hồi refresh hiện tại.</p>
+        <p class="ds-subheading">Thu hồi refresh hiện tại từ menu người dùng.</p>
         
-        <div class="ds-topbar">
-          <span class="ds-subheading">Đang đăng nhập: nguyen.van.a</span>
-          <button type="button" class="ds-btn ds-btn--ghost">Đăng xuất</button>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
+            
+        <aside class="ds-sidebar" aria-label="Điều hướng module">
+          <div class="ds-sidebar__head">
+            <div class="ds-logo">
+              <span class="ds-logo__mark">B</span>
+              <span class="ds-logo__wordmark">Balitex ERP</span>
+            </div>
+          </div>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Nền tảng</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--active">Người dùng &amp; Phân quyền</span>
+              <span class="ds-nav-item ds-nav-item--sample">Cơ cấu tổ chức (mẫu)</span>
+            </div>
+          </nav>
+          <nav class="ds-nav-group">
+            <div class="ds-nav-group__label">Con người</div>
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample">Nhân sự (mẫu)</span>
+            </div>
+          </nav>
+        </aside>
+            <div class="ds-shell-main">
+              
+            <header class="ds-topbar">
+              <div>
+                <div class="ds-kicker">Tài khoản</div>
+                <h1 class="ds-title">Đổi mật khẩu</h1>
+              </div>
+              <div class="ds-toolbar-actions">
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">nguyen.van.a</button>
+                <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm">Đăng xuất</button>
+              </div>
+            </header>
+              <main class="ds-shell-content">
+                
+            <p class="ds-body">Người dùng chọn <strong>Đăng xuất</strong> trên thanh trên → client gọi DELETE /sessions.</p>
+            <div class="ds-toast ds-toast--ok relative top-0 right-0 shadow-ds-card">Đã đăng xuất (mẫu)</div>
+            <p class="ds-hint">Sau đó quay về màn đăng nhập (bước 1).</p>
+              </main>
+            </div>
+          </div>
         </div>
-        <div class="ds-alert ds-alert--info">Toast: «Đã đăng xuất»</div>
-
       </section>
     </main>
   </body>
