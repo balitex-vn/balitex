@@ -1,6 +1,6 @@
 # Design system
 
-Status: deferred
+Status: accepted
 
 Visual language for flow previews and for the later UI. Follows the locked **P-frontend-style** bullet: Tailwind CSS 4. It does not choose a stack row. Feature HTML composes the `ds-*` classes in [`theme.css`](theme.css) and does not add a color, a type size, a radius, or a one-off class.
 
@@ -59,6 +59,9 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-steps` / `ds-step` | Usage-scenario strip on flow previews |
 | `ds-frame` | One screen block in a preview |
 | `ds-spec` | Mono spec line under a frame |
+| `ds-shell` / `ds-sidebar` / `ds-shell-main` / `ds-shell-content` | Post-login app chrome |
+| `ds-nav-group` / `ds-nav` / `ds-nav-item` | Sidebar navigation |
+| `ds-kpi-grid` / `ds-kpi` | Sample dashboard tiles on main layout |
 
 ### Preview frame header
 

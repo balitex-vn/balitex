@@ -31,12 +31,20 @@ conventions:
     source_tree: { status: accepted, rounds: 1 }
     errors_logs_tests: { status: accepted, rounds: 0 }
 design_system:
-  status: deferred
+  status: accepted
   review_rounds: 1
   sections:
     tokens: { status: accepted, rounds: 0 }
     components: { status: accepted, rounds: 0 }
     preview: { status: accepted, rounds: 0 }
+layout:
+  status: deferred
+  review_rounds: 0
+  sections:
+    regions: { status: pending, rounds: 0 }
+    navigation: { status: pending, rounds: 0 }
+    context: { status: pending, rounds: 0 }
+  nav_asked: []
 modules:
   - id: M01
     slug: auth-rbac

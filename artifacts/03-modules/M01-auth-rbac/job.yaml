@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: ui
+status: tests
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -75,17 +75,18 @@ quality_gate:
 artifacts:
   job: "artifacts/03-modules/M01-auth-rbac/job.yaml"
   index: "artifacts/03-modules/index.yaml"
-  platform_decisions: "artifacts/03-modules/platform_decisions.md"
-  platform_proposal: "artifacts/03-modules/platform_proposal.md"
-  api_contract: "artifacts/03-modules/api_contract.md"
-  api_contract_proposal: "artifacts/03-modules/api_contract_proposal.md"
-  coding_conventions: "artifacts/03-modules/coding_conventions.md"
-  coding_convention_proposal: "artifacts/03-modules/coding_convention_proposal.md"
+  platform_decisions: "artifacts/03-modules/A-foundation/platform_decisions.md"
+  api_contract: "artifacts/03-modules/A-foundation/api_contract.md"
+  coding_conventions: "artifacts/03-modules/A-foundation/coding_conventions.md"
+  design_system: "artifacts/03-modules/B-ui-design-system/design-system.md"
+  design_system_theme: "artifacts/03-modules/B-ui-design-system/theme.css"
+  design_system_catalog: "artifacts/03-modules/B-ui-design-system/catalog.html"
+  main_layout: "artifacts/03-modules/C-main-layout/main-layout.md"
+  main_layout_html: "artifacts/03-modules/C-main-layout/main-layout.html"
   choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
   module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
   review_report: "artifacts/03-modules/M01-auth-rbac/review_report.md"
-  security_report: "artifacts/03-modules/M01-auth-rbac/security_report.md"
   upstream_change_request: "artifacts/03-modules/M01-auth-rbac/upstream_change_request.md"
   features:
     - id: auth
@@ -122,6 +123,14 @@ user_gate:
   feedback_class: ""
 
 tests:
+  status: review
+  skipped: []
+  selected: [auth, permission]
+  delivered: [auth, permission]
+  stale: []
+  review_rounds: 0
+
+ui:
   status: completed
   skipped: []
   selected: []
@@ -129,18 +138,10 @@ tests:
   stale: []
   review_rounds: 0
 
-ui:
-  status: review
-  skipped: []
-  selected: []
-  delivered: []
-  stale: [auth, permission]
-  review_rounds: 0
-
 retry:
   architecture: 0
   max_per_role: 2
 
 interactive:
-  next_role: user_ui_review
+  next_role: user_test_review
   completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review]

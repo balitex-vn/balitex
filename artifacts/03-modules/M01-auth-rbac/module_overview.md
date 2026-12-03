@@ -315,7 +315,7 @@ Liên kết nguồn:
 
 - [Tổng quan nghiệp vụ, phần 3, M01](../../01-business-discovery/business_overview.md#phần-3--chi-tiết-từng-phân-hệ)
 - [Tổng quan kỹ thuật, mục 4.1.1](../../02-technical-overview/technical_overview.md#s41-1)
-- [Quyết định nền tảng](../platform_decisions.md)
+- [Quyết định nền tảng](../A-foundation/platform_decisions.md)
 
 <a id="s2"></a>
 

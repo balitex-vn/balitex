@@ -1,6 +1,7 @@
 # M01 — Phân quyền — Test scenarios
 
 <style>
+/* document-style.md §3 */
 /* ── Report layout ── */
 .report-meta { color: #57606a; font-size: 0.95rem; line-height: 1.6; margin: 0 0 1.25rem; }
 .report-meta strong { color: #24292f; }
@@ -69,12 +70,11 @@ th, td { border: 1px solid #d0d7de; padding: 6px 10px; vertical-align: top; }
 code { font-size: 0.88em; background: #eff1f3; padding: 1px 5px; border-radius: 4px; }
 
 /* ── Physical / logical schema tables ── */
-.schema-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.45; margin: 0.5rem 0 1rem; }
-.schema-table th, .schema-table td { padding: 6px 10px; border: 1px solid #d0d7de; vertical-align: top; }
-.schema-table th { background: #f6f8fa; font-weight: 600; font-size: 0.86rem; }
-.schema-table code { font-size: 0.92em; padding: 0 3px; }
+.schema-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; line-height: 1.28; margin: 0.25rem 0 0.65rem; }
+.schema-table th, .schema-table td { padding: 2px 6px; border: 1px solid #d0d7de; vertical-align: top; }
+.schema-table th { background: #f6f8fa; font-weight: 600; font-size: 0.7rem; }
+.schema-table code { font-size: 0.9em; padding: 0 2px; }
 .schema-table tr:nth-child(even) td { background: #f6f8fa; }
-
 
 /* ── Summary / impact table ── */
 .impact-table { width: 100%; table-layout: fixed; font-size: 0.78rem; line-height: 1.45; border-collapse: collapse; margin: 0.5rem 0 1.5rem; }
@@ -192,6 +192,13 @@ h3 { margin-top: 1.25em; color: #24292f; }
   display: block;
   margin: 0 auto;
 }
+/* Let a wrapped label paint; the writer still sizes the block so the text stays inside the border. */
+.diagram-panel svg foreignObject,
+.diagram-panel svg .nodeLabel,
+.diagram-panel svg .edgeLabel,
+.diagram-panel svg .label {
+  overflow: visible;
+}
 .diagram-caption {
   font-size: 0.88rem;
   color: #57606a;
@@ -240,20 +247,15 @@ h3 { margin-top: 1.25em; color: #24292f; }
 .color-swatch--customer    { background: #fff8c5; border-color: #bf8700; }
 .color-swatch--cross       { background: repeating-linear-gradient(135deg, #f6f8fa, #f6f8fa 3px, #d0d7de 3px, #d0d7de 4px); border-color: #8c959f; }
 
-/* Compact feature type — smaller body, headings, and tables */
+/* Compact test-scenario body */
 h1 { font-size: 1.28rem !important; margin-bottom: 0.4rem; }
 h2 { font-size: 1.02rem !important; margin-top: 1.1rem; }
 h3 { font-size: 0.92rem !important; }
 p, li { font-size: 0.84rem; line-height: 1.45; }
 .report-meta { font-size: 0.78rem !important; }
 .conclusion-lead { font-size: 0.86rem !important; }
-.diagram-caption { font-size: 0.78rem !important; }
 table { font-size: 0.78rem !important; }
 th, td { padding: 3px 6px !important; }
-.schema-table { font-size: 0.92rem !important; line-height: 1.45 !important; }
-.schema-table th, .schema-table td { padding: 6px 10px !important; }
-.schema-table th { font-size: 0.86rem !important; }
-.schema-table code { font-size: 0.92em !important; }
 </style>
 
 <p class="report-meta">
@@ -279,7 +281,10 @@ th, td { padding: 3px 6px !important; }
 ## Tóm tắt
 
 <div class="conclusion-panel">
-<p>Bộ này gồm 4 kịch bản Main flow, 5 Minor flow, 4 Edge case cho nhóm 4.1.1 Phân quyền: danh mục quyền, vai trò, gán vai trò và phạm vi dữ liệu.</p>
+<div class="conclusion-header">Bộ kịch bản</div>
+<div class="conclusion-body">
+<p class="conclusion-lead">4 Main flow, 5 Minor flow, 4 Edge case cho nhóm 4.1.1 Phân quyền: danh mục quyền, vai trò, gán vai trò và phạm vi dữ liệu.</p>
+</div>
 </div>
 
 ## Mục 1 — Truy vết
