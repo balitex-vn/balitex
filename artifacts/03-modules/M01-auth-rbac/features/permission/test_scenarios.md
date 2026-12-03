@@ -260,7 +260,7 @@ th, td { padding: 3px 6px !important; }
 
 <p class="report-meta">
   <strong>Version:</strong> 0.1 &nbsp;|&nbsp;
-  <strong>Status:</strong> Draft — test scenarios &nbsp;|&nbsp;
+  <strong>Status:</strong> Accepted — test scenarios &nbsp;|&nbsp;
   <strong>Audience:</strong> QA, người implement &nbsp;|&nbsp;
   <strong>Last updated:</strong> 2026-12-03 &nbsp;|&nbsp;
   <strong>Phân hệ:</strong> M01 <code>auth-rbac</code> &nbsp;|&nbsp;
@@ -268,6 +268,13 @@ th, td { padding: 3px 6px !important; }
   <strong>Nguồn:</strong> <code>features/permission/feature.md</code>
 </p>
 
+| | |
+|---|---|
+| Project | Balitex ERP — Quản trị sản xuất may mặc |
+| Locale | vi |
+| Module | M01 auth-rbac |
+| Feature id | permission |
+| Nguồn | `artifacts/03-modules/M01-auth-rbac/features/permission/feature.md` |
 
 ## Mục lục
 
@@ -283,7 +290,7 @@ th, td { padding: 3px 6px !important; }
 <div class="conclusion-panel">
 <div class="conclusion-header">Bộ kịch bản</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">4 Main flow, 5 Minor flow, 4 Edge case cho nhóm 4.1.1 Phân quyền: danh mục quyền, vai trò, gán vai trò và phạm vi dữ liệu.</p>
+<p class="conclusion-lead">9 Main flow, 6 Minor flow, 5 Edge case cho nhóm 4.1.1 Phân quyền: danh mục quyền, vai trò, gán vai trò và phạm vi dữ liệu (`company`, `factory`, `department`, `self`).</p>
 </div>
 </div>
 
@@ -291,13 +298,17 @@ th, td { padding: 3px 6px !important; }
 
 | Neo trong feature.md | Lớp | Mã |
 |----------------------|-----|-----|
-| Mục 1, Danh mục quyền | Main flow | PERM-MF-01 |
-| Mục 1, Vai trò | Main flow | PERM-MF-02 |
-| Mục 1, Gán vai trò / Phạm vi | Main flow | PERM-MF-03, PERM-MF-04 |
+| Mục 1, Danh mục quyền | Main flow | PERM-MF-01, PERM-MF-02 |
+| Mục 1, Vai trò | Main flow | PERM-MF-03, PERM-MF-04 |
+| Mục 1, Gán vai trò cho tài khoản | Main flow | PERM-MF-05 |
+| Mục 1, Phạm vi dữ liệu | Main flow | PERM-MF-06 … PERM-MF-09 |
 | Mục 2, ALLOW / NO | Minor flow | PERM-MN-01, PERM-MN-02 |
 | Mục 2, các mã lỗi gán | Minor flow | PERM-MN-03 … PERM-MN-05 |
+| Mục 2, sự kiện gán | Minor flow | PERM-MN-06 |
+| Mục 3, từng thao tác | Main flow | PERM-MF-01 … PERM-MF-09 |
 | Mục 4, `code` unique | Edge case | PERM-EC-01, PERM-EC-02 |
-| Mục 4, `scope_type` / `self` | Edge case | PERM-EC-03, PERM-EC-04 |
+| Mục 4, `scope_type` / `org_unit_id` | Edge case | PERM-EC-03 … PERM-EC-05 |
+| Mục 6, `M-permission-check` | Minor flow / Edge case | PERM-MN-01, PERM-MN-02, PERM-EC-05 |
 
 ## Mục 2 — Main flow
 
@@ -307,7 +318,7 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1; mục 3 `POST /permissions` |
+| Neo | feature.md mục 1 Danh mục quyền; mục 3 `POST /permissions` |
 | Vai | Người có `roles.manage` |
 | Điều kiện trước | Mã quyền chưa tồn tại |
 
@@ -326,43 +337,90 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MF-02</span> Tạo vai trò và gắn quyền</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-02</span> Liệt kê danh mục quyền</h2>
 
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 Vai trò; mục 3 `POST /roles`, `PUT /roles/{id}/permissions` |
+| Neo | feature.md mục 1 Danh mục quyền; mục 3 `GET /permissions` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Có ít nhất một `permission_id` hợp lệ |
+| Điều kiện trước | Có ít nhất một dòng trong `permissions` |
 
 **Bước**
 
-1. `POST /roles` với `code`, `name`.
-2. `PUT /roles/{id}/permissions` với danh sách quyền.
+1. Gọi `GET /permissions`.
 
 **Kết quả đúng**
 
-- Vai trò mới; các cặp `(role_id, permission_id)` trong `role_permissions`.
+- Trả danh sách mã quyền đã đăng ký; không lỗi `permission.denied`.
 
 **Dữ liệu tối thiểu**
 
-- `roles` + `role_permissions`.
+- Phản hồi chứa các `code` đã seed hoặc tạo trước đó.
 
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MF-03</span> Gán vai trò cho tài khoản</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-03</span> Tạo vai trò</h2>
 
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 2 SAVE; mục 3 `PUT /users/{id}/roles` |
+| Neo | feature.md mục 1 Vai trò; mục 3 `POST /roles` |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Mã vai trò chưa tồn tại |
+
+**Bước**
+
+1. Gọi `POST /roles` với `code`, `name`.
+
+**Kết quả đúng**
+
+- Dòng mới trong `roles` với `code` và `name` đã gửi.
+
+**Dữ liệu tối thiểu**
+
+- Một dòng `roles`.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-04</span> Gắn quyền vào vai trò</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 Vai trò; mục 3 `PUT /roles/{id}/permissions` |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Vai trò và ít nhất một `permission_id` hợp lệ |
+
+**Bước**
+
+1. Gọi `PUT /roles/{id}/permissions` với danh sách `permission_id`.
+
+**Kết quả đúng**
+
+- Các cặp `(role_id, permission_id)` trong `role_permissions` khớp danh sách gửi.
+
+**Dữ liệu tối thiểu**
+
+- Một hoặc nhiều dòng `role_permissions` cho `role_id` đích.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-05</span> Gán vai trò cho tài khoản</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 Gán vai trò; mục 2 SAVE; mục 3 `PUT /users/{id}/roles` |
 | Vai | Người có `roles.manage` |
 | Điều kiện trước | Tài khoản tồn tại trong `users`; vai trò tồn tại |
 
 **Bước**
 
-1. `PUT /users/{id}/roles` với danh sách `role_id`.
+1. Gọi `PUT /users/{id}/roles` với danh sách `role_id`.
 
 **Kết quả đúng**
 
@@ -376,45 +434,120 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MF-04</span> Gán phạm vi dữ liệu</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-06</span> Gán phạm vi company</h2>
 
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 2 SAVE; mục 3 `PUT /users/{id}/data-scopes` |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `company` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản tồn tại |
+| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
 
 **Bước**
 
-1. `PUT /users/{id}/data-scopes` với `scope_type` `department` và `org_unit_id` hợp lệ.
+1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `company` và `org_unit_id` tương ứng.
 
 **Kết quả đúng**
 
-- `user_data_scopes` phản ánh các dòng gửi.
+- `user_data_scopes` có dòng với `scope_type` `company` và `org_unit_id` đã gửi.
 - Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
 
 **Dữ liệu tối thiểu**
 
-- Một dòng `user_data_scopes` với `scope_type` không phải `self`.
+- Một dòng `user_data_scopes` với `scope_type` `company`.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-07</span> Gán phạm vi factory</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `factory` |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
+
+**Bước**
+
+1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `factory` và `org_unit_id` tương ứng.
+
+**Kết quả đúng**
+
+- `user_data_scopes` có dòng với `scope_type` `factory` và `org_unit_id` đã gửi.
+- Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
+
+**Dữ liệu tối thiểu**
+
+- Một dòng `user_data_scopes` với `scope_type` `factory`.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-08</span> Gán phạm vi department</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `department` |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
+
+**Bước**
+
+1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `department` và `org_unit_id` tương ứng.
+
+**Kết quả đúng**
+
+- `user_data_scopes` có dòng với `scope_type` `department` và `org_unit_id` đã gửi.
+- Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
+
+**Dữ liệu tối thiểu**
+
+- Một dòng `user_data_scopes` với `scope_type` `department`.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MF-09</span> Gán phạm vi self</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `self`; mục 6 đối chiếu `users.employee_id` |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Tài khoản đích có `users.employee_id` không null |
+
+**Bước**
+
+1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `self` (không gửi `org_unit_id` hoặc để trống).
+
+**Kết quả đúng**
+
+- `user_data_scopes` có dòng `scope_type` `self`; `org_unit_id` trống.
+- Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
+
+**Dữ liệu tối thiểu**
+
+- Một dòng `user_data_scopes` với `scope_type` `self`, `org_unit_id` null.
 
 </div>
 
 ## Mục 3 — Minor flow
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MN-01</span> Yêu cầu được phép</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MN-01</span> Yêu cầu được phép theo M-permission-check</h2>
 
 | | |
 |---|---|
 | Lớp | Minor flow |
-| Neo | feature.md mục 2 READ → ALLOW → OK |
+| Neo | feature.md mục 2 READ → ALLOW → OK; `M-permission-check` (JWT chỉ mã tài khoản, tra cứu DB) |
 | Vai | Người gọi có access token |
-| Điều kiện trước | Token mang đủ mã quyền và phạm vi cho thao tác |
+| Điều kiện trước | Access token hợp lệ chỉ mang mã tài khoản; DB có vai trò `roles.manage` và phạm vi khớp |
 
 **Bước**
 
-1. Gọi một API được bảo vệ (ví dụ `GET /permissions` nếu có `roles.manage`).
+1. Gọi `GET /permissions` với access token có `roles.manage`.
 
 **Kết quả đúng**
 
@@ -423,18 +556,18 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MN-02</span> Thiếu quyền</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MN-02</span> Thiếu quyền hoặc ngoài phạm vi</h2>
 
 | | |
 |---|---|
 | Lớp | Minor flow |
-| Neo | feature.md mục 2 NO |
+| Neo | feature.md mục 2 NO; mục 6 |
 | Vai | Người gọi có access token |
-| Điều kiện trước | Token không có mã quyền cần thiết |
+| Điều kiện trước | Tra cứu DB cho tài khoản trong JWT: thiếu mã quyền hoặc phạm vi không khớp tài nguyên |
 
 **Bước**
 
-1. Gọi API yêu cầu `roles.manage`.
+1. Gọi API yêu cầu `roles.manage` (ví dụ `POST /permissions`) với token của tài khoản không có quyền trên DB.
 
 **Kết quả đúng**
 
@@ -449,12 +582,12 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 (đoạn sau hình) |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 | Điều kiện trước | `user_id` không có trong `users` |
 
 **Bước**
 
-1. `PUT /users/{id}/roles` với id ngẫu nhiên.
+1. Gọi `PUT /users/{id}/roles` với id ngẫu nhiên.
 
 **Kết quả đúng**
 
@@ -469,12 +602,12 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 | Điều kiện trước | `role_id` hoặc `permission_id` không tồn tại |
 
 **Bước**
 
-1. Gán `role_id` không tồn tại qua `PUT /users/{id}/roles`.
+1. Gọi `PUT /users/{id}/roles` với `role_id` không tồn tại.
 
 **Kết quả đúng**
 
@@ -489,16 +622,36 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Minor flow |
 | Neo | feature.md mục 2, mục 6 |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 | Điều kiện trước | Tài khoản đích có `users.employee_id` null |
 
 **Bước**
 
-1. `PUT /users/{id}/data-scopes` với chỉ `scope_type`: `self`.
+1. Gọi `PUT /users/{id}/data-scopes` với chỉ `scope_type`: `self`.
 
 **Kết quả đúng**
 
 - `permission.scope_incomplete`.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-MN-06</span> Gán phạm vi thiếu org_unit_id</h2>
+
+| | |
+|---|---|
+| Lớp | Minor flow |
+| Neo | feature.md mục 4 cột `org_unit_id`; mục 6 |
+| Vai | Người có `roles.manage` |
+| Điều kiện trước | Tài khoản đích tồn tại |
+
+**Bước**
+
+1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `department` (hoặc `company` / `factory`) nhưng không gửi `org_unit_id`.
+
+**Kết quả đúng**
+
+- Từ chối ghi; không có dòng `user_data_scopes` hợp lệ cho phạm vi đó (validate theo ghi chú cột: bắt buộc khi không phải `self`).
 
 </div>
 
@@ -511,12 +664,12 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Edge case |
 | Neo | feature.md mục 4 chỉ mục `permissions_code_uidx` |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 | Điều kiện trước | Đã có `users.manage` trong `permissions` |
 
 **Bước**
 
-1. `POST /permissions` với cùng `code`.
+1. Gọi `POST /permissions` với cùng `code`.
 
 **Kết quả đúng**
 
@@ -531,11 +684,11 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Edge case |
 | Neo | feature.md mục 4 chỉ mục `roles_code_uidx` |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 
 **Bước**
 
-1. `POST /roles` với `code` đã tồn tại.
+1. Gọi `POST /roles` với `code` đã tồn tại.
 
 **Kết quả đúng**
 
@@ -550,11 +703,11 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Edge case |
 | Neo | feature.md mục 4 khóa chính `user_roles` |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 
 **Bước**
 
-1. `PUT /users/{id}/roles` gửi cùng `role_id` hai lần trong danh sách (nếu API cho phép) hoặc gán hai lần liên tiếp.
+1. Gọi `PUT /users/{id}/roles` gửi cùng `role_id` hai lần trong danh sách (nếu API cho phép) hoặc gán hai lần liên tiếp.
 
 **Kết quả đúng**
 
@@ -569,11 +722,11 @@ th, td { padding: 3px 6px !important; }
 |---|---|
 | Lớp | Edge case |
 | Neo | feature.md mục 4 cột `org_unit_id` |
-| Vai | Admin |
+| Vai | Người có `roles.manage` |
 
 **Bước**
 
-1. Gán `scope_type` `self` với `org_unit_id` điền giá trị.
+1. Gọi `PUT /users/{id}/data-scopes` gán `scope_type` `self` với `org_unit_id` điền giá trị.
 
 **Kết quả đúng**
 
@@ -581,9 +734,31 @@ th, td { padding: 3px 6px !important; }
 
 </div>
 
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">PERM-EC-05</span> Yêu cầu sau đổi vai trò đọc DB theo M-permission-check</h2>
+
+| | |
+|---|---|
+| Lớp | Edge case |
+| Neo | feature.md mục 6 `M-permission-check` |
+| Vai | Người gọi có access token |
+| Điều kiện trước | Đã phát access token (chỉ mã tài khoản) trước khi `PUT /users/{id}/roles`; vai trò trên DB đã đổi; token chưa hết hạn |
+
+**Bước**
+
+1. Gọi API được bảo vệ với cùng access token sau khi đổi vai trò trên DB.
+
+**Kết quả đúng**
+
+- Quyết định theo `M-permission-check`: tra cứu `user_roles` và `user_data_scopes` tại thời điểm yêu cầu; thay đổi vai trò/phạm vi có hiệu lực ngay trên yêu cầu kế tiếp.
+
+</div>
+
 ## Mục 5 — Câu hỏi mở
 
 | Mã | Neo | Thiếu gì để chốt kết quả đúng |
 |----|-----|-------------------------------|
-| PERM-MN-01 | `M-permission-check` | Claim trong access token chỉ cập nhật khi phát token mới; test «đổi vai trò rồi gọi API ngay» phụ thuộc thời điểm claim — design nói token không tra lại DB. |
-| PERM-MF-04 | Giả định `A-org-tree` | Không kiểm `org_unit_id` vào cây tổ chức trong phân hệ này. |
+| PERM-EC-04 | feature.md mục 4 | Design ghi «trống khi self» nhưng không nêu rõ API từ chối hay im lặng bỏ `org_unit_id`. |
+| PERM-MF-06 … PERM-MF-08 | Giả định `A-org-tree` | Không kiểm `org_unit_id` vào cây tổ chức trong phân hệ này. |
+| PERM-MN-06 | feature.md mục 4 | Design không liệt kê mã lỗi riêng khi thiếu `org_unit_id` cho phạm vi không phải `self`. |
+| PERM-EC-05 | feature.md mục 6 vs `M-permission-check` | Mục 6 feature permission nói yêu cầu không tra lại bảng; quyết định phân hệ chọn tra cứu DB mỗi yêu cầu, JWT chỉ mã tài khoản. |

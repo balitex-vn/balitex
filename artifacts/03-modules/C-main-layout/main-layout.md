@@ -2,7 +2,7 @@
 
 Status: deferred
 
-Post-login contextual mock. Tokens and shell components come from `artifacts/03-modules/B-ui-design-system/`. Sample KPI and table values are labeled **(mẫu)** and are not a feature spec. Pre-login screens are not on `main-layout.html`.
+Post-login contextual mock. Tokens and shell components come from `artifacts/03-modules/B-design-system/`. Sample KPI and table values are labeled **(mẫu)** and are not a feature spec. Pre-login screens are not on `main-layout.html`.
 
 ## Regions
 

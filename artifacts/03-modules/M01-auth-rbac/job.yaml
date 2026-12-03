@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: tests
+status: completed
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -78,9 +78,9 @@ artifacts:
   platform_decisions: "artifacts/03-modules/A-foundation/platform_decisions.md"
   api_contract: "artifacts/03-modules/A-foundation/api_contract.md"
   coding_conventions: "artifacts/03-modules/A-foundation/coding_conventions.md"
-  design_system: "artifacts/03-modules/B-ui-design-system/design-system.md"
-  design_system_theme: "artifacts/03-modules/B-ui-design-system/theme.css"
-  design_system_catalog: "artifacts/03-modules/B-ui-design-system/catalog.html"
+  design_system: "artifacts/03-modules/B-design-system/design-system.md"
+  design_system_theme: "artifacts/03-modules/B-design-system/theme.css"
+  design_system_catalog: "artifacts/03-modules/B-design-system/catalog.html"
   main_layout: "artifacts/03-modules/C-main-layout/main-layout.md"
   main_layout_html: "artifacts/03-modules/C-main-layout/main-layout.html"
   choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
@@ -123,12 +123,12 @@ user_gate:
   feedback_class: ""
 
 tests:
-  status: review
+  status: completed
   skipped: []
-  selected: [auth, permission]
+  selected: []
   delivered: [auth, permission]
   stale: []
-  review_rounds: 0
+  review_rounds: 2
 
 ui:
   status: completed
@@ -143,5 +143,5 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_test_review
+  next_role: done
   completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review]

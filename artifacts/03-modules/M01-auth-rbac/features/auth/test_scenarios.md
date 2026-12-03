@@ -260,7 +260,7 @@ th, td { padding: 3px 6px !important; }
 
 <p class="report-meta">
   <strong>Version:</strong> 0.1 &nbsp;|&nbsp;
-  <strong>Status:</strong> Draft — test scenarios &nbsp;|&nbsp;
+  <strong>Status:</strong> Accepted — test scenarios &nbsp;|&nbsp;
   <strong>Audience:</strong> QA, người implement &nbsp;|&nbsp;
   <strong>Last updated:</strong> 2026-12-03 &nbsp;|&nbsp;
   <strong>Phân hệ:</strong> M01 <code>auth-rbac</code> &nbsp;|&nbsp;
@@ -268,6 +268,13 @@ th, td { padding: 3px 6px !important; }
   <strong>Nguồn:</strong> <code>features/auth/feature.md</code>
 </p>
 
+| | |
+|---|---|
+| Project | Balitex ERP — Quản trị sản xuất may mặc |
+| Locale | vi |
+| Module | M01 auth-rbac |
+| Feature id | auth |
+| Nguồn | `artifacts/03-modules/M01-auth-rbac/features/auth/feature.md` |
 
 ## Mục lục
 
@@ -283,7 +290,7 @@ th, td { padding: 3px 6px !important; }
 <div class="conclusion-panel">
 <div class="conclusion-header">Bộ kịch bản</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">4 Main flow, 7 Minor flow, 4 Edge case cho nhóm 4.1.1 Xác thực: tài khoản, đăng nhập, phiên và token.</p>
+<p class="conclusion-lead">6 Main flow, 5 Minor flow, 5 Edge case cho nhóm 4.1.1 Xác thực: tài khoản, đăng nhập, đổi mật khẩu, khóa tài khoản, phiên và token.</p>
 </div>
 </div>
 
@@ -291,13 +298,15 @@ th, td { padding: 3px 6px !important; }
 
 | Neo trong feature.md | Lớp | Mã |
 |----------------------|-----|-----|
-| Mục 1, node Tài khoản | Main flow | AUTH-MF-01 |
+| Mục 1, node Tài khoản | Main flow | AUTH-MF-01, AUTH-MF-06 |
+| Mục 1, node Đăng nhập, đổi mật khẩu, khóa tài khoản | Main flow | AUTH-MF-02, AUTH-MF-05 |
+| Mục 1, node Đăng nhập, đổi mật khẩu, khóa tài khoản | Minor flow | AUTH-MN-01 … AUTH-MN-03 |
 | Mục 1, node Phiên và token | Main flow | AUTH-MF-02, AUTH-MF-03, AUTH-MF-04 |
-| Mục 2, nhánh từ chối đăng nhập / khóa | Minor flow | AUTH-MN-01 … AUTH-MN-05 |
-| Mục 2, refresh và thu hồi | Minor flow | AUTH-MN-06, AUTH-MN-07 |
-| Mục 3, đổi mật khẩu | Minor flow | AUTH-MN-06 |
-| Mục 4, `username`, `account_status` | Edge case | AUTH-EC-01 … AUTH-EC-04 |
-| Mục 6, ranh giới tin cậy | Edge case | AUTH-EC-04 |
+| Mục 2, refresh và thu hồi | Minor flow | AUTH-MN-04, AUTH-MN-05 |
+| Mục 3, từng thao tác | Main flow | AUTH-MF-01 … AUTH-MF-06 |
+| Mục 4, `username`, `password_hash` | Edge case | AUTH-EC-01, AUTH-EC-04 |
+| Mục 5, `F-auth-access-ttl`, `F-auth-refresh`, `F-auth-lockout` | Main flow / Minor flow | AUTH-MF-02, AUTH-MF-03, AUTH-MN-02 |
+| Mục 6, ranh giới tin cậy; `M-permission-check` | Edge case / Main flow | AUTH-EC-02 … AUTH-EC-05, AUTH-MF-01 |
 
 ## Mục 2 — Main flow
 
@@ -307,7 +316,7 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 node Tài khoản; mục 3 `POST /users` |
+| Neo | feature.md mục 1 node Tài khoản; mục 3 `POST /users`; `M-permission-check` với `users.manage` |
 | Vai | Người có quyền `users.manage` |
 | Điều kiện trước | Có tài khoản admin với `users.manage`; tên đăng nhập chưa tồn tại |
 
@@ -334,19 +343,19 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 2 node ISSUE; mục 3 `POST /sessions` |
+| Neo | feature.md mục 2 node ISSUE; mục 3 `POST /sessions`; mục 5 `F-auth-access-ttl`; `M-permission-check` |
 | Vai | Người dùng cuối |
 | Điều kiện trước | Tài khoản `active`, mật khẩu đúng, chưa khóa |
 
 **Bước**
 
 1. Gọi `POST /sessions` với `username` và `password`.
-2. Kiểm tra token và bảng `users`, `refresh_tokens`.
+2. Kiểm tra token, thời hạn access token, và bảng `users`, `refresh_tokens`.
 
 **Kết quả đúng**
 
 - Trả access token và refresh token.
-- Access token đọc quyền theo `M-permission-check`.
+- Access token hết hạn theo `F-auth-access-ttl` (15 phút); JWT chỉ mang mã tài khoản; quyền đọc trên yêu cầu theo `M-permission-check` (tra cứu DB).
 - `failed_attempt_count` về 0.
 - Có dòng `refresh_tokens` mới (lưu `token_hash`, không lưu token gốc).
 
@@ -362,7 +371,7 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 2 node ROTATE; mục 3 `POST /sessions/refresh` |
+| Neo | feature.md mục 2 node ROTATE; mục 3 `POST /sessions/refresh`; mục 5 `F-auth-refresh` |
 | Vai | Người giữ refresh token hợp lệ |
 | Điều kiện trước | Có cặp token sau đăng nhập; refresh chưa hết hạn và chưa thu hồi |
 
@@ -373,7 +382,7 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- Trả access token mới và refresh token mới theo `F-auth-refresh`.
+- Trả access token mới và refresh token mới theo `F-auth-refresh` (xoay mỗi lần dùng, TTL 8 giờ).
 - Refresh vừa dùng có `revoked_at` và `replaced_by_id` trỏ tới dòng mới.
 
 **Dữ liệu tối thiểu**
@@ -403,6 +412,58 @@ th, td { padding: 3px 6px !important; }
 **Dữ liệu tối thiểu**
 
 - `refresh_tokens.revoked_at` không null cho token đã gửi.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">AUTH-MF-05</span> Đổi mật khẩu thành công</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 node Đăng nhập, đổi mật khẩu, khóa tài khoản; mục 3 `POST /users/{id}/password` |
+| Vai | Chính chủ (gửi mật khẩu hiện tại), hoặc người có `users.manage` theo `M-permission-check` |
+| Điều kiện trước | Tài khoản đích `active`; mật khẩu mới hợp lệ; có ít nhất một refresh đang hiệu lực |
+
+**Bước**
+
+1. Gọi `POST /users/{id}/password` với mật khẩu mới (và mật khẩu hiện tại nếu là chính chủ).
+2. Kiểm tra `users` và `refresh_tokens`.
+
+**Kết quả đúng**
+
+- Thành công; `password_changed_at` được cập nhật.
+- Mọi `refresh_tokens` của tài khoản có `revoked_at`.
+- Sự kiện `session.revoked` (nhóm Giám sát hoãn — không kiểm hợp đồng nhận).
+
+**Dữ liệu tối thiểu**
+
+- Không còn dòng `refresh_tokens` hiệu lực (`revoked_at` null) cho `user_id` đích.
+
+</div>
+
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">AUTH-MF-06</span> Khóa và mở khóa tài khoản bằng API</h2>
+
+| | |
+|---|---|
+| Lớp | Main flow |
+| Neo | feature.md mục 1 node Tài khoản; mục 3 `POST /users/{id}/lock`; `M-permission-check` với `users.manage` |
+| Vai | Người có `users.manage` |
+| Điều kiện trước | Tài khoản đích tồn tại |
+
+**Bước**
+
+1. Gọi `POST /users/{id}/lock` với `account_status`: `locked`.
+2. Gọi lại với `account_status`: `active`.
+
+**Kết quả đúng**
+
+- `users.account_status` khớp giá trị gửi; `locked_at` có khi `locked`, trống hoặc không áp dụng khi `active`.
+
+**Dữ liệu tối thiểu**
+
+- `users.account_status` và `locked_at` phản ánh lần gọi cuối.
 
 </div>
 
@@ -508,47 +569,7 @@ th, td { padding: 3px 6px !important; }
 
 - Mã lỗi `auth.refresh_reused`.
 - Mọi refresh còn hiệu lực của tài khoản bị thu hồi; không phát access token mới.
-
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">AUTH-MN-06</span> Đổi mật khẩu thu hồi phiên</h2>
-
-| | |
-|---|---|
-| Lớp | Minor flow |
-| Neo | feature.md mục 2 (đoạn sau hình); mục 3 `POST /users/{id}/password` |
-| Vai | Chính chủ hoặc admin `users.manage` |
-| Điều kiện trước | Có ít nhất một refresh đang hiệu lực |
-
-**Bước**
-
-1. Gọi `POST /users/{id}/password` thành công.
-
-**Kết quả đúng**
-
-- Mọi `refresh_tokens` của tài khoản có `revoked_at`.
 - Sự kiện `session.revoked` (nhóm Giám sát hoãn).
-
-</div>
-
-<div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">AUTH-MN-07</span> Khóa / mở khóa bằng API</h2>
-
-| | |
-|---|---|
-| Lớp | Minor flow |
-| Neo | feature.md mục 3 `POST /users/{id}/lock` |
-| Vai | Người có `users.manage` |
-| Điều kiện trước | Tài khoản đích tồn tại |
-
-**Bước**
-
-1. Gọi `POST /users/{id}/lock` với `account_status`: `locked`, rồi `active`.
-
-**Kết quả đúng**
-
-- `users.account_status` khớp giá trị gửi; `locked_at` có khi `locked`.
 
 </div>
 
@@ -560,13 +581,13 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Edge case |
-| Neo | feature.md mục 4 cột `username` |
-| Vai | Admin |
+| Neo | feature.md mục 4 cột `username`, chỉ mục `users_username_uidx` |
+| Vai | Người có `users.manage` |
 | Điều kiện trước | Đã có user `demo` |
 
 **Bước**
 
-1. `POST /users` với `username` trùng, khác hoa thường nếu design so khớp không phân biệt hoa thường.
+1. `POST /users` với `username` trùng, khác hoa thường (so khớp không phân biệt hoa thường).
 
 **Kết quả đúng**
 
@@ -580,7 +601,7 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Edge case |
-| Neo | feature.md mục 3 `POST /users`; mục 6 |
+| Neo | feature.md mục 3 `POST /users`; mục 6; `M-permission-check` |
 | Vai | Người không có `users.manage` |
 | Điều kiện trước | Access token không mang quyền quản lý tài khoản |
 
@@ -602,7 +623,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Edge case |
 | Neo | feature.md mục 6 |
 | Vai | Người giữ refresh token |
-| Điều kiện trước | `revoked_at` đã có (sau đăng xuất) |
+| Điều kiện trước | `revoked_at` đã có (sau đăng xuất hoặc đổi mật khẩu) |
 
 **Bước**
 
@@ -610,7 +631,7 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- Từ chối; không phát token mới (mã lỗi theo hợp đồng refresh đã thu hồi — design gộp với hết hạn / tái sử dụng tùy triển khai).
+- Từ chối; không phát token mới.
 
 </div>
 
@@ -620,13 +641,13 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Edge case |
-| Neo | feature.md mục 4, mục 6 |
+| Neo | feature.md mục 4 cột `password_hash`, mục 6 |
 | Vai | QA đọc API |
 | Điều kiện trước | Có user trong DB |
 
 **Bước**
 
-1. Gọi các API trả thông tin tài khoản (nếu có list/get trong triển khai) hoặc kiểm tra body lỗi/thành công.
+1. Kiểm tra body phản hồi của `POST /users` và các API trả thông tin tài khoản trong phạm vi triển khai.
 
 **Kết quả đúng**
 
@@ -634,9 +655,30 @@ th, td { padding: 3px 6px !important; }
 
 </div>
 
+<div class="report-item">
+<h2 class="report-item-title"><span class="item-badge">AUTH-EC-05</span> Access token hết hạn</h2>
+
+| | |
+|---|---|
+| Lớp | Edge case |
+| Neo | feature.md mục 5 `F-auth-access-ttl`; mục 6 |
+| Vai | Người gọi API có access token |
+| Điều kiện trước | Access token đã qua 15 phút kể từ khi phát; chưa refresh |
+
+**Bước**
+
+1. Gọi một API yêu cầu access token hợp lệ với token đã hết hạn.
+
+**Kết quả đúng**
+
+- Từ chối; không thực hiện thao tác nghiệp vụ (hành vi theo `P-auth` và `M-permission-check` ngoài phạm vi mã lỗi của feature auth).
+
+</div>
+
 ## Mục 5 — Câu hỏi mở
 
 | Mã | Neo | Thiếu gì để chốt kết quả đúng |
 |----|-----|-------------------------------|
-| AUTH-EC-03 | feature.md mục 6 | Design ghi nhiều lý do từ chối refresh nhưng không tách mã lỗi cho «đã thu hồi» riêng khỏi «hết hạn». |
+| AUTH-EC-03 | feature.md mục 6 | Design ghi nhiều lý do từ chối refresh nhưng không tách mã lỗi cho «đã thu hồi» riêng khỏi «hết hạn» / «tái sử dụng». |
+| AUTH-EC-05 | `P-auth` | Mã lỗi cụ thể khi access token hết hạn không nằm trong danh sách lỗi feature auth. |
 | AUTH-MF-02 | Giả định `A-password-hash`, `A-signing-key` | Thuật toán băm và nơi giữ khóa ký còn «chưa chốt» — không kiểm chi tiết thuật toán trong bộ này. |
