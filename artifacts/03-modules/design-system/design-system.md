@@ -1,10 +1,10 @@
 # Design system
 
-Status: accepted
+Status: deferred
 
 Visual language for flow previews and for the later UI. Follows the locked **P-frontend-style** bullet: Tailwind CSS 4. It does not choose a stack row. Feature HTML composes the `ds-*` classes in [`theme.css`](theme.css) and does not add a color, a type size, a radius, or a one-off class.
 
-`theme.css` is the only source. It is a Tailwind CSS 4 stylesheet: `@import "tailwindcss"`, one `@theme` block, and `@layer components`. A Vite app copies that file into the CSS entry. React components use the same `ds-*` class names. Later polish changes `@theme` values. Feature pages do not restyle themselves.
+`theme.css` is the only source. It is a Tailwind CSS 4 stylesheet: `@import "tailwindcss"`, one `@theme` block, and `@layer components`. A Vite app copies that file into the CSS entry. React components use the same `ds-*` class names.
 
 ## Tokens
 
@@ -24,24 +24,40 @@ Visual language for flow previews and for the later UI. Follows the locked **P-f
 | ok | `text-ok` | `#047857` |
 | ok-soft | `bg-ok-soft` | `#d1fae5` |
 | radius | `rounded-ds-sm` … `rounded-ds-lg` | 0.375rem … 0.75rem |
-| shadow | `shadow-ds-card` | subtle card shadow |
+| shadow | `shadow-ds-card` `shadow-ds-dialog` `shadow-ds-toast` | card / dialog / toast | action primary | `bg-action-primary-bg` | mint `#d4ebe6`, ink `#0a4d47`, hover fill `#0c645c` |
+| action neutral | `bg-action-neutral-bg` | ghost face `#f6f8fa`, ink `#526071` |
+| action danger | `bg-action-danger-bg` | soft red face, hover fill `#b42323` |
+
+Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs** label→control, **xs** between buttons, **sm** between fields / dialog header→body, **md** dialog padding and table cell padding (`ds-th` / `ds-td` horizontal `px-4`, vertical `py-2`).
 
 ## Components
 
 | Class | Use |
 |-------|-----|
+| `ds-logo` / `ds-logo__mark` / `ds-logo__wordmark` | App mark |
+| `ds-kicker` / `ds-title` / `ds-heading` / `ds-body` / `ds-subheading` / `ds-caption` / `ds-mono` | Type scale |
 | `ds-page` | Page shell |
-| `ds-banner` | Locked pipeline banner (top of preview frames) |
+| `ds-banner` | Locked pipeline banner |
 | `ds-meta` | Feature id, node, operation |
 | `ds-topbar` | Title row |
 | `ds-main` | Centered content width |
 | `ds-card` / `ds-panel` | Surfaces |
-| `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` | Forms |
+| `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` / `ds-textarea` / `ds-check` | Forms |
 | `ds-hint` / `ds-error` | Field help and validation |
-| `ds-btn` + `ds-btn--primary` / `--ghost` / `--danger` | Actions; buttons inside `ds-form` stay content-width (`self-start`) |
-| `ds-table-wrap` / `ds-table` / `ds-th` / `ds-td` | Data tables |
+| `ds-btn` + `--sm` / `--lg` + `--primary` / `--ghost` / `--danger` | Custom `action-*` tokens (not default Tailwind steps); `rounded-ds-lg`; form `ds-form-actions`; list `ds-toolbar-actions` |
+| `ds-icon-btn` | Icon-only control; pointer; disabled = not-allowed |
+| `ds-row-actions` | Row action cluster (edit + overflow menu) |
+| `ds-menu` / `__panel` / `__item` | More-vert overflow; `--danger` destructive |
+| `ds-icon` | Balitex glyphs — copy from [`icon-glyphs.md`](icon-glyphs.md) |
+| `ds-table-wrap` / `ds-table` / `ds-th` / `ds-td` / `ds-td--actions` / `ds-empty` | Data tables |
 | `ds-badge` + variants | Status chips |
-| `ds-alert` + variants | Inline messages |
+| `ds-alert` + variants | Inline callouts |
+| `ds-toast` + `--ok` | Transient toast (not inline alert) |
+| `ds-dialog-scene` | Preview wrapper (dashed) around a dialog |
+| `ds-dialog` + `__header` / `__body` / `__footer` / `__title` | Confirm / edit dialog; compact footer (`py-2`, buttons `sm`); `ds-dialog--wide` for large forms |
+| `ds-pagination` / `ds-page-btn` | List pagination |
+| `ds-steps` / `ds-step` | Usage-scenario strip on flow previews |
+| `ds-frame` | One screen block in a preview |
 | `ds-spec` | Mono spec line under a frame |
 
 ### Preview frame header
@@ -62,4 +78,4 @@ Replace values from that feature's `feature.md` mục 1.
 
 Open [`catalog.html`](catalog.html) in a browser. It inlines `theme.css` and loads `@tailwindcss/browser@4`. Do not `@import` a local file in preview HTML.
 
-Flow previews use the same inline pattern as the catalog.
+Flow previews use the same inline pattern as the catalog. After a design-system edit, resync every `ui-preview/*.html` from `theme.css`.

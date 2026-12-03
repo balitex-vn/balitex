@@ -22,6 +22,25 @@
   --radius-ds-md: 0.5rem;
   --radius-ds-lg: 0.75rem;
   --shadow-ds-card: 0 1px 3px 0 rgb(15 23 42 / 0.08);
+  --shadow-ds-dialog: 0 8px 24px 0 rgb(15 23 42 / 0.12);
+  --shadow-ds-toast: 0 4px 12px 0 rgb(15 23 42 / 0.1);
+
+  --color-action-primary-bg: #0d7369;
+  --color-action-primary-border: #0a5e57;
+  --color-action-primary-ink: #ffffff;
+  --color-action-primary-fill: #0d7369;
+  --color-action-primary-fill-hover: #095c55;
+
+  --color-action-neutral-bg: #f6f8fa;
+  --color-action-neutral-border: #d7dee8;
+  --color-action-neutral-ink: #526071;
+  --color-action-neutral-hover: #e8eef3;
+
+  --color-action-danger-bg: #fce8e8;
+  --color-action-danger-border: #e8a8a8;
+  --color-action-danger-ink: #8f2323;
+  --color-action-danger-fill: #b42323;
+  --color-action-danger-fill-hover: #9a1f1f;
 }
 
 @layer components {
@@ -65,12 +84,60 @@
     @apply bg-surface border border-line rounded-ds-md p-4;
   }
 
+  .ds-kicker {
+    @apply text-xs font-semibold uppercase tracking-wide text-brand;
+  }
+
+  .ds-title {
+    @apply text-xl font-semibold text-ink;
+  }
+
   .ds-heading {
     @apply text-lg font-semibold text-ink;
   }
 
+  .ds-body {
+    @apply text-sm text-ink;
+  }
+
   .ds-subheading {
     @apply text-sm text-muted;
+  }
+
+  .ds-caption {
+    @apply text-xs text-muted;
+  }
+
+  .ds-mono {
+    @apply font-mono text-sm text-ink;
+  }
+
+  .ds-logo {
+    @apply inline-flex items-center gap-2;
+  }
+
+  .ds-logo__mark {
+    @apply flex size-8 items-center justify-center rounded-ds-sm bg-brand text-xs font-bold text-brand-fg;
+  }
+
+  .ds-logo__wordmark {
+    @apply text-sm font-semibold tracking-tight text-ink;
+  }
+
+  .ds-gap-2xs {
+    @apply gap-1;
+  }
+
+  .ds-gap-xs {
+    @apply gap-2;
+  }
+
+  .ds-gap-sm {
+    @apply gap-4;
+  }
+
+  .ds-gap-md {
+    @apply gap-6;
   }
 
   .ds-form {
@@ -86,9 +153,22 @@
   }
 
   .ds-input,
-  .ds-select {
+  .ds-select,
+  .ds-textarea {
     @apply w-full rounded-ds-sm border border-line bg-surface px-3 py-2 text-sm text-ink
       focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-textarea {
+    @apply min-h-[5rem] resize-y;
+  }
+
+  .ds-check-row {
+    @apply flex items-center gap-2;
+  }
+
+  .ds-check {
+    @apply size-4 shrink-0 rounded-ds-sm border border-line accent-brand;
   }
 
   .ds-hint {
@@ -100,23 +180,82 @@
   }
 
   .ds-btn {
-    @apply inline-flex items-center justify-center rounded-ds-sm px-4 py-2 text-sm font-medium transition-colors;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-lg px-4 py-2 text-sm font-normal transition-all duration-200 ease-out
+      disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .ds-btn--sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .ds-btn--lg {
+    @apply px-6 py-2.5 text-base;
   }
 
   .ds-btn--primary {
-    @apply bg-brand text-brand-fg hover:bg-brand-hover;
+    @apply border bg-action-primary-bg text-action-primary-ink border-action-primary-border shadow-sm shadow-action-primary-fill/25
+      hover:bg-action-primary-fill-hover hover:border-action-primary-fill-hover;
   }
 
   .ds-btn--ghost {
-    @apply border border-line bg-surface text-ink hover:bg-canvas;
+    @apply border bg-action-neutral-bg text-action-neutral-ink border-action-neutral-border
+      hover:bg-action-neutral-hover hover:text-ink hover:border-action-neutral-border;
   }
 
   .ds-btn--danger {
-    @apply bg-danger text-white hover:opacity-90;
+    @apply border bg-action-danger-bg text-action-danger-ink border-action-danger-border
+      hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
-  .ds-form .ds-btn {
-    @apply self-start;
+  .ds-form-actions {
+    @apply flex flex-wrap justify-end gap-2 pt-1;
+  }
+
+  .ds-toolbar-actions {
+    @apply flex shrink-0 flex-wrap items-center justify-end gap-2;
+  }
+
+  .ds-icon {
+    @apply inline-block size-[1.125rem] shrink-0;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ds-icon-btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+  }
+
+  .ds-icon-btn:disabled {
+    @apply cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted;
+  }
+
+  .ds-row-actions {
+    @apply inline-flex items-center justify-end gap-0.5;
+  }
+
+  .ds-menu {
+    @apply relative inline-block text-left;
+  }
+
+  .ds-menu-trigger {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+  }
+
+  .ds-menu__panel {
+    @apply absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-ds-sm border border-line bg-surface py-1 shadow-ds-dialog;
+  }
+
+  .ds-menu__item {
+    @apply w-full cursor-pointer px-3 py-1.5 text-left text-sm text-ink transition-colors hover:bg-canvas;
+  }
+
+  .ds-menu__item--danger {
+    @apply text-danger hover:bg-danger-soft;
+  }
+
+  .ds-menu__item:disabled,
+  .ds-menu__item[aria-disabled="true"] {
+    @apply cursor-not-allowed text-muted hover:bg-transparent;
   }
 
   .ds-table-wrap {
@@ -124,7 +263,7 @@
   }
 
   .ds-table {
-    @apply w-full text-sm text-left;
+    @apply w-full border-collapse text-sm text-left;
   }
 
   .ds-th {
@@ -133,6 +272,14 @@
 
   .ds-td {
     @apply px-4 py-2 border-b border-line text-ink;
+  }
+
+  .ds-td--actions {
+    @apply text-right;
+  }
+
+  .ds-empty {
+    @apply px-4 py-10 text-center text-sm text-muted;
   }
 
   .ds-badge {
@@ -163,10 +310,87 @@
     @apply border-danger/30 bg-danger-soft text-danger;
   }
 
+  .ds-toast {
+    @apply fixed top-4 right-4 z-50 max-w-sm rounded-ds-md border border-line bg-surface px-4 py-3 text-sm text-ink shadow-ds-toast;
+  }
+
+  .ds-toast--ok {
+    @apply border-ok/30 bg-ok-soft text-ok;
+  }
+
+  .ds-dialog-scene {
+    @apply relative rounded-ds-lg border-2 border-dashed border-brand/40 bg-ink/5 p-6;
+  }
+
+  .ds-dialog {
+    @apply flex w-full max-w-lg flex-col overflow-hidden rounded-ds-md border border-line bg-surface shadow-ds-dialog mx-auto;
+  }
+
+  .ds-dialog--wide {
+    @apply max-w-3xl;
+  }
+
+  .ds-dialog__header {
+    @apply border-b border-line px-4 py-3;
+  }
+
+  .ds-dialog__title {
+    @apply text-base font-semibold text-ink;
+  }
+
+  .ds-dialog__body {
+    @apply flex flex-col gap-4 p-4;
+  }
+
+  .ds-dialog__footer {
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2;
+  }
+
+  .ds-dialog__footer .ds-btn:not(.ds-btn--md):not(.ds-btn--lg) {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .ds-pagination {
+    @apply flex flex-wrap items-center justify-between gap-2 text-sm text-muted;
+  }
+
+  .ds-pagination__controls {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .ds-page-btn {
+    @apply inline-flex min-w-9 cursor-pointer items-center justify-center rounded-ds-lg border border-line/60 bg-surface px-2.5 py-1 text-sm text-ink hover:border-brand/25 hover:bg-brand-soft/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ds-page-btn--active {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .ds-steps {
+    @apply flex flex-wrap gap-2 border-b border-line pb-3;
+  }
+
+  .ds-step {
+    @apply rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted;
+  }
+
+  .ds-step--active {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .ds-step--done {
+    @apply border-ok/40 bg-ok-soft text-ok;
+  }
+
+  .ds-frame {
+    @apply flex flex-col gap-4;
+  }
+
   .ds-spec {
     @apply text-xs text-muted font-mono;
   }
 }
+
     </style></head>
 <body class="ds-page">
 <header class="ds-banner">Balitex ERP — M01 flow previews</header>

@@ -3,7 +3,7 @@ customer_name: Balitex
 blocked_on_source: false
 platform:
   ready: true
-  review_rounds: 0
+  review_rounds: 6
   frontend: yes
   rows:
     P-infra: { status: accepted, chosen: "Docker Compose", rejected: "Kubernetes", rounds: 0 }
@@ -25,14 +25,14 @@ contract:
     pagination: { status: accepted, rounds: 0 }
 conventions:
   status: accepted
-  review_rounds: 1
+  review_rounds: 2
   sections:
     naming: { status: accepted, rounds: 0 }
     source_tree: { status: accepted, rounds: 1 }
     errors_logs_tests: { status: accepted, rounds: 0 }
 design_system:
-  status: accepted
-  review_rounds: 0
+  status: deferred
+  review_rounds: 1
   sections:
     tokens: { status: accepted, rounds: 0 }
     components: { status: accepted, rounds: 0 }
