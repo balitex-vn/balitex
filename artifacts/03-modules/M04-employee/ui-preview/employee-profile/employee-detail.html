@@ -712,7 +712,7 @@
   <div class="flex gap-2"><button type="button" class="ds-btn ds-btn--ghost">Sửa tab hiện tại</button>
   <a class="ds-btn ds-btn--danger" href="employee-archive.html">Lưu trữ</a></div>
 </div>
-<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--active">1 · Định danh</span><span class="ds-step">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Chấm công</span></nav>
+<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--active">1 · Định danh</span><span class="ds-step">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
 <div class="grid gap-4 sm:grid-cols-2 max-w-4xl mt-4">
   <div class="ds-field sm:col-span-2"><span class="ds-label">Họ và tên</span><p class="ds-body text-lg font-semibold">Trần Quốc Bảo</p></div>
   <div class="ds-field"><span class="ds-label">Tên gọi</span><p class="ds-body">Bảo Trần</p></div>
@@ -746,7 +746,7 @@
 <div class="flex flex-wrap gap-2 justify-between items-center mb-2">
   <p class="ds-caption">Vai trò: Quản lý nhà máy (không HR/C&amp;B)</p>
 </div>
-<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--active">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Chấm công</span></nav>
+<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--active">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
 <div class="ds-alert ds-alert--info mt-4" role="status"><p>Lương và tài khoản chỉ hiển thị một phần với vai trò này.</p></div>
 <div class="grid gap-4 sm:grid-cols-2 max-w-4xl mt-4">
   <div class="ds-field"><span class="ds-label">Lương Gross</span><p class="ds-body">••••••••</p></div>
@@ -775,7 +775,7 @@
   </header>
   <main class="px-6 py-5 ds-stack">
 <div class="flex flex-wrap gap-2 justify-between items-center mb-2"><p class="ds-caption">Vai trò: HR / C&amp;B</p></div>
-<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--active">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Chấm công</span></nav>
+<nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--active">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
 <div class="grid gap-4 sm:grid-cols-2 max-w-4xl mt-4">
   <div class="ds-field"><span class="ds-label">Lương Gross</span><p class="ds-body">80.000.000</p></div>
   <div class="ds-field"><span class="ds-label">Mức đóng BHXH</span><p class="ds-body">46.800.000</p></div>
@@ -784,6 +784,35 @@
 </main>
 </div>
   </div>
+</section>
+
+<section class="ds-card ds-frame">
+  <div class="ds-meta ds-meta--inset"><span><strong>Operation</strong> POST /employees/{id}/documents</span></div>
+  <h2 class="ds-heading">Tab Tài liệu — upload</h2>
+  <p class="ds-subheading">multipart file + document_type</p>
+  <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+    <div class="ds-page--app min-h-[16rem]"><main class="px-6 py-5 ds-stack">
+      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
+      <div class="ds-table-wrap mt-4"><table class="ds-table"><thead><tr><th class="ds-th">Loại</th><th class="ds-th">Tiêu đề</th><th class="ds-th">File</th><th class="ds-th"></th></tr></thead><tbody>
+      <tr><td class="ds-td" rowspan="2">CCCD</td><td class="ds-td">Mặt trước</td><td class="ds-td">cccd_front.jpg</td><td class="ds-td"><button class="ds-btn ds-btn--ghost ds-btn--sm">Tải</button></td></tr>
+      <tr><td class="ds-td">Mặt sau</td><td class="ds-td">cccd_back.jpg</td><td class="ds-td"><button class="ds-btn ds-btn--ghost ds-btn--sm">Tải</button></td></tr>
+      <tr><td class="ds-td">HĐLĐ</td><td class="ds-td">HĐLĐ 01/2018</td><td class="ds-td">hdld_2018.pdf</td><td class="ds-td"><button class="ds-btn ds-btn--ghost ds-btn--sm">Tải</button></td></tr>
+      <tr><td class="ds-td">Khác</td><td class="ds-td">Giấy khám sức khỏe</td><td class="ds-td">gksk_2024.pdf</td><td class="ds-td"><button class="ds-btn ds-btn--danger ds-btn--sm">Xóa</button></td></tr>
+      </tbody></table></div>
+      <div class="ds-field"><label class="ds-label">Thêm file</label><p class="ds-hint">Chọn loại trước khi upload — mô tả loại nằm ở <code>feature.md</code> bảng <code>employee_documents</code>.</p><select class="ds-select max-w-xs"><option>national_id_scan</option><option>labor_contract</option><option>other</option></select><input type="file" class="ds-input mt-2" /><button type="button" class="ds-btn ds-btn--primary ds-btn--sm mt-2">Tải lên</button></div>
+      <div class="ds-alert ds-alert--danger mb-4" role="alert"><strong>Không tải được.</strong> Định dạng file không được hỗ trợ.</div>
+    </main></div></div></section>
+<section class="ds-card ds-frame">
+  <div class="ds-meta ds-meta--inset"><span><strong>Operation</strong> POST /employees/{id}/documents — success</span></div>
+  <h2 class="ds-heading">Sau upload thành công</h2>
+  <p class="ds-subheading">Toast + hàng mới trong bảng; có thể tải/xóa ngay.</p>
+  <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas"><div class="ds-page--app"><main class="px-6 py-5 ds-stack">
+  <div class="ds-toast ds-toast--ok" role="status">Đã lưu Giấy khám sức khỏe (gksk_2025.pdf)</div>
+  <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Loại</th><th class="ds-th">Tiêu đề</th><th class="ds-th">Upload lúc</th><th class="ds-th"></th></tr></thead><tbody>
+  <tr class="bg-brand-soft/30"><td class="ds-td">Khác</td><td class="ds-td">Giấy khám sức khỏe</td><td class="ds-td">04/12/2025 14:32</td><td class="ds-td"><button class="ds-btn ds-btn--ghost ds-btn--sm">Tải</button></td></tr>
+  </tbody></table></div>
+  <p class="ds-caption">Tổng 5 file trên hồ sơ BL-0001 (mẫu).</p>
+  </main></div></div>
 </section>
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> PATCH /employees/{id}</span></div>

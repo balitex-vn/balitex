@@ -20,7 +20,7 @@
 <div class="conclusion-panel">
 <div class="conclusion-header">Phân hệ này giữ gì</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">Phân hệ là nguồn duy nhất của <strong>hồ sơ nhân viên Balitex</strong> trên bảng <code>employees</code>: định danh và liên hệ đầy đủ, CCCD, gán <code>org_unit_id</code> (mã đơn vị kiểu <code>BL6-MAY01</code> trên M02), chức danh/chức vụ hiện tại, quản lý trực tiếp/gián tiếp, mốc lao động (vào làm, thử việc, chính thức, nghỉ), <strong>ảnh chụp lương &amp; phụ cấp &amp; BHXH</strong>, thông tin ngân hàng/thuế, và tham số chấm công (<code>timekeeper_id</code>, ca, định mức phép). Job này vẫn chỉ thiết kế nhóm <strong>Hồ sơ lõi</strong>.</p>
+<p class="conclusion-lead">Phân hệ là nguồn duy nhất của <strong>hồ sơ nhân viên Balitex</strong> trên bảng <code>employees</code>: định danh và liên hệ đầy đủ, CCCD, gán <code>org_unit_id</code> (mã đơn vị kiểu <code>BL6-MAY01</code> trên M02), chức danh/chức vụ hiện tại, quản lý trực tiếp/gián tiếp, mốc lao động (vào làm, thử việc, chính thức, nghỉ), <strong>ảnh chụp lương &amp; phụ cấp &amp; BHXH</strong>, thông tin ngân hàng/thuế, và tài liệu đính kèm (<code>employee_documents</code>: CCCD, HĐLĐ). Chấm công thuộc M05/M06. Job này vẫn chỉ thiết kế nhóm <strong>Hồ sơ lõi</strong>.</p>
 <p class="conclusion-lead">Lịch sử hợp đồng (sheet 3), người phụ thuộc (sheet 4), chứng chỉ (sheet 5), cấp phát tài sản (sheet 6) nằm ở feature hoãn; ER logic đã đặt tên bảng đích.</p>
 </div>
 </div>
@@ -74,8 +74,8 @@ flowchart TB
     EP -.-> SK
     EP -.-> EX
     AUTH --> EP
-    EP -->|"timekeeper, shift"| ATT
     EP -->|"compensation snapshot"| PAY
+    ATT -.->|"timekeeper, shift (M05)"| EP
 ```
 
 </div>
@@ -97,6 +97,7 @@ Quyết định riêng feature `employee-profile` ở file feature.
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'fontSize': '10px'}, 'er': {'useMaxWidth': true, 'fontSize': 10}}}%%
 erDiagram
+    EMPLOYEE ||--o{ EMPLOYEE_DOCUMENT : attaches
     EMPLOYEE ||--o{ EMPLOYMENT_CONTRACT : has
     EMPLOYEE ||--o{ EMPLOYEE_CERTIFICATE : has
     EMPLOYEE ||--o{ EMPLOYEE_DEPENDENT : has
@@ -107,7 +108,8 @@ erDiagram
 <table class="schema-table">
 <thead><tr><th>Thực thể</th><th>Feature</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
 <tbody>
-<tr><td>EMPLOYEE</td><td><code>employee-profile</code></td><td>đang làm</td><td><code>employees</code> — sheet 1</td></tr>
+<tr><td>EMPLOYEE</td><td><code>employee-profile</code></td><td>đang làm</td><td><code>employees</code> — sheet 1 (không chấm công)</td></tr>
+<tr><td>EMPLOYEE_DOCUMENT</td><td><code>employee-profile</code></td><td>đang làm</td><td>Upload CCCD / HĐLĐ</td></tr>
 <tr><td>EMPLOYMENT_CONTRACT</td><td><code>employment</code></td><td>hoãn</td><td>Sheet 3 — lịch sử HĐLĐ</td></tr>
 <tr><td>EMPLOYEE_CERTIFICATE</td><td><code>skills</code></td><td>hoãn</td><td>Sheet 5</td></tr>
 <tr><td>EMPLOYEE_DEPENDENT</td><td><code>employee-extras</code></td><td>hoãn</td><td>Sheet 4</td></tr>
@@ -120,6 +122,7 @@ erDiagram
 <thead><tr><th>Bảng</th><th>Feature sở hữu</th><th>Trạng thái</th></tr></thead>
 <tbody>
 <tr><td><code>employees</code></td><td><code>employee-profile</code></td><td>đang làm</td></tr>
+<tr><td><code>employee_documents</code></td><td><code>employee-profile</code></td><td>đang làm</td></tr>
 <tr><td><code>employment_contracts</code></td><td><code>employment</code></td><td>hoãn</td></tr>
 <tr><td><code>employee_certificates</code></td><td><code>skills</code></td><td>hoãn</td></tr>
 <tr><td><code>employee_dependents</code></td><td><code>employee-extras</code></td><td>hoãn</td></tr>
@@ -133,7 +136,7 @@ erDiagram
 
 <div class="report-item">
 <p><span class="tag-ok">đang làm</span> <strong>Hồ sơ lõi</strong> (<code>employee-profile</code>)</p>
-<p>Hồ sơ Balitex v4 trên <code>employees</code>: đủ trường sheet 1, mã <code>BL-xxxx</code> (đề xuất), chọn đơn vị theo <code>org_units.code</code>, tab UI theo nhóm trường.</p>
+<p>Hồ sơ Balitex v4: <code>employees</code> (không cột chấm công) + <code>employee_documents</code>, mã <code>BL-xxxx</code> (đề xuất), chọn đơn vị theo <code>org_units.code</code>, tab UI theo nhóm trường.</p>
 <p><a href="features/employee-profile/feature_draft.md">features/employee-profile/feature_draft.md</a></p>
 </div>
 

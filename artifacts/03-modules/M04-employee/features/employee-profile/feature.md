@@ -17,8 +17,8 @@
 <div class="conclusion-panel">
 <div class="conclusion-header">Việc của nhóm này</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">Nhóm <strong>Hồ sơ lõi</strong> duy trì bảng <code>employees</code> theo mẫu Balitex Database v4 (sheet <code>1_HoSo_NhanSu</code>): định danh, liên hệ, CCCD, đơn vị tổ chức, chức danh/chức vụ, quản lý, mốc lao động, ảnh chụp lương-phụ cấp-BHXH, ngân hàng/thuế, và tham số chấm công/phép. Mã nhân viên đề xuất <code>BL-{4-digit}</code> immutable.</p>
-<p class="conclusion-lead">Hợp đồng lịch sử, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn; UI hiển thị tab/read-only placeholder hoặc ẩn đến khi có feature.</p>
+<p class="conclusion-lead">Nhóm <strong>Hồ sơ lõi</strong> duy trì bảng <code>employees</code> theo mẫu Balitex Database v4 (sheet <code>1_HoSo_NhanSu</code>): định danh, liên hệ, CCCD, đơn vị tổ chức, chức danh/chức vụ, quản lý, mốc lao động, ảnh chụp lương-phụ cấp-BHXH, ngân hàng/thuế, và <strong>tải lên tài liệu đính kèm</strong> (bản scan CCCD, file HĐLĐ). Mã nhân viên đề xuất <code>BL-{4-digit}</code> immutable.</p>
+<p class="conclusion-lead">Tham số chấm công (mã máy, ca, định mức phép) thuộc M05/M06 — không trên <code>employees</code> ở feature này. Hợp đồng lịch sử dạng bảng, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn; UI hiển thị tab/read-only placeholder hoặc ẩn đến khi có feature.</p>
 </div>
 </div>
 
@@ -39,7 +39,8 @@ Nền tảng: `P-runtime`, `P-database`, `P-api`, `P-auth`. Phân hệ: `M-emplo
 | Cá nhân | Họ tên, tên gọi, giới tính, sinh, quê, quốc tịch, dân tộc, CCCD |
 | Liên hệ | Điện thoại, email công/việc, địa chỉ thường trú/tạm trú, liên hệ khẩn cấp |
 | CCCD | Số, ngày/nơi cấp; unique partial |
-| (mở rộng lõi) | Đơn vị (`org_unit_id`), chức danh, cấp quản lý, QL trực tiếp/gián tiếp, địa điểm làm việc, loại/trạng thái lao động, mốc ngày, ảnh chụp lương &amp; phụ cấp &amp; BHXH, tài khoản ngân hàng, MST/BHXH, máy chấm công, ca, định mức phép |
+| (mở rộng lõi) | Đơn vị (`org_unit_id`), chức danh, cấp quản lý, QL trực tiếp/gián tiếp, địa điểm làm việc, loại/trạng thái lao động, mốc ngày, ảnh chụp lương &amp; phụ cấp &amp; BHXH, tài khoản ngân hàng, MST/BHXH |
+| Tài liệu đính kèm | Nhiều file / loại (CCCD nhiều ảnh, HĐLĐ, giấy tờ khác); metadata `employee_documents` |
 
 Chọn đơn vị: client gửi `org_unit_id` (uuid M02); hiển thị `org_units.code` (ví dụ <code>BL6-MAY01</code>). Kiểm tra đơn vị active. Cấp khối/nhà máy/bộ phận trả trong `org_placement_labels` (read-only).
 
@@ -77,7 +78,7 @@ flowchart TB
 ```mermaid
 flowchart TB
     REQ["PATCH /employees/id"]
-    VAL["Validate patch group: identity | contact | placement | employment | compensation | attendance"]
+    VAL["Validate patch group: identity | contact | placement | employment | compensation"]
     UPD["Update row; touch updated_at"]
     OK["Return employee"]
 
@@ -100,9 +101,27 @@ flowchart TB
 
 </div>
 
-Lỗi thường gặp: trùng CCCD (`emp_002`), đơn vị không active (`emp_001`), quản lý trỏ nhân viên không tồn tại (`emp_003`), mã chấm công trùng (`emp_004`).
+Lỗi thường gặp: trùng CCCD (`emp_002`), đơn vị không active (`emp_001`), quản lý trỏ nhân viên không tồn tại (`emp_003`), file tài liệu không hợp lệ (`emp_004`), vượt dung lượng (`emp_005`).
 
-**UI (sau đăng nhập):** danh sách (lọc khối sản xuất/VP, đơn vị, trạng thái); wizard/tab **Định danh → Liên hệ → Vị trí → Lao động → Lương &amp; BHXH → Chấm công**; chi tiết đọc-only theo quyền; lưu trữ có xác nhận. Dữ liệu mẫu preview: BL-0001…BL-0003 từ inputs.
+
+<p class="diagram-caption"><strong>Hình 2.4</strong> — Tải tài liệu đính kèm</p>
+<div class="diagram-panel diagram-panel--flow">
+
+```mermaid
+flowchart TB
+    REQ["POST /employees/id/documents"]
+    V1["Validate document_type and file"]
+    STO["Store blob on uploads volume"]
+    INS["Insert employee_documents"]
+    OK["Return document metadata"]
+
+    REQ --> V1 -->|reject| ERR["400 emp_004 or emp_005"]
+    V1 --> STO --> INS --> OK
+```
+
+</div>
+
+**UI (sau đăng nhập):** danh sách (lọc khối sản xuất/VP, đơn vị, trạng thái); wizard/tab **Định danh → Liên hệ → Vị trí → Lao động → Lương &amp; BHXH → Tài liệu** (nhóm theo loại, nhiều file / loại); sau upload: toast + bảng tài liệu cập nhật (tên file, loại, tiêu đề, thời gian); chi tiết đọc-only theo quyền; lưu trữ có xác nhận. Dữ liệu mẫu preview: BL-0001…BL-0003 từ inputs.
 
 <a id="s3"></a>
 
@@ -114,15 +133,19 @@ Theo [`api_contract.md`](../../../A-foundation/api_contract.md). Phân trang `pa
 |----------|--------|---------|--------|
 | `GET /employees` | `employees.view` | `q`, `org_unit_id`, `employment_status`, `division_filter` (production \| non_production), `active_only` | Trang + `org_placement_labels` mỗi dòng |
 | `GET /employees/{id}` | `employees.view` | — | Một nhân viên đầy đủ |
-| `POST /employees` | `employees.manage` | Nhóm trường §4 (tối thiểu: `full_name`, `gender`, `date_of_birth`, `personal_phone`, `org_unit_id`, `job_title`, `employment_type`, `employment_status`, `joined_on`, `work_location`, `salary_type`, `base_salary_amount`, `insurance_regime`, `shift_policy_code`, `annual_leave_quota_days`) | Bản ghi mới có `code` |
+| `POST /employees` | `employees.manage` | Nhóm trường §4 (tối thiểu: `full_name`, `gender`, `date_of_birth`, `personal_phone`, `org_unit_id`, `job_title`, `employment_type`, `employment_status`, `joined_on`, `work_location`, `salary_type`, `base_salary_amount`, `insurance_regime`) | Bản ghi mới có `code` |
 | `PATCH /employees/{id}` | `employees.manage` | Một hoặc nhiều nhóm trường; không `code` | Bản ghi cập nhật |
+| `GET /employees/{id}/documents` | `employees.view` | `document_type` (optional) | Danh sách tài liệu đính kèm |
+| `POST /employees/{id}/documents` | `employees.manage` | `multipart`: `file`, `document_type` (`national_id_scan` | `labor_contract` | `other`), `title` (bắt buộc khi `other`) | Metadata + link tải; không giới hạn 1 file / loại |
+| `DELETE /employees/{id}/documents/{document_id}` | `employees.manage` | — | Xóa metadata và file trên volume |
 
 | Mã | HTTP | Ý nghĩa |
 |----|------|---------|
 | `emp_001` | 400 | Dữ liệu/enum không hợp lệ hoặc tham chiếu org/manager không active |
 | `emp_002` | 409 | Trùng `national_id` |
 | `emp_003` | 400 | `line_manager_id` / `dotted_line_manager_id` không hợp lệ |
-| `emp_004` | 409 | Trùng `timekeeper_id` (khi not null) |
+| `emp_004` | 400 | File tài liệu: MIME/loại không cho phép |
+| `emp_005` | 400 | File tài liệu vượt dung lượng tối đa |
 
 Không phát domain event (`M-employee-changed-event`).
 
@@ -146,6 +169,16 @@ Giá trị map từ metadata M02 (segment/unit_type/name), không lưu trên `em
 
 ```mermaid
 erDiagram
+    employees ||--o{ employee_documents : has
+    employee_documents {
+        uuid id PK
+        uuid employee_id FK
+        text document_type
+        text storage_key
+        text original_filename
+        text content_type
+        bigint byte_size
+    }
     employees {
         uuid id PK
         text code UK
@@ -157,7 +190,6 @@ erDiagram
         uuid line_manager_id FK
         text employment_status
         bigint base_salary_amount
-        text timekeeper_id
         boolean is_active
     }
 ```
@@ -216,10 +248,6 @@ erDiagram
 <tr><td><code>social_insurance_no</code></td><td><code>text</code></td><td></td><td>có</td><td>Mã số BHXH</td><td>Sheet <code>social_insurance_no</code></td></tr>
 <tr><td><code>hospital_registration_code</code></td><td><code>text</code></td><td></td><td>có</td><td>Nơi đăng ký KCB ban đầu</td><td>Sheet <code>hospital_reg_code</code></td></tr>
 <tr><td><code>insurance_regime</code></td><td><code>text</code></td><td></td><td>không</td><td>Chế độ đóng BHXH</td><td><code>full</code>, …; map <code>insurance_list</code></td></tr>
-<tr><td><code>timekeeper_id</code></td><td><code>text</code></td><td></td><td>có</td><td>Mã máy chấm công / thẻ chấm công</td><td>Unique partial; <code>emp_004</code>; đồng bộ M06 chấm công</td></tr>
-<tr><td><code>shift_policy_code</code></td><td><code>text</code></td><td></td><td>không</td><td>Chính sách ca làm việc</td><td>Sheet <code>shift_policy</code>; ví dụ ca hành chính / sản xuất</td></tr>
-<tr><td><code>annual_leave_quota_days</code></td><td><code>smallint</code></td><td></td><td>không</td><td>Định mức phép năm (ngày)</td><td>Sheet <code>annual_leave_quota</code>; tab Chấm công</td></tr>
-<tr><td><code>carry_over_leave_days</code></td><td><code>smallint</code></td><td></td><td>có</td><td>Phép tồn năm trước (ngày)</td><td>Sheet <code>carry_over_leave</code></td></tr>
 <tr><td><code>is_active</code></td><td><code>boolean</code></td><td></td><td>không</td><td>Hồ sơ còn hiệu lực (chưa lưu trữ)</td><td><code>false</code> khi nghỉ / lưu trữ; lọc <code>active_only</code></td></tr>
 <tr><td><code>created_at</code></td><td><code>timestamptz</code></td><td></td><td>không</td><td>Thời điểm tạo bản ghi</td><td>Hệ thống</td></tr>
 <tr><td><code>updated_at</code></td><td><code>timestamptz</code></td><td></td><td>không</td><td>Thời điểm cập nhật gần nhất</td><td>Touch mỗi PATCH hợp lệ</td></tr>
@@ -237,6 +265,38 @@ erDiagram
 </tbody>
 </table>
 
+<p class="diagram-caption"><strong>Bảng 4.2</strong> — Cột sheet 1 không map vào <code>employees</code> (phân hệ khác)</p>
+
+<table class="schema-table">
+<thead><tr><th>Cột inputs (sheet 1)</th><th>Mô tả</th><th>Ghi chú</th></tr></thead>
+<tbody>
+<tr><td><code>timekeeper_id</code></td><td>Mã máy / thẻ chấm công</td><td>M05 chấm công — không trên hồ sơ lõi</td></tr>
+<tr><td><code>shift_policy</code></td><td>Chính sách ca</td><td>M05/M06</td></tr>
+<tr><td><code>annual_leave_quota</code>, <code>carry_over_leave</code></td><td>Định mức / phép tồn</td><td>M06 nghỉ phép</td></tr>
+</tbody>
+</table>
+
+### Bảng `employee_documents`
+
+Metadata file đính kèm. Một nhân viên có nhiều dòng cùng `document_type` (ví dụ CCCD mặt trước và mặt sau). File nhị phân trên volume Docker (`uploads/employees/{employee_id}/`). Lịch sử HĐLĐ bảng `employment_contracts` vẫn feature `employment`; tab **Tài liệu** cho scan CCCD và bản HĐLĐ đính kèm.
+
+<table class="schema-table">
+<thead><tr><th>Cột</th><th>Kiểu</th><th>Khóa</th><th>Rỗng</th><th>Mô tả</th><th>Ghi chú kỹ thuật</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>uuid</code></td><td>PK</td><td>không</td><td>Định danh bản ghi tài liệu</td><td></td></tr>
+<tr><td><code>employee_id</code></td><td><code>uuid</code></td><td>FK</td><td>không</td><td>Nhân viên sở hữu file</td><td>→ <code>employees.id</code></td></tr>
+<tr><td><code>document_type</code></td><td><code>text</code></td><td></td><td>không</td><td>Loại tài liệu</td><td><code>national_id_scan</code>, <code>labor_contract</code>, <code>other</code>; nhiều bản ghi / loại</td></tr>
+<tr><td><code>title</code></td><td><code>text</code></td><td></td><td>có</td><td>Tên hiển thị / mô tả ngắn</td><td>Bắt buộc khi <code>other</code>; gợi ý CCCD: Mặt trước / Mặt sau</td></tr>
+<tr><td><code>storage_key</code></td><td><code>text</code></td><td></td><td>không</td><td>Đường dẫn trên volume</td><td>Không URL public trần</td></tr>
+<tr><td><code>original_filename</code></td><td><code>text</code></td><td></td><td>không</td><td>Tên file gốc</td><td></td></tr>
+<tr><td><code>content_type</code></td><td><code>text</code></td><td></td><td>không</td><td>MIME đã kiểm tra</td><td>jpeg, png, pdf</td></tr>
+<tr><td><code>byte_size</code></td><td><code>bigint</code></td><td></td><td>không</td><td>Kích thước (byte)</td><td>Tối đa 10 MB — <code>emp_005</code></td></tr>
+<tr><td><code>uploaded_by_user_id</code></td><td><code>uuid</code></td><td>FK mềm</td><td>có</td><td>Người upload</td><td>M01 <code>users.id</code></td></tr>
+<tr><td><code>uploaded_at</code></td><td><code>timestamptz</code></td><td></td><td>không</td><td>Thời điểm upload</td><td></td></tr>
+</tbody>
+</table>
+
+
 ### Chỉ mục
 
 <table class="schema-table">
@@ -245,8 +305,9 @@ erDiagram
 <tr><td><code>employees</code></td><td><code>employees_code_key</code></td><td><code>code</code></td></tr>
 <tr><td><code>employees</code></td><td><code>employees_national_id_uidx</code></td><td><code>national_id</code></td></tr>
 <tr><td><code>employees</code></td><td><code>employees_org_unit_idx</code></td><td><code>org_unit_id</code></td></tr>
-<tr><td><code>employees</code></td><td><code>employees_timekeeper_uidx</code></td><td><code>timekeeper_id</code> WHERE NOT NULL</td></tr>
 <tr><td><code>employees</code></td><td><code>employees_active_idx</code></td><td><code>is_active</code></td></tr>
+<tr><td><code>employee_documents</code></td><td><code>employee_documents_employee_idx</code></td><td><code>employee_id</code></td></tr>
+<tr><td><code>employee_documents</code></td><td><code>employee_documents_type_idx</code></td><td><code>employee_id</code>, <code>document_type</code></td></tr>
 </tbody>
 </table>
 
@@ -259,10 +320,12 @@ erDiagram
 | F-employee-profile-code | Mã nhân viên | <code>BL-{4-digit}</code> tự sinh immutable | <code>NV-{4-digit}</code> (job cũ) | Khớp inputs Balitex v4 và mẫu BL-0001 |
 | F-employee-profile-placement | Vị trí hiện tại | <code>org_unit_id</code> bắt buộc + <code>job_title</code>, <code>management_role</code>, <code>job_grade</code>; nhãn 3 cấp chỉ đọc từ M02 | Chỉ <code>position_id</code> | Khớp sheet 1 và UX chọn mã đơn vị |
 | F-employee-profile-national-id | CCCD | Unique trên <code>national_id</code> | Không unique | Định danh pháp lý |
+| F-employee-profile-documents | Tài liệu đính kèm | `employee_documents`; nhiều file / loại + `other` | Một file / loại | CCCD nhiều ảnh |
+| F-employee-profile-attendance-out | Chấm công trên hồ sơ | Không cột chấm công trên `employees` | Giữ cột sheet 1 | Thuộc M05/M06 |
 | F-employee-profile-comp-snapshot | Lương trên hồ sơ gốc | Cột lương/phụ cấp/BHXH trên <code>employees</code> | Chỉ feature <code>employment</code> | Khách hàng gom trên bảng gốc; lịch sử HĐ vẫn hoãn |
 
 <a id="s6"></a>
 
 ## Mục 6 — Vận hành
 
-Không `security_sensitive`. Token bắt buộc (`P-auth`). Log không ghi đủ CCCD, số tài khoản, MST. Trường lương/BHXH che một phần trên UI cho vai trò không phải HR/C&amp;B. Phạm vi đọc theo `M-permission-check` (M01).
+Không `security_sensitive`. Token bắt buộc (`P-auth`). Log không ghi đủ CCCD, số tài khoản, MST. Trường lương/BHXH che một phần trên UI cho vai trò không phải HR/C&amp;B. Phạm vi đọc theo `M-permission-check` (M01). Upload/xóa tài liệu: `employees.manage`. Không log nội dung file.
