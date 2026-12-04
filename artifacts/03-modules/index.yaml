@@ -62,4 +62,4 @@ modules:
     slug: employee
     name: "Hồ sơ nhân sự"
     path: artifacts/03-modules/M04-employee
-    status: tests
+    status: completed

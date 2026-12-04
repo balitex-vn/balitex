@@ -687,7 +687,10 @@
       <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
-      <section class="ds-card ds-stack ds-gap-sm"><nav class="ds-steps" aria-label="Scenario steps"><a class="ds-step ds-step--active" href="employees-list.html">1 · Danh sách</a><a class="ds-step" href="employee-form.html">2 · Tạo hồ sơ</a><a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a><a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a></nav></section>
+      <section class="ds-card ds-stack ds-gap-sm">
+        <h2 class="ds-heading">Luồng — employees-list.html</h2>
+        <nav class="ds-steps" aria-label="Scenario steps"><a class="ds-step ds-step--active" href="employees-list.html">1 · Danh sách</a><a class="ds-step" href="employee-form.html">2 · Tạo hồ sơ</a><a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a><a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a></nav>
+      </section>
       
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Danh sách</span><span><strong>Operation</strong> GET /employees</span></div>
@@ -706,32 +709,91 @@
 <button type="button" class="ds-user-chip"><span class="ds-avatar ds-avatar--sm">TH</span><span class="truncate">Trần Thị Hoa — HR (mẫu)</span></button>
 </div>
   </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="flex flex-wrap gap-3 items-end justify-between">
-  <div class="flex flex-wrap gap-2 flex-1 min-w-[14rem]">
-    <input class="ds-input max-w-xs" placeholder="Tìm mã hoặc họ tên…" value="" />
-    <select class="ds-select max-w-[10rem]"><option>Tất cả khối</option><option selected>Sản xuất</option><option>Phi sản xuất</option></select>
-    <select class="ds-select max-w-[11rem]"><option>Tất cả đơn vị</option><option>BGD-DH</option><option selected>BL6-MAY01</option><option>VP-TCKT-KTTH</option></select>
-    <select class="ds-select max-w-[10rem]"><option>Mọi trạng thái LV</option><option selected>Chính thức</option><option>Thử việc</option></select>
-    <label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked class="rounded border-line" /> Chỉ đang hoạt động</label>
-  </div>
-  <a class="ds-btn ds-btn--primary" href="employee-form.html">+ Thêm nhân viên</a>
-</div>
-<div class="ds-table-wrap mt-4"><table class="ds-table"><thead><tr>
-  <th class="ds-th">Mã</th><th class="ds-th">Họ tên</th><th class="ds-th">Đơn vị</th><th class="ds-th">Vị trí</th><th class="ds-th">Khối</th><th class="ds-th">Trạng thái</th><th class="ds-th"></th>
-</tr></thead><tbody>
-  <tr><td class="ds-td ds-mono text-xs">BL-0001</td><td class="ds-td"><strong>Trần Quốc Bảo</strong></td><td class="ds-td">BGD-DH</td><td class="ds-td">Tổng Giám đốc</td><td class="ds-td"><span class="ds-badge">Phi SX</span></td><td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-    <td class="ds-td ds-td--actions"><a class="ds-btn ds-btn--ghost ds-btn--sm" href="employee-detail.html">Mở</a></td></tr>
-  <tr><td class="ds-td ds-mono text-xs">BL-0002</td><td class="ds-td"><strong>Nguyễn Văn Minh</strong></td><td class="ds-td">VP-TCKT-KTTH</td><td class="ds-td">Trưởng phòng</td><td class="ds-td"><span class="ds-badge">Phi SX</span></td><td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-    <td class="ds-td ds-td--actions"><a class="ds-btn ds-btn--ghost ds-btn--sm" href="employee-detail.html">Mở</a></td></tr>
-  <tr><td class="ds-td ds-mono text-xs">BL-0003</td><td class="ds-td"><strong>Trần Thị Mai</strong></td><td class="ds-td">BL6-MAY01</td><td class="ds-td">Công nhân may công nghiệp</td><td class="ds-td"><span class="ds-badge">Sản xuất</span></td><td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-    <td class="ds-td ds-td--actions"><a class="ds-btn ds-btn--ghost ds-btn--sm" href="employee-detail.html">Mở</a></td></tr>
-</tbody></table></div>
-<p class="ds-caption">Cột khối từ <span class="ds-mono text-xs">org_placement_labels.division_type</span> (M02).</p>
-<div class="ds-pagination"><span class="ds-caption">Trang 1 / 1 · 3 nhân viên (mẫu inputs v4)</span>
-  <div class="ds-pagination__controls"><button class="ds-btn ds-btn--ghost ds-btn--sm" disabled>Trước</button><button class="ds-btn ds-btn--ghost ds-btn--sm" disabled>Sau</button></div></div>
-<a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-form.html">Bước 2 · Tạo hồ sơ →</a>
-</main>
+  <main class="px-6 py-5 ds-stack ds-gap-md">
+    <div class="ds-topbar border-0 px-0 py-0 shadow-none">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <input class="ds-input max-w-xs" type="search" placeholder="Tìm mã hoặc họ tên…" value="" />
+        <select class="ds-select max-w-[10rem]" aria-label="Lọc khối"><option>Tất cả khối</option><option selected>Sản xuất</option><option>Phi sản xuất</option></select>
+        <select class="ds-select max-w-[11rem]" aria-label="Lọc đơn vị"><option>Tất cả đơn vị</option><option>BGD-DH</option><option selected>BL6-MAY01</option><option>VP-TCKT-KTTH</option></select>
+        <select class="ds-select max-w-[10rem]" aria-label="Trạng thái làm việc"><option>Mọi trạng thái LV</option><option selected>Chính thức</option><option>Thử việc</option></select>
+        <label class="ds-check-row"><input class="ds-check" type="checkbox" checked /> Chỉ đang hoạt động</label>
+      </div>
+      <div class="ds-toolbar-actions">
+        <button type="button" class="ds-btn ds-btn--ghost">Xuất Excel (mẫu)</button>
+        <a class="ds-btn ds-btn--primary" href="employee-form.html"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg> Thêm nhân viên</a>
+      </div>
+    </div>
+    <div class="ds-table-wrap">
+      <table class="ds-table">
+        <thead>
+          <tr>
+            <th class="ds-th w-10"><input class="ds-check" type="checkbox" aria-label="Chọn tất cả" /></th>
+            <th class="ds-th">Mã</th>
+            <th class="ds-th">Họ tên</th>
+            <th class="ds-th">Đơn vị</th>
+            <th class="ds-th">Vị trí</th>
+            <th class="ds-th">Khối</th>
+            <th class="ds-th">Trạng thái LV</th>
+            <th class="ds-th">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ds-td"><input class="ds-check" type="checkbox" aria-label="Chọn Trần Quốc Bảo" /></td>
+            <td class="ds-td ds-mono text-xs">BL-0001</td>
+            <td class="ds-td"><strong>Trần Quốc Bảo</strong></td>
+            <td class="ds-td">BGD-DH</td>
+            <td class="ds-td">Tổng Giám đốc</td>
+            <td class="ds-td"><span class="ds-badge">Phi SX</span></td>
+            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
+            <td class="ds-td ds-td--actions">
+              <div class="ds-row-actions">
+                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0001"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="ds-td"><input class="ds-check" type="checkbox" aria-label="Chọn Nguyễn Văn Minh" /></td>
+            <td class="ds-td ds-mono text-xs">BL-0002</td>
+            <td class="ds-td"><strong>Nguyễn Văn Minh</strong></td>
+            <td class="ds-td">VP-TCKT-KTTH</td>
+            <td class="ds-td">Trưởng phòng</td>
+            <td class="ds-td"><span class="ds-badge">Phi SX</span></td>
+            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
+            <td class="ds-td ds-td--actions">
+              <div class="ds-row-actions">
+                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0002"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="ds-td"><input class="ds-check" type="checkbox" checked aria-label="Chọn Trần Thị Mai" /></td>
+            <td class="ds-td ds-mono text-xs">BL-0003</td>
+            <td class="ds-td"><strong>Trần Thị Mai</strong></td>
+            <td class="ds-td">BL6-MAY01</td>
+            <td class="ds-td">Công nhân may công nghiệp</td>
+            <td class="ds-td"><span class="ds-badge">Sản xuất</span></td>
+            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
+            <td class="ds-td ds-td--actions">
+              <div class="ds-row-actions">
+                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0003"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ds-hint">Cột khối từ <span class="ds-mono text-xs">org_placement_labels.division_type</span> (M02). Mặc định <span class="ds-mono text-xs">active_only=true</span>.</p>
+    <nav class="ds-pagination" aria-label="Phân trang danh sách">
+      <span>Trang 1 / 1 · 3 nhân viên (mẫu inputs v4)</span>
+      <div class="ds-pagination__controls">
+        <button type="button" class="ds-page-btn" disabled aria-label="Trang trước">‹</button>
+        <button type="button" class="ds-page-btn ds-page-btn--active" aria-current="page">1</button>
+        <button type="button" class="ds-page-btn" disabled aria-label="Trang sau">›</button>
+      </div>
+    </nav>
+    <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-form.html">Bước 2 · Tạo hồ sơ →</a>
+  </main>
 </div>
   </div>
 </section>
@@ -752,15 +814,39 @@
 <button type="button" class="ds-user-chip"><span class="ds-avatar ds-avatar--sm">TH</span><span class="truncate">Trần Thị Hoa — HR (mẫu)</span></button>
 </div>
   </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="flex flex-wrap gap-2 mb-4">
-  <input class="ds-input max-w-xs" value="ZZ-9999" />
-  <select class="ds-select max-w-[10rem]"><option selected>Sản xuất</option></select>
-</div>
-<div class="ds-empty"><p class="ds-empty__title">Chưa có nhân viên phù hợp</p>
-<p class="ds-empty__body">Đổi từ khóa hoặc bỏ bộ lọc khối / đơn vị.</p>
-<a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-form.html">+ Thêm nhân viên</a></div>
-</main>
+  <main class="px-6 py-5 ds-stack ds-gap-md">
+    <div class="ds-topbar border-0 px-0 py-0 shadow-none">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <input class="ds-input max-w-xs" type="search" value="ZZ-9999" aria-label="Tìm kiếm" />
+        <select class="ds-select max-w-[10rem]" aria-label="Lọc khối"><option selected>Sản xuất</option><option>Phi sản xuất</option></select>
+      </div>
+      <div class="ds-toolbar-actions">
+        <a class="ds-btn ds-btn--primary ds-btn--sm" href="employee-form.html">+ Thêm nhân viên</a>
+      </div>
+    </div>
+    <div class="ds-table-wrap">
+      <table class="ds-table">
+        <thead>
+          <tr>
+            <th class="ds-th w-10"><input class="ds-check" type="checkbox" disabled aria-label="Chọn tất cả" /></th>
+            <th class="ds-th">Mã</th>
+            <th class="ds-th">Họ tên</th>
+            <th class="ds-th">Đơn vị</th>
+            <th class="ds-th">Khối</th>
+            <th class="ds-th">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ds-empty" colspan="6">
+              <p class="ds-empty__title">Chưa có nhân viên phù hợp</p>
+              <p class="ds-empty__body">Đổi từ khóa hoặc bỏ bộ lọc khối / đơn vị.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
 </div>
   </div>
 </section>
