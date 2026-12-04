@@ -51,3 +51,8 @@ modules:
     name: "Người dùng & Phân quyền"
     path: artifacts/03-modules/M01-auth-rbac
     status: completed
+  - id: M02
+    slug: organization
+    name: "Cơ cấu tổ chức"
+    path: artifacts/03-modules/M02-organization
+    status: open

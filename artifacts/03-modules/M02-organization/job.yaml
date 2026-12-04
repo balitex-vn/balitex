@@ -1,0 +1,163 @@
+job_type: module_design
+job_id: "m02-organization"
+trigger: chat
+
+execution_mode: interactive
+
+customer_name: Balitex
+project_name: "Balitex ERP — Quản trị sản xuất may mặc"
+locale: vi
+
+status: tests
+
+output_dir: "artifacts/03-modules/M02-organization"
+template_module: "templates/module-overview-template.md"
+template_feature: "templates/feature-design-template.md"
+template_tests: "templates/test-scenarios-template.md"
+
+source:
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
+  technical_job: "artifacts/02-technical-overview/job.yaml"
+  technical_decisions: "artifacts/02-technical-overview/decisions.md"
+  business_hash: "853d83b5b1054c04b32d33ae32f4e7ebec72ff7c8bef2ca7f94c125d18919d9a"
+  technical_hash: "2460c4f465ae4eff751cf48667b62e5f8b1eb91baf3fd86c1c9dad38a61fd034"
+  module:
+    id: M02
+    name: "Cơ cấu tổ chức"
+    slug: organization
+    section: "4.1.2"
+
+platform:
+  ready: true
+
+choices:
+  resolved: true
+  for_features: [org-units, positions]
+  proposal: "artifacts/03-modules/M02-organization/choice_proposal.md"
+  accepted:
+    - id: M-org-effective-history
+      layer: module
+      feature_id: null
+      decision: How structural changes are kept for past dates
+      chosen: "Current state only in M02: single org_units row per unit; PATCH updates in place; soft delete via is_active; created_at and updated_at only; no as-of reads."
+      rejected: "Effective-dated org_unit_versions with effective_from and optional as-of tree resolution."
+      status: accepted
+    - id: M-org-unit-event
+      layer: module
+      feature_id: null
+      decision: Notify other modules when a unit changes
+      chosen: "Publish domain event org_unit.changed after commit (payload: org_unit_id, change_type, occurred_at; no effective_from)."
+      rejected: "No event in M02: consumers read the latest unit row or poll on demand only."
+      status: accepted
+    - id: F-org-units-manager
+      layer: feature
+      feature_id: org-units
+      decision: Unit manager storage
+      chosen: "Nullable manager_employee_id on org_units (one active manager per unit)."
+      rejected: "Separate unit_manager_assignments table with its own effective dates."
+      status: accepted
+    - id: F-positions-grade
+      layer: feature
+      feature_id: positions
+      decision: Job grade levels
+      chosen: "Shared catalog table job_grades; each position references job_grade_id."
+      rejected: "Free-text grade on each position only."
+      status: accepted
+    - id: F-positions-headcount
+      layer: feature
+      feature_id: positions
+      decision: Staffing quota per position
+      chosen: "Optional integer headcount_quota on positions (null means no quota in M02)."
+      rejected: "No quota field in M02."
+      status: accepted
+
+scope:
+  resolved: true
+  note: "Org tree: current-state CRUD only; no structural history in M02."
+  features:
+    - id: org-units
+      name: "Cây đơn vị"
+      status: in_scope
+      security_sensitive: false
+    - id: positions
+      name: "Chức danh"
+      status: in_scope
+      security_sensitive: false
+
+quality_gate:
+  score_threshold: 75
+  min_dimension_score: 60
+  require_user_approve: true
+
+artifacts:
+  job: "artifacts/03-modules/M02-organization/job.yaml"
+  index: "artifacts/03-modules/index.yaml"
+  platform_decisions: "artifacts/03-modules/A-foundation/platform_decisions.md"
+  api_contract: "artifacts/03-modules/A-foundation/api_contract.md"
+  coding_conventions: "artifacts/03-modules/A-foundation/coding_conventions.md"
+  design_system: "artifacts/03-modules/B-design-system/design-system.md"
+  design_system_theme: "artifacts/03-modules/B-design-system/theme.css"
+  design_system_catalog: "artifacts/03-modules/B-design-system/catalog.html"
+  main_layout: "artifacts/03-modules/C-main-layout/main-layout.md"
+  main_layout_html: "artifacts/03-modules/C-main-layout/main-layout.html"
+  choice_proposal: "artifacts/03-modules/M02-organization/choice_proposal.md"
+  module_overview_draft: "artifacts/03-modules/M02-organization/module_overview_draft.md"
+  module_overview: "artifacts/03-modules/M02-organization/module_overview.md"
+  review_report: "artifacts/03-modules/M02-organization/review_report.md"
+  upstream_change_request: "artifacts/03-modules/M02-organization/upstream_change_request.md"
+  features:
+    - id: org-units
+      draft: "artifacts/03-modules/M02-organization/features/org-units/feature_draft.md"
+      final: "artifacts/03-modules/M02-organization/features/org-units/feature.md"
+    - id: positions
+      draft: "artifacts/03-modules/M02-organization/features/positions/feature_draft.md"
+      final: "artifacts/03-modules/M02-organization/features/positions/feature.md"
+
+stale:
+  is_stale: false
+  changed_features: []
+
+review:
+  module_score: 96
+  module_verdict: PASS_WITH_NOTES
+  features:
+    org-units: { score: 98, verdict: PASS_WITH_NOTES }
+    positions: { score: 96, verdict: PASS_WITH_NOTES }
+  gate: PASS_WITH_NOTES
+
+security:
+  required: false
+  verdict: skipped
+
+user_gate:
+  approved_for_writer: true
+  override_threshold: false
+  feedback: "Simplify org-units to CRUD current state; drop org_unit_versions and org_unit_changes; is_active soft delete; keep org_unit.changed without effective_from."
+  feedback_class: design
+
+ui:
+  status: settled
+  skipped: []
+  selected: []
+  delivered: [org-units, positions]
+  stale: []
+  review_rounds: 1
+
+tests:
+  status: open
+  skipped: []
+  selected: []
+  delivered: []
+  stale: []
+  review_rounds: 0
+
+retry:
+  architecture: 0
+  max_per_role: 2
+
+interactive:
+  next_role: user_tests
+  completed_roles: [scope, choices, A, V, W, ui]
+  design_revision: "2025-12-04-crud-org-units"
