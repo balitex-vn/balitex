@@ -179,6 +179,88 @@
     @apply min-h-[5rem] resize-y;
   }
 
+  .ds-combobox {
+    @apply relative w-full;
+  }
+
+  .ds-combobox__control {
+    @apply flex w-full min-h-[2.375rem] cursor-pointer items-center gap-2 rounded-ds-sm border border-line bg-surface px-3 py-2 text-left text-sm
+      focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25;
+  }
+
+  .ds-combobox__control--open {
+    @apply border-brand ring-2 ring-brand/25;
+  }
+
+  .ds-combobox__value {
+    @apply min-w-0 flex-1 truncate text-ink;
+  }
+
+  .ds-combobox__placeholder {
+    @apply min-w-0 flex-1 truncate text-muted;
+  }
+
+  .ds-combobox__input {
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
+  }
+
+  .ds-combobox__chevron {
+    @apply size-4 shrink-0 text-muted;
+  }
+
+  .ds-combobox__clear {
+    @apply inline-flex shrink-0 cursor-pointer rounded-ds-sm p-0.5 text-muted transition-colors hover:bg-canvas hover:text-ink;
+  }
+
+  .ds-combobox__panel {
+    @apply absolute left-0 right-0 z-20 mt-1 flex max-h-64 flex-col overflow-hidden rounded-ds-sm border border-line bg-surface shadow-ds-dialog;
+  }
+
+  .ds-combobox__panel[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__option[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__filter {
+    @apply shrink-0 border-b border-line p-2;
+  }
+
+  .ds-combobox__filter-input {
+    @apply w-full rounded-ds-sm border border-line bg-canvas/60 px-2.5 py-1.5 text-sm text-ink placeholder:text-muted
+      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-combobox__list {
+    @apply flex max-h-48 flex-col overflow-y-auto py-1;
+  }
+
+  .ds-combobox__option {
+    @apply flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-canvas;
+  }
+
+  .ds-combobox__option--active {
+    @apply bg-brand-soft/70;
+  }
+
+  .ds-combobox__option--selected {
+    @apply font-medium text-brand;
+  }
+
+  .ds-combobox__option-meta {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .ds-combobox__empty {
+    @apply px-3 py-6 text-center text-sm text-muted;
+  }
+
+  .ds-combobox--disabled .ds-combobox__control {
+    @apply cursor-not-allowed opacity-45 pointer-events-none;
+  }
+
   .ds-check-row {
     @apply flex items-center gap-2;
   }
@@ -592,11 +674,7 @@
   }
 }
 
-  .ds-meta--inset {
-    @apply rounded-ds-sm border border-line;
-  }
-
-    </style>
+</style>
   </head>
   <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
@@ -605,8 +683,8 @@
       <span><strong>Feature</strong> org-units — Cây đơn vị</span>
       <span><strong>Preview</strong> <span class="ds-mono text-xs">ui-preview/org-units/org-unit-form.html</span></span>
       <span><a href="../index.html" class="text-brand hover:underline">← M02 flows</a></span>
-      <span><a href="../../features/org-units/feature.md" class="text-brand hover:underline">feature.md</a></span>
-      <span><a href="../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
+      <span><a href="../../../M02-organization/features/org-units/feature.md" class="text-brand hover:underline">feature.md</a></span>
+      <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
       <section class="ds-card ds-stack ds-gap-sm">
@@ -656,7 +734,24 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Đơn vị cha (parent_org_unit_id)</label>
-                  <select class="ds-select"><option selected>Xưởng may 1 (XM1)</option><option>Nhà máy Long An (NM-LA)</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="panel-filter" data-ds-combobox-initial="xm1">
+                    <button type="button" class="ds-combobox__control" data-ds-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
+                      <span class="ds-combobox__placeholder" data-ds-combobox-placeholder>Chọn đơn vị cha…</span>
+                      <span class="ds-combobox__value" data-ds-combobox-value hidden></span>
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__filter">
+                        <input class="ds-combobox__filter-input" data-ds-combobox-filter type="search" placeholder="Lọc theo tên hoặc mã…" aria-label="Lọc đơn vị" autocomplete="off" />
+                      </div>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="xm1" data-ds-combobox-label="Xưởng may 1 (XM1)">Xưởng may 1<span class="ds-combobox__option-meta">XM1</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="nm-la" data-ds-combobox-label="Nhà máy Long An (NM-LA)">Nhà máy Long An<span class="ds-combobox__option-meta">NM-LA</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="vp-hcm" data-ds-combobox-label="Văn phòng HCM (VP-HCM)">Văn phòng HCM<span class="ds-combobox__option-meta">VP-HCM</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có đơn vị khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div class="ds-field">
                   <label class="ds-label">Loại (unit_type)</label>
@@ -672,7 +767,21 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Trưởng đơn vị (manager_employee_id)</label>
-                  <select class="ds-select"><option value="">— Không gán —</option><option >Võ Thị Lan</option><option>Nguyễn Thị Mai</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="typeahead">
+                    <div class="ds-combobox__control">
+                      <svg class="ds-icon text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l4 4"/></svg>
+                      <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tìm nhân viên…" aria-label="Trưởng đơn vị" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Nhân viên">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Không gán">— Không gán —</button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-lan" data-ds-combobox-label="Võ Thị Lan">Võ Thị Lan<span class="ds-combobox__option-meta">EMP-1042</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-mai" data-ds-combobox-label="Nguyễn Thị Mai">Nguyễn Thị Mai<span class="ds-combobox__option-meta">EMP-0881</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có nhân viên khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                   <p class="ds-hint">Tùy chọn; uuid tham chiếu hồ sơ nhân sự.</p>
                 </div>
                 </div>
@@ -725,7 +834,24 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Đơn vị cha (parent_org_unit_id)</label>
-                  <select class="ds-select"><option selected>Xưởng may 1 (XM1)</option><option>Nhà máy Long An (NM-LA)</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="panel-filter" data-ds-combobox-initial="xm1">
+                    <button type="button" class="ds-combobox__control" data-ds-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
+                      <span class="ds-combobox__placeholder" data-ds-combobox-placeholder>Chọn đơn vị cha…</span>
+                      <span class="ds-combobox__value" data-ds-combobox-value hidden></span>
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__filter">
+                        <input class="ds-combobox__filter-input" data-ds-combobox-filter type="search" placeholder="Lọc theo tên hoặc mã…" aria-label="Lọc đơn vị" autocomplete="off" />
+                      </div>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="xm1" data-ds-combobox-label="Xưởng may 1 (XM1)">Xưởng may 1<span class="ds-combobox__option-meta">XM1</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="nm-la" data-ds-combobox-label="Nhà máy Long An (NM-LA)">Nhà máy Long An<span class="ds-combobox__option-meta">NM-LA</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="vp-hcm" data-ds-combobox-label="Văn phòng HCM (VP-HCM)">Văn phòng HCM<span class="ds-combobox__option-meta">VP-HCM</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có đơn vị khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div class="ds-field">
                   <label class="ds-label">Loại (unit_type)</label>
@@ -741,7 +867,21 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Trưởng đơn vị (manager_employee_id)</label>
-                  <select class="ds-select"><option value="">— Không gán —</option><option selected>Võ Thị Lan</option><option>Nguyễn Thị Mai</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-initial="emp-lan">
+                    <div class="ds-combobox__control">
+                      <svg class="ds-icon text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l4 4"/></svg>
+                      <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tìm nhân viên…" aria-label="Trưởng đơn vị" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Nhân viên">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Không gán">— Không gán —</button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-lan" data-ds-combobox-label="Võ Thị Lan">Võ Thị Lan<span class="ds-combobox__option-meta">EMP-1042</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-mai" data-ds-combobox-label="Nguyễn Thị Mai">Nguyễn Thị Mai<span class="ds-combobox__option-meta">EMP-0881</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có nhân viên khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                   <p class="ds-hint">Tùy chọn; uuid tham chiếu hồ sơ nhân sự.</p>
                 </div>
                 </div>
@@ -794,7 +934,24 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Đơn vị cha (parent_org_unit_id)</label>
-                  <select class="ds-select"><option selected>Xưởng may 1 (XM1)</option><option>Nhà máy Long An (NM-LA)</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="panel-filter" data-ds-combobox-initial="xm1">
+                    <button type="button" class="ds-combobox__control" data-ds-combobox-trigger aria-haspopup="listbox" aria-expanded="false">
+                      <span class="ds-combobox__placeholder" data-ds-combobox-placeholder>Chọn đơn vị cha…</span>
+                      <span class="ds-combobox__value" data-ds-combobox-value hidden></span>
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__filter">
+                        <input class="ds-combobox__filter-input" data-ds-combobox-filter type="search" placeholder="Lọc theo tên hoặc mã…" aria-label="Lọc đơn vị" autocomplete="off" />
+                      </div>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="xm1" data-ds-combobox-label="Xưởng may 1 (XM1)">Xưởng may 1<span class="ds-combobox__option-meta">XM1</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="nm-la" data-ds-combobox-label="Nhà máy Long An (NM-LA)">Nhà máy Long An<span class="ds-combobox__option-meta">NM-LA</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="vp-hcm" data-ds-combobox-label="Văn phòng HCM (VP-HCM)">Văn phòng HCM<span class="ds-combobox__option-meta">VP-HCM</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có đơn vị khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div class="ds-field">
                   <label class="ds-label">Loại (unit_type)</label>
@@ -810,7 +967,21 @@
                 </div>
                 <div class="ds-field sm:col-span-2">
                   <label class="ds-label">Trưởng đơn vị (manager_employee_id)</label>
-                  <select class="ds-select"><option value="">— Không gán —</option><option >Võ Thị Lan</option><option>Nguyễn Thị Mai</option></select>
+                  <div class="ds-combobox" data-ds-combobox data-ds-combobox-mode="typeahead">
+                    <div class="ds-combobox__control">
+                      <svg class="ds-icon text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l4 4"/></svg>
+                      <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tìm nhân viên…" aria-label="Trưởng đơn vị" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                      <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                    <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                      <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Nhân viên">
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Không gán">— Không gán —</button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-lan" data-ds-combobox-label="Võ Thị Lan">Võ Thị Lan<span class="ds-combobox__option-meta">EMP-1042</span></button>
+                        <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="emp-mai" data-ds-combobox-label="Nguyễn Thị Mai">Nguyễn Thị Mai<span class="ds-combobox__option-meta">EMP-0881</span></button>
+                        <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có nhân viên khớp.</p>
+                      </div>
+                    </div>
+                  </div>
                   <p class="ds-hint">Tùy chọn; uuid tham chiếu hồ sơ nhân sự.</p>
                 </div>
                 </div>
@@ -879,5 +1050,6 @@
         <a class="ds-btn ds-btn--ghost ds-btn--sm w-fit" href="org-unit-tree.html">← Cây đơn vị</a>
       </section>
     </main>
-  </body>
+    <script src="../../../B-design-system/ds-combobox-preview.js"></script>
+</body>
 </html>

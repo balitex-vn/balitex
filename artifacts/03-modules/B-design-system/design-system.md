@@ -43,10 +43,11 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-main` | Centered content width |
 | `ds-card` / `ds-panel` | Surfaces |
 | `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` / `ds-textarea` / `ds-check` | Forms |
+| `ds-combobox` + `__control` / `__value` / `__placeholder` / `__input` / `__panel` / `__filter` / `__filter-input` / `__list` / `__option` / `__empty` | Filterable dropdown (long lists) |
 | `ds-hint` / `ds-error` | Field help and validation |
 | `ds-btn` + `--sm` / `--lg` + `--primary` / `--ghost` / `--danger` | Custom `action-*` tokens (not default Tailwind steps); `rounded-ds-lg`; form `ds-form-actions`; list `ds-toolbar-actions` |
 | `ds-icon-btn` | Icon-only control; pointer; disabled = not-allowed |
-| `ds-row-actions` | Row action cluster (edit + overflow menu) |
+| `ds-row-actions` | Row action cell: one action inline, 2+ in `ds-menu` only |
 | `ds-menu` / `__panel` / `__item` | More-vert overflow; `--danger` destructive |
 | `ds-icon` | Balitex glyphs — copy from [`icon-glyphs.md`](icon-glyphs.md) |
 | `ds-table-wrap` / `ds-table` / `ds-th` / `ds-td` / `ds-td--actions` / `ds-empty` | Data tables |
@@ -66,6 +67,36 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-nav` / `ds-nav-item` / `ds-nav-item__icon` / `ds-nav-item__label` / `--danger` | Sidebar items with icons; logout uses `--danger` |
 | `ds-topbar__lead` / `ds-user-chip` / `ds-avatar` | Top bar regions and user chip (no locale switcher or global quick-search in app chrome) |
 | `ds-kpi-grid` / `ds-kpi` / `ds-kpi--accent` / `ds-section-head` | Sample dashboard tiles on main layout |
+
+
+### Filterable dropdown (`ds-combobox`)
+
+Use for **long or searchable option lists** (org unit parent, employee head, scoped unit in toolbar). Use native `ds-select` when there are about **eight options or fewer** and labels are short.
+
+**Layout (panel filter — default in catalog):** closed trigger shows the selected label (or placeholder). The panel opens below with a **free-text filter** (`ds-combobox__filter-input`) and a scrollable list (`ds-combobox__list`). Option rows may show a secondary line (`ds-combobox__option-meta`) for code or status.
+
+**Layout (type-ahead trigger):** put `ds-combobox__input` in `ds-combobox__control` instead of `ds-combobox__value` so the user types in the closed control; keep the same panel and option classes. Previews may show either layout; production should pick one per field.
+
+**Interaction (implementation, not static preview):**
+
+- Match filter text case-insensitively against primary label and optional meta (code).
+- No matches → `ds-combobox__empty` inside the list region.
+- Highlight keyboard/hover focus with `ds-combobox__option--active`; selected value uses `ds-combobox__option--selected`.
+- Clear selection optional: `ds-combobox__clear` on the trigger when a value is set.
+- Roles: `combobox` on the trigger, `listbox` on the list, `option` on each row; `aria-expanded` on open/close.
+
+Wrap in `ds-field` with `ds-label` / `ds-hint` / `ds-error` like other controls.
+
+### Table row actions (`ds-td--actions`)
+
+Put actions in the last column (`ds-td ds-td--actions`). Wrap controls in `ds-row-actions`.
+
+- **Exactly one** permitted action for the row (e.g. edit-only list): show that control directly — `ds-icon-btn` for icon actions, or `ds-btn ds-btn--ghost ds-btn--sm` for a text label. Do **not** show a more-vert menu.
+- **Two or more** actions: show **only** the more-vert trigger (`ds-menu` / `ds-menu-trigger`). List every action inside `ds-menu__panel`; use `ds-menu__item--danger` for destructive items. Do not place a primary action icon beside the menu.
+
+Production `DataTable` uses the same rule in `DataTableRowActions`.
+
+**Static previews:** attach [`ds-combobox-preview.js`](ds-combobox-preview.js) and mark the root with `data-ds-combobox` (optional `data-ds-combobox-mode="panel-filter"` or `"typeahead"`, `data-ds-combobox-initial` for a preset value). Options use `data-ds-combobox-value` and `data-ds-combobox-label`.
 
 ### Preview frame header
 

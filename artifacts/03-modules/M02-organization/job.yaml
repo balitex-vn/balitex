@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: tests
+status: completed
 
 output_dir: "artifacts/03-modules/M02-organization"
 template_module: "templates/module-overview-template.md"
@@ -143,13 +143,14 @@ ui:
   selected: []
   delivered: [org-units, positions]
   stale: []
-  review_rounds: 1
+  review_rounds: 2
 
 tests:
-  status: open
+  status: deferred
   skipped: []
   selected: []
   delivered: []
+  deferred: [org-units, positions]
   stale: []
   review_rounds: 0
 
@@ -158,6 +159,6 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_tests
+  next_role: done
   completed_roles: [scope, choices, A, V, W, ui]
   design_revision: "2025-12-04-crud-org-units"

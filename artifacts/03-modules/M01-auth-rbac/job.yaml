@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: completed
+status: ui
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -131,17 +131,18 @@ tests:
   review_rounds: 2
 
 ui:
-  status: completed
+  status: review
   skipped: []
-  selected: [auth, permission]
-  delivered: [auth, permission]
-  stale: []
+  selected: []
+  delivered: []
+  stale: [auth, permission]
   review_rounds: 3
+  stale_reason: design_system
 
 retry:
   architecture: 0
   max_per_role: 2
 
 interactive:
-  next_role: done
+  next_role: user_ui_review
   completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review]

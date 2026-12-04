@@ -1,0 +1,211 @@
+/**
+ * Preview-only behavior for static HTML (catalog, ui-preview).
+ * Production UI implements the same rules in React.
+ */
+(function () {
+  function normalize(text) {
+    return String(text)
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+  }
+
+  function optionSearchText(option) {
+    return normalize(option.textContent.replace(/\s+/g, " "));
+  }
+
+  function applyFilter(root, query) {
+    const list = root.querySelector("[data-ds-combobox-list]");
+    if (!list) return;
+    const empty = root.querySelector("[data-ds-combobox-empty]");
+    const q = normalize(query);
+    let visible = 0;
+    list.querySelectorAll(".ds-combobox__option").forEach((opt) => {
+      const show = !q || optionSearchText(opt).includes(q);
+      opt.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  function getTrigger(root) {
+    return root.querySelector("[data-ds-combobox-trigger]");
+  }
+
+  function setOpen(root, open) {
+    const panel = root.querySelector("[data-ds-combobox-panel]");
+    const control = root.querySelector(".ds-combobox__control");
+    const trigger = getTrigger(root);
+    if (open) {
+      root.setAttribute("data-ds-combobox-open", "");
+    } else {
+      root.removeAttribute("data-ds-combobox-open");
+    }
+    if (panel) panel.hidden = !open;
+    if (control) control.classList.toggle("ds-combobox__control--open", open);
+    if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (typeInput) typeInput.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      const filter = root.querySelector("[data-ds-combobox-filter]");
+      if (filter) {
+        filter.focus();
+        filter.select();
+      } else if (typeInput) {
+        typeInput.focus();
+      }
+    } else if (typeInput && root.dataset.dsComboboxSelectedLabel) {
+      typeInput.value = root.dataset.dsComboboxSelectedLabel;
+    }
+  }
+
+  function syncValueDisplay(root) {
+    const valueEl = root.querySelector("[data-ds-combobox-value]");
+    const placeholderEl = root.querySelector("[data-ds-combobox-placeholder]");
+    const clearBtn = root.querySelector("[data-ds-combobox-clear]");
+    const label = root.dataset.dsComboboxSelectedLabel || "";
+    const hasValue = Boolean(label);
+    if (valueEl) {
+      valueEl.textContent = label;
+      valueEl.hidden = !hasValue;
+    }
+    if (placeholderEl) placeholderEl.hidden = hasValue;
+    if (clearBtn) clearBtn.hidden = !hasValue;
+  }
+
+  function setSelected(root, option) {
+    const label =
+      option.getAttribute("data-ds-combobox-label") ||
+      option.textContent.replace(/\s+/g, " ").trim();
+    root.dataset.dsComboboxSelectedValue = option.getAttribute("data-ds-combobox-value") || "";
+    root.dataset.dsComboboxSelectedLabel = label;
+    root.querySelectorAll(".ds-combobox__option").forEach((opt) => {
+      opt.classList.toggle("ds-combobox__option--selected", opt === option);
+      opt.setAttribute("aria-selected", opt === option ? "true" : "false");
+    });
+    syncValueDisplay(root);
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (typeInput) typeInput.value = label;
+    const filter = root.querySelector("[data-ds-combobox-filter]");
+    if (filter) filter.value = "";
+    applyFilter(root, "");
+    setOpen(root, false);
+  }
+
+  function clearSelection(root) {
+    delete root.dataset.dsComboboxSelectedValue;
+    delete root.dataset.dsComboboxSelectedLabel;
+    root.querySelectorAll(".ds-combobox__option").forEach((opt) => {
+      opt.classList.remove("ds-combobox__option--selected");
+      opt.setAttribute("aria-selected", "false");
+    });
+    syncValueDisplay(root);
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (typeInput) typeInput.value = "";
+    const filter = root.querySelector("[data-ds-combobox-filter]");
+    if (filter) filter.value = "";
+    applyFilter(root, "");
+  }
+
+  function initCombobox(root) {
+    if (root.classList.contains("ds-combobox--disabled")) return;
+
+    const mode = root.getAttribute("data-ds-combobox-mode") || "panel-filter";
+    const trigger = getTrigger(root);
+    const panel = root.querySelector("[data-ds-combobox-panel]");
+    if (panel) panel.hidden = true;
+
+    const initial = root.getAttribute("data-ds-combobox-initial");
+    if (initial) {
+      const opt = Array.from(root.querySelectorAll(".ds-combobox__option")).find(
+        (el) => el.getAttribute("data-ds-combobox-value") === initial,
+      );
+      if (opt) {
+        root.dataset.dsComboboxSelectedValue = initial;
+        root.dataset.dsComboboxSelectedLabel =
+          opt.getAttribute("data-ds-combobox-label") ||
+          opt.textContent.replace(/\s+/g, " ").trim();
+        opt.classList.add("ds-combobox__option--selected");
+        opt.setAttribute("aria-selected", "true");
+      }
+    }
+    syncValueDisplay(root);
+
+    if (trigger) {
+      trigger.addEventListener("click", (e) => {
+        if (e.target.closest("[data-ds-combobox-clear]")) return;
+        const open = !root.hasAttribute("data-ds-combobox-open");
+        setOpen(root, open);
+      });
+    }
+
+    root.querySelector("[data-ds-combobox-clear]")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearSelection(root);
+      setOpen(root, false);
+    });
+
+    root.querySelector("[data-ds-combobox-filter]")?.addEventListener("input", (e) => {
+      applyFilter(root, e.target.value);
+    });
+
+    root.querySelector("[data-ds-combobox-filter]")?.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(root, false);
+      }
+    });
+
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (typeInput) {
+      typeInput.addEventListener("focus", () => setOpen(root, true));
+      typeInput.addEventListener("input", (e) => {
+        setOpen(root, true);
+        applyFilter(root, e.target.value);
+      });
+      typeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(root, false);
+        }
+      });
+    }
+
+    root.querySelectorAll(".ds-combobox__option").forEach((opt) => {
+      opt.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        setSelected(root, opt);
+      });
+      opt.addEventListener("mouseenter", () => {
+        root.querySelectorAll(".ds-combobox__option").forEach((o) => {
+          o.classList.toggle("ds-combobox__option--active", o === opt && !o.hidden);
+        });
+      });
+    });
+
+    root.querySelector("[data-ds-combobox-list]")?.addEventListener("mouseleave", () => {
+      root.querySelectorAll(".ds-combobox__option--active").forEach((o) => {
+        o.classList.remove("ds-combobox__option--active");
+      });
+    });
+
+    if (mode === "typeahead") setOpen(root, false);
+  }
+
+  document.querySelectorAll("[data-ds-combobox]").forEach(initCombobox);
+
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll("[data-ds-combobox][data-ds-combobox-open]").forEach((root) => {
+      if (!root.contains(e.target)) setOpen(root, false);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll("[data-ds-combobox][data-ds-combobox-open]").forEach((root) => {
+      setOpen(root, false);
+    });
+  });
+})();

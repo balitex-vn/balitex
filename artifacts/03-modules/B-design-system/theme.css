@@ -171,6 +171,88 @@
     @apply min-h-[5rem] resize-y;
   }
 
+  .ds-combobox {
+    @apply relative w-full;
+  }
+
+  .ds-combobox__control {
+    @apply flex w-full min-h-[2.375rem] cursor-pointer items-center gap-2 rounded-ds-sm border border-line bg-surface px-3 py-2 text-left text-sm
+      focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25;
+  }
+
+  .ds-combobox__control--open {
+    @apply border-brand ring-2 ring-brand/25;
+  }
+
+  .ds-combobox__value {
+    @apply min-w-0 flex-1 truncate text-ink;
+  }
+
+  .ds-combobox__placeholder {
+    @apply min-w-0 flex-1 truncate text-muted;
+  }
+
+  .ds-combobox__input {
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
+  }
+
+  .ds-combobox__chevron {
+    @apply size-4 shrink-0 text-muted;
+  }
+
+  .ds-combobox__clear {
+    @apply inline-flex shrink-0 cursor-pointer rounded-ds-sm p-0.5 text-muted transition-colors hover:bg-canvas hover:text-ink;
+  }
+
+  .ds-combobox__panel {
+    @apply absolute left-0 right-0 z-20 mt-1 flex max-h-64 flex-col overflow-hidden rounded-ds-sm border border-line bg-surface shadow-ds-dialog;
+  }
+
+  .ds-combobox__panel[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__option[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__filter {
+    @apply shrink-0 border-b border-line p-2;
+  }
+
+  .ds-combobox__filter-input {
+    @apply w-full rounded-ds-sm border border-line bg-canvas/60 px-2.5 py-1.5 text-sm text-ink placeholder:text-muted
+      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-combobox__list {
+    @apply flex max-h-48 flex-col overflow-y-auto py-1;
+  }
+
+  .ds-combobox__option {
+    @apply flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-canvas;
+  }
+
+  .ds-combobox__option--active {
+    @apply bg-brand-soft/70;
+  }
+
+  .ds-combobox__option--selected {
+    @apply font-medium text-brand;
+  }
+
+  .ds-combobox__option-meta {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .ds-combobox__empty {
+    @apply px-3 py-6 text-center text-sm text-muted;
+  }
+
+  .ds-combobox--disabled .ds-combobox__control {
+    @apply cursor-not-allowed opacity-45 pointer-events-none;
+  }
+
   .ds-check-row {
     @apply flex items-center gap-2;
   }
