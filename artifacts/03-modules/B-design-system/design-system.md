@@ -55,7 +55,7 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-alert` + variants | Inline callouts |
 | `ds-toast` + `--ok` | Transient toast (not inline alert) |
 | `ds-dialog-scene` | Preview wrapper (dashed) around a dialog |
-| `ds-dialog` + `__header` / `__body` / `__footer` / `__title` | Confirm / edit dialog; compact footer (`py-2`, buttons `sm`); `ds-dialog--wide` for large forms |
+| `ds-dialog` + `__header` / `__body` / `__footer` / `__title` | Confirm / edit dialog; compact footer (`py-2`, buttons `sm`); `ds-dialog--wide` for large forms. Footer primary for create/edit is generic **Save** (locale: Lưu), not context-specific labels (not “Save scope”, “Save role”). Destructive confirm keeps an explicit verb (e.g. Delete). |
 | `ds-pagination` / `ds-page-btn` | List pagination |
 | `ds-steps` / `ds-step` | Usage-scenario strip on flow previews |
 | `ds-frame` | One screen block in a preview |

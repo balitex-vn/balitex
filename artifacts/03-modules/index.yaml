@@ -50,7 +50,7 @@ modules:
     slug: auth-rbac
     name: "Người dùng & Phân quyền"
     path: artifacts/03-modules/M01-auth-rbac
-    status: ui
+    status: completed
   - id: M02
     slug: organization
     name: "Cơ cấu tổ chức"

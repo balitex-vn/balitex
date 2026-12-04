@@ -676,7 +676,7 @@
 
 </style>
   </head>
-  <body class="ds-page">
+    <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
     <nav class="ds-meta">
       <span><strong>Module</strong> M01 auth-rbac</span>
@@ -690,24 +690,22 @@
       <section class="ds-card ds-stack ds-gap-sm">
         <h2 class="ds-heading">Luồng — access-check.html</h2>
       <nav class="ds-steps" aria-label="Scenario steps">
-        <a class="ds-step ds-step--done" href="user-assignments.html">1 · Gán quyền</a>
-        <a class="ds-step ds-step--done" href="permissions-catalog.html">2 · Danh mục</a>
-        <a class="ds-step ds-step--done" href="roles.html">3 · Vai trò</a>
-        <a class="ds-step ds-step--active" href="access-check.html">4 · Kiểm tra</a>
+        <a class="ds-step ds-step--done" href="permissions-catalog.html">1 · Danh mục quyền</a>
+        <a class="ds-step ds-step--done" href="roles.html">2 · Vai trò</a>
+        <a class="ds-step ds-step--done" href="user-assignments.html">3 · Gán vai trò & phạm vi</a>
+        <a class="ds-step ds-step--active" href="access-check.html">4 · Kiểm tra truy cập</a>
       </nav>
       </section>
 
-<section class="ds-card ds-stack">
+<section class="ds-card ds-frame ds-stack">
         <div class="ds-meta ds-meta--inset">
           <span><strong>Feature</strong> permission</span>
-          <span><strong>Node</strong> Phạm vi dữ liệu</span>
-          <span><strong>Operation</strong> permission.denied</span>
+          <span><strong>Node</strong> Phạm vi dữ liệu · Kiểm tra</span>
+          <span><strong>Operation</strong> Từ chối — thiếu quyền hoặc ngoài phạm vi</span>
         </div>
-        <h2 class="ds-heading">Từ chối truy cập</h2>
-        <p class="ds-subheading">M-permission-check</p>
-        
-        
-        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+        <h2 class="ds-heading">Từ chối thao tác ngoài quyền</h2>
+        <p class="ds-subheading">Sau khi đã gán (user-assignments.html).</p>
+                <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
           <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
             <aside class="ds-sidebar" id="ds-app-sidebar" aria-label="Điều hướng module">
         <div class="ds-sidebar__head">
@@ -841,8 +839,9 @@
               <header class="ds-topbar">
               <div class="ds-topbar__lead">
                 <div class="ds-kicker">M01 · Phân quyền</div>
-                <h1 class="ds-title">Từ chối truy cập</h1>
+                <h1 class="ds-title">Kiểm tra truy cập</h1>
               </div>
+
               <div class="ds-toolbar-actions">
                 <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)">
                   <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
@@ -852,15 +851,375 @@
                   <span class="truncate">Nguyễn Văn A (mẫu)</span>
                 </button>
               </div>
+
             </header>
-              <main class="ds-shell-content">
-                <div class="ds-alert ds-alert--danger">Bạn không có quyền thực hiện thao tác này.</div>
-        <p class="ds-spec">permission.denied</p>
+              <main class="ds-shell-content ds-stack ds-gap-md">
+                
+        <div class="ds-panel ds-stack">
+          <p class="ds-body">Người dùng <strong>nguyen.van.a</strong> thử «Tạo đơn sản xuất» nhưng không được cấp quyền sửa đơn.</p>
+          <div class="ds-alert ds-alert--danger" role="alert">Bạn không được phép thực hiện thao tác này trong phạm vi dữ liệu hiện tại.
+          </div>
+          <div class="ds-form-actions">
+            <button type="button" class="ds-btn ds-btn--ghost">Quay lại</button>
+          </div>
+        </div>
               </main>
             </div>
           </div>
         </div>
-    
+      </section>
+<section class="ds-card ds-frame ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> permission</span>
+          <span><strong>Node</strong> Phạm vi dữ liệu · Kiểm tra</span>
+          <span><strong>Operation</strong> ALLOW (đọc trong phạm vi)</span>
+        </div>
+        <h2 class="ds-heading">Cho phép đọc trong phạm vi factory</h2>
+        <p class="ds-subheading">Đối chiếu org_unit_id đã gán.</p>
+                <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
+            <aside class="ds-sidebar" id="ds-app-sidebar" aria-label="Điều hướng module">
+        <div class="ds-sidebar__head">
+          <div class="ds-sidebar__head-row">
+            <div class="ds-logo">
+              <span class="ds-logo__mark">B</span>
+              <span class="ds-logo__text">
+                <span class="ds-logo__wordmark block">Balitex ERP</span>
+                <span class="ds-logo__tagline">Nhà máy Long An (mẫu)</span>
+              </span>
+            </div>
+            <button type="button" class="ds-sidebar__toggle" data-ds-sidebar-toggle aria-expanded="true" aria-controls="ds-app-sidebar" title="Thu gọn menu (mẫu)">
+              <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ds-sidebar__body">
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Tổng quan</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <a class="ds-nav-item" href="#">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+                <span class="ds-nav-item__label">Trang chủ</span>
+              </a>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Nền tảng</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--active" title="Người dùng &amp; Phân quyền">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="ds-nav-item__label">Người dùng &amp; Phân quyền</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Cơ cấu tổ chức (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 6h14M7 14h10M9 18h6"/></svg>
+                <span class="ds-nav-item__label">Cơ cấu tổ chức (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Quy trình phê duyệt (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v4H6zM6 11h12v10H6zM10 7v4M14 7v4"/></svg>
+                <span class="ds-nav-item__label">Quy trình phê duyệt (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Con người</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Nhân sự (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="ds-nav-item__label">Nhân sự (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Chấm công (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span class="ds-nav-item__label">Chấm công (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Nghỉ phép (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4H8zM6 8h12v12H6z"/></svg>
+                <span class="ds-nav-item__label">Nghỉ phép (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Sản xuất–KD</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Sản xuất (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10H3zM7 9V5h10v4"/></svg>
+                <span class="ds-nav-item__label">Sản xuất (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Kho (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3"/></svg>
+                <span class="ds-nav-item__label">Kho (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Tài chính</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Kế toán (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h6"/></svg>
+                <span class="ds-nav-item__label">Kế toán (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Lãnh đạo</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Dashboard (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V9M16 15v-6"/></svg>
+                <span class="ds-nav-item__label">Dashboard (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+        </div>
+        <div class="ds-sidebar__foot">
+          <div class="ds-nav">
+            <button type="button" class="ds-nav-item" title="Cài đặt (mẫu)">
+              <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              <span class="ds-nav-item__label">Cài đặt (mẫu)</span>
+            </button>
+            <button type="button" class="ds-nav-item ds-nav-item--danger" title="Đăng xuất (mẫu)">
+              <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+              <span class="ds-nav-item__label">Đăng xuất (mẫu)</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+            <div class="ds-shell-main">
+              <header class="ds-topbar">
+              <div class="ds-topbar__lead">
+                <div class="ds-kicker">M01 · Phân quyền</div>
+                <h1 class="ds-title">Kiểm tra truy cập</h1>
+              </div>
+
+              <div class="ds-toolbar-actions">
+                <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)">
+                  <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                </button>
+                <button type="button" class="ds-user-chip">
+                  <span class="ds-avatar ds-avatar--sm">NA</span>
+                  <span class="truncate">Nguyễn Văn A (mẫu)</span>
+                </button>
+              </div>
+
+            </header>
+              <main class="ds-shell-content ds-stack ds-gap-md">
+                
+        <div class="ds-panel ds-stack">
+          <p class="ds-body">Cùng tài khoản được phép «Xem đơn sản xuất» trong phạm vi nhà máy Long An.</p>
+          <div class="ds-table-wrap">
+            <table class="ds-table">
+              <thead><tr><th class="ds-th">Mã đơn (mẫu)</th><th class="ds-th">Trạng thái</th></tr></thead>
+              <tbody>
+                <tr><td class="ds-td ds-mono">PO-2026-0142</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đang sản xuất</span></td></tr>
+                <tr><td class="ds-td ds-mono">PO-2026-0143</td><td class="ds-td"><span class="ds-badge">Chờ sản xuất</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ds-hint">M-permission-check: đọc vai trò + phạm vi từ DB mỗi yêu cầu.</p>
+        </div>
+              </main>
+            </div>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> permission</span>
+          <span><strong>Node</strong> Gán vai trò cho tài khoản</span>
+          <span><strong>Operation</strong> Lỗi — tài khoản không tồn tại</span>
+        </div>
+        <h2 class="ds-heading">Gán vào tài khoản không tồn tại</h2>
+        <p class="ds-subheading">Edge case khi admin nhập sai user id.</p>
+                <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-shell min-h-[26rem] lg:min-h-[28rem]">
+            <aside class="ds-sidebar" id="ds-app-sidebar" aria-label="Điều hướng module">
+        <div class="ds-sidebar__head">
+          <div class="ds-sidebar__head-row">
+            <div class="ds-logo">
+              <span class="ds-logo__mark">B</span>
+              <span class="ds-logo__text">
+                <span class="ds-logo__wordmark block">Balitex ERP</span>
+                <span class="ds-logo__tagline">Nhà máy Long An (mẫu)</span>
+              </span>
+            </div>
+            <button type="button" class="ds-sidebar__toggle" data-ds-sidebar-toggle aria-expanded="true" aria-controls="ds-app-sidebar" title="Thu gọn menu (mẫu)">
+              <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ds-sidebar__body">
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Tổng quan</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <a class="ds-nav-item" href="#">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+                <span class="ds-nav-item__label">Trang chủ</span>
+              </a>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Nền tảng</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--active" title="Người dùng &amp; Phân quyền">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="ds-nav-item__label">Người dùng &amp; Phân quyền</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Cơ cấu tổ chức (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 6h14M7 14h10M9 18h6"/></svg>
+                <span class="ds-nav-item__label">Cơ cấu tổ chức (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Quy trình phê duyệt (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v4H6zM6 11h12v10H6zM10 7v4M14 7v4"/></svg>
+                <span class="ds-nav-item__label">Quy trình phê duyệt (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Con người</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Nhân sự (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="ds-nav-item__label">Nhân sự (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Chấm công (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span class="ds-nav-item__label">Chấm công (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Nghỉ phép (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4H8zM6 8h12v12H6z"/></svg>
+                <span class="ds-nav-item__label">Nghỉ phép (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Sản xuất–KD</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Sản xuất (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10H3zM7 9V5h10v4"/></svg>
+                <span class="ds-nav-item__label">Sản xuất (mẫu)</span>
+              </span>
+              <span class="ds-nav-item ds-nav-item--sample" title="Kho (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3"/></svg>
+                <span class="ds-nav-item__label">Kho (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Tài chính</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Kế toán (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h6"/></svg>
+                <span class="ds-nav-item__label">Kế toán (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+          <nav class="ds-nav-group ds-nav-group--collapsible" data-ds-nav-group>
+            <button type="button" class="ds-nav-group__trigger" data-ds-nav-group-toggle aria-expanded="true">
+              <span class="ds-nav-group__label">Lãnh đạo</span>
+              <svg class="ds-nav-group__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="ds-nav-group__panel">
+            <div class="ds-nav">
+              <span class="ds-nav-item ds-nav-item--sample" title="Dashboard (mẫu)">
+                <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V9M16 15v-6"/></svg>
+                <span class="ds-nav-item__label">Dashboard (mẫu)</span>
+              </span>
+            </div></div>
+          </nav>
+        </div>
+        <div class="ds-sidebar__foot">
+          <div class="ds-nav">
+            <button type="button" class="ds-nav-item" title="Cài đặt (mẫu)">
+              <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              <span class="ds-nav-item__label">Cài đặt (mẫu)</span>
+            </button>
+            <button type="button" class="ds-nav-item ds-nav-item--danger" title="Đăng xuất (mẫu)">
+              <svg class="ds-nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+              <span class="ds-nav-item__label">Đăng xuất (mẫu)</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+            <div class="ds-shell-main">
+              <header class="ds-topbar">
+              <div class="ds-topbar__lead">
+                <div class="ds-kicker">M01 · Phân quyền</div>
+                <h1 class="ds-title">Kiểm tra truy cập</h1>
+              </div>
+
+              <div class="ds-toolbar-actions">
+                <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)">
+                  <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                </button>
+                <button type="button" class="ds-user-chip">
+                  <span class="ds-avatar ds-avatar--sm">NA</span>
+                  <span class="truncate">Nguyễn Văn A (mẫu)</span>
+                </button>
+              </div>
+
+            </header>
+              <main class="ds-shell-content ds-stack ds-gap-md">
+                
+        <div class="ds-dialog-scene">
+          <div class="ds-dialog">
+            <div class="ds-dialog__header">
+              <h3 class="ds-dialog__title">Gán vai trò</h3>
+            </div>
+            <div class="ds-dialog__body">
+              <div class="ds-alert ds-alert--danger" role="alert">Không tìm thấy tài khoản. Kiểm tra lại người dùng và thử lại.
+              </div>
+            </div>
+            <div class="ds-dialog__footer">
+              <button type="button" class="ds-btn ds-btn--primary">Đóng</button>
+            </div>
+          </div>
+        </div>
+              </main>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 

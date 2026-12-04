@@ -697,7 +697,121 @@
       </nav>
       </section>
 
-
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Phiên và token</span>
+          <span><strong>Operation</strong> POST /sessions/refresh</span>
+        </div>
+        <h2 class="ds-heading">Làm mới access token</h2>
+        <p class="ds-subheading">Client gửi refresh hợp lệ — F-auth-refresh xoay token.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Phiên đăng nhập</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5 ds-stack ds-gap-md">
+              <p class="ds-body">Access token sắp hết hạn (F-auth-access-ttl 15 phút). Client gọi làm mới tự động.</p>
+              <div class="ds-panel ds-stack">
+                <span class="ds-label">Refresh token (mẫu)</span>
+                <code class="ds-mono text-xs break-all">eyJhbG…refresh_nguyen_van_a_v3</code>
+                <button type="button" class="ds-btn ds-btn--primary w-fit">POST /sessions/refresh</button>
+              </div>
+              
+              <div class="ds-toast ds-toast--ok relative top-0 right-0 w-full max-w-md shadow-ds-card">Access token mới — refresh đã xoay (mẫu).</div>
+            </main>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Phiên và token</span>
+          <span><strong>Operation</strong> DELETE /sessions</span>
+        </div>
+        <h2 class="ds-heading">Đăng xuất</h2>
+        <p class="ds-subheading">Thu hồi refresh hiện tại.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Đăng xuất</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5">
+              <div class="ds-dialog-scene">
+                <div class="ds-dialog">
+                  <div class="ds-dialog__header">
+                    <h3 class="ds-dialog__title">Đăng xuất khỏi thiết bị này?</h3>
+                  </div>
+                  <div class="ds-dialog__body">
+                    <p class="ds-body">Refresh token hiện tại sẽ bị thu hồi. Các thiết bị khác vẫn hoạt động nếu còn refresh riêng.</p>
+                  </div>
+                  <div class="ds-dialog__footer">
+                    <button type="button" class="ds-btn ds-btn--ghost">Ở lại</button>
+                    <button type="button" class="ds-btn ds-btn--danger">Đăng xuất</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Phiên và token</span>
+          <span><strong>Operation</strong> POST /sessions/refresh — auth.refresh_reused</span>
+        </div>
+        <h2 class="ds-heading">Dùng lại refresh đã thay</h2>
+        <p class="ds-subheading">auth.refresh_reused — thu hồi mọi refresh của tài khoản.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Phiên đăng nhập</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5 ds-stack max-w-xl">
+              <div class="ds-alert ds-alert--danger" role="alert">
+                Phiên không hợp lệ. Vui lòng đăng nhập lại.
+              </div>
+              <p class="ds-body">Client gửi refresh cũ sau khi đã xoay — server trả <code>auth.refresh_reused</code> và thu hồi các refresh còn lại.</p>
+              <div class="ds-panel">
+                <span class="ds-label">Refresh đã thay (mẫu)</span>
+                <code class="ds-mono text-xs break-all line-through opacity-70">eyJhbG…refresh_nguyen_van_a_v2</code>
+              </div>
+              <a class="ds-btn ds-btn--primary w-fit" href="sign-in.html">Về đăng nhập</a>
+            </main>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script>

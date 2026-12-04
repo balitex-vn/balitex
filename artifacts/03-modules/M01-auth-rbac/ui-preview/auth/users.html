@@ -697,7 +697,179 @@
       </nav>
       </section>
 
-
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> GET /users</span>
+        </div>
+        <h2 class="ds-heading">Danh sách tài khoản</h2>
+        <p class="ds-subheading">Sau đăng nhập — người được phép quản lý tài khoản.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Quản lý tài khoản</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5 ds-stack ds-gap-md">
+              <div class="ds-topbar border-0 px-0 py-0 shadow-none">
+                <input class="ds-input max-w-xs" type="search" placeholder="Tìm username…" value="" />
+                <div class="ds-toolbar-actions">
+                  <button type="button" class="ds-btn ds-btn--primary">+ Tài khoản mới</button>
+                </div>
+              </div>
+              <div class="ds-table-wrap">
+                <table class="ds-table">
+                  <thead><tr>
+                    <th class="ds-th">Username</th><th class="ds-th">Mã NV</th><th class="ds-th">Trạng thái</th><th class="ds-th"></th>
+                  </tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="ds-td"><strong>nguyen.van.a</strong></td>
+                      <td class="ds-td ds-mono">NV-1024</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <div class="ds-menu">
+                          <button type="button" class="ds-icon-btn ds-menu-trigger" title="Thao tác" aria-label="Thao tác"><svg class="ds-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
+                          <div class="ds-menu__panel" role="menu">
+                            <button type="button" class="ds-menu__item" role="menuitem">Đổi mật khẩu (admin)</button>
+                            <button type="button" class="ds-menu__item ds-menu__item--danger" role="menuitem">Khóa tài khoản</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="ds-td"><strong>tran.thi.b</strong></td>
+                      <td class="ds-td ds-mono">NV-2048</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--ok">active</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <button type="button" class="ds-icon-btn" title="Sửa / khóa" aria-label="Sửa"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="ds-td"><strong>pham.van.d</strong></td>
+                      <td class="ds-td text-muted">—</td>
+                      <td class="ds-td"><span class="ds-badge ds-badge--danger">locked</span></td>
+                      <td class="ds-td ds-td--actions">
+                        <button type="button" class="ds-icon-btn" title="Mở khóa" aria-label="Mở khóa"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="ds-hint">Dữ liệu tiếp nối từ đăng nhập <span class="ds-mono">nguyen.van.a</span> (sign-in.html).</p>
+            </main>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> POST /users</span>
+        </div>
+        <h2 class="ds-heading">Tạo tài khoản mới</h2>
+        <p class="ds-subheading">Dialog từ «+ Tài khoản mới».</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Tạo tài khoản</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5">
+              <div class="ds-dialog-scene">
+                <div class="ds-dialog">
+                  <div class="ds-dialog__header">
+                    <h3 class="ds-dialog__title">Tạo tài khoản</h3>
+                    <button type="button" class="ds-icon-btn" aria-label="Đóng">✕</button>
+                  </div>
+                  <div class="ds-dialog__body ds-stack">
+                    <div class="ds-field">
+                      <label class="ds-label" for="new-username">Username</label>
+                      <input class="ds-input" id="new-username" value="le.thi.e" />
+                    </div>
+                    <div class="ds-field">
+                      <label class="ds-label" for="new-pass">Mật khẩu ban đầu</label>
+                      <input class="ds-input" id="new-pass" type="password" value="••••••••" />
+                      <span class="ds-hint">Server lưu hash; client không nhận password_hash.</span>
+                    </div>
+                    <div class="ds-field">
+                      <label class="ds-label" for="new-emp">employee_id (tuỳ chọn)</label>
+                      <input class="ds-input" id="new-emp" placeholder="NV-3099" />
+                    </div>
+                  </div>
+                  <div class="ds-dialog__footer">
+                    <button type="button" class="ds-btn ds-btn--ghost">Huỷ</button>
+                    <button type="button" class="ds-btn ds-btn--primary">Tạo tài khoản</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> auth</span>
+          <span><strong>Node</strong> Tài khoản</span>
+          <span><strong>Operation</strong> POST /users/{id}/lock</span>
+        </div>
+        <h2 class="ds-heading">Xác nhận khóa tài khoản</h2>
+        <p class="ds-subheading">Khóa <strong>tran.thi.b</strong> — F-auth-lockout hoặc thao tác admin.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+          <div class="ds-page--app min-h-[24rem]">
+            <header class="ds-topbar">
+          <div class="ds-topbar__lead">
+            <div class="ds-kicker">M01 · Xác thực</div>
+            <h1 class="ds-title">Khóa tài khoản</h1>
+          </div>
+          <div class="ds-toolbar-actions">
+            <button type="button" class="ds-icon-btn" title="Thông báo (mẫu)" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+            <button type="button" class="ds-user-chip">
+              <span class="ds-avatar ds-avatar--sm">NA</span>
+              <span class="truncate">Nguyễn Văn A (mẫu)</span>
+            </button>
+          </div>
+        </header>
+            <main class="px-6 py-5">
+              <div class="ds-dialog-scene">
+                <div class="ds-dialog">
+                  <div class="ds-dialog__header">
+                    <h3 class="ds-dialog__title">Khóa tài khoản?</h3>
+                  </div>
+                  <div class="ds-dialog__body">
+                    <p class="ds-body">Tài khoản <strong>tran.thi.b</strong> sẽ chuyển sang <code>locked</code>. Mọi phiên đang hoạt động bị từ chối cho đến khi mở khóa.</p>
+                    <span class="ds-spec">POST /users/&#123;id&#125;/lock — account_status: locked</span>
+                  </div>
+                  <div class="ds-dialog__footer">
+                    <button type="button" class="ds-btn ds-btn--ghost">Huỷ</button>
+                    <button type="button" class="ds-btn ds-btn--danger">Khóa tài khoản</button>
+                  </div>
+                </div>
+              </div>
+              
+            </main>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script>

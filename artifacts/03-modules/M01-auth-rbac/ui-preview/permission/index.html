@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>permission — Phân quyền</title>
+    <title>permission · index.html</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
 @import "tailwindcss";
@@ -676,7 +676,7 @@
 
 </style>
   </head>
-  <body class="ds-page">
+    <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
     <nav class="ds-meta">
       <span><strong>Module</strong> M01 auth-rbac</span>
@@ -687,39 +687,38 @@
       <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
-      <section class="ds-card ds-stack">
+      <section class="ds-card ds-stack ds-gap-sm">
         <h1 class="ds-title">Phân quyền — kịch bản màn hình</h1>
-        <p class="ds-subheading">Sau đăng nhập; mỗi file là một màn hình (nhiều trạng thái trong cùng file khi cùng màn).</p>
+        <p class="ds-subheading">Thứ tự dependency: danh mục → vai trò → gán tài khoản → kiểm tra runtime.</p>
       <nav class="ds-steps" aria-label="Scenario steps">
-        <a class="ds-step ds-step--done" href="user-assignments.html">1 · Gán quyền</a>
-        <a class="ds-step ds-step--done" href="permissions-catalog.html">2 · Danh mục</a>
-        <a class="ds-step ds-step--done" href="roles.html">3 · Vai trò</a>
-        <a class="ds-step ds-step--done" href="access-check.html">4 · Kiểm tra</a>
+        <a class="ds-step" href="permissions-catalog.html">1 · Danh mục quyền</a>
+        <a class="ds-step" href="roles.html">2 · Vai trò</a>
+        <a class="ds-step" href="user-assignments.html">3 · Gán vai trò & phạm vi</a>
+        <a class="ds-step" href="access-check.html">4 · Kiểm tra truy cập</a>
       </nav>
-
+      </section>
       <div class="grid gap-4 md:grid-cols-2">
         <article class="ds-card ds-stack">
-          <h2 class="ds-heading text-base">Gán theo người dùng</h2>
-          <p class="ds-caption">List, modal gán, lọc rỗng.</p>
-          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="user-assignments.html">Mở user-assignments.html</a>
-        </article>
-        <article class="ds-card ds-stack">
           <h2 class="ds-heading text-base">Danh mục quyền</h2>
-          <p class="ds-caption">List mã quyền và thêm mới.</p>
-          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="permissions-catalog.html">Mở permissions-catalog.html</a>
+          <p class="ds-caption">Danh sách, thêm quyền, lỗi trùng, thông báo thành công.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="permissions-catalog.html">permissions-catalog.html</a>
         </article>
         <article class="ds-card ds-stack">
           <h2 class="ds-heading text-base">Vai trò</h2>
-          <p class="ds-caption">Danh sách vai trò và gắn quyền.</p>
-          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="roles.html">Mở roles.html</a>
+          <p class="ds-caption">Tạo vai trò, chọn quyền cho vai trò.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="roles.html">roles.html</a>
         </article>
         <article class="ds-card ds-stack">
-          <h2 class="ds-heading text-base">Từ chối truy cập</h2>
-          <p class="ds-caption">permission.denied (M-permission-check).</p>
-          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="access-check.html">Mở access-check.html</a>
+          <h2 class="ds-heading text-base">Gán vai trò & phạm vi</h2>
+          <p class="ds-caption">Gán vai trò, phạm vi dữ liệu, lỗi thiếu mã nhân viên.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="user-assignments.html">user-assignments.html</a>
+        </article>
+        <article class="ds-card ds-stack">
+          <h2 class="ds-heading text-base">Kiểm tra truy cập</h2>
+          <p class="ds-caption">Từ chối truy cập và trường hợp được phép trong phạm vi.</p>
+          <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="access-check.html">access-check.html</a>
         </article>
       </div>
     </main>
-
   </body>
 </html>
