@@ -138,12 +138,12 @@ user_gate:
   feedback_class: design
 
 ui:
-  status: ui
+  status: delivered
   skipped: []
   selected: []
-  delivered: []
+  delivered: [positions]
   stale: []
-  review_rounds: 2
+  review_rounds: 3
 
 tests:
   status: deferred
@@ -160,5 +160,5 @@ retry:
 
 interactive:
   next_role: done
-  completed_roles: [scope, choices, A, V, W, ui]
+  completed_roles: [scope, choices, A, V, W, ui, ui_redraw_data_table]
   design_revision: "2025-12-04-crud-org-units"

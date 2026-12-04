@@ -156,7 +156,7 @@ ui:
   selected: []
   delivered: [employee-profile]
   stale: []
-  review_rounds: 7
+  review_rounds: 12
 
 retry:
   architecture: 0
@@ -164,4 +164,4 @@ retry:
 
 interactive:
   next_role: done
-  completed_roles: [scope, choices, architecture, review, user_gate, writer, ui_write, ds_preview_sync, user_ui_review]
+  completed_roles: [scope, choices, architecture, review, user_gate, writer, ui_write, ds_preview_sync, user_ui_review, ui_redraw_data_table]

@@ -131,12 +131,12 @@ tests:
   review_rounds: 2
 
 ui:
-  status: ui
+  status: delivered
   skipped: []
   selected: []
-  delivered: []
+  delivered: [auth, permission]
   stale: []
-  review_rounds: 6
+  review_rounds: 7
 
 retry:
   architecture: 0
@@ -144,4 +144,4 @@ retry:
 
 interactive:
   next_role: done
-  completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review]
+  completed_roles: [platform, contract, conventions, scope, choices, A, V, S, user_review, W, test_draft, user_test_review, test_write, user_ui, ui_write, user_ui_review, ui_redraw_data_table]

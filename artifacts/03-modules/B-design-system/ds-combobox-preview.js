@@ -93,6 +93,14 @@
     setOpen(root, false);
   }
 
+  function beginTypeaheadEdit(root) {
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (!typeInput) return;
+    typeInput.value = "";
+    applyFilter(root, "");
+    setOpen(root, true);
+  }
+
   function clearSelection(root) {
     delete root.dataset.dsComboboxSelectedValue;
     delete root.dataset.dsComboboxSelectedLabel;
@@ -111,7 +119,7 @@
   function initCombobox(root) {
     if (root.classList.contains("ds-combobox--disabled")) return;
 
-    const mode = root.getAttribute("data-ds-combobox-mode") || "panel-filter";
+    const mode = root.getAttribute("data-ds-combobox-mode") || "typeahead";
     const trigger = getTrigger(root);
     const panel = root.querySelector("[data-ds-combobox-panel]");
     if (panel) panel.hidden = true;
@@ -159,7 +167,27 @@
     });
 
     const typeInput = root.querySelector("[data-ds-combobox-input]");
-    if (typeInput) {
+    const typeaheadControl = root.querySelector(".ds-combobox__control");
+    if (typeInput && mode === "typeahead") {
+      typeaheadControl?.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest("[data-ds-combobox-panel]")) return;
+        beginTypeaheadEdit(root);
+      });
+      typeInput.addEventListener("focus", () => {
+        if (!root.hasAttribute("data-ds-combobox-open")) beginTypeaheadEdit(root);
+      });
+      typeInput.addEventListener("input", (e) => {
+        setOpen(root, true);
+        applyFilter(root, e.target.value);
+      });
+      typeInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setOpen(root, false);
+        }
+      });
+    } else if (typeInput) {
       typeInput.addEventListener("focus", () => setOpen(root, true));
       typeInput.addEventListener("input", (e) => {
         setOpen(root, true);

@@ -695,7 +695,7 @@
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Danh sách</span><span><strong>Operation</strong> GET /employees</span></div>
   <h2 class="ds-heading">Danh sách nhân viên</h2>
-  <p class="ds-subheading">Lọc khối SX/VP, đơn vị, trạng thái; mặc định active_only.</p>
+  <p class="ds-subheading">Lọc khối SX/VP, đơn vị, trạng thái (dropdown gõ trực tiếp trên ô); mặc định active_only.</p>
   <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
     
 <div class="ds-page--app min-h-[24rem]">
@@ -710,13 +710,54 @@
 </div>
   </header>
   <main class="px-6 py-5 ds-stack ds-gap-md">
-    <div class="ds-topbar border-0 px-0 py-0 shadow-none">
+    <div class="ds-stack ds-gap-sm">
+    <div class="ds-topbar border border-line rounded-ds-md shadow-none px-4 py-3 gap-4">
       <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-        <input class="ds-input max-w-xs" type="search" placeholder="Tìm mã hoặc họ tên…" value="" />
-        <select class="ds-select max-w-[10rem]" aria-label="Lọc khối"><option>Tất cả khối</option><option selected>Sản xuất</option><option>Phi sản xuất</option></select>
-        <select class="ds-select max-w-[11rem]" aria-label="Lọc đơn vị"><option>Tất cả đơn vị</option><option>BGD-DH</option><option selected>BL6-MAY01</option><option>VP-TCKT-KTTH</option></select>
-        <select class="ds-select max-w-[10rem]" aria-label="Trạng thái làm việc"><option>Mọi trạng thái LV</option><option selected>Chính thức</option><option>Thử việc</option></select>
-        <label class="ds-check-row"><input class="ds-check" type="checkbox" checked /> Chỉ đang hoạt động</label>
+        <input class="ds-input max-w-[12rem]" id="emp-list-q" type="search" placeholder="Mã hoặc họ tên…" aria-label="Tìm kiếm (q)" value="" />
+        <div class="ds-combobox max-w-[11rem]" id="emp-list-division" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-initial="production">
+          <div class="ds-combobox__control">
+            <input class="ds-combobox__input" id="emp-list-division-filter" data-ds-combobox-input type="search" placeholder="Khối…" aria-label="Khối (division_filter)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Khối">
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Tất cả khối">Tất cả khối</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="production" data-ds-combobox-label="Sản xuất">Sản xuất</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="non_production" data-ds-combobox-label="Phi sản xuất">Phi sản xuất</button>
+              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có khối khớp.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ds-combobox max-w-[12rem]" id="emp-list-unit" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-initial="bl6-may01">
+          <div class="ds-combobox__control">
+            <input class="ds-combobox__input" id="emp-list-unit-filter" data-ds-combobox-input type="search" placeholder="Đơn vị…" aria-label="Đơn vị (org_unit_id)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Đơn vị">
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Tất cả đơn vị">Tất cả đơn vị</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="bgd-dh" data-ds-combobox-label="BGD-DH — Ban Giám đốc">BGD-DH<span class="ds-combobox__option-meta">BGD-DH</span></button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="bl6-may01" data-ds-combobox-label="BL6-MAY01 — Chuyền May 01">BL6-MAY01<span class="ds-combobox__option-meta">BL6-MAY01</span></button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="vp-tckt-ktth" data-ds-combobox-label="VP-TCKT-KTTH">VP-TCKT-KTTH<span class="ds-combobox__option-meta">VP-TCKT-KTTH</span></button>
+              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có đơn vị khớp.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ds-combobox max-w-[11rem]" id="emp-list-status" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-initial="official">
+          <div class="ds-combobox__control">
+            <input class="ds-combobox__input" id="emp-list-status-filter" data-ds-combobox-input type="search" placeholder="Trạng thái LV…" aria-label="Trạng thái làm việc" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Trạng thái làm việc">
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="" data-ds-combobox-label="Mọi trạng thái">Mọi trạng thái</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="official" data-ds-combobox-label="Chính thức">Chính thức</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="probation" data-ds-combobox-label="Thử việc">Thử việc</button>
+              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có trạng thái khớp.</p>
+            </div>
+          </div>
+        </div>
+        <label class="ds-check-row text-sm whitespace-nowrap"><input class="ds-check" type="checkbox" checked aria-label="Chỉ đang hoạt động (active_only)" /> Chỉ đang hoạt động</label>
       </div>
       <div class="ds-toolbar-actions">
         <button type="button" class="ds-btn ds-btn--ghost">Xuất Excel (mẫu)</button>
@@ -792,6 +833,7 @@
         <button type="button" class="ds-page-btn" disabled aria-label="Trang sau">›</button>
       </div>
     </nav>
+    </div>
     <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-form.html">Bước 2 · Tạo hồ sơ →</a>
   </main>
 </div>
@@ -815,10 +857,23 @@
 </div>
   </header>
   <main class="px-6 py-5 ds-stack ds-gap-md">
-    <div class="ds-topbar border-0 px-0 py-0 shadow-none">
+    <div class="ds-stack ds-gap-sm">
+    <div class="ds-topbar border border-line rounded-ds-md shadow-none px-4 py-3 gap-4">
       <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-        <input class="ds-input max-w-xs" type="search" value="ZZ-9999" aria-label="Tìm kiếm" />
-        <select class="ds-select max-w-[10rem]" aria-label="Lọc khối"><option selected>Sản xuất</option><option>Phi sản xuất</option></select>
+        <input class="ds-input max-w-[12rem]" id="emp-empty-q" type="search" placeholder="Mã hoặc họ tên…" aria-label="Tìm kiếm (q)" value="ZZ-9999" />
+        <div class="ds-combobox max-w-[11rem]" id="emp-empty-division" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-initial="production">
+          <div class="ds-combobox__control">
+            <input class="ds-combobox__input" id="emp-empty-division-filter" data-ds-combobox-input type="search" placeholder="Khối…" aria-label="Khối (division_filter)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Khối">
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="production" data-ds-combobox-label="Sản xuất">Sản xuất</button>
+              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="non_production" data-ds-combobox-label="Phi sản xuất">Phi sản xuất</button>
+              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có khối khớp.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="ds-toolbar-actions">
         <a class="ds-btn ds-btn--primary ds-btn--sm" href="employee-form.html">+ Thêm nhân viên</a>
@@ -846,10 +901,20 @@
         </tbody>
       </table>
     </div>
+    <nav class="ds-pagination" aria-label="Phân trang — không có kết quả">
+      <span>Trang 1 / 1 · 0 nhân viên</span>
+      <div class="ds-pagination__controls">
+        <button type="button" class="ds-page-btn" disabled aria-label="Trang trước">‹</button>
+        <button type="button" class="ds-page-btn ds-page-btn--active" aria-current="page">1</button>
+        <button type="button" class="ds-page-btn" disabled aria-label="Trang sau">›</button>
+      </div>
+    </nav>
+    </div>
   </main>
 </div>
   </div>
 </section>
     </main>
+    <script src="../../../B-design-system/ds-combobox-preview.js"></script>
   </body>
 </html>

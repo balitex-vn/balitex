@@ -88,19 +88,21 @@ Production hooks the same classes from mutation `isPending` (React Query, etc.);
 
 ### Filterable dropdown (`ds-combobox`)
 
-Use for **long or searchable option lists** (org unit parent, employee head, scoped unit in toolbar). Use native `ds-select` when there are about **eight options or fewer** and labels are short.
+Use for **long or searchable option lists** (org unit, employee, list-page filters). Use native `ds-select` when there are about **eight options or fewer** and labels are short.
 
-**Layout (panel filter — default in catalog):** closed trigger shows the selected label (or placeholder). The panel opens below with a **free-text filter** (`ds-combobox__filter-input`) and a scrollable list (`ds-combobox__list`). Option rows may show a secondary line (`ds-combobox__option-meta`) for code or status.
+**Default — typeahead (search on the visible field):** put `ds-combobox__input` inside `ds-combobox__control`. The user types in that **one** field only; the panel below is a filtered `ds-combobox__list` with **no** extra search row. Use `data-ds-combobox-mode="typeahead"` in static previews (also the script default). Standard for **filter dropdowns** on list screens and for employee/org pickers.
 
-**Layout (type-ahead trigger):** put `ds-combobox__input` in `ds-combobox__control` instead of `ds-combobox__value` so the user types in the closed control; keep the same panel and option classes. Previews may show either layout; production should pick one per field.
+**Alternate — panel filter (avoid for new UI):** button trigger with `ds-combobox__value` / placeholder; opening the panel reveals a separate `ds-combobox__filter-input` above the list. Do not add a second search field when the trigger can be an input — use typeahead instead.
 
-**Interaction (implementation, not static preview):**
+**Interaction (typeahead — implement in app and mirror in preview script):**
 
-- Match filter text case-insensitively against primary label and optional meta (code).
-- No matches → `ds-combobox__empty` inside the list region.
-- Highlight keyboard/hover focus with `ds-combobox__option--active`; selected value uses `ds-combobox__option--selected`.
-- Clear selection optional: `ds-combobox__clear` on the trigger when a value is set.
-- Roles: `combobox` on the trigger, `listbox` on the list, `option` on each row; `aria-expanded` on open/close.
+- **Focus or click** the field (or its control): **clear all text** in the input, open the panel, show the full list (then narrow as the user types). Do not require a separate “search” input.
+- **Close without choosing** (blur, Escape, click outside): restore the last **committed** selection label in the input; underlying value unchanged.
+- **Choose an option:** commit value + label, close, show label in the input.
+- Match typed text case-insensitively against primary label and optional meta (code); no matches → `ds-combobox__empty`.
+- Highlight keyboard/hover focus with `ds-combobox__option--active`; committed row uses `ds-combobox__option--selected`.
+- Optional clear control (`ds-combobox__clear`) on button-style triggers only; typeahead relies on click-to-clear + re-pick.
+- Roles: `combobox` on the input trigger, `listbox` on the list, `option` on each row; `aria-expanded` on open/close.
 
 Wrap in `ds-field` with `ds-label` / `ds-hint` / `ds-error` like other controls.
 
@@ -113,7 +115,7 @@ Put actions in the last column (`ds-td ds-td--actions`). Wrap controls in `ds-ro
 
 Production `DataTable` uses the same rule in `DataTableRowActions`.
 
-**Static previews:** attach [`ds-combobox-preview.js`](ds-combobox-preview.js) and mark the root with `data-ds-combobox` (optional `data-ds-combobox-mode="panel-filter"` or `"typeahead"`, `data-ds-combobox-initial` for a preset value). Options use `data-ds-combobox-value` and `data-ds-combobox-label`.
+**Static previews:** attach [`ds-combobox-preview.js`](ds-combobox-preview.js) and mark the root with `data-ds-combobox` and `data-ds-combobox-mode="typeahead"` (or `"panel-filter"` only when documenting the legacy layout). Optional `data-ds-combobox-initial` for a preset value. Options use `data-ds-combobox-value` and `data-ds-combobox-label`.
 
 ### Preview frame header
 
