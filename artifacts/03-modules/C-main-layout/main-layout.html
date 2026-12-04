@@ -305,6 +305,50 @@
       hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
+  .ds-spinner {
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+  }
+
+  .ds-spinner--sm {
+    @apply size-3.5 border-[1.5px];
+  }
+
+  .ds-spinner--lg {
+    @apply size-5 border-[2.5px];
+  }
+
+  .ds-spinner--on-brand {
+    @apply border-brand-fg/35 border-t-brand-fg;
+  }
+
+  .ds-spinner--neutral {
+    @apply border-line border-t-action-neutral-ink;
+  }
+
+  .ds-btn--loading {
+    @apply cursor-wait gap-2;
+  }
+
+  .ds-btn--loading:disabled {
+    @apply opacity-100;
+  }
+
+  .ds-busy {
+    @apply relative;
+  }
+
+  .ds-busy__overlay {
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+  }
+
+  .ds-busy__message {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-busy__hint {
+    @apply text-xs text-muted;
+  }
+
   .ds-form-actions {
     @apply flex flex-wrap justify-end gap-2 pt-1;
   }
@@ -673,7 +717,6 @@
     @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
   }
 }
-
 </style>
   </head>
 

@@ -45,6 +45,10 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` / `ds-textarea` / `ds-check` | Forms |
 | `ds-combobox` + `__control` / `__value` / `__placeholder` / `__input` / `__panel` / `__filter` / `__filter-input` / `__list` / `__option` / `__empty` | Filterable dropdown (long lists) |
 | `ds-hint` / `ds-error` | Field help and validation |
+| `ds-spinner` + `--sm` / `--lg` + `--on-brand` / `--neutral` | Inline progress ring; brand variant on primary buttons |
+| `ds-btn--loading` | Primary (or danger) submit while saving: spinner + label (e.g. **Đang lưu…**), `disabled`, `aria-busy="true"` |
+| `ds-busy` / `ds-busy__overlay` / `ds-busy__message` / `ds-busy__hint` | Block dialog or card body during create/save; disable fields under overlay |
+
 | `ds-btn` + `--sm` / `--lg` + `--primary` / `--ghost` / `--danger` | Custom `action-*` tokens (not default Tailwind steps); `rounded-ds-lg`; form `ds-form-actions`; list `ds-toolbar-actions` |
 | `ds-icon-btn` | Icon-only control; pointer; disabled = not-allowed |
 | `ds-row-actions` | Row action cell: one action inline, 2+ in `ds-menu` only |
@@ -68,6 +72,19 @@ Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs
 | `ds-topbar__lead` / `ds-user-chip` / `ds-avatar` | Top bar regions and user chip (no locale switcher or global quick-search in app chrome) |
 | `ds-kpi-grid` / `ds-kpi` / `ds-kpi--accent` / `ds-section-head` | Sample dashboard tiles on main layout |
 
+
+
+### Loading (create / save)
+
+Use on **POST**, **PUT**, or **PATCH** while the client waits for the API.
+
+1. **Primary button** — Add `ds-btn--loading`, `disabled`, and `aria-busy="true"`. Put `ds-spinner ds-spinner--sm ds-spinner--on-brand` before the label. Label becomes a progressive verb in locale (**Đang lưu…**, **Đang tạo…**, **Saving…**), not the idle **Lưu** / **Save**.
+2. **Secondary actions** — Ghost cancel/back in the same footer: `disabled` while loading. Do not leave a second active control that could double-submit.
+3. **Dialog or wide form** — On the element with `ds-dialog__body` (or a `ds-card` that wraps a full-page create form), add `ds-busy`. Insert `ds-busy__overlay` as the last child with `ds-spinner`, `ds-busy__message`, and optional `ds-busy__hint`. Set `disabled` on inputs, selects, textareas, and combobox triggers under that body.
+4. **Destructive confirm** — Same button pattern on `ds-btn--danger` with `ds-spinner--neutral` or default spinner (inherits ink).
+5. **After response** — Remove loading classes, re-enable fields, then toast success or show inline `ds-error` / `ds-alert` on failure. Flow previews show loading as its own frame before success or error frames.
+
+Production hooks the same classes from mutation `isPending` (React Query, etc.); static HTML demonstrates the busy markup only.
 
 ### Filterable dropdown (`ds-combobox`)
 

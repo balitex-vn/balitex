@@ -305,6 +305,50 @@
       hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
+  .ds-spinner {
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+  }
+
+  .ds-spinner--sm {
+    @apply size-3.5 border-[1.5px];
+  }
+
+  .ds-spinner--lg {
+    @apply size-5 border-[2.5px];
+  }
+
+  .ds-spinner--on-brand {
+    @apply border-brand-fg/35 border-t-brand-fg;
+  }
+
+  .ds-spinner--neutral {
+    @apply border-line border-t-action-neutral-ink;
+  }
+
+  .ds-btn--loading {
+    @apply cursor-wait gap-2;
+  }
+
+  .ds-btn--loading:disabled {
+    @apply opacity-100;
+  }
+
+  .ds-busy {
+    @apply relative;
+  }
+
+  .ds-busy__overlay {
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+  }
+
+  .ds-busy__message {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-busy__hint {
+    @apply text-xs text-muted;
+  }
+
   .ds-form-actions {
     @apply flex flex-wrap justify-end gap-2 pt-1;
   }
@@ -673,7 +717,6 @@
     @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
   }
 }
-
 </style>
   </head>
   <body class="ds-page">
@@ -1022,6 +1065,38 @@
               </div>
             </div>
           </div></main>
+          </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> org-units</span><span><strong>Node</strong> Tạo đơn vị</span><span><strong>Operation</strong> POST /org-units — loading</span>
+        </div>
+        <h2 class="ds-heading">Đang tạo đơn vị…</h2>
+        <p class="ds-subheading">Chờ POST /org-units — form bị khóa.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas p-6">
+          <div class="ds-dialog-scene">
+            <div class="ds-dialog ds-dialog--wide">
+              <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm đơn vị con</h3></div>
+              <div class="ds-dialog__body ds-busy">
+                <div class="grid gap-4 sm:grid-cols-2 opacity-60">
+                  <div class="ds-field"><label class="ds-label">Mã (code)</label><input class="ds-input ds-mono" value="QC-LOT" disabled /></div>
+                  <div class="ds-field"><label class="ds-label">Tên đơn vị</label><input class="ds-input" value="Tổ QC lót đầu" disabled /></div>
+                </div>
+                <div class="ds-busy__overlay">
+                  <span class="ds-spinner ds-spinner--lg" role="status" aria-label="Đang tạo"></span>
+                  <p class="ds-busy__message">Đang tạo…</p>
+                  <p class="ds-busy__hint">Không đóng dialog</p>
+                </div>
+              </div>
+              <div class="ds-dialog__footer">
+                <button type="button" class="ds-btn ds-btn--ghost" disabled>Hủy</button>
+                <button type="button" class="ds-btn ds-btn--primary ds-btn--loading" disabled aria-busy="true">
+                  <span class="ds-spinner ds-spinner--sm ds-spinner--on-brand" aria-hidden="true"></span>
+                  Đang tạo…
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>

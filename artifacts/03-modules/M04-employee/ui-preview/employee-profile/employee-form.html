@@ -305,6 +305,50 @@
       hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
+  .ds-spinner {
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+  }
+
+  .ds-spinner--sm {
+    @apply size-3.5 border-[1.5px];
+  }
+
+  .ds-spinner--lg {
+    @apply size-5 border-[2.5px];
+  }
+
+  .ds-spinner--on-brand {
+    @apply border-brand-fg/35 border-t-brand-fg;
+  }
+
+  .ds-spinner--neutral {
+    @apply border-line border-t-action-neutral-ink;
+  }
+
+  .ds-btn--loading {
+    @apply cursor-wait gap-2;
+  }
+
+  .ds-btn--loading:disabled {
+    @apply opacity-100;
+  }
+
+  .ds-busy {
+    @apply relative;
+  }
+
+  .ds-busy__overlay {
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+  }
+
+  .ds-busy__message {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-busy__hint {
+    @apply text-xs text-muted;
+  }
+
   .ds-form-actions {
     @apply flex flex-wrap justify-end gap-2 pt-1;
   }
@@ -673,8 +717,7 @@
     @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
   }
 }
-
-    </style>
+</style>
   </head>
   <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
@@ -687,7 +730,15 @@
       <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
-      <section class="ds-card ds-stack ds-gap-sm"><nav class="ds-steps" aria-label="Scenario steps"><a class="ds-step ds-step--done" href="employees-list.html">1 · Danh sách</a><a class="ds-step ds-step--active" href="employee-form.html">2 · Tạo hồ sơ</a><a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a><a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a></nav></section>
+      <section class="ds-card ds-stack ds-gap-sm">
+        <h2 class="ds-heading">Luồng — employee-form.html</h2>
+        <nav class="ds-steps" aria-label="Scenario steps">
+          <a class="ds-step ds-step--done" href="employees-list.html">1 · Danh sách</a>
+          <a class="ds-step ds-step--active" href="employee-form.html">2 · Tạo hồ sơ</a>
+          <a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a>
+          <a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a>
+        </nav>
+      </section>
       
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees</span></div>
@@ -1009,9 +1060,8 @@
 <main class="px-6 py-5 ds-stack">
 <div class="ds-dialog-scene"><div class="ds-dialog ds-dialog--wide"><div class="ds-dialog__body ds-stack ds-gap-md">
 <nav class="ds-steps flex-wrap"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
-<div class="ds-toast ds-toast--ok" role="status">Đã tải CCCD — mặt trước (cccd_front.jpg)</div>
-<div class="ds-toast ds-toast--ok" role="status">Đã tải CCCD — mặt sau (cccd_back.jpg)</div>
-<div class="ds-toast ds-toast--ok" role="status">Đã tải HĐLĐ (hdld_2025.pdf)</div>
+<div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-ds-card" role="status">Đã tải HĐLĐ (hdld_2025.pdf)</div>
+<p class="ds-caption">Hai file CCCD đã lưu trước đó — xem bảng bên dưới.</p>
 <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Loại</th><th class="ds-th">Tiêu đề</th><th class="ds-th">File</th><th class="ds-th">Trạng thái</th></tr></thead><tbody>
 <tr><td class="ds-td">CCCD</td><td class="ds-td">Mặt trước</td><td class="ds-td">cccd_front.jpg</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đã lưu</span></td></tr>
 <tr><td class="ds-td">CCCD</td><td class="ds-td">Mặt sau</td><td class="ds-td">cccd_back.jpg</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đã lưu</span></td></tr>
@@ -1020,6 +1070,26 @@
 </tbody></table></div>
 </div><div class="ds-dialog__footer"><button class="ds-btn ds-btn--ghost">Thêm file</button><button class="ds-btn ds-btn--primary">Lưu hồ sơ (BL-xxxx)</button></div></div></div>
 </main></div></div>
+</section>
+<section class="ds-card ds-frame">
+  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees — loading</span></div>
+  <h2 class="ds-heading">Đang tạo hồ sơ…</h2>
+  <p class="ds-subheading">Sau bước 6 — client chờ POST /employees (và liên kết tài liệu).</p>
+  <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas">
+<div class="ds-dialog-scene p-6"><div class="ds-dialog ds-dialog--wide"><div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
+<div class="ds-dialog__body ds-busy ds-stack ds-gap-md">
+<nav class="ds-steps flex-wrap"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
+<p class="ds-body">Lê Hoàng Nam — BL-xxxx (mẫu)</p>
+<div class="ds-busy__overlay">
+<span class="ds-spinner ds-spinner--lg" role="status" aria-label="Đang tạo hồ sơ"></span>
+<p class="ds-busy__message">Đang tạo hồ sơ…</p>
+<p class="ds-busy__hint">Không đóng wizard trong lúc chờ</p>
+</div>
+</div>
+<div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--ghost" disabled>Thêm file</button>
+<button type="button" class="ds-btn ds-btn--primary ds-btn--loading" disabled aria-busy="true"><span class="ds-spinner ds-spinner--sm ds-spinner--on-brand" aria-hidden="true"></span>Đang tạo…</button></div>
+</div></div>
+  </div>
 </section>
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees</span></div>
@@ -1039,7 +1109,7 @@
 </div>
   </header>
   <main class="px-6 py-5 ds-stack">
-<div class="ds-toast ds-toast--ok" role="status">Đã tạo hồ sơ BL-0004 — Lê Hoàng Nam</div>
+<div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-ds-card" role="status">Đã tạo hồ sơ BL-0004 — Lê Hoàng Nam</div>
 <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Mã</th><th class="ds-th">Họ tên</th><th class="ds-th">Đơn vị</th><th class="ds-th">Trạng thái</th></tr></thead>
 <tbody><tr class="bg-brand-soft/30"><td class="ds-td ds-mono text-xs">BL-0004</td><td class="ds-td"><strong>Lê Hoàng Nam</strong></td><td class="ds-td">BL6-MAY01</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td></tr></tbody></table></div>
 <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-detail.html">Bước 3 · Chi tiết BL-0001 →</a></main>

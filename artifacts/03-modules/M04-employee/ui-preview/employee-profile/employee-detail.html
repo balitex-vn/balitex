@@ -305,6 +305,50 @@
       hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
+  .ds-spinner {
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+  }
+
+  .ds-spinner--sm {
+    @apply size-3.5 border-[1.5px];
+  }
+
+  .ds-spinner--lg {
+    @apply size-5 border-[2.5px];
+  }
+
+  .ds-spinner--on-brand {
+    @apply border-brand-fg/35 border-t-brand-fg;
+  }
+
+  .ds-spinner--neutral {
+    @apply border-line border-t-action-neutral-ink;
+  }
+
+  .ds-btn--loading {
+    @apply cursor-wait gap-2;
+  }
+
+  .ds-btn--loading:disabled {
+    @apply opacity-100;
+  }
+
+  .ds-busy {
+    @apply relative;
+  }
+
+  .ds-busy__overlay {
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+  }
+
+  .ds-busy__message {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-busy__hint {
+    @apply text-xs text-muted;
+  }
+
   .ds-form-actions {
     @apply flex flex-wrap justify-end gap-2 pt-1;
   }
@@ -673,8 +717,7 @@
     @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
   }
 }
-
-    </style>
+</style>
   </head>
   <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
@@ -687,7 +730,15 @@
       <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
-      <section class="ds-card ds-stack ds-gap-sm"><nav class="ds-steps" aria-label="Scenario steps"><a class="ds-step ds-step--done" href="employees-list.html">1 · Danh sách</a><a class="ds-step ds-step--done" href="employee-form.html">2 · Tạo hồ sơ</a><a class="ds-step ds-step--active" href="employee-detail.html">3 · Chi tiết &amp; sửa</a><a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a></nav></section>
+      <section class="ds-card ds-stack ds-gap-sm">
+        <h2 class="ds-heading">Luồng — employee-detail.html</h2>
+        <nav class="ds-steps" aria-label="Scenario steps">
+          <a class="ds-step ds-step--done" href="employees-list.html">1 · Danh sách</a>
+          <a class="ds-step ds-step--done" href="employee-form.html">2 · Tạo hồ sơ</a>
+          <a class="ds-step ds-step--active" href="employee-detail.html">3 · Chi tiết &amp; sửa</a>
+          <a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a>
+        </nav>
+      </section>
       
 <section class="ds-card ds-frame">
   <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> GET /employees/{id}</span></div>
@@ -807,7 +858,7 @@
   <h2 class="ds-heading">Sau upload thành công</h2>
   <p class="ds-subheading">Toast + hàng mới trong bảng; có thể tải/xóa ngay.</p>
   <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas"><div class="ds-page--app"><main class="px-6 py-5 ds-stack">
-  <div class="ds-toast ds-toast--ok" role="status">Đã lưu Giấy khám sức khỏe (gksk_2025.pdf)</div>
+  <div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-ds-card" role="status">Đã lưu Giấy khám sức khỏe (gksk_2025.pdf)</div>
   <div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Loại</th><th class="ds-th">Tiêu đề</th><th class="ds-th">Upload lúc</th><th class="ds-th"></th></tr></thead><tbody>
   <tr class="bg-brand-soft/30"><td class="ds-td">Khác</td><td class="ds-td">Giấy khám sức khỏe</td><td class="ds-td">04/12/2025 14:32</td><td class="ds-td"><button class="ds-btn ds-btn--ghost ds-btn--sm">Tải</button></td></tr>
   </tbody></table></div>
@@ -839,7 +890,7 @@
   <div class="ds-field"><label class="ds-label">Email công việc</label><input class="ds-input" value="bao.tq@balitex.vn" /></div>
 </div>
 <div class="ds-dialog__footer"><button class="ds-btn ds-btn--ghost">Hủy</button><button class="ds-btn ds-btn--primary">Lưu</button></div></div></div>
-<div class="ds-toast ds-toast--ok" role="status">Đã cập nhật hồ sơ BL-0001</div>
+<div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-ds-card" role="status">Đã cập nhật hồ sơ BL-0001</div>
 <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-archive.html">Bước 4 · Lưu trữ →</a></main>
 </div>
   </div>

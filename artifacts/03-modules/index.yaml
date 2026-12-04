@@ -32,7 +32,9 @@ conventions:
     errors_logs_tests: { status: accepted, rounds: 0 }
 design_system:
   status: accepted
-  review_rounds: 1
+  review_rounds: 0
+  previews_dirty: false
+  markup_dirty: false
   sections:
     tokens: { status: accepted, rounds: 0 }
     components: { status: accepted, rounds: 0 }
@@ -60,4 +62,4 @@ modules:
     slug: employee
     name: "Hồ sơ nhân sự"
     path: artifacts/03-modules/M04-employee
-    status: ui
+    status: tests

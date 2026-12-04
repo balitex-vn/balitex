@@ -138,10 +138,10 @@ user_gate:
   feedback_class: design
 
 ui:
-  status: settled
+  status: ui
   skipped: []
   selected: []
-  delivered: [org-units, positions]
+  delivered: []
   stale: []
   review_rounds: 2
 

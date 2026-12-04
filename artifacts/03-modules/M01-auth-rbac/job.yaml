@@ -131,13 +131,12 @@ tests:
   review_rounds: 2
 
 ui:
-  status: accepted
+  status: ui
   skipped: []
   selected: []
-  delivered: [auth, permission]
+  delivered: []
   stale: []
   review_rounds: 6
-  stale_reason: design_system
 
 retry:
   architecture: 0

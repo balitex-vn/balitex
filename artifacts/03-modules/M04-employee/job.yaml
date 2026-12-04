@@ -8,7 +8,7 @@ customer_name: Balitex
 project_name: "Balitex ERP — Quản trị sản xuất may mặc"
 locale: vi
 
-status: ui
+status: tests
 
 output_dir: "artifacts/03-modules/M04-employee"
 template_module: "templates/module-overview-template.md"
@@ -151,10 +151,10 @@ tests:
   review_rounds: 0
 
 ui:
-  status: review
+  status: delivered
   skipped: []
   selected: [employee-profile]
-  delivered: []
+  delivered: [employee-profile]
   stale: []
   review_rounds: 6
 
@@ -163,5 +163,5 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_ui_review
-  completed_roles: [scope, choices, architecture, review, user_gate, writer, ui_write]
+  next_role: user_tests
+  completed_roles: [scope, choices, architecture, review, user_gate, writer, ui_write, ds_preview_sync, user_ui_review]

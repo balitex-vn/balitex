@@ -305,6 +305,50 @@
       hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
   }
 
+  .ds-spinner {
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+  }
+
+  .ds-spinner--sm {
+    @apply size-3.5 border-[1.5px];
+  }
+
+  .ds-spinner--lg {
+    @apply size-5 border-[2.5px];
+  }
+
+  .ds-spinner--on-brand {
+    @apply border-brand-fg/35 border-t-brand-fg;
+  }
+
+  .ds-spinner--neutral {
+    @apply border-line border-t-action-neutral-ink;
+  }
+
+  .ds-btn--loading {
+    @apply cursor-wait gap-2;
+  }
+
+  .ds-btn--loading:disabled {
+    @apply opacity-100;
+  }
+
+  .ds-busy {
+    @apply relative;
+  }
+
+  .ds-busy__overlay {
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+  }
+
+  .ds-busy__message {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-busy__hint {
+    @apply text-xs text-muted;
+  }
+
   .ds-form-actions {
     @apply flex flex-wrap justify-end gap-2 pt-1;
   }
@@ -673,7 +717,6 @@
     @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
   }
 }
-
 </style>
   </head>
     <body class="ds-page">
@@ -1260,6 +1303,43 @@
               </main>
             </div>
           </div>
+        </div>
+      </section>
+<section class="ds-card ds-frame ds-stack">
+        <div class="ds-meta ds-meta--inset">
+          <span><strong>Feature</strong> permission</span>
+          <span><strong>Node</strong> Vai trò</span>
+          <span><strong>Operation</strong> PUT /roles/{id}/permissions — loading</span>
+        </div>
+        <h2 class="ds-heading">Đang lưu quyền…</h2>
+        <p class="ds-subheading">Chờ PUT /roles/{id}/permissions — không đóng dialog.</p>
+        <div class="rounded-ds-lg border border-line overflow-hidden bg-canvas p-6">
+        <div class="ds-dialog-scene">
+          <div class="ds-dialog ds-dialog--wide">
+            <div class="ds-dialog__header">
+              <h3 class="ds-dialog__title">Quyền của vai trò Trưởng ca</h3>
+            </div>
+            <div class="ds-dialog__body ds-busy ds-stack">
+              <p class="ds-caption">Tick các quyền cần cho vai trò này.</p>
+              <div class="ds-perm-grid opacity-60">
+                <label class="flex gap-2 text-sm items-start"><input type="checkbox" checked class="mt-1" disabled /> <span>Quản lý tài khoản</span></label>
+                <label class="flex gap-2 text-sm items-start"><input type="checkbox" checked class="mt-1" disabled /> <span>Quản lý vai trò và gán</span></label>
+                <label class="flex gap-2 text-sm items-start"><input type="checkbox" checked class="mt-1" disabled /> <span>Xem đơn sản xuất</span></label>
+              </div>
+              <div class="ds-busy__overlay">
+                <span class="ds-spinner ds-spinner--lg" role="status" aria-label="Đang lưu"></span>
+                <p class="ds-busy__message">Đang lưu…</p>
+              </div>
+            </div>
+            <div class="ds-dialog__footer">
+              <button type="button" class="ds-btn ds-btn--ghost" disabled>Huỷ</button>
+              <button type="button" class="ds-btn ds-btn--primary ds-btn--loading" disabled aria-busy="true">
+                <span class="ds-spinner ds-spinner--sm ds-spinner--on-brand" aria-hidden="true"></span>
+                Đang lưu…
+              </button>
+            </div>
+          </div>
+        </div>
         </div>
       </section>
 <section class="ds-card ds-frame ds-stack">
