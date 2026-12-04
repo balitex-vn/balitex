@@ -56,3 +56,8 @@ modules:
     name: "Cơ cấu tổ chức"
     path: artifacts/03-modules/M02-organization
     status: completed
+  - id: M04
+    slug: employee
+    name: "Hồ sơ nhân sự"
+    path: artifacts/03-modules/M04-employee
+    status: ui

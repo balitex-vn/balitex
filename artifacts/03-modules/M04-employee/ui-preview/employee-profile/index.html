@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>employee-profile — flows</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-soft: #ccfbf1;
+  --color-brand-fg: #ffffff;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --radius-ds-sm: 0.375rem;
+  --radius-ds-md: 0.5rem;
+  --radius-ds-lg: 0.75rem;
+  --shadow-ds-card: 0 1px 3px 0 rgb(15 23 42 / 0.08);
+  --shadow-ds-dialog: 0 8px 24px 0 rgb(15 23 42 / 0.12);
+  --shadow-ds-toast: 0 4px 12px 0 rgb(15 23 42 / 0.1);
+
+  --color-action-primary-bg: #0d7369;
+  --color-action-primary-border: #0a5e57;
+  --color-action-primary-ink: #ffffff;
+  --color-action-primary-fill: #0d7369;
+  --color-action-primary-fill-hover: #095c55;
+
+  --color-action-neutral-bg: #f6f8fa;
+  --color-action-neutral-border: #d7dee8;
+  --color-action-neutral-ink: #526071;
+  --color-action-neutral-hover: #e8eef3;
+
+  --color-action-danger-bg: #fce8e8;
+  --color-action-danger-border: #e8a8a8;
+  --color-action-danger-ink: #8f2323;
+  --color-action-danger-fill: #b42323;
+  --color-action-danger-fill-hover: #9a1f1f;
+}
+
+@layer components {
+  .ds-page {
+    @apply min-h-screen bg-canvas text-ink font-sans text-base antialiased;
+  }
+
+  .ds-banner {
+    @apply bg-brand text-brand-fg px-6 py-3 text-sm font-medium tracking-wide;
+  }
+
+  .ds-meta {
+    @apply bg-surface border-b border-line px-6 py-2 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1;
+  }
+
+  .ds-meta strong {
+    @apply text-ink font-medium;
+  }
+
+  .ds-topbar {
+    @apply sticky top-0 z-10 flex shrink-0 items-center justify-between gap-4 border-b border-line bg-surface/95 px-6 py-3.5 backdrop-blur-sm;
+  }
+
+  .ds-topbar__lead {
+    @apply min-w-0 flex-1;
+  }
+
+  .ds-topbar__search {
+    @apply hidden max-w-xs flex-1 items-center gap-2 rounded-ds-md border border-line bg-canvas/70 px-3 py-2 text-sm text-muted md:flex lg:max-w-sm;
+  }
+
+  .ds-stack {
+    @apply flex flex-col gap-4;
+  }
+
+  .ds-split {
+    @apply flex flex-col lg:flex-row gap-6;
+  }
+
+  .ds-main {
+    @apply max-w-6xl mx-auto px-6 py-6 w-full;
+  }
+
+  .ds-card {
+    @apply bg-surface border border-line rounded-ds-md shadow-ds-card p-5;
+  }
+
+  .ds-panel {
+    @apply bg-surface border border-line rounded-ds-md p-4;
+  }
+
+  .ds-kicker {
+    @apply text-xs font-semibold uppercase tracking-wide text-brand;
+  }
+
+  .ds-title {
+    @apply text-xl font-semibold text-ink;
+  }
+
+  .ds-heading {
+    @apply text-lg font-semibold text-ink;
+  }
+
+  .ds-body {
+    @apply text-sm text-ink;
+  }
+
+  .ds-subheading {
+    @apply text-sm text-muted;
+  }
+
+  .ds-caption {
+    @apply text-xs text-muted;
+  }
+
+  .ds-mono {
+    @apply font-mono text-sm text-ink;
+  }
+
+  .ds-logo {
+    @apply inline-flex items-center gap-2;
+  }
+
+  .ds-logo__mark {
+    @apply flex size-9 items-center justify-center rounded-ds-md bg-brand text-sm font-bold text-brand-fg shadow-sm shadow-brand/30;
+  }
+
+  .ds-logo__wordmark {
+    @apply text-sm font-semibold tracking-tight text-ink;
+  }
+
+  .ds-logo__tagline {
+    @apply text-xs text-muted;
+  }
+
+  .ds-gap-2xs {
+    @apply gap-1;
+  }
+
+  .ds-gap-xs {
+    @apply gap-2;
+  }
+
+  .ds-gap-sm {
+    @apply gap-4;
+  }
+
+  .ds-gap-md {
+    @apply gap-6;
+  }
+
+  .ds-form {
+    @apply flex flex-col gap-4 max-w-md;
+  }
+
+  .ds-field {
+    @apply flex flex-col gap-1;
+  }
+
+  .ds-label {
+    @apply text-sm font-medium text-ink;
+  }
+
+  .ds-input,
+  .ds-select,
+  .ds-textarea {
+    @apply w-full rounded-ds-sm border border-line bg-surface px-3 py-2 text-sm text-ink
+      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-textarea {
+    @apply min-h-[5rem] resize-y;
+  }
+
+  .ds-combobox {
+    @apply relative w-full;
+  }
+
+  .ds-combobox__control {
+    @apply flex w-full min-h-[2.375rem] cursor-pointer items-center gap-2 rounded-ds-sm border border-line bg-surface px-3 py-2 text-left text-sm
+      focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25;
+  }
+
+  .ds-combobox__control--open {
+    @apply border-brand ring-2 ring-brand/25;
+  }
+
+  .ds-combobox__value {
+    @apply min-w-0 flex-1 truncate text-ink;
+  }
+
+  .ds-combobox__placeholder {
+    @apply min-w-0 flex-1 truncate text-muted;
+  }
+
+  .ds-combobox__input {
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
+  }
+
+  .ds-combobox__chevron {
+    @apply size-4 shrink-0 text-muted;
+  }
+
+  .ds-combobox__clear {
+    @apply inline-flex shrink-0 cursor-pointer rounded-ds-sm p-0.5 text-muted transition-colors hover:bg-canvas hover:text-ink;
+  }
+
+  .ds-combobox__panel {
+    @apply absolute left-0 right-0 z-20 mt-1 flex max-h-64 flex-col overflow-hidden rounded-ds-sm border border-line bg-surface shadow-ds-dialog;
+  }
+
+  .ds-combobox__panel[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__option[hidden] {
+    display: none;
+  }
+
+  .ds-combobox__filter {
+    @apply shrink-0 border-b border-line p-2;
+  }
+
+  .ds-combobox__filter-input {
+    @apply w-full rounded-ds-sm border border-line bg-canvas/60 px-2.5 py-1.5 text-sm text-ink placeholder:text-muted
+      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+  }
+
+  .ds-combobox__list {
+    @apply flex max-h-48 flex-col overflow-y-auto py-1;
+  }
+
+  .ds-combobox__option {
+    @apply flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-canvas;
+  }
+
+  .ds-combobox__option--active {
+    @apply bg-brand-soft/70;
+  }
+
+  .ds-combobox__option--selected {
+    @apply font-medium text-brand;
+  }
+
+  .ds-combobox__option-meta {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .ds-combobox__empty {
+    @apply px-3 py-6 text-center text-sm text-muted;
+  }
+
+  .ds-combobox--disabled .ds-combobox__control {
+    @apply cursor-not-allowed opacity-45 pointer-events-none;
+  }
+
+  .ds-check-row {
+    @apply flex items-center gap-2;
+  }
+
+  .ds-check {
+    @apply size-4 shrink-0 rounded-ds-sm border border-line accent-brand;
+  }
+
+  .ds-hint {
+    @apply text-xs text-muted;
+  }
+
+  .ds-error {
+    @apply text-xs text-danger;
+  }
+
+  .ds-btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-lg px-4 py-2 text-sm font-normal transition-all duration-200 ease-out
+      disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .ds-btn--sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .ds-btn--lg {
+    @apply px-6 py-2.5 text-base;
+  }
+
+  .ds-btn--primary {
+    @apply border bg-action-primary-bg text-action-primary-ink border-action-primary-border shadow-sm shadow-action-primary-fill/25
+      hover:bg-action-primary-fill-hover hover:border-action-primary-fill-hover;
+  }
+
+  .ds-btn--ghost {
+    @apply border bg-action-neutral-bg text-action-neutral-ink border-action-neutral-border
+      hover:bg-action-neutral-hover hover:text-ink hover:border-action-neutral-border;
+  }
+
+  .ds-btn--danger {
+    @apply border bg-action-danger-bg text-action-danger-ink border-action-danger-border
+      hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
+  }
+
+  .ds-form-actions {
+    @apply flex flex-wrap justify-end gap-2 pt-1;
+  }
+
+  .ds-toolbar-actions {
+    @apply flex shrink-0 flex-wrap items-center justify-end gap-2;
+  }
+
+  .ds-icon {
+    @apply inline-block size-[1.125rem] shrink-0;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ds-icon-btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+  }
+
+  .ds-icon-btn:disabled {
+    @apply cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted;
+  }
+
+  .ds-row-actions {
+    @apply inline-flex items-center justify-end gap-0.5;
+  }
+
+  .ds-menu {
+    @apply relative inline-block text-left;
+  }
+
+  .ds-menu-trigger {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+  }
+
+  .ds-menu__panel {
+    @apply absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-ds-sm border border-line bg-surface py-1 shadow-ds-dialog;
+  }
+
+  .ds-menu__item {
+    @apply w-full cursor-pointer px-3 py-1.5 text-left text-sm text-ink transition-colors hover:bg-canvas;
+  }
+
+  .ds-menu__item--danger {
+    @apply text-danger hover:bg-danger-soft;
+  }
+
+  .ds-menu__item:disabled,
+  .ds-menu__item[aria-disabled="true"] {
+    @apply cursor-not-allowed text-muted hover:bg-transparent;
+  }
+
+  .ds-table-wrap {
+    @apply overflow-x-auto rounded-ds-md border border-line;
+  }
+
+  .ds-table {
+    @apply w-full border-collapse text-sm text-left;
+  }
+
+  .ds-th {
+    @apply bg-canvas px-4 py-2 font-semibold text-ink border-b border-line;
+  }
+
+  .ds-td {
+    @apply px-4 py-2 border-b border-line text-ink;
+  }
+
+  .ds-td--actions {
+    @apply text-right;
+  }
+
+  .ds-empty {
+    @apply px-4 py-10 text-center text-sm text-muted;
+  }
+
+  .ds-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .ds-badge--ok {
+    @apply bg-ok-soft text-ok;
+  }
+
+  .ds-badge--danger {
+    @apply bg-danger-soft text-danger;
+  }
+
+  .ds-badge--muted {
+    @apply bg-canvas text-muted;
+  }
+
+  .ds-alert {
+    @apply rounded-ds-sm border px-4 py-3 text-sm;
+  }
+
+  .ds-alert--info {
+    @apply border-line bg-canvas text-ink;
+  }
+
+  .ds-alert--danger {
+    @apply border-danger/30 bg-danger-soft text-danger;
+  }
+
+  .ds-toast {
+    @apply fixed top-4 right-4 z-50 max-w-sm rounded-ds-md border border-line bg-surface px-4 py-3 text-sm text-ink shadow-ds-toast;
+  }
+
+  .ds-toast--ok {
+    @apply border-ok/30 bg-ok-soft text-ok;
+  }
+
+  .ds-dialog-scene {
+    @apply relative rounded-ds-lg border-2 border-dashed border-brand/40 bg-ink/5 p-6;
+  }
+
+  .ds-dialog {
+    @apply flex w-full max-w-lg flex-col overflow-hidden rounded-ds-md border border-line bg-surface shadow-ds-dialog mx-auto;
+  }
+
+  .ds-dialog--wide {
+    @apply max-w-3xl;
+  }
+
+  .ds-dialog__header {
+    @apply border-b border-line px-4 py-3;
+  }
+
+  .ds-dialog__title {
+    @apply text-base font-semibold text-ink;
+  }
+
+  .ds-dialog__body {
+    @apply flex flex-col gap-4 p-4;
+  }
+
+  .ds-dialog__footer {
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2;
+  }
+
+  .ds-dialog__footer .ds-btn:not(.ds-btn--md):not(.ds-btn--lg) {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .ds-pagination {
+    @apply flex flex-wrap items-center justify-between gap-2 text-sm text-muted;
+  }
+
+  .ds-pagination__controls {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .ds-page-btn {
+    @apply inline-flex min-w-9 cursor-pointer items-center justify-center rounded-ds-lg border border-line/60 bg-surface px-2.5 py-1 text-sm text-ink hover:border-brand/25 hover:bg-brand-soft/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ds-page-btn--active {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .ds-steps {
+    @apply flex flex-wrap gap-2 border-b border-line pb-3;
+  }
+
+  .ds-step {
+    @apply rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted;
+  }
+
+  .ds-step--active {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .ds-step--done {
+    @apply border-ok/40 bg-ok-soft text-ok;
+  }
+
+  .ds-frame {
+    @apply flex flex-col gap-4;
+  }
+
+  .ds-spec {
+    @apply text-xs text-muted font-mono;
+  }
+
+  .ds-page--app {
+    @apply flex min-h-screen flex-col;
+  }
+
+  .ds-shell {
+    @apply flex min-h-0 flex-1 flex-col bg-canvas lg:flex-row;
+  }
+
+  .ds-sidebar {
+    @apply flex w-full min-h-0 flex-col border-line bg-surface transition-[width] duration-200 ease-out lg:w-64 lg:shrink-0 lg:self-stretch lg:border-r;
+  }
+
+  .ds-sidebar--collapsed {
+    @apply lg:w-[4.25rem];
+  }
+
+  @media (width < 64rem) {
+    .ds-sidebar--collapsed .ds-sidebar__toggle {
+      @apply hidden;
+    }
+  }
+
+  .ds-sidebar__head {
+    @apply shrink-0 border-b border-line px-4 py-4;
+  }
+
+  .ds-sidebar--collapsed .ds-sidebar__head {
+    @apply lg:px-2 lg:py-3;
+  }
+
+  .ds-sidebar__head-row {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .ds-sidebar--collapsed .ds-sidebar__head-row {
+    @apply lg:flex-col lg:items-center lg:gap-2;
+  }
+
+  .ds-sidebar__toggle {
+    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ds-md border border-line bg-surface text-muted transition-colors hover:border-brand/30 hover:bg-brand-soft/50 hover:text-brand;
+  }
+
+  .ds-logo__text {
+    @apply min-w-0;
+  }
+
+  .ds-sidebar--collapsed .ds-logo__text,
+  .ds-sidebar--collapsed .ds-nav-group__label,
+  .ds-sidebar--collapsed .ds-nav-item__label {
+    @apply lg:hidden;
+  }
+
+  .ds-sidebar--collapsed .ds-nav-item {
+    @apply lg:justify-center lg:px-2;
+  }
+
+  .ds-sidebar--collapsed .ds-logo {
+    @apply lg:justify-center;
+  }
+
+  .ds-sidebar__body {
+    @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-3;
+  }
+
+  .ds-sidebar__foot {
+    @apply mt-auto shrink-0 border-t border-line p-2;
+  }
+
+  .ds-shell-main {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col;
+  }
+
+  .ds-shell-content {
+    @apply flex-1 overflow-auto px-4 py-6 lg:px-8 lg:py-7;
+  }
+
+  .ds-nav-group {
+    @apply px-1 py-1.5;
+  }
+
+  .ds-nav-group--collapsible .ds-nav-group__panel {
+    @apply pt-0.5;
+  }
+
+  .ds-nav-group--closed .ds-nav-group__panel {
+    @apply hidden;
+  }
+
+  .ds-nav-group__trigger {
+    @apply flex w-full cursor-pointer items-center justify-between gap-2 rounded-ds-md px-3 py-1.5 text-left transition-colors hover:bg-brand-soft/40;
+  }
+
+  .ds-nav-group__chevron {
+    @apply size-4 shrink-0 text-muted transition-transform duration-200;
+  }
+
+  .ds-nav-group--closed .ds-nav-group__chevron {
+    @apply -rotate-90;
+  }
+
+  .ds-sidebar--collapsed .ds-nav-group__trigger {
+    @apply lg:hidden;
+  }
+
+  .ds-sidebar--collapsed .ds-nav-group--closed .ds-nav-group__panel,
+  .ds-sidebar--collapsed .ds-nav-group__panel {
+    @apply lg:block;
+  }
+
+  .ds-nav-group__label {
+    @apply px-0 pb-0 pt-0 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted;
+  }
+
+  .ds-nav-group:not(.ds-nav-group--collapsible) .ds-nav-group__label {
+    @apply px-3 pb-1 pt-2;
+  }
+
+  .ds-nav {
+    @apply flex flex-col gap-0.5;
+  }
+
+  .ds-nav-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-ds-md px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-brand-soft/45;
+  }
+
+  .ds-nav-item__icon {
+    @apply size-[1.125rem] shrink-0 text-muted;
+  }
+
+  .ds-nav-item__label {
+    @apply min-w-0 flex-1 truncate;
+  }
+
+  .ds-nav-item--active {
+    @apply bg-brand-soft/90 font-medium text-brand shadow-sm shadow-brand/10;
+  }
+
+  .ds-nav-item--active .ds-nav-item__icon {
+    @apply text-brand;
+  }
+
+  .ds-nav-item--sample {
+    @apply text-muted;
+  }
+
+  .ds-nav-item--danger {
+    @apply text-danger hover:bg-danger-soft/90;
+  }
+
+  .ds-nav-item--danger .ds-nav-item__icon {
+    @apply text-danger;
+  }
+
+  .ds-user-chip {
+    @apply inline-flex max-w-[12rem] items-center gap-2 truncate rounded-ds-lg border border-line bg-surface pl-1 pr-2.5 py-1 text-sm text-ink;
+  }
+
+  .ds-avatar {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-fg;
+  }
+
+  .ds-avatar--sm {
+    @apply size-7 text-[0.65rem];
+  }
+
+  .ds-kpi-grid {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .ds-kpi {
+    @apply flex flex-col gap-1;
+  }
+
+  .ds-kpi--accent {
+    @apply border-l-4 border-l-brand;
+  }
+
+  .ds-kpi__value {
+    @apply text-2xl font-semibold tracking-tight text-ink;
+  }
+
+  .ds-section-head {
+    @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
+  }
+}
+
+    </style>
+  </head>
+  <body class="ds-page">
+    <header class="ds-banner">Balitex ERP — flow preview</header>
+    <nav class="ds-meta">
+      <span><strong>Module</strong> M04 employee</span>
+      <span><strong>Feature</strong> employee-profile — Hồ sơ lõi</span>
+      <span><strong>Preview</strong> <span class="ds-mono text-xs">ui-preview/employee-profile/index.html</span></span>
+      <span><a href="index.html" class="text-brand hover:underline">← feature flows</a></span>
+      <span><a href="../../features/employee-profile/feature.md" class="text-brand hover:underline">feature.md</a></span>
+      <span><a href="../../../B-design-system/catalog.html" class="text-brand hover:underline">catalog</a></span>
+    </nav>
+    <main class="ds-main ds-stack ds-gap-md">
+      <section class="ds-card ds-stack ds-gap-sm"><nav class="ds-steps" aria-label="Scenario steps"><a class="ds-step ds-step--active" href="employees-list.html">1 · Danh sách</a><a class="ds-step" href="employee-form.html">2 · Tạo hồ sơ</a><a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a><a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a></nav></section>
+      
+<section class="ds-card ds-stack ds-gap-sm">
+  <h1 class="ds-title">employee-profile — Hồ sơ lõi</h1>
+  <p class="ds-caption">Mẫu: BL-0001…BL-0003 (inputs v4) → wizard tạo BL-0004 → chi tiết tab → lưu trữ.</p>
+  <nav class="ds-steps" aria-label="Scenario steps">
+    <a class="ds-step" href="employees-list.html">1 · Danh sách</a>
+    <a class="ds-step" href="employee-form.html">2 · Tạo hồ sơ</a>
+    <a class="ds-step" href="employee-detail.html">3 · Chi tiết &amp; sửa</a>
+    <a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a>
+  </nav>
+  <ul class="ds-body list-disc pl-5 ds-stack ds-gap-xs">
+    <li><a class="text-brand hover:underline" href="employees-list.html">employees-list.html</a> — Lọc khối SX/VP</li>
+    <li><a class="text-brand hover:underline" href="employee-form.html">employee-form.html</a> — Wizard 6 bước</li>
+    <li><a class="text-brand hover:underline" href="employee-detail.html">employee-detail.html</a> — Tab đọc/sửa</li>
+    <li><a class="text-brand hover:underline" href="employee-archive.html">employee-archive.html</a> — Lưu trữ</li>
+  </ul>
+</section>
+    </main>
+  </body>
+</html>
