@@ -902,8 +902,32 @@
         <div class="ds-topbar border-0 px-0 py-0 shadow-none gap-4">
           <div class="flex flex-wrap gap-2 items-center flex-1">
             <input class="ds-input max-w-[14rem]" placeholder="Tìm username…" />
-            <select class="ds-select max-w-[11rem]"><option>Tất cả vai trò</option><option>Trưởng ca</option></select>
-            <select class="ds-select max-w-[11rem]"><option>Tất cả phạm vi</option><option>factory</option></select>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả vai trò" aria-label="Lọc vai trò" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Vai trò">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="shift_lead" data-ds-combobox-label="Trưởng ca">Trưởng ca</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có vai trò khớp.</p>
+                </div>
+              </div>
+            </div>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả phạm vi" aria-label="Lọc phạm vi" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Phạm vi">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="factory" data-ds-combobox-label="factory">factory</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có phạm vi khớp.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="ds-table-wrap">
@@ -1681,8 +1705,32 @@
         <div class="ds-topbar border-0 px-0 py-0 shadow-none gap-4">
           <div class="flex flex-wrap gap-2 items-center flex-1">
             <input class="ds-input max-w-[14rem]" placeholder="Tìm username…" />
-            <select class="ds-select max-w-[11rem]"><option>Tất cả vai trò</option><option>Trưởng ca</option></select>
-            <select class="ds-select max-w-[11rem]"><option>Tất cả phạm vi</option><option>factory</option></select>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả vai trò" aria-label="Lọc vai trò" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Vai trò">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="shift_lead" data-ds-combobox-label="Trưởng ca">Trưởng ca</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có vai trò khớp.</p>
+                </div>
+              </div>
+            </div>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả phạm vi" aria-label="Lọc phạm vi" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Phạm vi">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="factory" data-ds-combobox-label="factory">factory</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có phạm vi khớp.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="ds-table-wrap">
@@ -1896,8 +1944,32 @@
         <div class="ds-topbar border-0 px-0 py-0 shadow-none gap-4">
           <div class="flex flex-wrap gap-2 items-center flex-1 min-w-0">
             <input class="ds-input max-w-[14rem]" type="search" placeholder="Tìm username…" aria-label="Tìm username" value="xyz.nope" />
-            <select class="ds-select max-w-[11rem]" aria-label="Lọc vai trò"><option>Tất cả vai trò</option><option>Trưởng ca</option></select>
-            <select class="ds-select max-w-[11rem]" aria-label="Lọc phạm vi"><option>Tất cả phạm vi</option><option>factory</option></select>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả vai trò" aria-label="Lọc vai trò" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Vai trò">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="shift_lead" data-ds-combobox-label="Trưởng ca">Trưởng ca</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có vai trò khớp.</p>
+                </div>
+              </div>
+            </div>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="search" placeholder="Tất cả phạm vi" aria-label="Lọc phạm vi" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Phạm vi">
+<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="factory" data-ds-combobox-label="factory">factory</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có phạm vi khớp.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="ds-table-wrap">
@@ -1963,6 +2035,7 @@
         });
       })();
     </script>
+    <script src="../../../B-design-system/ds-combobox-preview.js"></script>
 
   </body>
 </html>

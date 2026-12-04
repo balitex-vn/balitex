@@ -11,6 +11,10 @@
       .replace(/\p{M}/gu, "");
   }
 
+  function isListFilter(root) {
+    return root.getAttribute("data-ds-combobox-variant") === "list-filter";
+  }
+
   function optionSearchText(option) {
     return normalize(option.textContent.replace(/\s+/g, " "));
   }
@@ -31,6 +35,24 @@
 
   function getTrigger(root) {
     return root.querySelector("[data-ds-combobox-trigger]");
+  }
+
+  function hasCommittedSelection(root) {
+    return root.dataset.dsComboboxSelectedLabel != null && root.dataset.dsComboboxSelectedLabel !== "";
+  }
+
+  function syncTypeaheadClear(root) {
+    const clearBtn = root.querySelector("[data-ds-combobox-clear]");
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (!clearBtn || !typeInput || !isListFilter(root)) return;
+
+    const typed = typeInput.value.trim().length > 0;
+    const show = hasCommittedSelection(root) || typed;
+    if (show) {
+      clearBtn.removeAttribute("hidden");
+    } else {
+      clearBtn.setAttribute("hidden", "");
+    }
   }
 
   function setOpen(root, open) {
@@ -55,9 +77,12 @@
       } else if (typeInput) {
         typeInput.focus();
       }
-    } else if (typeInput && root.dataset.dsComboboxSelectedLabel) {
-      typeInput.value = root.dataset.dsComboboxSelectedLabel;
+    } else if (typeInput && hasCommittedSelection(root)) {
+      typeInput.value = root.dataset.dsComboboxSelectedLabel || "";
+    } else if (typeInput && isListFilter(root)) {
+      typeInput.value = "";
     }
+    syncTypeaheadClear(root);
   }
 
   function syncValueDisplay(root) {
@@ -71,7 +96,8 @@
       valueEl.hidden = !hasValue;
     }
     if (placeholderEl) placeholderEl.hidden = hasValue;
-    if (clearBtn) clearBtn.hidden = !hasValue;
+    if (clearBtn && getTrigger(root)) clearBtn.hidden = !hasValue;
+    syncTypeaheadClear(root);
   }
 
   function setSelected(root, option) {
@@ -99,6 +125,7 @@
     typeInput.value = "";
     applyFilter(root, "");
     setOpen(root, true);
+    syncTypeaheadClear(root);
   }
 
   function clearSelection(root) {
@@ -114,6 +141,7 @@
     const filter = root.querySelector("[data-ds-combobox-filter]");
     if (filter) filter.value = "";
     applyFilter(root, "");
+    syncTypeaheadClear(root);
   }
 
   function initCombobox(root) {
@@ -124,10 +152,10 @@
     const panel = root.querySelector("[data-ds-combobox-panel]");
     if (panel) panel.hidden = true;
 
-    const initial = root.getAttribute("data-ds-combobox-initial");
-    if (initial) {
+    if (root.hasAttribute("data-ds-combobox-initial")) {
+      const initial = root.getAttribute("data-ds-combobox-initial") ?? "";
       const opt = Array.from(root.querySelectorAll(".ds-combobox__option")).find(
-        (el) => el.getAttribute("data-ds-combobox-value") === initial,
+        (el) => (el.getAttribute("data-ds-combobox-value") ?? "") === initial,
       );
       if (opt) {
         root.dataset.dsComboboxSelectedValue = initial;
@@ -139,6 +167,10 @@
       }
     }
     syncValueDisplay(root);
+    const typeInput = root.querySelector("[data-ds-combobox-input]");
+    if (typeInput && hasCommittedSelection(root)) {
+      typeInput.value = root.dataset.dsComboboxSelectedLabel || "";
+    }
 
     if (trigger) {
       trigger.addEventListener("click", (e) => {
@@ -148,7 +180,12 @@
       });
     }
 
-    root.querySelector("[data-ds-combobox-clear]")?.addEventListener("click", (e) => {
+    const clearEl = root.querySelector("[data-ds-combobox-clear]");
+    clearEl?.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    clearEl?.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       clearSelection(root);
@@ -166,20 +203,36 @@
       }
     });
 
-    const typeInput = root.querySelector("[data-ds-combobox-input]");
     const typeaheadControl = root.querySelector(".ds-combobox__control");
     if (typeInput && mode === "typeahead") {
       typeaheadControl?.addEventListener("mousedown", (e) => {
         if (e.button !== 0) return;
         if (e.target.closest("[data-ds-combobox-panel]")) return;
+        if (e.target.closest("[data-ds-combobox-clear]")) return;
+        if (isListFilter(root)) {
+          if (e.target.closest("[data-ds-combobox-clear]")) return;
+          if (e.target.closest(".ds-combobox__chevron")) {
+            setOpen(root, !root.hasAttribute("data-ds-combobox-open"));
+            return;
+          }
+          if (e.target.closest("[data-ds-combobox-input]")) {
+            if (!root.hasAttribute("data-ds-combobox-open")) setOpen(root, true);
+            return;
+          }
+        }
         beginTypeaheadEdit(root);
       });
       typeInput.addEventListener("focus", () => {
+        if (isListFilter(root)) {
+          if (!root.hasAttribute("data-ds-combobox-open")) setOpen(root, true);
+          return;
+        }
         if (!root.hasAttribute("data-ds-combobox-open")) beginTypeaheadEdit(root);
       });
       typeInput.addEventListener("input", (e) => {
         setOpen(root, true);
         applyFilter(root, e.target.value);
+        syncTypeaheadClear(root);
       });
       typeInput.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
@@ -192,6 +245,7 @@
       typeInput.addEventListener("input", (e) => {
         setOpen(root, true);
         applyFilter(root, e.target.value);
+        syncTypeaheadClear(root);
       });
       typeInput.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
@@ -219,7 +273,10 @@
       });
     });
 
-    if (mode === "typeahead") setOpen(root, false);
+    if (mode === "typeahead") {
+      setOpen(root, false);
+      syncTypeaheadClear(root);
+    }
   }
 
   document.querySelectorAll("[data-ds-combobox]").forEach(initCombobox);

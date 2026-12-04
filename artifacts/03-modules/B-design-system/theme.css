@@ -196,6 +196,12 @@
     @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
   }
 
+  .ds-combobox__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
   .ds-combobox__chevron {
     @apply size-4 shrink-0 text-muted;
   }

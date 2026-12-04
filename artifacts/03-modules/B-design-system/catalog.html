@@ -204,6 +204,12 @@
     @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
   }
 
+  .ds-combobox__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
   .ds-combobox__chevron {
     @apply size-4 shrink-0 text-muted;
   }
@@ -844,6 +850,7 @@
         <p class="ds-subheading">
           <span class="ds-mono">ds-combobox</span> — searchable dropdown: user types in the <strong>same</strong> field
           (<span class="ds-mono">typeahead</span>, default). Click/focus the field clears its text and opens the list; type to narrow.
+          <strong>List-toolbar filters</strong> use <span class="ds-mono">data-ds-combobox-variant="list-filter"</span> and a rightmost × (<span class="ds-mono">data-ds-combobox-clear</span>) to reset the filter — no “All” row in the list.
           Use <span class="ds-mono">ds-select</span> for short static lists (~8 options or fewer). Optional
           <span class="ds-mono">panel-filter</span> is legacy (second search row in panel). Demos:
           <span class="ds-mono">ds-combobox-preview.js</span>.
@@ -1045,6 +1052,35 @@
             <span class="ds-hint">Click clears the field and shows all options; then type (e.g. <span class="ds-mono">mai</span>). Blur without pick restores the committed value.</span>
           </div>
           <div class="ds-field max-w-md">
+            <label class="ds-label" for="demo-combobox-list-filter">List toolbar filter — typeahead</label>
+            <div class="ds-combobox max-w-full" id="demo-combobox-list-filter" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter">
+              <div class="ds-combobox__control">
+                <input
+                  class="ds-combobox__input"
+                  id="demo-combobox-list-filter-input"
+                  data-ds-combobox-input
+                  type="text"
+                  placeholder="All statuses"
+                  aria-label="Employment status filter"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  autocomplete="off"
+                />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Clear filter" title="Clear filter"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Statuses">
+                  <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="active" data-ds-combobox-label="Active">Active</button>
+                  <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="leave" data-ds-combobox-label="On leave">On leave<span class="ds-combobox__option-meta">leave</span></button>
+                  <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="terminated" data-ds-combobox-label="Terminated">Terminated</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>No statuses match.</p>
+                </div>
+              </div>
+            </div>
+            <span class="ds-hint">Default: placeholder only (no ×). Open the list, pick <strong>Active</strong> or type to filter — × appears on the far right; click it to return to placeholder.</span>
+          </div>
+          <div class="ds-field max-w-md">
             <span class="ds-label">Disabled</span>
             <div class="ds-combobox ds-combobox--disabled">
               <button type="button" class="ds-combobox__control" disabled>
@@ -1062,7 +1098,20 @@
         <div class="ds-topbar border border-line rounded-ds-md shadow-none px-4 py-3 gap-4">
           <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             <input class="ds-input max-w-[12rem]" type="search" placeholder="Search unit…" />
-            <select class="ds-select max-w-[9rem]"><option>All statuses</option></select>
+            <div class="ds-combobox max-w-[11rem]" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter" data-ds-combobox-initial="active">
+              <div class="ds-combobox__control">
+                <input class="ds-combobox__input" data-ds-combobox-input type="text" placeholder="All statuses" aria-label="Status filter" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Clear filter" title="Clear filter"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+              </div>
+              <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
+                <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Statuses">
+                  <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="active" data-ds-combobox-label="Active">Active</button>
+                  <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="frozen" data-ds-combobox-label="Frozen">Frozen</button>
+                  <p class="ds-combobox__empty" data-ds-combobox-empty hidden>No match.</p>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="ds-toolbar-actions">
             <button type="button" class="ds-btn ds-btn--ghost">Export</button>
@@ -1187,6 +1236,6 @@
         </div>
       </section>
     </main>
-    <script src="ds-combobox-preview.js"></script>
+    <script src="ds-combobox-preview.js?v=list-filter-clear"></script>
   </body>
 </html>

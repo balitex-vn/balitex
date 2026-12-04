@@ -92,6 +92,8 @@ Use for **long or searchable option lists** (org unit, employee, list-page filte
 
 **Default — typeahead (search on the visible field):** put `ds-combobox__input` inside `ds-combobox__control`. The user types in that **one** field only; the panel below is a filtered `ds-combobox__list` with **no** extra search row. Use `data-ds-combobox-mode="typeahead"` in static previews (also the script default). Standard for **filter dropdowns** on list screens and for employee/org pickers.
 
+**List-toolbar filter (typeahead on catalog / list screens):** comboboxes in a list `.ds-topbar` that narrow the table use `data-ds-combobox-variant="list-filter"` on the root (still `data-ds-combobox-mode="typeahead"`). **Do not** add an “All” row in the option list. Cleared state = empty filter value and the input shows only its `placeholder`, written as the **all** label for that dimension (e.g. “All statuses” / “Tất cả đơn vị” / “Mọi trạng thái”) — not a generic field name like “Status…”. No committed text in the field when the filter is inactive. When the user **commits an option** or the input holds **typed text** while filtering, show `ds-combobox__clear` as the **rightmost** control in `ds-combobox__control` (after `ds-combobox__chevron`): icon-only ×, `type="button"`, `data-ds-combobox-clear`, `aria-label` for clear filter. Clicking × clears the committed value and input text, closes the panel, and hides × again. Entity pickers on forms (employee, org unit, optional “Unassigned”) omit `list-filter` and omit the × control — they keep click-to-edit typeahead only.
+
 **Alternate — panel filter (avoid for new UI):** button trigger with `ds-combobox__value` / placeholder; opening the panel reveals a separate `ds-combobox__filter-input` above the list. Do not add a second search field when the trigger can be an input — use typeahead instead.
 
 **Interaction (typeahead — implement in app and mirror in preview script):**
@@ -101,7 +103,7 @@ Use for **long or searchable option lists** (org unit, employee, list-page filte
 - **Choose an option:** commit value + label, close, show label in the input.
 - Match typed text case-insensitively against primary label and optional meta (code); no matches → `ds-combobox__empty`.
 - Highlight keyboard/hover focus with `ds-combobox__option--active`; committed row uses `ds-combobox__option--selected`.
-- Optional clear control (`ds-combobox__clear`) on button-style triggers only; typeahead relies on click-to-clear + re-pick.
+- `ds-combobox__clear` on **panel-filter** button triggers and on **list-filter** typeahead (rightmost). Other typeahead pickers do not use ×.
 - Roles: `combobox` on the input trigger, `listbox` on the list, `option` on each row; `aria-expanded` on open/close.
 
 Wrap in `ds-field` with `ds-label` / `ds-hint` / `ds-error` like other controls.
@@ -115,7 +117,7 @@ Put actions in the last column (`ds-td ds-td--actions`). Wrap controls in `ds-ro
 
 Production `DataTable` uses the same rule in `DataTableRowActions`.
 
-**Static previews:** attach [`ds-combobox-preview.js`](ds-combobox-preview.js) and mark the root with `data-ds-combobox` and `data-ds-combobox-mode="typeahead"` (or `"panel-filter"` only when documenting the legacy layout). Optional `data-ds-combobox-initial` for a preset value. Options use `data-ds-combobox-value` and `data-ds-combobox-label`.
+**Static previews:** attach [`ds-combobox-preview.js`](ds-combobox-preview.js) and mark the root with `data-ds-combobox` and `data-ds-combobox-mode="typeahead"` (or `"panel-filter"` only when documenting the legacy layout). List-toolbar filters add `data-ds-combobox-variant="list-filter"` and the × markup in the control. Optional `data-ds-combobox-initial` for a preset filter value. Options use `data-ds-combobox-value` and `data-ds-combobox-label`.
 
 ### Preview frame header
 

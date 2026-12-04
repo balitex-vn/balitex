@@ -35,6 +35,14 @@ design_system:
   review_rounds: 0
   previews_dirty: false
   markup_dirty: false
+  theme_synced_hash: f973b6feabaa39d56661066f7edb6c39c2356893028d5f86a49d99df2063d23a
+  sync_plan:
+    tokens: false
+    component_styles: false
+    preview_meta: false
+    catalog_icons: false
+    class_renames: []
+    component_structure: []
   sections:
     tokens: { status: accepted, rounds: 0 }
     components: { status: accepted, rounds: 0 }
