@@ -1,12 +1,13 @@
+/** Muted, paper-friendly avatar tints (Concept 1): hsl(h 30% 92%) on hsl(h 35% 32%). */
 export const AVATAR_COLORS = [
-  { bg: "#EEF2FF", fg: "#4338CA" },
-  { bg: "#F5F3FF", fg: "#6D28D9" },
-  { bg: "#F0F9FF", fg: "#0369A1" },
-  { bg: "#ECFEFF", fg: "#0E7490" },
-  { bg: "#FDF2F8", fg: "#BE185D" },
-  { bg: "#FFF7ED", fg: "#C2410C" },
-  { bg: "#ECFDF5", fg: "#047857" },
-  { bg: "#FEF3C7", fg: "#B45309" },
+  { bg: "hsl(18 30% 92%)", fg: "hsl(18 35% 32%)" },
+  { bg: "hsl(38 30% 92%)", fg: "hsl(38 35% 32%)" },
+  { bg: "hsl(96 30% 92%)", fg: "hsl(96 35% 32%)" },
+  { bg: "hsl(152 30% 92%)", fg: "hsl(152 35% 32%)" },
+  { bg: "hsl(196 30% 92%)", fg: "hsl(196 35% 32%)" },
+  { bg: "hsl(222 30% 92%)", fg: "hsl(222 35% 32%)" },
+  { bg: "hsl(262 30% 92%)", fg: "hsl(262 35% 32%)" },
+  { bg: "hsl(330 30% 92%)", fg: "hsl(330 35% 32%)" },
 ] as const;
 
 export function getInitials(name: string) {

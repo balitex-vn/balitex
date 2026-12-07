@@ -117,6 +117,7 @@ export function CrudDataTable({
 
   useEffect(() => {
     if (!openEditSignal || !externalEditTarget) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing signal-driven open; refactor is out of Phase 1 scope
     setFormMode("edit");
     setEditing(externalEditTarget);
     setFormOpen(true);
@@ -124,6 +125,7 @@ export function CrudDataTable({
 
   useEffect(() => {
     if (!openDeleteSignal || !externalDeleteRow) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing signal-driven open; refactor is out of Phase 1 scope
     setDeleteTarget(externalDeleteRow);
   }, [externalDeleteRow, openDeleteSignal]);
 

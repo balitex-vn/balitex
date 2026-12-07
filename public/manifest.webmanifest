@@ -3,7 +3,7 @@
   "short_name": "Balitex",
   "start_url": "/mobile/production",
   "display": "standalone",
-  "background_color": "#fafafa",
-  "theme_color": "#1e40af",
+  "background_color": "#fbfaf8",
+  "theme_color": "#fbfaf8",
   "lang": "vi"
 }

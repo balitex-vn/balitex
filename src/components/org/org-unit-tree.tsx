@@ -26,11 +26,16 @@ const treeTypeIconClass = "size-[15px] shrink-0 stroke-[1.75]";
 const treeChevronClass = "size-3.5 stroke-[2] text-muted-foreground";
 const treeActionIconClass = "size-[13px] stroke-[2.25]";
 
-function typeIcon(type: OrgUnit["type"]) {
-  if (type === "company") return Building2;
-  if (type === "division") return Factory;
-  if (type === "team") return Users;
-  return Layers;
+const typeIcons = {
+  company: Building2,
+  division: Factory,
+  department: Layers,
+  team: Users,
+} satisfies Record<OrgUnit["type"], typeof Layers>;
+
+function TypeIcon({ type, className }: { type: OrgUnit["type"]; className?: string }) {
+  const Icon = typeIcons[type] ?? Layers;
+  return <Icon className={className} />;
 }
 
 function TreeRowAction({
@@ -97,7 +102,6 @@ function TreeRow({
   const { t } = useI18n();
   const hasChildren = node.children.length > 0;
   const isOpen = expanded.has(node.id);
-  const Icon = typeIcon(node.type);
   const selected = selectedId === node.id;
   const canAddChild = Boolean(onAddChild) && node.type !== "team";
   const canDelete = Boolean(onDelete);
@@ -145,7 +149,8 @@ function TreeRow({
           ) : (
             <span className="mt-0.5 size-7 shrink-0" />
           )}
-          <Icon
+          <TypeIcon
+            type={node.type}
             className={cn(
               treeTypeIconClass,
               "mt-0.5",
@@ -230,6 +235,7 @@ export function OrgUnitTree({
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(units.map((u) => u.id)));
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing: expand newly added units; refactor is out of Phase 1 scope
     setExpanded((prev) => {
       const next = new Set(prev);
       let changed = false;

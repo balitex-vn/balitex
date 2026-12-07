@@ -17,8 +17,8 @@ export function LocaleSwitcher({ tone = "light" }: { tone?: "light" | "dark" }) 
       role="group"
       aria-label={t("common.language")}
       className={cn(
-        "inline-flex overflow-hidden rounded-xl text-[12px] font-semibold",
-        tone === "dark" ? "border border-white/20 bg-white/10 text-white/70" : "border border-border bg-white text-muted-foreground",
+        "inline-flex overflow-hidden rounded-lg text-[12px] font-semibold",
+        tone === "dark" ? "border border-white/20 bg-white/10 text-white/70" : "border border-border bg-card text-muted-foreground",
       )}
     >
       {locales.map((code) => {

@@ -1,61 +1,62 @@
 "use client";
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import { useEffect, useMemo, useState } from "react";
+import { TodayInboxProvider } from "@/components/inbox/today-inbox";
+import { AppRail } from "@/components/layout/app-rail";
+import { AppSubnav } from "@/components/layout/app-subnav";
+import { AppTopbar, MobileHeader, TopbarSlotProvider } from "@/components/layout/app-topbar";
 import { CommandMenu } from "@/components/layout/command-menu";
-import { OfficeHeader } from "@/components/layout/office-header";
+import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { authenticate, PROTOTYPE_LOGIN_USERNAME, PROTOTYPE_PASSWORD } from "@/lib/auth/login";
-import { filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
+import { blockForPath, filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
+/** Routes that manage their own padding / scrolling inside the main sheet. */
+const FULL_BLEED = new Set(["/dashboard"]);
+
+function isTypingTarget(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+}
+
+/**
+ * Office layout — Concept 1 "Xưởng":
+ * ≥1280px rail (68) · contextual sub-nav (236, collapsible) · main sheet; 768–1279 rail · main; <768 header + bottom tab bar.
+ */
 export function OfficeShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const authReady = useAuthStore((s) => s.hasHydrated);
-  const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
-  const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
+  const subnavCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const { t } = useI18n();
   const [commandOpen, setCommandOpen] = useState(false);
-  const autoCollapsed = useRef(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!authReady) return;
     if (!user) navigate("/login", { replace: true });
   }, [authReady, user, navigate]);
 
-  // Auto-collapse sidebar on small screens, expand on large screens
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const mql = window.matchMedia("(min-width: 1024px)");
-
-    // On first mount, only override if the user hasn't previously set a preference
-    if (!autoCollapsed.current) {
-      autoCollapsed.current = true;
-      if (!mql.matches) setSidebarCollapsed(true);
-    }
-
-    // Listen for viewport crossing the 1024px boundary
-    const handler = (e: MediaQueryListEvent) => {
-      setSidebarCollapsed(!e.matches);
-    };
-    mql.addEventListener("change", handler);
-    return () => mql.removeEventListener("change", handler);
-  }, [setSidebarCollapsed]);
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setCommandOpen((open) => !open);
+        return;
+      }
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+        if (document.querySelector("[role=dialog]")) return;
+        event.preventDefault();
+        setCommandOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -82,21 +83,33 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
 
   if (!authReady || !user) return <div className="hidden">{children}</div>;
 
+  const block = blockForPath(pathname) ?? "today";
+  const fullBleed = FULL_BLEED.has(pathname);
+  const openSearch = () => setCommandOpen(true);
+
   return (
-    <SidebarProvider
-      className="h-svh overflow-hidden"
-      open={!sidebarCollapsed}
-      onOpenChange={(open) => setSidebarCollapsed(!open)}
-    >
-      <AppSidebar variant="inset" />
-      <SidebarInset className="min-h-0 min-w-0 overflow-hidden bg-background">
-        <OfficeHeader onOpenSearch={() => setCommandOpen(true)} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-3 sm:gap-2.5 sm:p-4 md:p-4">
-          {children}
+    <TodayInboxProvider>
+      <TopbarSlotProvider node={slot}>
+        <div className="flex h-svh overflow-hidden bg-background">
+          <AppRail onOpenSearch={openSearch} className="hidden md:flex" />
+          {subnavCollapsed ? null : <AppSubnav block={block} onOpenSearch={openSearch} className="hidden xl:flex" />}
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[78px] md:my-2 md:mr-2 md:rounded-[14px] md:border md:border-border md:bg-card md:pb-0 md:shadow-e1">
+            <MobileHeader onOpenSearch={openSearch} showTitle={!fullBleed} className="flex md:hidden" />
+            <AppTopbar onOpenSearch={openSearch} onSlot={setSlot} className="hidden md:flex" />
+            <div
+              className={cn(
+                "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+                !fullBleed && "gap-2 p-3 sm:gap-2.5 sm:p-4",
+              )}
+            >
+              {children}
+            </div>
+          </main>
+          <MobileTabbar className="md:hidden" />
         </div>
-      </SidebarInset>
-      <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} items={commandItems} />
-    </SidebarProvider>
+        <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} items={commandItems} />
+      </TopbarSlotProvider>
+    </TodayInboxProvider>
   );
 }
 

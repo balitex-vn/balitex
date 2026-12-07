@@ -1,17 +1,19 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/** Status pill — muted soft background, strong text; `dot` adds the leading status dot from the design system. */
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
+  "inline-flex h-5 items-center justify-center gap-1.5 rounded-full border border-transparent px-2 text-[11.5px] font-medium whitespace-nowrap transition-colors",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "border-border bg-background text-foreground",
-        success: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300",
-        warning: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
-        danger: "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
+        default: "bg-primary text-primary-foreground",
+        secondary: "bg-neutral-soft text-neutral",
+        outline: "border-border bg-transparent text-muted-foreground",
+        success: "bg-success-soft text-success",
+        warning: "bg-warning-soft text-warning",
+        danger: "bg-destructive-soft text-destructive",
+        info: "bg-cham-soft text-cham",
       },
     },
     defaultVariants: { variant: "default" },
@@ -21,7 +23,14 @@ const badgeVariants = cva(
 export function Badge({
   className,
   variant,
+  dot = false,
+  children,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof badgeVariants>) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+}: React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof badgeVariants> & { dot?: boolean }) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {dot ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" /> : null}
+      {children}
+    </div>
+  );
 }
