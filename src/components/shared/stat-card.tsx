@@ -5,11 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 
 const toneStyles: Record<string, string> = {
   primary: "bg-primary/10 text-primary",
-  blue: "bg-primary/10 text-primary",
-  emerald: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  amber: "bg-amber-500/10 text-amber-800 dark:text-amber-400",
-  rose: "bg-rose-500/10 text-rose-700 dark:text-rose-400",
-  violet: "bg-violet-500/10 text-violet-700 dark:text-violet-400",
+  cham: "bg-cham-soft text-cham",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  destructive: "bg-destructive-soft text-destructive",
 };
 
 export function StatCard({
@@ -41,7 +40,7 @@ export function StatCard({
               <p
                 className={cn(
                   "inline-flex items-center gap-1 pt-2 text-xs font-medium",
-                  trend.positive ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
+                  trend.positive ? "text-success" : "text-destructive",
                 )}
               >
                 {trend.positive ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}

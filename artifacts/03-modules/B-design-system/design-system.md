@@ -2,84 +2,123 @@
 
 Status: accepted
 
-Visual language for flow previews and for the later UI. Follows the locked **P-frontend-style** bullet: Tailwind CSS 4. It does not choose a stack row. Feature HTML composes the `ds-*` classes in [`theme.css`](theme.css) and does not add a color, a type size, a radius, or a one-off class.
+Visual language for flow previews and for the app UI: **Concept 1 “Xưởng”** — warm paper, ink actions, one chàm (indigo) accent. Follows the locked **P-frontend-style** bullet: Tailwind CSS 4. It does not choose a stack row. Feature HTML composes the `ds-*` classes in [`theme.css`](theme.css) and does not add a color, a type size, a radius, or a one-off class.
 
-`theme.css` is the only source. It is a Tailwind CSS 4 stylesheet: `@import "tailwindcss"`, one `@theme` block, and `@layer components`. A Vite app copies that file into the CSS entry. React components use the same `ds-*` class names.
+**One vocabulary, two files.** `theme.css` (preview) and `src/globals.css` (app) use the **same token names and values** (`background`, `foreground`, `card`, `sunk`, `cham`, …). When one changes, change the other and re-sync (see Changelog). `theme.css` is the only source for the previews: a Tailwind CSS 4 stylesheet with `@import "tailwindcss"`, a `:root` / `.dark` variable block (mirrors `globals.css`), one `@theme inline` mapping, and `@layer components`. The app uses shadcn/base-ui primitives plus the same tokens; `ds-*` classes are the preview-side names for the same patterns.
 
 ## Tokens
 
-| Token | Tailwind utility | Value |
-|-------|------------------|-------|
-| canvas | `bg-canvas` | `#f1f5f9` |
-| surface | `bg-surface` | `#ffffff` |
-| ink | `text-ink` | `#0f172a` |
-| muted | `text-muted` | `#64748b` |
-| line | `border-line` | `#e2e8f0` |
-| brand | `bg-brand` `text-brand` | `#0f766e` |
-| brand-hover | `bg-brand-hover` | `#115e59` |
-| brand-soft | `bg-brand-soft` | `#ccfbf1` |
-| brand-fg | `text-brand-fg` | `#ffffff` |
-| danger | `text-danger` `bg-danger` | `#b91c1c` |
-| danger-soft | `bg-danger-soft` | `#fee2e2` |
-| ok | `text-ok` | `#047857` |
-| ok-soft | `bg-ok-soft` | `#d1fae5` |
-| radius | `rounded-ds-sm` … `rounded-ds-lg` | 0.375rem … 0.75rem |
-| shadow | `shadow-ds-card` `shadow-ds-dialog` `shadow-ds-toast` | card / dialog / toast | action primary | `bg-action-primary-bg` | mint `#d4ebe6`, ink `#0a4d47`, hover fill `#0c645c` |
-| action neutral | `bg-action-neutral-bg` | ghost face `#f6f8fa`, ink `#526071` |
-| action danger | `bg-action-danger-bg` | soft red face, hover fill `#b42323` |
+Color tokens are CSS variables with a light and a dark value (`.dark` on `<html>`). Use the Tailwind utility on the right; never a raw hex or a default palette step (no `teal-*`, `violet-*`, `sky-*`, …).
+
+| Token | Utility | Light | Dark | Use |
+|-------|---------|-------|------|-----|
+| `--background` | `bg-background` | `#fbfaf8` | `#141312` | Page paper |
+| `--sunk` | `bg-sunk` | `#f4f2ee` | `#100f0e` | Rail, wells, selected cells |
+| `--card` | `bg-card` | `#ffffff` | `#1b1a18` | Cards, dialogs, popovers, inputs |
+| `--border` | `border-border` | `#e8e5df` | `#2c2a27` | Primary border |
+| `--line-subtle` | `border-line-subtle` | `#f1eee9` | `#242220` | Hairlines, table rows |
+| `--foreground` | `text-foreground` | `#1a1917` | `#eeebe5` | Main text (ink) |
+| `--ink-soft` | `text-ink-soft` | `#45423d` | `#cfcac1` | Secondary strong text |
+| `--muted-foreground` | `text-muted-foreground` | `#77736b` | `#9c978e` | Secondary text |
+| `--faint` | `text-faint` | `#a8a39a` | `#6e6a63` | Group labels, placeholders |
+| `--primary` | `bg-primary` | `#1a1917` | `#eeebe5` | Primary button = ink |
+| `--primary-foreground` | `text-primary-foreground` | `#fbfaf8` | `#141312` | Text on ink |
+| `--cham` | `text-cham` `bg-cham` `border-cham` | `#2f4fa2` | `#8fa6ee` | Chàm — the only accent: selection, links, count badge, focus |
+| `--cham-soft` | `bg-cham-soft` | `#edf1fb` | `#1f2638` | Chàm tint (info badge, active row) |
+| `--ring` | `ring-ring` | `#2f4fa2` | `#8fa6ee` | Focus ring (chàm) |
+| `--success` | `text-success` | `#2f7a4f` | `#7cc49a` | Success |
+| `--success-soft` | `bg-success-soft` | `#eaf3ec` | `#1b2a21` |  |
+| `--warning` | `text-warning` | `#9a5b00` | `#e3b060` | Warning |
+| `--warning-soft` | `bg-warning-soft` | `#fbf1de` | `#2e2516` |  |
+| `--destructive` | `text-destructive` | `#b13a2f` | `#f08a7e` | Error, delete |
+| `--destructive-soft` | `bg-destructive-soft` | `#fbe9e6` | `#33201d` |  |
+| `--neutral` | `text-neutral` | `#6f6a62` | `#a39e95` | Neutral status |
+| `--neutral-soft` | `bg-neutral-soft` | `#f1efeb` | `#262422` |  |
+
+App-only aliases kept for shadcn compatibility (present in both files so values match, not used by previews): `secondary-foreground`, `accent-foreground`, `destructive-foreground`, `sidebar*`, `chart-1…5`, `shadow-soft`, `shadow-elevated`, `gradient-brand`.
+
+**Fonts** — Inter (UI, 13px base, `font-sans`), **Newsreader** (serif: display titles, greeting, big numbers — `font-serif`), JetBrains Mono (codes, ids, paths — `font-mono`). Loaded from Google Fonts in previews.
+
+**Radius** — `--radius: 0.75rem`; `rounded-sm` 4px (`radius − 8px`), `rounded-md` 8px (`− 4px`), `rounded-lg` 12px, `rounded-xl` 16px. Sheet/phone frames use 14px / 28px literals.
+
+**Elevation** — `shadow-e1` `0 1px 2px rgb(26 25 23 / .06)` (cards, buttons, inputs) · `shadow-e2` (menus, popovers) · `shadow-e3` (dialogs).
 
 Spacing steps (use `ds-gap-2xs` … `ds-gap-md` or matching Tailwind gap): **2xs** label→control, **xs** between buttons, **sm** between fields / dialog header→body, **md** dialog padding and table cell padding (`ds-th` / `ds-td` horizontal `px-4`, vertical `py-2`).
+
+**Icons** — Lucide (the app uses `lucide-react`), stroke 1.75, 16px (`ds-icon`); rail icons 20px at stroke 1.5. Inline SVG snippets in [`icon-glyphs.md`](icon-glyphs.md).
 
 ## Components
 
 | Class | Use |
 |-------|-----|
-| `ds-logo` / `ds-logo__mark` / `ds-logo__wordmark` | App mark |
-| `ds-kicker` / `ds-title` / `ds-heading` / `ds-body` / `ds-subheading` / `ds-caption` / `ds-mono` | Type scale |
-| `ds-page` | Page shell |
-| `ds-banner` | Locked pipeline banner |
+| `ds-logo` / `ds-logo__mark` / `ds-logo__wordmark` | App mark — ink tile with a serif “B” |
+| `ds-kicker` / `ds-display` / `ds-title` / `ds-heading` / `ds-body` / `ds-subheading` / `ds-caption` / `ds-mono` | Type scale: kicker 11.5px caps · display serif 30 · title serif 22 · heading 15 semibold · body 13 · mono 12 |
+| `ds-page` | Page shell (paper background) |
+| `ds-banner` | Locked pipeline banner (ink) |
 | `ds-meta` | Feature id, node, operation |
-| `ds-topbar` | Title row |
+| `ds-topbar` | Title / toolbar row; `ds-topbar--app` = app top bar (breadcrumb `ds-crumb` + actions) |
 | `ds-main` | Centered content width |
 | `ds-card` / `ds-panel` | Surfaces |
-| `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` / `ds-textarea` / `ds-check` | Forms |
+| `ds-form` / `ds-field` / `ds-label` / `ds-input` / `ds-select` / `ds-textarea` / `ds-check` | Forms; inputs 38px, chàm focus ring |
 | `ds-combobox` + `__control` / `__value` / `__placeholder` / `__input` / `__panel` / `__filter` / `__filter-input` / `__list` / `__option` / `__empty` | Filterable dropdown (long lists) |
 | `ds-hint` / `ds-error` | Field help and validation |
-| `ds-spinner` + `--sm` / `--lg` + `--on-brand` / `--neutral` | Inline progress ring; brand variant on primary buttons |
+| `ds-spinner` + `--sm` / `--lg` + `--on-ink` / `--neutral` | Inline progress ring; `--on-ink` on primary (ink) buttons |
 | `ds-btn--loading` | Primary (or danger) submit while saving: spinner + label (e.g. **Đang lưu…**), `disabled`, `aria-busy="true"` |
 | `ds-busy` / `ds-busy__overlay` / `ds-busy__message` / `ds-busy__hint` | Block dialog or card body during create/save; disable fields under overlay |
-
-| `ds-btn` + `--sm` / `--lg` + `--primary` / `--ghost` / `--danger` | Custom `action-*` tokens (not default Tailwind steps); `rounded-ds-lg`; form `ds-form-actions`; list `ds-toolbar-actions` |
+| `ds-btn` + `--sm` (28px) / default (32px) / `--lg` (40px) + `--primary` / `--outline` / `--ghost` / `--accent` / `--danger` | `--primary` ink (one per view) · `--outline` bordered paper (secondary; was `--ghost` before 2026-12-07) · `--ghost` transparent (toolbars) · `--accent` chàm (rare) · `--danger` quiet red text; `rounded-md`; form `ds-form-actions`; list `ds-toolbar-actions` |
+| `ds-kbd` | Keyboard hint inside buttons and footers (`A`, `R`, `J`, `K`, `/`) |
 | `ds-icon-btn` | Icon-only control; pointer; disabled = not-allowed |
 | `ds-row-actions` | Row action cell: one action inline, 2+ in `ds-menu` only |
 | `ds-menu` / `__panel` / `__item` | More-vert overflow; `--danger` destructive |
-| `ds-icon` | Balitex glyphs — copy from [`icon-glyphs.md`](icon-glyphs.md) |
-| `ds-table-wrap` / `ds-table` / `ds-th` / `ds-td` / `ds-td--actions` / `ds-empty` | Data tables |
-| `ds-badge` + variants | Status chips |
-| `ds-alert` + variants | Inline callouts |
+| `ds-icon` | Lucide glyphs — copy from [`icon-glyphs.md`](icon-glyphs.md) |
+| `ds-table-wrap` / `ds-table` / `ds-th` / `ds-td` / `ds-td--actions` / `ds-tr--selected` / `ds-empty` | Data tables |
+| `ds-badge` + `--ok` / `--warn` / `--danger` / `--muted` / `--info` / `--outline` / `--dot` | Status pills (h-5, rounded-full); `--dot` adds a leading dot; `--outline` = “Sắp có” |
+| `ds-avatar` + `--sm` / `--lg` + `--h18…--h330` | Initials avatar tinted by name hue |
+| `ds-alert` + `--info` / `--warn` / `--danger` | Inline callouts |
 | `ds-toast` + `--ok` | Transient toast (not inline alert) |
 | `ds-dialog-scene` | Preview wrapper (dashed) around a dialog |
 | `ds-dialog` + `__header` / `__body` / `__footer` / `__title` | Confirm / edit dialog; compact footer (`py-2`, buttons `sm`); `ds-dialog--wide` for large forms. Footer primary for create/edit is generic **Save** (locale: Lưu), not context-specific labels (not “Save scope”, “Save role”). Destructive confirm keeps an explicit verb (e.g. Delete). |
-| `ds-pagination` / `ds-page-btn` | List pagination |
+| `ds-pagination` / `ds-page-btn` | List pagination; active page = ink |
 | `ds-steps` / `ds-step` | Usage-scenario strip on flow previews |
 | `ds-frame` | One screen block in a preview |
 | `ds-spec` | Mono spec line under a frame |
-| `ds-page--app` | Full-height app column (banner + shell) |
-| `ds-shell` / `ds-sidebar` / `ds-sidebar__body` / `ds-sidebar__foot` / `ds-shell-main` / `ds-shell-content` | Post-login app chrome; scrollable nav body; pinned foot for settings and logout |
-| `ds-sidebar--collapsed` / `ds-sidebar__toggle` / `ds-sidebar__head-row` | Sidebar rail (~4.25rem on `lg+`); toggle with `data-ds-sidebar-toggle`; wrap link text in `ds-nav-item__label` |
-| `ds-nav-group` / `ds-nav-group--collapsible` / `ds-nav-group__trigger` / `ds-nav-group__panel` / `ds-nav-group--closed` | Accordion menu sections; `data-ds-nav-group-toggle` on trigger |
-| `ds-nav` / `ds-nav-item` / `ds-nav-item__icon` / `ds-nav-item__label` / `--danger` | Sidebar items with icons; logout uses `--danger` |
-| `ds-topbar__lead` / `ds-user-chip` / `ds-avatar` | Top bar regions and user chip (no locale switcher or global quick-search in app chrome) |
-| `ds-kpi-grid` / `ds-kpi` / `ds-kpi--accent` / `ds-section-head` | Sample dashboard tiles on main layout |
 
+### App chrome (Concept 1)
 
+Layout from `src/components/layout/*`; full mock in [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html).
+
+| Class | Use |
+|-------|-----|
+| `ds-page--app` | Full-height app column |
+| `ds-shell` / `ds-shell-main` / `ds-shell-content` | Row: rail · sub-nav · **sheet** (`ds-shell-main`: margin 8px, radius 14px, paper card) |
+| `ds-rail` + `__logo` / `__item` / `__item--active` / `__item--soon` / `__badge` / `__foot` | 68px icon rail on `sunk`, ≥ `md`. **7 blocks**: Hôm nay · Con người · Sản xuất · Vật tư · Tài chính · Báo cáo · Hệ thống (`navBlocks` in `src/lib/auth/navigation.ts`). Active = white tile with border; count badge = chàm; unreleased blocks `--soon` (dimmed, “Sắp có”). Foot: quick search + user menu |
+| `ds-subnav` + `__title` / `__meta` / `__find` / `__item` / `__item--active` / `__item--soon` / `__count` / `__section` / `__dot` | 236px per-block sub-navigation, ≥ `xl`. Serif block title, module codes, “Tìm nhanh /”, items with counts, saved views (`__dot`), unreleased items with an outline “Sắp có” badge |
+| `ds-pulse` / `__row` / `__bar` | “Nhịp chuyền hôm nay” mini bars in the Hôm nay sub-nav (green full, amber short) |
+| `ds-topbar--app` / `ds-crumb` | Breadcrumb (`parent › **page**`) on the left; bell (chàm dot) and optional actions on the right. No page-title block, no user chip |
+| `ds-user-menu` | Avatar button (rail foot on desktop, header on mobile) that opens `ds-menu__panel`: name/role, theme Sáng/Tối, language VI/EN, Đăng xuất |
+| `ds-mobile-header` / `ds-tabbar` + `__item` / `__item--active` / `__item--soon` / `__badge` | < `md`: header (avatar, search, bell) and 4-tab bottom bar (Hôm nay · Nhân sự · Vật tư (soon) · Thêm) |
+
+### “Cần xử lý” inbox pattern
+
+Home screen of the app (`src/pages/dashboard-page.tsx`, `src/components/inbox/*`).
+
+| Class | Use |
+|-------|-----|
+| `ds-day` / `ds-display` / `ds-day__summary` | Greeting (serif) + one-paragraph situation summary with bold facts |
+| `ds-stats` / `ds-stat` (+ `--bad` red, `--warn` amber) | Five day counters (serif numbers): Có mặt, Nghỉ phép, Vắng, Đi muộn, Tăng ca |
+| `ds-inbox` / `ds-inbox__list` / `__group` | Two columns: list (groups **Cần duyệt**, **Bất thường chấm công**, **Sắp đến hạn**, **Để biết**) and preview |
+| `ds-inbox__item` (+ `--selected`, `--read`) / `__title` / `__meta` / `__quote` / `__side` / `__dot` / `__icon` (+ `--bad`, `--warn`) | List row: avatar or status icon, bold name + action, meta line, optional quote, right side date/badge, unread chàm dot; selected = chàm-soft + 2px chàm left bar |
+| `ds-preview` / `__title` / `__card` / `__foot` / `ds-kv` / `ds-weekdots` | Right panel: type badge + status badge, serif title, **Duyệt (A)** primary + **Từ chối (R)** outline, detail card, employee card, impact-on-line card, keyboard-hint footer (J/K move, A approve, R reject) |
+| `ds-mobile-card` | Mobile row: one card per request with Từ chối / Duyệt buttons |
+
+Keyboard: `A` approve, `R` reject, `J`/`K` next/previous, `/` quick search.
 
 ### Loading (create / save)
 
 Use on **POST**, **PUT**, or **PATCH** while the client waits for the API.
 
-1. **Primary button** — Add `ds-btn--loading`, `disabled`, and `aria-busy="true"`. Put `ds-spinner ds-spinner--sm ds-spinner--on-brand` before the label. Label becomes a progressive verb in locale (**Đang lưu…**, **Đang tạo…**, **Saving…**), not the idle **Lưu** / **Save**.
-2. **Secondary actions** — Ghost cancel/back in the same footer: `disabled` while loading. Do not leave a second active control that could double-submit.
+1. **Primary button** — Add `ds-btn--loading`, `disabled`, and `aria-busy="true"`. Put `ds-spinner ds-spinner--sm ds-spinner--on-ink` before the label. Label becomes a progressive verb in locale (**Đang lưu…**, **Đang tạo…**, **Saving…**), not the idle **Lưu** / **Save**.
+2. **Secondary actions** — Outline cancel/back in the same footer: `disabled` while loading. Do not leave a second active control that could double-submit.
 3. **Dialog or wide form** — On the element with `ds-dialog__body` (or a `ds-card` that wraps a full-page create form), add `ds-busy`. Insert `ds-busy__overlay` as the last child with `ds-spinner`, `ds-busy__message`, and optional `ds-busy__hint`. Set `disabled` on inputs, selects, textareas, and combobox triggers under that body.
 4. **Destructive confirm** — Same button pattern on `ds-btn--danger` with `ds-spinner--neutral` or default spinner (inherits ink).
 5. **After response** — Remove loading classes, re-enable fields, then toast success or show inline `ds-error` / `ds-alert` on failure. Flow previews show loading as its own frame before success or error frames.
@@ -135,6 +174,13 @@ Replace values from that feature's `feature.md` mục 1.
 
 ## Preview
 
-Open [`catalog.html`](catalog.html) in a browser. It inlines `theme.css` and loads `@tailwindcss/browser@4`. Do not `@import` a local file in preview HTML.
+Open [`catalog.html`](catalog.html) in a browser (palette with light/dark toggle, fonts, buttons, badges, kbd, avatar, rail, sub-nav, topbar, user menu, tab bar, inbox pattern, forms, tables, dialogs). It inlines `theme.css` and loads `@tailwindcss/browser@4` plus the Inter / Newsreader / JetBrains Mono fonts. Do not `@import` a local file in preview HTML.
 
 Flow previews use the same inline pattern as the catalog. After a design-system edit, resync every `ui-preview/*.html` from `theme.css`.
+
+App chrome and the “Cần xử lý” pattern are shown at full size in [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html). Preview pages that show a post-login screen use the rail + sub-nav + `ds-topbar--app` (frames without a rail show the breadcrumb and an avatar-only `ds-user-menu`).
+
+## Changelog
+
+- **2026-12-07 (BCM-9)** — Re-synced to the implemented Concept 1 “Xưởng”. Tokens renamed to the app vocabulary (`canvas→background`, `surface→card`, `ink→foreground`, `muted→muted-foreground`, `line→border`, `brand→cham`, `danger→destructive`, `ok→success`, `rounded-ds-*→rounded-*`, `shadow-ds-*→shadow-e1/e2/e3`); teal `#0f766e` and the `action-*` colors removed; Newsreader added for display text; `ds-btn--ghost` → `ds-btn--outline` (new transparent `--ghost`, new `--accent`); `ds-spinner--on-brand` → `--on-ink`; added `ds-kbd`, `ds-avatar`, badge variants `--warn/--info/--outline/--dot`; **removed** `ds-sidebar`, `ds-nav*`, `ds-user-chip`, `ds-kpi*`, `ds-section-head`; **added** rail, sub-nav, `ds-topbar--app`, `ds-user-menu`, tab bar, “Cần xử lý” inbox classes; icon set → Lucide at stroke 1.75. Every `ui-preview/**/*.html`, `catalog.html` and `main-layout.html` re-inlined from the new `theme.css`.
+- Earlier — teal “Gate B” system (canvas `#f1f5f9`, brand `#0f766e`, Gate B accepted).

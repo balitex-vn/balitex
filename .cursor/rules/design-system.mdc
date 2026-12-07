@@ -1,0 +1,16 @@
+---
+description: Keep app UI, design-system docs and ui-preview HTML in sync (Concept 1 "Xưởng")
+alwaysApply: false
+globs: src/globals.css, src/components/**, src/pages/**, artifacts/03-modules/**
+---
+
+# Design system sync
+
+The visual language is **Concept 1 "Xưởng"**: warm paper, ink actions, one chàm (indigo) accent, Newsreader serif for display text.
+
+- App tokens live in `src/globals.css`; preview tokens live in `artifacts/03-modules/B-design-system/theme.css`. Token **names and values must stay identical** in both.
+- Use token utilities only (`bg-background`, `bg-card`, `bg-sunk`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-cham`, `bg-cham-soft`, `text-success|warning|destructive`, `rounded-sm|md|lg`, `shadow-e1|e2|e3`). No raw hex and no default Tailwind palette steps (no teal, violet, sky, slate, ...).
+- Primary button = ink, one per view; secondary = outline; toolbar = ghost; chàm is for selection, links, count badges and focus only.
+- Icons: `lucide-react`, stroke 1.75.
+- When a token, component or layout pattern changes in the app, update in the same change: `theme.css`, every inlined copy (`B-design-system/catalog.html`, `C-main-layout/main-layout.html`, `M*/ui-preview/**/*.html`), `design-system.md` (+ changelog line), `main-layout.md`, and `design_system.theme_synced_hash` in `artifacts/03-modules/index.yaml` (sha256 of `theme.css`).
+- Shell: icon rail (7 blocks from `navBlocks`) -> per-block sub-nav -> breadcrumb topbar; mobile header + 4-tab bar. Home is the "Cần xử lý" inbox.

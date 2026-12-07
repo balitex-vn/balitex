@@ -2,24 +2,24 @@
 
 Status: deferred
 
-Post-login contextual mock. Tokens and shell components come from `artifacts/03-modules/B-design-system/`. Sample KPI and table values are labeled **(mẫu)** and are not a feature spec. Pre-login screens are not on `main-layout.html`.
+Post-login contextual mock — **Concept 1 “Xưởng”**, matching the implemented app shell (`src/components/layout/*`, `src/pages/dashboard-page.tsx`). Tokens and shell components come from `artifacts/03-modules/B-design-system/` (`theme.css`; the app reads the same values from `src/globals.css`). Sample names and numbers are illustrative and not a feature spec. Pre-login screens are not on `main-layout.html`. Design-system changelog: 2026-12-07 re-sync (BCM-9).
 
 ## Regions
 
-Left sidebar (~16rem on `lg+`, collapsible to an icon rail via `ds-sidebar--collapsed` and `ds-sidebar__toggle`), top bar over the main column, scrollable content area below the top bar. Narrow view stacks sidebar above content via `ds-shell`.
+Desktop (`md+`): **icon rail** (68px, `ds-rail`, paper-sunk) · **sub-nav** (236px, `ds-subnav`, from `xl`) · **sheet** (`ds-shell-main`: 8px margin, 14px radius, paper card) holding the **top bar** (`ds-topbar--app`) and a scrollable content area. Below `md` the rail and sub-nav are hidden: `ds-mobile-header` on top and the `ds-tabbar` at the bottom.
 
-Top bar shows page title, notifications (sample), and user chip only — no locale switcher and no global order/PO quick-search in this mock.
+Top bar shows a breadcrumb (`parent › page`), the notification bell (chàm dot) and page actions only. No page-title block, no user chip, no locale switcher, no global order/PO quick-search; quick search is the rail foot button and the `/` key.
 
 ## Navigation
 
-Grouped illustrative menu: **Tổng quan**, **Nền tảng**, **Con người**, **Sản xuất–KD**, **Tài chính**, **Lãnh đạo**. **Trang chủ** is active. One concrete row under Nền tảng: **Người dùng & Phân quyền**. Other module names are muted placeholders. Real module names are appended later via `mod_layout_nav_add`.
+**Rail — 7 business blocks** (from `navBlocks`): **Hôm nay** (active, count badge 7), **Con người**, **Sản xuất**, **Vật tư**, **Tài chính**, **Báo cáo**, **Hệ thống**. Released blocks are links; Sản xuất, Vật tư, Tài chính and Báo cáo are dimmed with “Sắp có”. Rail foot: quick search and the user avatar.
 
-**Sidebar foot** (pinned): **Cài đặt** and **Đăng xuất** — sample actions, not a feature spec. Icons use `ds-nav-item__icon`; logout uses `ds-nav-item--danger`.
+**Sub-nav per block.** Hôm nay: Cần xử lý (7), Phê duyệt, Bất thường chấm công, Sắp đến hạn, Để biết, Đã xử lý, plus “Nhịp chuyền hôm nay” bars. Con người: Hồ sơ nhân sự, Chấm công / Ngày công & phép / Lộ trình / Đánh giá / Tính lương (Sắp có), saved views with colored dots. Hệ thống: Người dùng & Phân quyền and the sample rows from the module previews. Module names follow the technical overview (M01–M13).
 
-**Collapse:** `ds-sidebar__toggle` in the header toggles `ds-sidebar--collapsed` (icon rail on `lg+`). Menu text sits in `ds-nav-item__label` so labels hide when collapsed; use `title` on items for tooltips.
+**User menu** (`ds-user-menu`): avatar opens a panel with name and role, theme Sáng / Tối, language VI / EN and Đăng xuất. On mobile the avatar sits in the header.
 
-**Group accordion:** each `ds-nav-group--collapsible` has a `ds-nav-group__trigger` (label + chevron). Toggle adds `ds-nav-group--closed` and hides `ds-nav-group__panel`. When the sidebar rail is collapsed, group headers hide and all item icons stay visible.
+**Mobile tab bar:** Hôm nay (badge), Nhân sự, Vật tư (Sắp có), Thêm.
 
 ## Context
 
-Sample dashboard in the content area: three KPI cards and one table with two sample rows. Caption states data is illustrative only.
+Content is the **“Cần xử lý”** inbox: serif greeting with a one-paragraph situation summary, five day counters, then a list grouped by Cần duyệt, Bất thường chấm công, Sắp đến hạn, Để biết, and a preview panel (leave details, employee card, impact on the line, **Duyệt A** / **Từ chối R**, keyboard footer J K A R). Mobile shows the same requests as cards with Từ chối / Duyệt buttons. `main-layout.html` shows desktop, the 390px phone frame and the user menu.

@@ -54,7 +54,7 @@ export default function LoginPage() {
             <div className="mb-3 flex items-center gap-2 text-xs text-slate-500">
               <span className="size-2 rounded-full bg-emerald-400" />
               <span className="size-2 rounded-full bg-amber-400" />
-              <span className="size-2 rounded-full bg-sky-400" />
+              <span className="size-2 rounded-full bg-cham" />
               <span className="ml-1 font-medium text-slate-600">
                 {t("nav.dashboard")} · {sampleDate}
               </span>

@@ -9,6 +9,14 @@
 - **Mock data**: `src/lib/mock/*`, handler in `src/lib/mock/http.ts`.
 - **Do not** add Next.js (`next`, `src/app` App Router, `NEXT_PUBLIC_*`).
 
+## Design system (Concept 1 "Xưởng")
+
+- **Nguồn token (app)**: `src/globals.css` — giấy ấm (`background`/`sunk`/`card`), mực (`foreground`/`primary`), **chàm** (`cham`, `cham-soft`) là màu nhấn duy nhất; font Inter (UI 13px), **Newsreader** (tiêu đề/số lớn, `font-serif`), JetBrains Mono (mã). Radius `0.75rem` (`rounded-sm/md/lg` = 4/8/12px), đổ bóng `shadow-e1/e2/e3`, hỗ trợ `.dark`.
+- **Nguồn token (preview)**: `artifacts/03-modules/B-design-system/theme.css` — **cùng tên và giá trị** với `globals.css`; tài liệu: `design-system.md` (có changelog), `catalog.html`, `icon-glyphs.md`; shell + "Cần xử lý": `artifacts/03-modules/C-main-layout/`.
+- **Đổi giao diện = đổi cả hai**: sửa `globals.css` → sửa `theme.css` → inline lại vào mọi `catalog.html`, `main-layout.html`, `M*/ui-preview/**/*.html` → cập nhật `design-system.md` + changelog + `theme_synced_hash` trong `artifacts/03-modules/index.yaml`.
+- **Không** dùng màu thô của Tailwind (teal/violet/sky…) hay hex trong component; chỉ dùng token. Icon: `lucide-react`, nét 1.75.
+- **Layout**: rail 7 khối (`navBlocks` trong `src/lib/auth/navigation.ts`) → sub-nav theo khối → topbar breadcrumb; mobile = header + tab bar 4 mục.
+
 ## Domain (13 phân hệ M01–M13)
 
 Nguồn chính: `docs/business-overview.md`, `docs/technical-overview.md`, lộ trình `docs/implementation-roadmap.md`.

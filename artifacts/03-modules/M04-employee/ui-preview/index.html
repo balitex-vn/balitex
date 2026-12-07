@@ -4,68 +4,245 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>M04 — ui-preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
 @import "tailwindcss";
 
-@theme {
-  --color-canvas: #f1f5f9;
-  --color-surface: #ffffff;
-  --color-ink: #0f172a;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-brand: #0f766e;
-  --color-brand-hover: #115e59;
-  --color-brand-soft: #ccfbf1;
-  --color-brand-fg: #ffffff;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fee2e2;
-  --color-ok: #047857;
-  --color-ok-soft: #d1fae5;
-  --radius-ds-sm: 0.375rem;
-  --radius-ds-md: 0.5rem;
-  --radius-ds-lg: 0.75rem;
-  --shadow-ds-card: 0 1px 3px 0 rgb(15 23 42 / 0.08);
-  --shadow-ds-dialog: 0 8px 24px 0 rgb(15 23 42 / 0.12);
-  --shadow-ds-toast: 0 4px 12px 0 rgb(15 23 42 / 0.1);
+/*
+ * Balitex design system — Concept 1 "Xưởng" (Atelier).
+ * Token names and values are the same as src/globals.css (the app is the source of truth):
+ * warm paper, ink-black primary actions, chàm (indigo-dye) for links / focus / selection.
+ * Fonts load from Google Fonts in each preview <head>:
+ *   Inter (UI) · Newsreader (display titles + big numbers) · JetBrains Mono (codes).
+ */
+@custom-variant dark (&:is(.dark *));
 
-  --color-action-primary-bg: #0d7369;
-  --color-action-primary-border: #0a5e57;
-  --color-action-primary-ink: #ffffff;
-  --color-action-primary-fill: #0d7369;
-  --color-action-primary-fill-hover: #095c55;
+@layer theme {
+  :root {
+    --background: #fbfaf8; /* paper */
+    --foreground: #1a1917; /* ink */
+    --ink-soft: #45423d;
+    --muted-foreground: #77736b;
+    --faint: #a8a39a;
+    --sunk: #f4f2ee;
+    --border: #e8e5df;
+    --line-subtle: #f1eee9;
 
-  --color-action-neutral-bg: #f6f8fa;
-  --color-action-neutral-border: #d7dee8;
-  --color-action-neutral-ink: #526071;
-  --color-action-neutral-hover: #e8eef3;
+    --card: #ffffff;
+    --card-foreground: #1a1917;
+    --popover: #ffffff;
+    --popover-foreground: #1a1917;
 
-  --color-action-danger-bg: #fce8e8;
-  --color-action-danger-border: #e8a8a8;
-  --color-action-danger-ink: #8f2323;
-  --color-action-danger-fill: #b42323;
-  --color-action-danger-fill-hover: #9a1f1f;
+    --primary: #1a1917; /* ink = primary action */
+    --primary-foreground: #fbfaf8;
+
+    --cham: #2f4fa2; /* links, focus ring, selected rows */
+    --cham-soft: #edf1fb;
+
+    --secondary: #f4f2ee;
+    --muted: #f4f2ee;
+    --accent: #f4f2ee;
+
+    --success: #2f7a4f;
+    --success-soft: #eaf3ec;
+    --warning: #9a5b00;
+    --warning-soft: #fbf1de;
+    --destructive: #b13a2f;
+    --destructive-soft: #fbe9e6;
+    --neutral: #6f6a62;
+    --neutral-soft: #f1efeb;
+
+    --input: #e8e5df;
+    --ring: #2f4fa2;
+    --radius: 0.75rem; /* lg 12px card · md 8px control · sm 4px */
+
+    --shadow-e1: 0 1px 2px rgb(26 25 23 / 0.06);
+    --shadow-e2: 0 1px 2px rgb(26 25 23 / 0.05), 0 8px 24px -8px rgb(26 25 23 / 0.16);
+    --shadow-e3: 0 2px 4px rgb(26 25 23 / 0.06), 0 24px 48px -12px rgb(26 25 23 / 0.28);
+
+    --font-app: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Newsreader", Georgia, serif;
+    --font-code: "JetBrains Mono", ui-monospace, monospace;
+
+    /* app-only aliases (shadcn compat) — kept so tokens match src/globals.css exactly */
+    --secondary-foreground: #1a1917;
+    --accent-foreground: #1a1917;
+    --destructive-foreground: #fff8f6;
+    --sidebar: #f4f2ee;
+    --sidebar-foreground: #1a1917;
+    --sidebar-muted: #77736b;
+    --sidebar-accent: #ffffff;
+    --sidebar-active: #ffffff;
+    --sidebar-border: #e8e5df;
+    --sidebar-primary: #1a1917;
+    --sidebar-primary-foreground: #fbfaf8;
+    --sidebar-accent-foreground: #1a1917;
+    --sidebar-ring: #2f4fa2;
+    --shadow-soft: var(--shadow-e1);
+    --shadow-elevated: var(--shadow-e2);
+    --gradient-brand: linear-gradient(160deg, #2a2825 0%, #1a1917 70%);
+    --chart-1: #2f4fa2;
+    --chart-2: #2f7a4f;
+    --chart-3: #9a5b00;
+    --chart-4: #77736b;
+    --chart-5: #b13a2f;
+  }
+
+  .dark {
+    --background: #141312;
+    --foreground: #eeebe5;
+    --ink-soft: #cfcac1;
+    --muted-foreground: #9c978e;
+    --faint: #6e6a63;
+    --sunk: #100f0e;
+    --border: #2c2a27;
+    --line-subtle: #242220;
+
+    --card: #1b1a18;
+    --card-foreground: #eeebe5;
+    --popover: #1b1a18;
+    --popover-foreground: #eeebe5;
+
+    --primary: #eeebe5;
+    --primary-foreground: #141312;
+
+    --cham: #8fa6ee;
+    --cham-soft: #1f2638;
+
+    --secondary: #242220;
+    --muted: #242220;
+    --accent: #242220;
+
+    --success: #7cc49a;
+    --success-soft: #1b2a21;
+    --warning: #e3b060;
+    --warning-soft: #2e2516;
+    --destructive: #f08a7e;
+    --destructive-soft: #33201d;
+    --neutral: #a39e95;
+    --neutral-soft: #262422;
+
+    --input: #2c2a27;
+    --ring: #8fa6ee;
+
+    --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-e2: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    --shadow-e3: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+
+    /* app-only aliases (shadcn compat) — kept so tokens match src/globals.css exactly */
+    --secondary-foreground: #eeebe5;
+    --accent-foreground: #eeebe5;
+    --destructive-foreground: #1b0f0d;
+    --sidebar: #100f0e;
+    --sidebar-foreground: #eeebe5;
+    --sidebar-muted: #9c978e;
+    --sidebar-accent: #1b1a18;
+    --sidebar-active: #1b1a18;
+    --sidebar-border: #2c2a27;
+    --sidebar-primary: #eeebe5;
+    --sidebar-primary-foreground: #141312;
+    --sidebar-accent-foreground: #eeebe5;
+    --sidebar-ring: #8fa6ee;
+    --gradient-brand: linear-gradient(160deg, #24221f 0%, #100f0e 70%);
+    --chart-1: #8fa6ee;
+    --chart-2: #7cc49a;
+    --chart-3: #e3b060;
+    --chart-4: #9c978e;
+    --chart-5: #f08a7e;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-sunk: var(--sunk);
+  --color-border: var(--border);
+  --color-line-subtle: var(--line-subtle);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-cham: var(--cham);
+  --color-cham-soft: var(--cham-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-app);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-code);
+  --shadow-e1: var(--shadow-e1);
+  --shadow-e2: var(--shadow-e2);
+  --shadow-e3: var(--shadow-e3);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
 }
 
 @layer components {
   .ds-page {
-    @apply min-h-screen bg-canvas text-ink font-sans text-base antialiased;
+    @apply min-h-screen bg-background text-foreground font-sans text-[13px] leading-normal antialiased;
+    font-feature-settings: "cv11", "ss01";
   }
 
   .ds-banner {
-    @apply bg-brand text-brand-fg px-6 py-3 text-sm font-medium tracking-wide;
+    @apply bg-primary text-primary-foreground px-6 py-2.5 text-[12.5px] font-medium tracking-wide;
   }
 
   .ds-meta {
-    @apply bg-surface border-b border-line px-6 py-2 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1;
+    @apply bg-card border-b border-border px-6 py-2 text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1;
   }
 
   .ds-meta strong {
-    @apply text-ink font-medium;
+    @apply text-foreground font-medium;
   }
 
   .ds-topbar {
-    @apply sticky top-0 z-10 flex shrink-0 items-center justify-between gap-4 border-b border-line bg-surface/95 px-6 py-3.5 backdrop-blur-sm;
+    @apply sticky top-0 z-10 flex shrink-0 items-center justify-between gap-4 border-b border-line-subtle bg-card/95 px-5 py-3 backdrop-blur-sm;
   }
 
   .ds-topbar__lead {
@@ -73,7 +250,7 @@
   }
 
   .ds-topbar__search {
-    @apply hidden max-w-xs flex-1 items-center gap-2 rounded-ds-md border border-line bg-canvas/70 px-3 py-2 text-sm text-muted md:flex lg:max-w-sm;
+    @apply hidden max-w-xs flex-1 items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-[13px] text-faint md:flex lg:max-w-sm;
   }
 
   .ds-stack {
@@ -89,39 +266,39 @@
   }
 
   .ds-card {
-    @apply bg-surface border border-line rounded-ds-md shadow-ds-card p-5;
+    @apply bg-card border border-border rounded-lg shadow-e1 p-5;
   }
 
   .ds-panel {
-    @apply bg-surface border border-line rounded-ds-md p-4;
+    @apply bg-card border border-border rounded-lg p-4;
   }
 
   .ds-kicker {
-    @apply text-xs font-semibold uppercase tracking-wide text-brand;
+    @apply text-[11.5px] font-semibold uppercase tracking-[0.02em] text-faint;
   }
 
   .ds-title {
-    @apply text-xl font-semibold text-ink;
+    @apply font-serif text-[22px] leading-[1.2] font-medium tracking-[-0.01em] text-foreground;
   }
 
   .ds-heading {
-    @apply text-lg font-semibold text-ink;
+    @apply text-[15px] font-semibold text-foreground;
   }
 
   .ds-body {
-    @apply text-sm text-ink;
+    @apply text-[13px] text-foreground;
   }
 
   .ds-subheading {
-    @apply text-sm text-muted;
+    @apply text-[13px] text-muted-foreground;
   }
 
   .ds-caption {
-    @apply text-xs text-muted;
+    @apply text-xs text-muted-foreground;
   }
 
   .ds-mono {
-    @apply font-mono text-sm text-ink;
+    @apply font-mono text-xs text-foreground;
   }
 
   .ds-logo {
@@ -129,15 +306,15 @@
   }
 
   .ds-logo__mark {
-    @apply flex size-9 items-center justify-center rounded-ds-md bg-brand text-sm font-bold text-brand-fg shadow-sm shadow-brand/30;
+    @apply flex size-[34px] items-center justify-center rounded-[9px] bg-primary font-serif text-[17px] font-semibold leading-none text-primary-foreground;
   }
 
   .ds-logo__wordmark {
-    @apply text-sm font-semibold tracking-tight text-ink;
+    @apply text-sm font-semibold tracking-tight text-foreground;
   }
 
   .ds-logo__tagline {
-    @apply text-xs text-muted;
+    @apply text-xs text-muted-foreground;
   }
 
   .ds-gap-2xs {
@@ -165,18 +342,18 @@
   }
 
   .ds-label {
-    @apply text-sm font-medium text-ink;
+    @apply text-[12.5px] font-medium text-foreground;
   }
 
   .ds-input,
   .ds-select,
   .ds-textarea {
-    @apply w-full rounded-ds-sm border border-line bg-surface px-3 py-2 text-sm text-ink
-      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+    @apply h-[38px] w-full rounded-md border border-border bg-card px-3 text-[13px] text-foreground placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
   }
 
   .ds-textarea {
-    @apply min-h-[5rem] resize-y;
+    @apply h-auto min-h-[5rem] resize-y py-2;
   }
 
   .ds-combobox {
@@ -184,36 +361,42 @@
   }
 
   .ds-combobox__control {
-    @apply flex w-full min-h-[2.375rem] cursor-pointer items-center gap-2 rounded-ds-sm border border-line bg-surface px-3 py-2 text-left text-sm
-      focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25;
+    @apply flex w-full min-h-[38px] cursor-pointer items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-left text-sm
+      focus-visible:border-cham focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-cham/20;
   }
 
   .ds-combobox__control--open {
-    @apply border-brand ring-2 ring-brand/25;
+    @apply border-cham ring-3 ring-cham/20;
   }
 
   .ds-combobox__value {
-    @apply min-w-0 flex-1 truncate text-ink;
+    @apply min-w-0 flex-1 truncate text-foreground;
   }
 
   .ds-combobox__placeholder {
-    @apply min-w-0 flex-1 truncate text-muted;
+    @apply min-w-0 flex-1 truncate text-muted-foreground;
   }
 
   .ds-combobox__input {
-    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0;
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-foreground placeholder:text-faint focus:outline-none focus:ring-0;
+  }
+
+  .ds-combobox__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
   }
 
   .ds-combobox__chevron {
-    @apply size-4 shrink-0 text-muted;
+    @apply size-4 shrink-0 text-muted-foreground;
   }
 
   .ds-combobox__clear {
-    @apply inline-flex shrink-0 cursor-pointer rounded-ds-sm p-0.5 text-muted transition-colors hover:bg-canvas hover:text-ink;
+    @apply inline-flex shrink-0 cursor-pointer rounded-sm p-0.5 text-faint transition-colors hover:bg-sunk hover:text-foreground;
   }
 
   .ds-combobox__panel {
-    @apply absolute left-0 right-0 z-20 mt-1 flex max-h-64 flex-col overflow-hidden rounded-ds-sm border border-line bg-surface shadow-ds-dialog;
+    @apply absolute left-0 right-0 z-20 mt-1 flex max-h-64 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-e2;
   }
 
   .ds-combobox__panel[hidden] {
@@ -225,12 +408,12 @@
   }
 
   .ds-combobox__filter {
-    @apply shrink-0 border-b border-line p-2;
+    @apply shrink-0 border-b border-border p-2;
   }
 
   .ds-combobox__filter-input {
-    @apply w-full rounded-ds-sm border border-line bg-canvas/60 px-2.5 py-1.5 text-sm text-ink placeholder:text-muted
-      focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25;
+    @apply w-full rounded-sm border border-border bg-background/60 px-2.5 py-1.5 text-sm text-foreground placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
   }
 
   .ds-combobox__list {
@@ -238,23 +421,23 @@
   }
 
   .ds-combobox__option {
-    @apply flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-canvas;
+    @apply flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2 text-left text-[13px] text-foreground transition-colors hover:bg-sunk;
   }
 
   .ds-combobox__option--active {
-    @apply bg-brand-soft/70;
+    @apply bg-cham-soft;
   }
 
   .ds-combobox__option--selected {
-    @apply font-medium text-brand;
+    @apply font-medium text-cham;
   }
 
   .ds-combobox__option-meta {
-    @apply text-xs font-normal text-muted;
+    @apply text-xs font-normal text-muted-foreground;
   }
 
   .ds-combobox__empty {
-    @apply px-3 py-6 text-center text-sm text-muted;
+    @apply px-3 py-6 text-center text-sm text-muted-foreground;
   }
 
   .ds-combobox--disabled .ds-combobox__control {
@@ -266,47 +449,19 @@
   }
 
   .ds-check {
-    @apply size-4 shrink-0 rounded-ds-sm border border-line accent-brand;
+    @apply size-4 shrink-0 rounded-sm border border-border accent-cham;
   }
 
   .ds-hint {
-    @apply text-xs text-muted;
+    @apply text-xs text-muted-foreground;
   }
 
   .ds-error {
-    @apply text-xs text-danger;
-  }
-
-  .ds-btn {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-lg px-4 py-2 text-sm font-normal transition-all duration-200 ease-out
-      disabled:cursor-not-allowed disabled:opacity-45;
-  }
-
-  .ds-btn--sm {
-    @apply px-3.5 py-1.5 text-xs;
-  }
-
-  .ds-btn--lg {
-    @apply px-6 py-2.5 text-base;
-  }
-
-  .ds-btn--primary {
-    @apply border bg-action-primary-bg text-action-primary-ink border-action-primary-border shadow-sm shadow-action-primary-fill/25
-      hover:bg-action-primary-fill-hover hover:border-action-primary-fill-hover;
-  }
-
-  .ds-btn--ghost {
-    @apply border bg-action-neutral-bg text-action-neutral-ink border-action-neutral-border
-      hover:bg-action-neutral-hover hover:text-ink hover:border-action-neutral-border;
-  }
-
-  .ds-btn--danger {
-    @apply border bg-action-danger-bg text-action-danger-ink border-action-danger-border
-      hover:bg-action-danger-fill hover:text-white hover:border-action-danger-fill-hover;
+    @apply text-xs text-destructive;
   }
 
   .ds-spinner {
-    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted/30 border-t-brand;
+    @apply inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-cham;
   }
 
   .ds-spinner--sm {
@@ -317,12 +472,9 @@
     @apply size-5 border-[2.5px];
   }
 
-  .ds-spinner--on-brand {
-    @apply border-brand-fg/35 border-t-brand-fg;
-  }
 
   .ds-spinner--neutral {
-    @apply border-line border-t-action-neutral-ink;
+    @apply border-border border-t-ink-soft;
   }
 
   .ds-btn--loading {
@@ -338,15 +490,15 @@
   }
 
   .ds-busy__overlay {
-    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-surface/78 backdrop-blur-[2px];
+    @apply pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-card/78 backdrop-blur-[2px];
   }
 
   .ds-busy__message {
-    @apply text-sm font-medium text-ink;
+    @apply text-sm font-medium text-foreground;
   }
 
   .ds-busy__hint {
-    @apply text-xs text-muted;
+    @apply text-xs text-muted-foreground;
   }
 
   .ds-form-actions {
@@ -358,17 +510,17 @@
   }
 
   .ds-icon {
-    @apply inline-block size-[1.125rem] shrink-0;
+    @apply inline-block size-4 shrink-0;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .ds-icon-btn {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+    @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunk hover:text-foreground;
   }
 
   .ds-icon-btn:disabled {
-    @apply cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted;
+    @apply cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground;
   }
 
   .ds-row-actions {
@@ -380,40 +532,40 @@
   }
 
   .ds-menu-trigger {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-ds-md p-2 text-muted transition-colors hover:bg-brand-soft/50 hover:text-brand;
+    @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sunk hover:text-foreground;
   }
 
   .ds-menu__panel {
-    @apply absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-ds-sm border border-line bg-surface py-1 shadow-ds-dialog;
+    @apply absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-lg border border-border bg-card p-1 shadow-e2;
   }
 
   .ds-menu__item {
-    @apply w-full cursor-pointer px-3 py-1.5 text-left text-sm text-ink transition-colors hover:bg-canvas;
+    @apply w-full cursor-pointer rounded-md px-2.5 py-1.5 text-left text-[13px] text-foreground transition-colors hover:bg-sunk;
   }
 
   .ds-menu__item--danger {
-    @apply text-danger hover:bg-danger-soft;
+    @apply text-destructive hover:bg-destructive-soft;
   }
 
   .ds-menu__item:disabled,
   .ds-menu__item[aria-disabled="true"] {
-    @apply cursor-not-allowed text-muted hover:bg-transparent;
+    @apply cursor-not-allowed text-muted-foreground hover:bg-transparent;
   }
 
   .ds-table-wrap {
-    @apply overflow-x-auto rounded-ds-md border border-line;
+    @apply overflow-x-auto rounded-lg border border-border bg-card;
   }
 
   .ds-table {
-    @apply w-full border-collapse text-sm text-left;
+    @apply w-full border-collapse text-[13px] text-left;
   }
 
   .ds-th {
-    @apply bg-canvas px-4 py-2 font-semibold text-ink border-b border-line;
+    @apply whitespace-nowrap border-b border-border bg-card px-4 py-2 text-[11.5px] font-medium text-muted-foreground;
   }
 
   .ds-td {
-    @apply px-4 py-2 border-b border-line text-ink;
+    @apply h-11 border-b border-line-subtle px-4 py-2 text-foreground;
   }
 
   .ds-td--actions {
@@ -421,51 +573,35 @@
   }
 
   .ds-empty {
-    @apply px-4 py-10 text-center text-sm text-muted;
-  }
-
-  .ds-badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
-  }
-
-  .ds-badge--ok {
-    @apply bg-ok-soft text-ok;
-  }
-
-  .ds-badge--danger {
-    @apply bg-danger-soft text-danger;
-  }
-
-  .ds-badge--muted {
-    @apply bg-canvas text-muted;
+    @apply px-4 py-10 text-center text-[13px] text-muted-foreground;
   }
 
   .ds-alert {
-    @apply rounded-ds-sm border px-4 py-3 text-sm;
+    @apply rounded-lg border px-4 py-3 text-[13px];
   }
 
   .ds-alert--info {
-    @apply border-line bg-canvas text-ink;
+    @apply border-border bg-sunk text-foreground;
   }
 
   .ds-alert--danger {
-    @apply border-danger/30 bg-danger-soft text-danger;
+    @apply border-destructive/30 bg-destructive-soft text-destructive;
   }
 
   .ds-toast {
-    @apply fixed top-4 right-4 z-50 max-w-sm rounded-ds-md border border-line bg-surface px-4 py-3 text-sm text-ink shadow-ds-toast;
+    @apply fixed top-4 right-4 z-50 max-w-sm rounded-lg border border-border bg-card px-4 py-3 text-[13px] text-foreground shadow-e2;
   }
 
   .ds-toast--ok {
-    @apply border-ok/30 bg-ok-soft text-ok;
+    @apply border-success/30 bg-success-soft text-success;
   }
 
   .ds-dialog-scene {
-    @apply relative rounded-ds-lg border-2 border-dashed border-brand/40 bg-ink/5 p-6;
+    @apply relative rounded-lg border border-dashed border-border bg-sunk p-6;
   }
 
   .ds-dialog {
-    @apply flex w-full max-w-lg flex-col overflow-hidden rounded-ds-md border border-line bg-surface shadow-ds-dialog mx-auto;
+    @apply mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-card shadow-e3;
   }
 
   .ds-dialog--wide {
@@ -473,11 +609,11 @@
   }
 
   .ds-dialog__header {
-    @apply border-b border-line px-4 py-3;
+    @apply border-b border-border px-4 py-3;
   }
 
   .ds-dialog__title {
-    @apply text-base font-semibold text-ink;
+    @apply text-[15px] font-semibold text-foreground;
   }
 
   .ds-dialog__body {
@@ -485,15 +621,15 @@
   }
 
   .ds-dialog__footer {
-    @apply flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2;
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-2;
   }
 
   .ds-dialog__footer .ds-btn:not(.ds-btn--md):not(.ds-btn--lg) {
-    @apply px-3.5 py-1.5 text-xs;
+    @apply h-7 px-2.5 text-[12.5px];
   }
 
   .ds-pagination {
-    @apply flex flex-wrap items-center justify-between gap-2 text-sm text-muted;
+    @apply flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground;
   }
 
   .ds-pagination__controls {
@@ -501,27 +637,27 @@
   }
 
   .ds-page-btn {
-    @apply inline-flex min-w-9 cursor-pointer items-center justify-center rounded-ds-lg border border-line/60 bg-surface px-2.5 py-1 text-sm text-ink hover:border-brand/25 hover:bg-brand-soft/40 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground shadow-e1 hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .ds-page-btn--active {
-    @apply border-brand bg-brand-soft text-brand;
+    @apply border-primary bg-primary text-primary-foreground hover:bg-primary;
   }
 
   .ds-steps {
-    @apply flex flex-wrap gap-2 border-b border-line pb-3;
+    @apply flex flex-wrap gap-2 border-b border-border pb-3;
   }
 
   .ds-step {
-    @apply rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted;
+    @apply rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground;
   }
 
   .ds-step--active {
-    @apply border-brand bg-brand-soft text-brand;
+    @apply border-cham bg-cham-soft text-cham;
   }
 
   .ds-step--done {
-    @apply border-ok/40 bg-ok-soft text-ok;
+    @apply border-success/40 bg-success-soft text-success;
   }
 
   .ds-frame {
@@ -529,202 +665,474 @@
   }
 
   .ds-spec {
-    @apply text-xs text-muted font-mono;
+    @apply font-mono text-xs text-muted-foreground;
   }
+
 
   .ds-page--app {
     @apply flex min-h-screen flex-col;
   }
 
+  .ds-btn {
+    @apply inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-3 text-[13px] font-medium
+      transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out
+      focus-visible:outline-none focus-visible:border-cham focus-visible:ring-3 focus-visible:ring-cham/25
+      active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .ds-btn--sm {
+    @apply h-7 px-2.5 text-[12.5px];
+  }
+
+  .ds-btn--lg {
+    @apply h-10 gap-2 px-4 text-sm;
+  }
+
+  /* One primary action per view — ink. */
+  .ds-btn--primary {
+    @apply border-primary bg-primary text-primary-foreground shadow-e1 hover:bg-primary/90;
+  }
+
+  /* Secondary: bordered paper (was `ds-btn--ghost`). */
+  .ds-btn--outline {
+    @apply border-border bg-card text-foreground shadow-e1 hover:bg-sunk;
+  }
+
+  /* Tertiary: no chrome until hover. */
+  .ds-btn--ghost {
+    @apply bg-transparent text-ink-soft hover:bg-sunk hover:text-foreground;
+  }
+
+  /* Chàm accent — sparingly. */
+  .ds-btn--accent {
+    @apply border-cham bg-cham text-white shadow-e1 hover:bg-cham/90;
+  }
+
+  .ds-btn--danger {
+    @apply border-border bg-card text-destructive shadow-e1 hover:bg-destructive-soft;
+  }
+
+  .ds-spinner--on-ink {
+    @apply border-primary-foreground/35 border-t-primary-foreground;
+  }
+
+  .ds-tr--selected .ds-td {
+    @apply bg-cham-soft;
+  }
+
+  .ds-badge {
+    @apply inline-flex h-5 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-2 text-[11.5px] font-medium;
+  }
+
+  .ds-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-badge--danger {
+    @apply bg-destructive-soft text-destructive;
+  }
+
+  .ds-badge--muted {
+    @apply bg-neutral-soft text-neutral;
+  }
+
+  .ds-badge--info {
+    @apply bg-cham-soft text-cham;
+  }
+
+  .ds-badge--outline {
+    @apply border-border bg-transparent text-muted-foreground;
+  }
+
+  .ds-badge--dot::before {
+    content: "";
+    @apply size-1.5 shrink-0 rounded-full bg-current;
+  }
+
+  .ds-kbd {
+    @apply inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] border border-b-2 border-border bg-card px-[5px] font-mono text-[10.5px] font-medium leading-4 text-muted-foreground;
+  }
+
+  .ds-btn--primary .ds-kbd {
+    @apply border-white/25 bg-transparent text-current opacity-70;
+  }
+
+  .ds-alert--warn {
+    @apply border-warning/30 bg-warning-soft text-warning;
+  }
+
+  /* ---------- App chrome — Concept 1 "Xưởng" ---------- */
+  /* ≥ md: rail (68) · sub-nav (236, ≥ xl) · main sheet. < md: header + bottom tab bar. */
   .ds-shell {
-    @apply flex min-h-0 flex-1 flex-col bg-canvas lg:flex-row;
+    @apply flex min-h-0 flex-1 bg-background;
   }
 
-  .ds-sidebar {
-    @apply flex w-full min-h-0 flex-col border-line bg-surface transition-[width] duration-200 ease-out lg:w-64 lg:shrink-0 lg:self-stretch lg:border-r;
+  .ds-rail {
+    @apply hidden w-[68px] shrink-0 flex-col items-center gap-0.5 border-r border-border bg-sunk py-3 md:flex;
   }
 
-  .ds-sidebar--collapsed {
-    @apply lg:w-[4.25rem];
+  .ds-rail__logo {
+    @apply mb-3.5 block;
   }
 
-  @media (width < 64rem) {
-    .ds-sidebar--collapsed .ds-sidebar__toggle {
-      @apply hidden;
-    }
+  .ds-rail__item {
+    @apply relative flex w-14 flex-col items-center gap-[3px] rounded-[10px] pt-[7px] pb-1.5 text-[10px] font-medium leading-tight text-muted-foreground transition-colors hover:bg-card/60 hover:text-foreground;
   }
 
-  .ds-sidebar__head {
-    @apply shrink-0 border-b border-line px-4 py-4;
+  .ds-rail__item svg {
+    @apply size-5;
   }
 
-  .ds-sidebar--collapsed .ds-sidebar__head {
-    @apply lg:px-2 lg:py-3;
+  .ds-rail__item--active {
+    @apply bg-card text-foreground shadow-e1 ring-1 ring-border;
   }
 
-  .ds-sidebar__head-row {
-    @apply flex items-center justify-between gap-2;
+  /* Block with no released screen yet. */
+  .ds-rail__item--soon {
+    @apply cursor-default opacity-55 hover:bg-transparent hover:text-muted-foreground;
   }
 
-  .ds-sidebar--collapsed .ds-sidebar__head-row {
-    @apply lg:flex-col lg:items-center lg:gap-2;
+  .ds-rail__badge {
+    @apply absolute top-1 right-2.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-cham px-1 text-[9px] font-semibold text-white;
   }
 
-  .ds-sidebar__toggle {
-    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ds-md border border-line bg-surface text-muted transition-colors hover:border-brand/30 hover:bg-brand-soft/50 hover:text-brand;
+  .ds-rail__foot {
+    @apply mt-auto flex flex-col items-center gap-2;
   }
 
-  .ds-logo__text {
-    @apply min-w-0;
+  .ds-subnav {
+    @apply hidden w-[236px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border px-3 py-4 xl:flex;
   }
 
-  .ds-sidebar--collapsed .ds-logo__text,
-  .ds-sidebar--collapsed .ds-nav-group__label,
-  .ds-sidebar--collapsed .ds-nav-item__label {
-    @apply lg:hidden;
+  .ds-subnav__title {
+    @apply px-2 font-serif text-xl font-medium tracking-[-0.01em] text-foreground;
   }
 
-  .ds-sidebar--collapsed .ds-nav-item {
-    @apply lg:justify-center lg:px-2;
+  .ds-subnav__meta {
+    @apply truncate px-2 pb-3 text-[11px] text-faint;
   }
 
-  .ds-sidebar--collapsed .ds-logo {
-    @apply lg:justify-center;
+  .ds-subnav__find {
+    @apply mb-3 flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-[13px] text-faint;
   }
 
-  .ds-sidebar__body {
-    @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-3;
+  .ds-subnav__item {
+    @apply flex h-[30px] items-center gap-[9px] rounded-[7px] px-2 text-[13px] font-medium text-ink-soft transition-colors hover:bg-card/70 hover:text-foreground;
   }
 
-  .ds-sidebar__foot {
-    @apply mt-auto shrink-0 border-t border-line p-2;
+  .ds-subnav__item svg {
+    @apply size-4 shrink-0;
   }
 
+  .ds-subnav__item--active {
+    @apply bg-card text-foreground shadow-e1 ring-1 ring-border;
+  }
+
+  .ds-subnav__item--soon {
+    @apply cursor-default text-muted-foreground hover:bg-transparent hover:text-muted-foreground;
+  }
+
+  .ds-subnav__count {
+    @apply ml-auto text-xs font-medium tabular-nums text-faint;
+  }
+
+  .ds-subnav__item--active .ds-subnav__count {
+    @apply text-foreground;
+  }
+
+  .ds-subnav__section {
+    @apply px-2 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.02em] text-faint;
+  }
+
+  .ds-subnav__dot {
+    @apply size-2 shrink-0 rounded-[3px];
+  }
+
+  /* "Nhịp chuyền hôm nay" */
+  .ds-pulse {
+    @apply flex flex-col gap-[9px] px-2 py-1;
+  }
+
+  .ds-pulse__row {
+    @apply grid grid-cols-[1fr_34px] items-center gap-x-2 gap-y-1 text-xs;
+  }
+
+  .ds-pulse__row > span:nth-child(2) {
+    @apply text-right tabular-nums text-muted-foreground;
+  }
+
+  .ds-pulse__bar {
+    @apply col-span-2 h-1 overflow-hidden rounded-[3px] bg-line-subtle;
+  }
+
+  .ds-pulse__bar > i {
+    @apply block h-full rounded-[3px] bg-success;
+  }
+
+  .ds-pulse__bar--warn > i {
+    @apply bg-warning;
+  }
+
+  /* Main sheet: paper card inset from the window edge. */
   .ds-shell-main {
-    @apply flex min-h-0 min-w-0 flex-1 flex-col;
+    @apply flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card md:my-2 md:mr-2 md:rounded-[14px] md:border md:border-border md:shadow-e1;
   }
 
   .ds-shell-content {
-    @apply flex-1 overflow-auto px-4 py-6 lg:px-8 lg:py-7;
+    @apply flex-1 overflow-auto px-4 py-5 lg:px-7 lg:py-6;
   }
 
-  .ds-nav-group {
-    @apply px-1 py-1.5;
+  .ds-topbar--app {
+    @apply static h-[52px] py-0;
   }
 
-  .ds-nav-group--collapsible .ds-nav-group__panel {
-    @apply pt-0.5;
+  .ds-crumb {
+    @apply flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground;
   }
 
-  .ds-nav-group--closed .ds-nav-group__panel {
-    @apply hidden;
+  .ds-crumb b {
+    @apply truncate font-semibold text-foreground;
   }
 
-  .ds-nav-group__trigger {
-    @apply flex w-full cursor-pointer items-center justify-between gap-2 rounded-ds-md px-3 py-1.5 text-left transition-colors hover:bg-brand-soft/40;
+  .ds-crumb svg {
+    @apply size-3.5 shrink-0 text-faint;
   }
 
-  .ds-nav-group__chevron {
-    @apply size-4 shrink-0 text-muted transition-transform duration-200;
+  /* Avatar + account menu (sign-out, theme, language). Sits at the foot of the rail; on < md in the header. */
+  .ds-user-menu {
+    @apply cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-cham/30;
   }
 
-  .ds-nav-group--closed .ds-nav-group__chevron {
-    @apply -rotate-90;
-  }
-
-  .ds-sidebar--collapsed .ds-nav-group__trigger {
-    @apply lg:hidden;
-  }
-
-  .ds-sidebar--collapsed .ds-nav-group--closed .ds-nav-group__panel,
-  .ds-sidebar--collapsed .ds-nav-group__panel {
-    @apply lg:block;
-  }
-
-  .ds-nav-group__label {
-    @apply px-0 pb-0 pt-0 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted;
-  }
-
-  .ds-nav-group:not(.ds-nav-group--collapsible) .ds-nav-group__label {
-    @apply px-3 pb-1 pt-2;
-  }
-
-  .ds-nav {
-    @apply flex flex-col gap-0.5;
-  }
-
-  .ds-nav-item {
-    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-ds-md px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-brand-soft/45;
-  }
-
-  .ds-nav-item__icon {
-    @apply size-[1.125rem] shrink-0 text-muted;
-  }
-
-  .ds-nav-item__label {
-    @apply min-w-0 flex-1 truncate;
-  }
-
-  .ds-nav-item--active {
-    @apply bg-brand-soft/90 font-medium text-brand shadow-sm shadow-brand/10;
-  }
-
-  .ds-nav-item--active .ds-nav-item__icon {
-    @apply text-brand;
-  }
-
-  .ds-nav-item--sample {
-    @apply text-muted;
-  }
-
-  .ds-nav-item--danger {
-    @apply text-danger hover:bg-danger-soft/90;
-  }
-
-  .ds-nav-item--danger .ds-nav-item__icon {
-    @apply text-danger;
-  }
-
-  .ds-user-chip {
-    @apply inline-flex max-w-[12rem] items-center gap-2 truncate rounded-ds-lg border border-line bg-surface pl-1 pr-2.5 py-1 text-sm text-ink;
-  }
-
+  /* Muted paper tint per name: hsl(h 30% 92%) on hsl(h 35% 32%) — hues 18 · 38 · 96 · 152 · 196 · 222 · 262 · 330. */
   .ds-avatar {
-    @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-fg;
+    --h: 222;
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-[0.02em];
+    background: hsl(var(--h) 30% 92%);
+    color: hsl(var(--h) 35% 32%);
   }
 
   .ds-avatar--sm {
     @apply size-7 text-[0.65rem];
   }
 
-  .ds-kpi-grid {
-    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  .ds-avatar--lg {
+    @apply size-10 text-sm;
   }
 
-  .ds-kpi {
-    @apply flex flex-col gap-1;
+  .ds-avatar--h18 { --h: 18; }
+  .ds-avatar--h38 { --h: 38; }
+  .ds-avatar--h96 { --h: 96; }
+  .ds-avatar--h152 { --h: 152; }
+  .ds-avatar--h196 { --h: 196; }
+  .ds-avatar--h262 { --h: 262; }
+  .ds-avatar--h330 { --h: 330; }
+
+  /* Phone: header + bottom tab bar (Hôm nay · Nhân sự · Vật tư · Thêm). */
+  .ds-mobile-header {
+    @apply flex items-center gap-2.5 px-4 pt-3.5 pb-1.5 md:hidden;
   }
 
-  .ds-kpi--accent {
-    @apply border-l-4 border-l-brand;
+  .ds-tabbar {
+    @apply grid h-[78px] grid-cols-4 border-t border-border bg-card/90 px-2 pt-2 pb-[22px] backdrop-blur-md;
   }
 
-  .ds-kpi__value {
-    @apply text-2xl font-semibold tracking-tight text-ink;
+  .ds-tabbar__item {
+    @apply relative flex flex-col items-center gap-[3px] text-[10.5px] font-medium text-faint;
   }
 
-  .ds-section-head {
-    @apply flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3;
+  .ds-tabbar__item svg {
+    @apply size-5;
+  }
+
+  .ds-tabbar__item--active {
+    @apply text-foreground;
+  }
+
+  .ds-tabbar__item--soon {
+    @apply opacity-50;
+  }
+
+  .ds-tabbar__badge {
+    @apply absolute -top-1 left-[calc(50%+6px)] rounded-full bg-cham px-[5px] text-[9.5px] leading-[15px] text-white;
+  }
+
+  /* ---------- "Cần xử lý" inbox pattern ---------- */
+  .ds-day {
+    @apply flex items-end gap-6 border-b border-line-subtle px-7 pt-[22px] pb-[18px];
+  }
+
+  .ds-display {
+    @apply font-serif text-[30px] leading-[1.1] font-medium tracking-[-0.015em] text-foreground;
+  }
+
+  .ds-day__summary {
+    @apply mt-2 max-w-[640px] text-sm leading-[1.55] text-ink-soft;
+  }
+
+  .ds-day__summary b {
+    @apply font-semibold text-foreground;
+  }
+
+  .ds-stats {
+    @apply ml-auto flex shrink-0 overflow-hidden rounded-[10px] border border-border;
+  }
+
+  .ds-stat {
+    @apply min-w-[84px] border-r border-line-subtle px-3.5 py-2 whitespace-nowrap last:border-0;
+  }
+
+  .ds-stat b {
+    @apply block font-serif text-[22px] leading-[1.1] font-medium;
+  }
+
+  .ds-stat span {
+    @apply text-[11.5px] text-muted-foreground;
+  }
+
+  .ds-stat--bad b {
+    @apply text-destructive;
+  }
+
+  .ds-stat--warn b {
+    @apply text-warning;
+  }
+
+  .ds-inbox {
+    @apply grid min-h-0 flex-1 grid-cols-[minmax(340px,432px)_1fr];
+  }
+
+  .ds-inbox__list {
+    @apply overflow-y-auto border-r border-line-subtle pt-1.5 pb-5;
+  }
+
+  .ds-inbox__group {
+    @apply flex items-center gap-2 px-5 pt-3.5 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.02em] text-faint;
+  }
+
+  .ds-inbox__item {
+    @apply grid w-full grid-cols-[32px_1fr_auto] gap-3 border-l-2 border-transparent py-[11px] pr-5 pl-[18px] text-left;
+  }
+
+  .ds-inbox__item + .ds-inbox__item {
+    box-shadow: inset 0 1px var(--color-line-subtle);
+  }
+
+  .ds-inbox__item--selected {
+    @apply border-l-cham bg-cham-soft;
+  }
+
+  .ds-inbox__item--read {
+    @apply opacity-60;
+  }
+
+  .ds-inbox__title {
+    @apply text-[13.5px] leading-[1.35] font-semibold;
+  }
+
+  .ds-inbox__title span {
+    @apply font-normal text-ink-soft;
+  }
+
+  .ds-inbox__meta {
+    @apply mt-0.5 text-xs text-muted-foreground;
+  }
+
+  .ds-inbox__quote {
+    @apply mt-1 text-[12.5px] italic text-ink-soft;
+  }
+
+  .ds-inbox__side {
+    @apply flex flex-col items-end gap-1.5 text-right text-[11.5px] text-faint;
+  }
+
+  .ds-inbox__dot {
+    @apply size-[7px] rounded-full bg-cham;
+  }
+
+  .ds-inbox__icon {
+    @apply grid size-8 shrink-0 place-items-center rounded-[9px];
+  }
+
+  .ds-inbox__icon--bad {
+    @apply bg-destructive-soft text-destructive;
+  }
+
+  .ds-inbox__icon--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-preview {
+    @apply flex min-h-0 flex-col gap-[22px] overflow-y-auto px-8 pt-6 pb-7;
+  }
+
+  .ds-preview__title {
+    @apply mt-1.5 font-serif text-[26px] leading-[1.2] font-medium tracking-[-0.01em] text-balance;
+  }
+
+  .ds-preview__card {
+    @apply rounded-xl border border-border px-[18px] py-4;
+  }
+
+  .ds-preview__card h3 {
+    @apply mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.01em] text-muted-foreground;
+  }
+
+  .ds-kv {
+    @apply grid grid-cols-[100px_1fr] gap-x-2.5 gap-y-2.5 text-[13px];
+  }
+
+  .ds-kv dt {
+    @apply text-muted-foreground;
+  }
+
+  .ds-kv dd {
+    @apply min-w-0 font-medium;
+  }
+
+  .ds-weekdots {
+    @apply inline-flex gap-[3px] align-middle;
+  }
+
+  .ds-weekdots > i {
+    @apply block size-[9px] rounded-[3px] bg-success;
+  }
+
+  .ds-weekdots > i.late {
+    background: linear-gradient(135deg, var(--color-success) 50%, var(--color-warning) 50%);
+  }
+
+  .ds-weekdots > i.leave {
+    @apply bg-cham;
+  }
+
+  .ds-weekdots > i.absent {
+    @apply bg-destructive;
+  }
+
+  .ds-weekdots > i.off {
+    @apply bg-line-subtle outline outline-1 -outline-offset-1 outline-dashed outline-border;
+  }
+
+  .ds-preview__foot {
+    @apply mt-auto flex flex-wrap items-center gap-4 border-t border-dashed border-border pt-3.5 text-xs text-faint;
+  }
+
+  .ds-mobile-card {
+    @apply mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1;
   }
 }
-</style>
+    </style>
   </head>
   <body class="ds-page">
     <header class="ds-banner">Balitex ERP — flow preview</header>
     <nav class="ds-meta">
       <span><strong>Module</strong> M04 employee</span>
       <span><strong>Preview</strong> ui-preview/index.html</span>
-      <span><a href="../features/employee-profile/feature.md" class="text-brand hover:underline">feature.md</a></span>
+      <span><a href="../features/employee-profile/feature.md" class="text-cham hover:underline">feature.md</a></span>
     </nav>
     <main class="ds-main ds-stack ds-gap-md">
       <section class="ds-card ds-stack ds-gap-sm">

@@ -31,11 +31,12 @@ conventions:
     source_tree: { status: accepted, rounds: 1 }
     errors_logs_tests: { status: accepted, rounds: 0 }
 design_system:
+  # 2026-12-07 (BCM-9): re-synced to Concept 1 "Xưởng" (ink / paper / chàm, Newsreader). Tier E: theme.css rebuilt, all previews re-inlined, rail + sub-nav + inbox chrome replaces the sidebar. See B-design-system/design-system.md changelog.
   status: accepted
   review_rounds: 0
   previews_dirty: false
   markup_dirty: false
-  theme_synced_hash: f973b6feabaa39d56661066f7edb6c39c2356893028d5f86a49d99df2063d23a
+  theme_synced_hash: c56022b91a73a77797675d52d8820847605cf30802704d2ea77344460070ea46
   sync_plan:
     tokens: false
     component_styles: false
