@@ -26,13 +26,13 @@ The frontend repo already references this remote in `.gitmodules`. Until the rep
 `.gitmodules` in **balitex** and **balitex-api**:
 
 ```ini
-url = git@github.com:balitex-vn/balitex-artifacts.git
+url = git@github.com-personal:balitex-vn/balitex-artifacts.git
 ```
 
 ## Backend (`balitex-api`)
 
 ```bash
-git submodule add git@github.com:balitex-vn/balitex-artifacts.git artifacts
+git submodule add git@github.com-personal:balitex-vn/balitex-artifacts.git artifacts
 git submodule update --init --recursive
 ```
 
