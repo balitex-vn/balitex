@@ -1121,6 +1121,188 @@
     @apply mt-auto flex flex-wrap items-center gap-4 border-t border-dashed border-border pt-3.5 text-xs text-faint;
   }
 
+  /* ---------- Prototype CrudDataTable — mirrors src/components/shared/data-table.tsx ---------- */
+  .ds-crud-panel {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border/70 bg-card p-2 shadow-e1;
+  }
+
+  .ds-crud-toolbar {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5;
+  }
+
+  .ds-crud-toolbar__filters {
+    @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+  }
+
+  .ds-crud-search {
+    @apply relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[13rem] md:w-56 lg:w-60 sm:flex-none;
+  }
+
+  .ds-crud-search__icon {
+    @apply pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground;
+  }
+
+  .ds-crud-search__input {
+    @apply h-8 w-full rounded-md border border-border bg-card py-0 pl-8 pr-2.5 text-xs text-foreground shadow-none placeholder:text-xs placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
+  }
+
+  .ds-facet-btn {
+    @apply inline-flex h-8 max-w-none shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-sunk;
+  }
+
+  .ds-facet-btn svg {
+    @apply size-3 text-muted-foreground;
+  }
+
+  .ds-crud-toolbar__actions {
+    @apply flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end;
+  }
+
+  .ds-crud-scroll {
+    @apply min-h-[12rem] min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-border/60 bg-card;
+  }
+
+  .ds-crud-table {
+    @apply w-full min-w-max border-collapse text-left text-[13px];
+  }
+
+  .ds-crud-th {
+    @apply sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-muted/40 px-2.5 text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-crud-th--actions {
+    @apply sticky right-0 z-20 w-10 bg-muted/40 text-center text-[11px] font-semibold tracking-wide uppercase shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)];
+  }
+
+  .ds-crud-td {
+    @apply border-b border-line-subtle px-2.5 py-1 text-foreground;
+  }
+
+  .ds-crud-td--actions {
+    @apply sticky right-0 z-10 w-10 bg-card px-0.5 text-right shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)];
+  }
+
+  .ds-crud-tr {
+    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+  }
+
+  .ds-crud-tr:hover .ds-crud-td--actions {
+    @apply bg-sunk/60;
+  }
+
+  .ds-crud-badge {
+    @apply inline-flex min-w-[4.5rem] items-center justify-center rounded-full border border-transparent px-2 py-0 text-[11px] leading-5 font-medium;
+  }
+
+  .ds-crud-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-crud-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-crud-pagination {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .ds-crud-pagination__meta {
+    @apply hidden text-xs text-muted-foreground sm:block;
+  }
+
+  .ds-crud-pagination__controls {
+    @apply flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-6;
+  }
+
+  .ds-row-menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-sunk;
+  }
+
+  .ds-row-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-segmented-tabs {
+    @apply grid w-full shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border bg-sunk p-0.5 sm:grid-cols-3 lg:grid-cols-6;
+  }
+
+  .ds-segmented-tabs__btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+
+  .ds-segmented-tabs__btn--active {
+    @apply bg-card text-foreground shadow-e1;
+  }
+
+  .ds-org-tree {
+    @apply flex min-h-[280px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border/70 bg-card p-2 text-[13px];
+  }
+
+  .ds-org-tree__row {
+    @apply flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-sunk/80;
+  }
+
+  .ds-org-tree__row--selected {
+    @apply bg-cham-soft ring-1 ring-cham/25;
+  }
+
+  /* ---------- Employee profile dialogs (employee-detail-dialog / employee-form-dialog) ---------- */
+  .ds-dialog--xl {
+    @apply max-w-[min(52rem,calc(100%-2rem))];
+  }
+
+  .ds-dialog-form-header {
+    @apply flex items-start gap-2.5 border-b border-border px-4 py-3 sm:px-5;
+  }
+
+  .ds-dialog-form-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-dialog-form-icon--primary {
+    @apply text-primary;
+  }
+
+  .ds-detail-panel {
+    @apply min-h-[12rem] overflow-y-auto rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4;
+  }
+
+  .ds-detail-grid {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+
+  .ds-detail-field {
+    @apply flex flex-col gap-1 rounded-lg border border-border/50 bg-card/80 px-3 py-2;
+  }
+
+  .ds-detail-field--wide {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field--full {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field__label {
+    @apply text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-detail-field__value {
+    @apply text-[13px] font-medium text-foreground;
+  }
+
+  .ds-form-section-title {
+    @apply text-sm font-semibold text-foreground;
+  }
+
+  .ds-form-section {
+    @apply space-y-3 border-t border-border/60 pt-4 first:border-0 first:pt-0;
+  }
+
+  .ds-scrim {
+    @apply pointer-events-none absolute inset-0 bg-background/55 backdrop-blur-[1px];
+  }
   .ds-mobile-card {
     @apply mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1;
   }
@@ -1147,367 +1329,89 @@
           <a class="ds-step" href="employee-archive.html">4 · Lưu trữ</a>
         </nav>
       </section>
-      
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Định danh</h2>
-  <p class="ds-subheading">Bước 1/6 POST /employees</p>
+
+<section class="ds-card ds-frame" id="prototype">
+  <div class="ds-meta ds-meta--inset"><span><strong>App</strong> <code class="ds-mono text-xs">EmployeeFormDialog</code></span><span><strong>Route</strong> <code class="ds-mono text-xs">/hr</code> + dialog</span></div>
+  <h2 class="ds-heading">Tạo hồ sơ — một dialog cuộn</h2>
+  <p class="ds-subheading">Khớp <code class="ds-mono text-xs">employee-form-dialog.tsx</code>: sáu <code class="ds-mono text-xs">DialogFormSection</code> (không wizard từng bước), validate toast theo nhóm, nút <strong>Lưu hồ sơ</strong> / <strong>Hủy</strong>.</p>
   <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
+    <div class="ds-page--app min-h-[28rem]">
+      <header class="ds-topbar ds-topbar--app">
+        <nav class="ds-crumb" aria-label="Breadcrumb"><span>Con người</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Hồ sơ nhân sự</b></nav>
+      </header>
+      <main class="ds-shell-content">
+        <div class="ds-dialog-scene">
+          <div class="ds-dialog ds-dialog--wide ds-dialog--xl mx-auto">
+            <div class="ds-dialog-form-header">
+              <span class="ds-dialog-form-icon ds-dialog-form-icon--primary" aria-hidden="true"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+              <div class="min-w-0 flex-1">
+                <h3 class="ds-dialog__title">Thêm hồ sơ nhân viên</h3>
+                <p class="ds-caption mt-0.5">Cuộn qua từng phần bên dưới. Mã BL-xxxx được cấp tự động khi lưu.</p>
+              </div>
+            </div>
+            <div class="ds-dialog__body max-h-[26rem] space-y-0 overflow-y-auto">
+              <p class="ds-hint pb-2">Mã nhân viên (BL-xxxx) được hệ thống cấp tự động khi lưu.</p>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Định danh</h4>
+                <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div class="ds-field sm:col-span-2"><label class="ds-label">Tên <span class="text-destructive">*</span></label><input class="ds-input" value="Bùi Thị Nga" readonly /></div>
+                  <div class="ds-field"><label class="ds-label">Giới tính</label><select class="ds-select"><option selected>Nữ</option></select></div>
+                  <div class="ds-field"><label class="ds-label">Ngày sinh</label><input class="ds-input" type="date" value="1995-03-20" readonly /></div>
+                </div>
+              </div>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Liên hệ &amp; CCCD</h4>
+                <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div class="ds-field"><label class="ds-label">Số CCCD <span class="text-destructive">*</span></label><input class="ds-input" value="079092012346" readonly /></div>
+                  <div class="ds-field"><label class="ds-label">Điện thoại <span class="text-destructive">*</span></label><input class="ds-input" value="0901000010" readonly /></div>
+                </div>
+              </div>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Vị trí công tác</h4>
+                <p class="ds-caption mt-1">Chọn <code class="ds-mono text-xs">orgUnitId</code> → khối/đơn vị/bộ phận chỉ đọc (<code class="ds-mono text-xs">orgPlacementLabels</code>).</p>
+                <div class="ds-panel mt-2 text-sm"><p class="text-xs font-medium text-muted-foreground">Thông tin đơn vị (chỉ đọc)</p><div class="mt-2 grid gap-2 sm:grid-cols-3"><div><span class="text-muted-foreground">Khối</span><p>Sản xuất</p></div><div><span class="text-muted-foreground">Đơn vị</span><p>Nhà máy 1</p></div><div><span class="text-muted-foreground">Bộ phận</span><p>Chuyền may 02</p></div></div></div>
+              </div>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Quan hệ lao động</h4>
+                <p class="ds-caption">Trạng thái <strong>Thử việc</strong> / <strong>Nghỉ việc</strong> — khi Nghỉ việc hiện thêm ngày làm cuối &amp; lý do.</p>
+              </div>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Lương &amp; bảo hiểm</h4>
+                <p class="ds-caption">Bắt buộc: tên NH, số TK, lương gross (&gt; 0).</p>
+              </div>
+              <div class="ds-form-section">
+                <h4 class="ds-form-section-title">Hồ sơ đính kèm</h4>
+                <p class="ds-caption">File CCCD mặt trước/sau, HĐLĐ — metadata khi lưu prototype.</p>
+              </div>
+            </div>
+            <div class="ds-dialog__footer">
+              <button type="button" class="ds-btn ds-btn--outline">Hủy</button>
+              <button type="button" class="ds-btn ds-btn--primary min-w-[7.5rem]">Lưu hồ sơ</button>
+            </div>
           </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--active">1 · Định danh</span><span class="ds-step">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <p class="ds-hint">Mã <span class="ds-mono">BL-xxxx</span> tự sinh sau bước cuối (mẫu: <span class="ds-mono">BL-0004</span>).</p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Họ và tên <span class="text-destructive">*</span></label><p class="ds-hint">Họ và tên khai sinh theo giấy tờ (cột <code>full_name</code>).</p><input class="ds-input" value="Lê Hoàng Nam" /></div>
-        <div class="ds-field"><label class="ds-label">Tên gọi</label><input class="ds-input" value="Nam Lê" /></div>
-        <div class="ds-field"><label class="ds-label">Giới tính <span class="text-destructive">*</span></label><select class="ds-select"><option selected>Nam</option><option>Nữ</option></select></div>
-        <div class="ds-field"><label class="ds-label">Ngày sinh <span class="text-destructive">*</span></label><input type="date" class="ds-input" value="1992-08-14" /></div>
-        <div class="ds-field"><label class="ds-label">Nơi sinh</label><input class="ds-input" value="Long An" /></div>
-        <div class="ds-field"><label class="ds-label">Quốc tịch</label><input class="ds-input" value="Việt Nam" /></div>
-        <div class="ds-field"><label class="ds-label">Dân tộc</label><input class="ds-input" value="Kinh" /></div>
-      </div>
-    </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">Hủy</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Liên hệ →</button></div>
-  </div>
-</div></main>
-</div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Liên hệ · CCCD</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Liên hệ &amp; CCCD</h2>
-  <p class="ds-subheading">Bước 2/6</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--active">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field"><label class="ds-label">Số CCCD</label><input class="ds-input" value="079092012345" /></div>
-        <div class="ds-field"><label class="ds-label">Ngày cấp CCCD</label><input type="date" class="ds-input" value="2021-06-05" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Nơi cấp CCCD</label><input class="ds-input" value="Cục CSQLHC về TTXH" /></div>
-        <div class="ds-field"><label class="ds-label">SĐT cá nhân <span class="text-destructive">*</span></label><input class="ds-input" value="0903 456 789" /></div>
-        <div class="ds-field"><label class="ds-label">Email công việc</label><input class="ds-input" value="le.hoang.nam@balitex.vn" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Địa chỉ thường trú</label><input class="ds-input" value="Ấp 2, Bến Lức, Long An" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Liên hệ khẩn cấp</label><input class="ds-input" value="Nguyễn Thị Lan — Mẹ — 0901 222 333" /></div>
-      </div>
-    </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Định danh</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Vị trí →</button></div>
-  </div>
-</div></main>
-</div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Vị trí</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Vị trí</h2>
-  <p class="ds-subheading">org_unit_id + org_placement_labels chỉ đọc</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--active">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Mã đơn vị (org_unit) <span class="text-destructive">*</span></label>
-          <select class="ds-select"><option selected>BL6-MAY01 — Chuyền May 01</option><option>VP-TCKT-KTTH</option></select></div>
-        <div class="ds-panel sm:col-span-2 ds-stack ds-gap-xs">
-          <p class="ds-caption font-medium text-foreground">Nhãn tổ chức (chỉ đọc — M02)</p>
-          <div class="grid gap-2 sm:grid-cols-3 text-sm"><div><span class="text-muted-foreground">Khối</span><p>Sản xuất</p></div>
-          <div><span class="text-muted-foreground">Đơn vị</span><p>Nhà máy BL6</p></div>
-          <div><span class="text-muted-foreground">Bộ phận</span><p>Chuyền May 01</p></div></div>
         </div>
-        <div class="ds-field"><label class="ds-label">Vị trí công việc <span class="text-destructive">*</span></label><select class="ds-select"><option selected>Công nhân may</option></select></div>
-        <div class="ds-field"><label class="ds-label">Chức vụ quản lý</label><select class="ds-select"><option>—</option></select></div>
-        <div class="ds-field"><label class="ds-label">Cấp bậc</label><select class="ds-select"><option>S2</option></select></div>
-        <div class="ds-field"><label class="ds-label">Địa điểm làm việc <span class="text-destructive">*</span></label><input class="ds-input" value="Nhà máy BL6" /></div>
-      </div>
+      </main>
     </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Liên hệ</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Lao động →</button></div>
-  </div>
-</div></main>
-</div>
   </div>
 </section>
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Lao động</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Lao động</h2>
-  <p class="ds-subheading">Mốc và quản lý</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--active">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field"><label class="ds-label">Loại lao động <span class="text-destructive">*</span></label><select class="ds-select"><option selected>Toàn thời gian</option></select></div>
-        <div class="ds-field"><label class="ds-label">Trạng thái <span class="text-destructive">*</span></label><select class="ds-select"><option selected>Chính thức</option></select></div>
-        <div class="ds-field"><label class="ds-label">Ngày vào làm <span class="text-destructive">*</span></label><input type="date" class="ds-input" value="2025-12-01" /></div>
-        <div class="ds-field"><label class="ds-label">QL trực tiếp</label><select class="ds-select"><option selected>BL-0010 — Nguyễn Văn Hùng</option></select></div>
-      </div>
+  <h2 class="ds-heading">Chỉnh sửa hồ sơ</h2>
+  <p class="ds-subheading">Title <code class="ds-mono text-xs">hr.wizard.editTitle</code>, mô tả <code class="ds-mono text-xs">hr.wizard.editingCode</code>, icon bút, nút <strong>Lưu thay đổi</strong>.</p>
+  <div class="ds-dialog ds-dialog--wide ds-dialog--xl mx-auto max-w-3xl border border-border shadow-e2">
+    <div class="ds-dialog-form-header">
+      <span class="ds-dialog-form-icon text-amber-600" aria-hidden="true"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+      <div><h3 class="ds-dialog__title">Chỉnh sửa hồ sơ nhân viên</h3><p class="ds-caption">Đang chỉnh sửa mã BL-0001. Thay đổi chỉ được ghi khi bạn bấm Lưu.</p></div>
     </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Vị trí</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Lương &amp; BHXH →</button></div>
-  </div>
-</div></main>
-</div>
+    <div class="ds-dialog__footer"><button class="ds-btn ds-btn--outline">Hủy</button><button class="ds-btn ds-btn--primary">Lưu thay đổi</button></div>
   </div>
 </section>
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Lao động</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Lương &amp; BHXH</h2>
-  <p class="ds-subheading">Trường bắt buộc theo §4</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--active">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field"><label class="ds-label">Hình thức lương <span class="text-destructive">*</span></label><select class="ds-select"><option selected>Lương khoán sản phẩm</option></select></div>
-        <div class="ds-field"><label class="ds-label">Lương cơ bản (Gross) <span class="text-destructive">*</span></label><input class="ds-input" value="6.500.000" /></div>
-        <div class="ds-field"><label class="ds-label">Mức đóng BHXH <span class="text-destructive">*</span></label><input class="ds-input" value="6.500.000" /></div>
-        <div class="ds-field"><label class="ds-label">Chế độ BHXH</label><select class="ds-select"><option selected>Đóng đầy đủ</option></select></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Tài khoản ngân hàng <span class="text-destructive">*</span></label><input class="ds-input" value="Vietcombank · 0123456789" /></div>
-        <div class="ds-field"><label class="ds-label">MST cá nhân</label><input class="ds-input" value="8012345678" /></div>
-        <div class="ds-field"><label class="ds-label">Mã BHXH</label><input class="ds-input" value="7912345678" /></div>
-      </div>
-    </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Lao động</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Tài liệu →</button></div>
-  </div>
-</div></main>
-</div>
-  </div>
+  <h2 class="ds-heading">Validation &amp; lưu</h2>
+  <p class="ds-subheading">Lỗi nhóm → <code class="ds-mono text-xs">toast.error</code> (vd. <code class="ds-mono text-xs">hr.wizard.error.identity</code>). Thành công → đóng dialog + mở chi tiết nhân viên vừa lưu.</p>
+  <div class="ds-toast ds-toast--ok relative ml-auto max-w-md shadow-e1" role="status">Đã tạo hồ sơ nhân viên BL-0024</div>
 </section>
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Lao động</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Wizard — Tài liệu</h2>
-  <p class="ds-subheading">Upload CCCD/HĐLĐ trước Lưu hồ sơ</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
-      <p class="ds-hint">PDF, JPEG hoặc PNG — tối đa 10 MB / file. Có thể thêm <strong>nhiều file</strong> cùng loại (CCCD mặt trước &amp; sau).</p>
-      <div class="ds-stack ds-gap-md">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="ds-field"><label class="ds-label">CCCD — mặt trước</label><p class="ds-hint"><code>national_id_scan</code></p><input type="file" class="ds-input" /></div>
-          <div class="ds-field"><label class="ds-label">CCCD — mặt sau</label><p class="ds-hint"><code>national_id_scan</code></p><input type="file" class="ds-input" /></div>
-          <div class="ds-field sm:col-span-2"><label class="ds-label">HĐLĐ (scan)</label><p class="ds-hint"><code>labor_contract</code> — có thể nhiều file theo từng kỳ.</p><input type="file" class="ds-input" /></div>
-        </div>
-        <div class="ds-panel ds-stack ds-gap-sm">
-          <p class="ds-caption font-medium text-foreground">Giấy tờ khác</p>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div class="ds-field"><label class="ds-label">Tên giấy tờ <span class="text-destructive">*</span></label><input class="ds-input" value="Giấy khám sức khỏe" /></div>
-            <div class="ds-field"><label class="ds-label">File</label><input type="file" class="ds-input" /></div>
-          </div>
-          <p class="ds-hint">Loại <code>other</code> — bắt buộc điền tên hiển thị.</p>
-          <button type="button" class="ds-btn ds-btn--outline ds-btn--sm w-fit">+ Thêm giấy tờ khác</button>
-        </div>
-      </div>
-    </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Lương &amp; BHXH</button><button type="button" class="ds-btn ds-btn--primary">Lưu hồ sơ</button></div>
-  </div>
-</div></main>
-</div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Thiếu họ tên</h2>
-  <p class="ds-subheading">400 — validation inline</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene"><div class="ds-dialog ds-dialog--wide">
-<div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-<div class="ds-dialog__body"><nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--active">1 · Định danh</span><span class="ds-step">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-<div class="ds-field mt-4"><label class="ds-label">Họ và tên</label><input class="ds-input border-destructive" value="" />
-<p class="ds-hint text-destructive">Vui lòng nhập họ tên.</p></div></div>
-<div class="ds-dialog__footer"><button class="ds-btn ds-btn--outline">Hủy</button><button class="ds-btn ds-btn--primary">Tiếp · Liên hệ →</button></div></div></div></main>
-</div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> CCCD</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Trùng CCCD</h2>
-  <p class="ds-subheading">409 — message client-safe</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene">
-  <div class="ds-dialog ds-dialog--wide">
-    <div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-    <div class="ds-dialog__body ds-stack ds-gap-md">
-      <nav class="ds-steps flex-wrap" aria-label="Wizard tabs"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--active">2 · Liên hệ</span><span class="ds-step">3 · Vị trí</span><span class="ds-step">4 · Lao động</span><span class="ds-step">5 · Lương &amp; BHXH</span><span class="ds-step">6 · Tài liệu</span></nav>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="ds-field"><label class="ds-label">Số CCCD</label><input class="ds-input" value="001082001122" /></div>
-        <div class="ds-field"><label class="ds-label">Ngày cấp CCCD</label><input type="date" class="ds-input" value="2021-06-05" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Nơi cấp CCCD</label><input class="ds-input" value="Cục CSQLHC về TTXH" /></div>
-        <div class="ds-field"><label class="ds-label">SĐT cá nhân <span class="text-destructive">*</span></label><input class="ds-input" value="0903 456 789" /></div>
-        <div class="ds-field"><label class="ds-label">Email công việc</label><input class="ds-input" value="le.hoang.nam@balitex.vn" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Địa chỉ thường trú</label><input class="ds-input" value="Ấp 2, Bến Lức, Long An" /></div>
-        <div class="ds-field sm:col-span-2"><label class="ds-label">Liên hệ khẩn cấp</label><input class="ds-input" value="Nguyễn Thị Lan — Mẹ — 0901 222 333" /></div>
-      </div>
-    </div>
-    <div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline">← Định danh</button><button type="button" class="ds-btn ds-btn--primary">Tiếp · Vị trí →</button></div>
-  </div>
-</div><div class="ds-alert ds-alert--danger mt-4" role="alert"><strong>Không lưu được.</strong> Số CCCD này đã được dùng cho hồ sơ khác.</div></main>
-</div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> POST /employees/{id}/documents</span></div>
-  <h2 class="ds-heading">Upload tài liệu thành công (bước 6)</h2>
-  <p class="ds-subheading">Sau POST từng file — danh sách trên tab Tài liệu cập nhật ngay.</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-<div class="ds-page--app min-h-[20rem]"><header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>M04</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Thêm nhân viên</h1></div></header>
-<main class="px-6 py-5 ds-stack">
-<div class="ds-dialog-scene"><div class="ds-dialog ds-dialog--wide"><div class="ds-dialog__body ds-stack ds-gap-md">
-<nav class="ds-steps flex-wrap"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
-<div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-e1" role="status">Đã tải HĐLĐ (hdld_2025.pdf)</div>
-<p class="ds-caption">Hai file CCCD đã lưu trước đó — xem bảng bên dưới.</p>
-<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Loại</th><th class="ds-th">Tiêu đề</th><th class="ds-th">File</th><th class="ds-th">Trạng thái</th></tr></thead><tbody>
-<tr><td class="ds-td">CCCD</td><td class="ds-td">Mặt trước</td><td class="ds-td">cccd_front.jpg</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đã lưu</span></td></tr>
-<tr><td class="ds-td">CCCD</td><td class="ds-td">Mặt sau</td><td class="ds-td">cccd_back.jpg</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đã lưu</span></td></tr>
-<tr><td class="ds-td">HĐLĐ</td><td class="ds-td">—</td><td class="ds-td">hdld_2025.pdf</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Đã lưu</span></td></tr>
-<tr><td class="ds-td">Khác</td><td class="ds-td">Giấy khám sức khỏe</td><td class="ds-td text-muted-foreground">Đang tải…</td><td class="ds-td"><span class="ds-badge">Đang upload</span></td></tr>
-</tbody></table></div>
-</div><div class="ds-dialog__footer"><button class="ds-btn ds-btn--outline">Thêm file</button><button class="ds-btn ds-btn--primary">Lưu hồ sơ (BL-xxxx)</button></div></div></div>
-</main></div></div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees — loading</span></div>
-  <h2 class="ds-heading">Đang tạo hồ sơ…</h2>
-  <p class="ds-subheading">Sau bước 6 — client chờ POST /employees (và liên kết tài liệu).</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-<div class="ds-dialog-scene p-6"><div class="ds-dialog ds-dialog--wide"><div class="ds-dialog__header"><h3 class="ds-dialog__title">Thêm nhân viên</h3></div>
-<div class="ds-dialog__body ds-busy ds-stack ds-gap-md">
-<nav class="ds-steps flex-wrap"><span class="ds-step ds-step--done">1 · Định danh</span><span class="ds-step ds-step--done">2 · Liên hệ</span><span class="ds-step ds-step--done">3 · Vị trí</span><span class="ds-step ds-step--done">4 · Lao động</span><span class="ds-step ds-step--done">5 · Lương &amp; BHXH</span><span class="ds-step ds-step--active">6 · Tài liệu</span></nav>
-<p class="ds-body">Lê Hoàng Nam — BL-xxxx (mẫu)</p>
-<div class="ds-busy__overlay">
-<span class="ds-spinner ds-spinner--lg" role="status" aria-label="Đang tạo hồ sơ"></span>
-<p class="ds-busy__message">Đang tạo hồ sơ…</p>
-<p class="ds-busy__hint">Không đóng wizard trong lúc chờ</p>
-</div>
-</div>
-<div class="ds-dialog__footer"><button type="button" class="ds-btn ds-btn--outline" disabled>Thêm file</button>
-<button type="button" class="ds-btn ds-btn--primary ds-btn--loading" disabled aria-busy="true"><span class="ds-spinner ds-spinner--sm ds-spinner--on-ink" aria-hidden="true"></span>Đang tạo…</button></div>
-</div></div>
-  </div>
-</section>
-<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Cá nhân</span><span><strong>Operation</strong> POST /employees</span></div>
-  <h2 class="ds-heading">Tạo thành công</h2>
-  <p class="ds-subheading">Toast và dòng BL-0004; tài liệu đã gắn employee_id</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar">
-    <div class="ds-topbar__lead">
-      <div class="ds-kicker">M04 · Hồ sơ nhân sự</div>
-      <h1 class="ds-title">Thêm nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-toast ds-toast--ok relative top-0 right-0 ml-auto w-full max-w-md shadow-e1" role="status">Đã tạo hồ sơ BL-0004 — Lê Hoàng Nam</div>
-<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th class="ds-th">Mã</th><th class="ds-th">Họ tên</th><th class="ds-th">Đơn vị</th><th class="ds-th">Trạng thái</th></tr></thead>
-<tbody><tr class="bg-cham-soft/30"><td class="ds-td ds-mono text-xs">BL-0004</td><td class="ds-td"><strong>Lê Hoàng Nam</strong></td><td class="ds-td">BL6-MAY01</td><td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td></tr></tbody></table></div>
-<a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-detail.html">Bước 3 · Chi tiết BL-0001 →</a></main>
-</div>
-  </div>
+  <div class="ds-alert ds-alert--info"><p>Các khung <strong>wizard từng bước</strong> trong bản thiết kế API (<code class="ds-mono text-xs">POST /employees</code>) không khớp app — prototype dùng <strong>một dialog</strong> như trên. Chi tiết trường: <a class="text-cham font-medium" href="../../features/employee-profile/feature.md">feature.md</a>.</p></div>
 </section>
     </main>
   </body>

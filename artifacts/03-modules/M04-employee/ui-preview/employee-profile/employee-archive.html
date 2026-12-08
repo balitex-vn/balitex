@@ -1121,6 +1121,188 @@
     @apply mt-auto flex flex-wrap items-center gap-4 border-t border-dashed border-border pt-3.5 text-xs text-faint;
   }
 
+  /* ---------- Prototype CrudDataTable — mirrors src/components/shared/data-table.tsx ---------- */
+  .ds-crud-panel {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border/70 bg-card p-2 shadow-e1;
+  }
+
+  .ds-crud-toolbar {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5;
+  }
+
+  .ds-crud-toolbar__filters {
+    @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+  }
+
+  .ds-crud-search {
+    @apply relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[13rem] md:w-56 lg:w-60 sm:flex-none;
+  }
+
+  .ds-crud-search__icon {
+    @apply pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground;
+  }
+
+  .ds-crud-search__input {
+    @apply h-8 w-full rounded-md border border-border bg-card py-0 pl-8 pr-2.5 text-xs text-foreground shadow-none placeholder:text-xs placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
+  }
+
+  .ds-facet-btn {
+    @apply inline-flex h-8 max-w-none shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-sunk;
+  }
+
+  .ds-facet-btn svg {
+    @apply size-3 text-muted-foreground;
+  }
+
+  .ds-crud-toolbar__actions {
+    @apply flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end;
+  }
+
+  .ds-crud-scroll {
+    @apply min-h-[12rem] min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-border/60 bg-card;
+  }
+
+  .ds-crud-table {
+    @apply w-full min-w-max border-collapse text-left text-[13px];
+  }
+
+  .ds-crud-th {
+    @apply sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-muted/40 px-2.5 text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-crud-th--actions {
+    @apply sticky right-0 z-20 w-10 bg-muted/40 text-center text-[11px] font-semibold tracking-wide uppercase shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)];
+  }
+
+  .ds-crud-td {
+    @apply border-b border-line-subtle px-2.5 py-1 text-foreground;
+  }
+
+  .ds-crud-td--actions {
+    @apply sticky right-0 z-10 w-10 bg-card px-0.5 text-right shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)];
+  }
+
+  .ds-crud-tr {
+    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+  }
+
+  .ds-crud-tr:hover .ds-crud-td--actions {
+    @apply bg-sunk/60;
+  }
+
+  .ds-crud-badge {
+    @apply inline-flex min-w-[4.5rem] items-center justify-center rounded-full border border-transparent px-2 py-0 text-[11px] leading-5 font-medium;
+  }
+
+  .ds-crud-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-crud-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-crud-pagination {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .ds-crud-pagination__meta {
+    @apply hidden text-xs text-muted-foreground sm:block;
+  }
+
+  .ds-crud-pagination__controls {
+    @apply flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-6;
+  }
+
+  .ds-row-menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-sunk;
+  }
+
+  .ds-row-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-segmented-tabs {
+    @apply grid w-full shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border bg-sunk p-0.5 sm:grid-cols-3 lg:grid-cols-6;
+  }
+
+  .ds-segmented-tabs__btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+
+  .ds-segmented-tabs__btn--active {
+    @apply bg-card text-foreground shadow-e1;
+  }
+
+  .ds-org-tree {
+    @apply flex min-h-[280px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border/70 bg-card p-2 text-[13px];
+  }
+
+  .ds-org-tree__row {
+    @apply flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-sunk/80;
+  }
+
+  .ds-org-tree__row--selected {
+    @apply bg-cham-soft ring-1 ring-cham/25;
+  }
+
+  /* ---------- Employee profile dialogs (employee-detail-dialog / employee-form-dialog) ---------- */
+  .ds-dialog--xl {
+    @apply max-w-[min(52rem,calc(100%-2rem))];
+  }
+
+  .ds-dialog-form-header {
+    @apply flex items-start gap-2.5 border-b border-border px-4 py-3 sm:px-5;
+  }
+
+  .ds-dialog-form-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-dialog-form-icon--primary {
+    @apply text-primary;
+  }
+
+  .ds-detail-panel {
+    @apply min-h-[12rem] overflow-y-auto rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4;
+  }
+
+  .ds-detail-grid {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+
+  .ds-detail-field {
+    @apply flex flex-col gap-1 rounded-lg border border-border/50 bg-card/80 px-3 py-2;
+  }
+
+  .ds-detail-field--wide {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field--full {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field__label {
+    @apply text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-detail-field__value {
+    @apply text-[13px] font-medium text-foreground;
+  }
+
+  .ds-form-section-title {
+    @apply text-sm font-semibold text-foreground;
+  }
+
+  .ds-form-section {
+    @apply space-y-3 border-t border-border/60 pt-4 first:border-0 first:pt-0;
+  }
+
+  .ds-scrim {
+    @apply pointer-events-none absolute inset-0 bg-background/55 backdrop-blur-[1px];
+  }
   .ds-mobile-card {
     @apply mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1;
   }
@@ -1149,49 +1331,24 @@
       </section>
       
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> PATCH employment_status</span></div>
-  <h2 class="ds-heading">Xác nhận lưu trữ</h2>
-  <p class="ds-subheading">Dialog xác nhận trước khi is_active=false.</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Xác nhận lưu trữ</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<button type="button" class="ds-btn ds-btn--danger">Lưu trữ hồ sơ…</button>
-<div class="ds-dialog-scene mt-4"><div class="ds-dialog">
-<div class="ds-dialog__header"><h3 class="ds-dialog__title">Xác nhận lưu trữ</h3></div>
-<div class="ds-dialog__body"><p class="ds-body">Lưu trữ <strong>Trần Quốc Bảo (BL-0001)</strong>? Hồ sơ ẩn khỏi danh sách mặc định (<code>active_only</code>) nhưng vẫn tra cứu khi bật &quot;đã nghỉ&quot;.</p></div>
-<div class="ds-dialog__footer"><button class="ds-btn ds-btn--outline">Hủy</button><button class="ds-btn ds-btn--danger">Lưu trữ</button></div></div></div></main>
-</div>
+  <div class="ds-alert ds-alert--warn"><p><strong>Chưa có trong app prototype</strong> — không có màn/dialog &quot;Lưu trữ&quot; riêng. Trong app: đặt <strong>Trạng thái</strong> = <strong>Nghỉ việc</strong> trong <code class="ds-mono text-xs">EmployeeFormDialog</code>; bản ghi biến mất khỏi danh sách (<code class="ds-mono text-xs">rowFilter</code> ẩn <code class="ds-mono text-xs">resigned</code> / <code class="ds-mono text-xs">isActive=false</code>).</p></div>
+</section>
+<section class="ds-card ds-frame">
+  <h2 class="ds-heading">Prototype — nghỉ việc qua form</h2>
+  <p class="ds-subheading">Khớp <code class="ds-mono text-xs">employee-form-dialog.tsx</code> khi <code class="ds-mono text-xs">draft.status === &quot;resigned&quot;</code>.</p>
+  <div class="rounded-lg border border-border bg-background p-4">
+    <div class="grid gap-3 sm:grid-cols-2 max-w-xl">
+      <div class="ds-field"><label class="ds-label">Trạng thái</label><select class="ds-select"><option>Đang làm</option><option>Thử việc</option><option selected>Nghỉ việc</option></select></div>
+      <div class="ds-field"><label class="ds-label">Ngày làm việc cuối</label><input class="ds-input" type="date" value="2026-11-01" readonly /></div>
+      <div class="ds-field sm:col-span-2"><label class="ds-label">Lý do nghỉ</label><input class="ds-input" value="Chuyển công ty" readonly /></div>
+    </div>
+    <p class="ds-hint mt-3">Sau <strong>Lưu thay đổi</strong>, BL-xxxx không còn trên <a class="text-cham" href="employees-list.html">employees-list.html</a> (23 bản ghi, không tính nghỉ việc).</p>
   </div>
 </section>
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> PATCH</span></div>
-  <h2 class="ds-heading">Đã lưu trữ</h2>
-  <p class="ds-subheading">Quay lại danh sách — dòng biến mất khỏi lọc mặc định.</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Lưu trữ xong</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack">
-<div class="ds-alert ds-alert--info" role="status"><strong>Đã lưu trữ.</strong> BL-0001 — <code>is_active=false</code>, trạng thái nghỉ việc.</div>
-<a class="ds-btn ds-btn--outline ds-btn--sm w-fit" href="employees-list.html">← Danh sách (không còn BL-0001 khi active_only)</a></main>
-</div>
-  </div>
+  <h2 class="ds-heading">Thiết kế tương lai — dialog lưu trữ</h2>
+  <p class="ds-subheading">Theo <code class="ds-mono text-xs">feature.md</code> (PATCH / archive) — chưa implement.</p>
+  <div class="ds-dialog-scene"><div class="ds-dialog max-w-md"><div class="ds-dialog__header"><h3 class="ds-dialog__title">Xác nhận lưu trữ</h3></div><div class="ds-dialog__body"><p class="ds-body">Lưu trữ <strong>Nguyễn Thị Lan (BL-0001)</strong>? Hồ sơ ẩn khỏi danh sách mặc định.</p></div><div class="ds-dialog__footer"><button class="ds-btn ds-btn--outline">Hủy</button><button class="ds-btn ds-btn--danger">Lưu trữ</button></div></div></div>
 </section>
     </main>
   </body>

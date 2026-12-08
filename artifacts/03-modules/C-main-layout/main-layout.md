@@ -12,7 +12,7 @@ Top bar shows a breadcrumb (`parent › page`), the notification bell (chàm dot
 
 ## Navigation
 
-**Rail — 7 business blocks** (from `navBlocks`): **Hôm nay** (active, count badge 7), **Con người**, **Sản xuất**, **Vật tư**, **Tài chính**, **Báo cáo**, **Hệ thống**. Released blocks are links; Sản xuất, Vật tư, Tài chính and Báo cáo are dimmed with “Sắp có”. Rail foot: quick search and the user avatar.
+**Rail — 7 business blocks** (from `navBlocks`): **Hôm nay** (inbox via `/dashboard`; block may show “Sắp có” until released), **Con người** (`/hr`, `/catalog`, …), **Sản xuất**, **Vật tư**, **Tài chính**, **Báo cáo**, **Hệ thống**. Unreleased blocks are dimmed with “Sắp có”. Rail foot: quick search (`/`) and user menu (not a separate “today” shortcut). Count badge on Hôm nay when inbox items exist.
 
 **Sub-nav per block.** Hôm nay: Cần xử lý (7), Phê duyệt, Bất thường chấm công, Sắp đến hạn, Để biết, Đã xử lý, plus “Nhịp chuyền hôm nay” bars. Con người: Hồ sơ nhân sự, Chấm công / Ngày công & phép / Lộ trình / Đánh giá / Tính lương (Sắp có), saved views with colored dots. Hệ thống: Người dùng & Phân quyền and the sample rows from the module previews. Module names follow the technical overview (M01–M13).
 

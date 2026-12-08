@@ -296,6 +296,7 @@ th, td { padding: 3px 6px !important; }
 <div class="conclusion-header">Phân hệ này giữ gì</div>
 <div class="conclusion-body">
 <p class="conclusion-lead">Phân hệ giữ tài khoản, phiên, vai trò, quyền chức năng và phạm vi dữ liệu. Phân hệ cấp kết quả xác thực và kiểm tra quyền cho phân hệ khác. Cây đơn vị nằm ở Cơ cấu tổ chức. Nhật ký giám sát được kê tên ở đây và chưa có bảng.</p>
+<p class="conclusion-lead"><strong>App prototype (2026-12):</strong> đăng nhập và bảng tài khoản <code>/users</code>; phân quyền đầy đủ (danh mục quyền, vai trò, gán) chưa có UI — dùng RBAC tĩnh <code>can()</code>. Xem <a href="../APP_UI_MAP.md">APP_UI_MAP.md</a>.</p>
 </div>
 </div>
 

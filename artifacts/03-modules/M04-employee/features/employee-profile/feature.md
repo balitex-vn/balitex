@@ -121,7 +121,7 @@ flowchart TB
 
 </div>
 
-**UI (sau đăng nhập):** danh sách (lọc khối sản xuất/VP, đơn vị, trạng thái); wizard/tab **Định danh → Liên hệ → Vị trí → Lao động → Lương &amp; BHXH → Tài liệu** (nhóm theo loại, nhiều file / loại); sau upload: toast + bảng tài liệu cập nhật (tên file, loại, tiêu đề, thời gian); chi tiết đọc-only theo quyền; lưu trữ có xác nhận. Dữ liệu mẫu preview: BL-0001…BL-0003 từ inputs.
+**UI (sau đăng nhập):** route **`/hr`** — danh sách nhân viên (`CrudDataTable`: tìm kiếm global, bộ lọc facet trên cột, chọn hiển thị cột; mặc định ẩn `resigned` / `is_active=false` qua `rowFilter`). **Thêm** / **Sửa hồ sơ** mở **dialog** trên cùng màn (không wizard full-page); form gồm sáu nhóm field cuộn một lần (**Định danh → Liên hệ → Vị trí → Lao động → Lương &amp; BHXH → Tài liệu**), một nút **Lưu** (POST/PUT mock). **Xem chi tiết**: click hàng hoặc sau lưu → dialog cố định, **tab** cùng sáu nhóm (đọc-only; nút **Sửa hồ sơ** khi có `employees.manage`). Cột thao tác: menu **⋮** (luôn hiện khi có quyền quản lý). Tài liệu đính kèm: upload trong form, toast khi lưu. URL cũ `/hr/new`, `/hr/{id}`, `/hr/{id}/edit` chỉ chuyển về `/hr` và mở dialog. Preview HTML: `ui-preview/employee-profile/`; map app ↔ artifact: [`APP_UI_MAP.md`](../../APP_UI_MAP.md). Dữ liệu mẫu: BL-0001…BL-0003 từ inputs. **Nghỉ việc / lưu trữ** trong prototype: đổi trạng thái **Nghỉ việc** trong form (không dialog lưu trữ riêng). Che lương theo vai trò: spec §6; app prototype hiện hiển thị đủ tab lương.
 
 <a id="s3"></a>
 

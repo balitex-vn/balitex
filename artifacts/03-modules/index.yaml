@@ -56,6 +56,10 @@ layout:
     navigation: { status: pending, rounds: 0 }
     context: { status: pending, rounds: 0 }
   nav_asked: []
+prototype_ui:
+  # Living map: src/pages ↔ M*/ui-preview; see APP_UI_MAP.md
+  map: artifacts/03-modules/APP_UI_MAP.md
+  synced_on: "2026-12-08"
 modules:
   - id: M01
     slug: auth-rbac

@@ -1121,6 +1121,290 @@
     @apply mt-auto flex flex-wrap items-center gap-4 border-t border-dashed border-border pt-3.5 text-xs text-faint;
   }
 
+  /* ---------- Prototype CrudDataTable (/hr) — mirrors src/components/shared/data-table.tsx ---------- */
+  .ds-crud-panel {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border/70 bg-card p-2 shadow-e1;
+  }
+
+  .ds-crud-toolbar {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5;
+  }
+
+  .ds-crud-toolbar__filters {
+    @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+  }
+
+  .ds-crud-search {
+    @apply relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[13rem] md:w-56 lg:w-60 sm:flex-none;
+  }
+
+  .ds-crud-search__icon {
+    @apply pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground;
+  }
+
+  .ds-crud-search__input {
+    @apply h-8 w-full rounded-md border border-border bg-card py-0 pl-8 pr-2.5 text-xs text-foreground shadow-none placeholder:text-xs placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
+  }
+
+  .ds-facet-btn {
+    @apply inline-flex h-8 max-w-none shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-sunk;
+  }
+
+  .ds-facet-btn svg {
+    @apply size-3 text-muted-foreground;
+  }
+
+  .ds-crud-toolbar__actions {
+    @apply flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end;
+  }
+
+  .ds-crud-scroll {
+    @apply min-h-[12rem] min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-border/60 bg-card;
+  }
+
+  .ds-crud-table {
+    @apply w-full min-w-max border-collapse text-left text-[13px];
+  }
+
+  .ds-crud-th {
+    @apply sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-muted/40 px-2.5 text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-crud-th--actions {
+    @apply sticky right-0 z-20 w-10 bg-muted/40 text-center text-[11px] font-semibold tracking-wide uppercase shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)];
+  }
+
+  .ds-crud-td {
+    @apply border-b border-line-subtle px-2.5 py-1 text-foreground;
+  }
+
+  .ds-crud-td--actions {
+    @apply sticky right-0 z-10 w-10 bg-card px-0.5 text-right shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)];
+  }
+
+  .ds-crud-tr {
+    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+  }
+
+  .ds-crud-tr:hover .ds-crud-td--actions {
+    @apply bg-sunk/60;
+  }
+
+  .ds-crud-badge {
+    @apply inline-flex min-w-[4.5rem] items-center justify-center rounded-full border border-transparent px-2 py-0 text-[11px] leading-5 font-medium;
+  }
+
+  .ds-crud-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-crud-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-crud-pagination {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .ds-crud-pagination__meta {
+    @apply hidden text-xs text-muted-foreground sm:block;
+  }
+
+  .ds-crud-pagination__controls {
+    @apply flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-6;
+  }
+
+  .ds-row-menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-sunk;
+  }
+
+  .ds-row-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  /* ---------- Prototype CrudDataTable — mirrors src/components/shared/data-table.tsx ---------- */
+  .ds-crud-panel {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border/70 bg-card p-2 shadow-e1;
+  }
+
+  .ds-crud-toolbar {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5;
+  }
+
+  .ds-crud-toolbar__filters {
+    @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+  }
+
+  .ds-crud-search {
+    @apply relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[13rem] md:w-56 lg:w-60 sm:flex-none;
+  }
+
+  .ds-crud-search__icon {
+    @apply pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground;
+  }
+
+  .ds-crud-search__input {
+    @apply h-8 w-full rounded-md border border-border bg-card py-0 pl-8 pr-2.5 text-xs text-foreground shadow-none placeholder:text-xs placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
+  }
+
+  .ds-facet-btn {
+    @apply inline-flex h-8 max-w-none shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-sunk;
+  }
+
+  .ds-facet-btn svg {
+    @apply size-3 text-muted-foreground;
+  }
+
+  .ds-crud-toolbar__actions {
+    @apply flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end;
+  }
+
+  .ds-crud-scroll {
+    @apply min-h-[12rem] min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-border/60 bg-card;
+  }
+
+  .ds-crud-table {
+    @apply w-full min-w-max border-collapse text-left text-[13px];
+  }
+
+  .ds-crud-th {
+    @apply sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-muted/40 px-2.5 text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-crud-th--actions {
+    @apply sticky right-0 z-20 w-10 bg-muted/40 text-center text-[11px] font-semibold tracking-wide uppercase shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)];
+  }
+
+  .ds-crud-td {
+    @apply border-b border-line-subtle px-2.5 py-1 text-foreground;
+  }
+
+  .ds-crud-td--actions {
+    @apply sticky right-0 z-10 w-10 bg-card px-0.5 text-right shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)];
+  }
+
+  .ds-crud-tr {
+    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+  }
+
+  .ds-crud-tr:hover .ds-crud-td--actions {
+    @apply bg-sunk/60;
+  }
+
+  .ds-crud-badge {
+    @apply inline-flex min-w-[4.5rem] items-center justify-center rounded-full border border-transparent px-2 py-0 text-[11px] leading-5 font-medium;
+  }
+
+  .ds-crud-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-crud-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-crud-pagination {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .ds-crud-pagination__meta {
+    @apply hidden text-xs text-muted-foreground sm:block;
+  }
+
+  .ds-crud-pagination__controls {
+    @apply flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-6;
+  }
+
+  .ds-row-menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-sunk;
+  }
+
+  .ds-row-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-segmented-tabs {
+    @apply grid w-full shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border bg-sunk p-0.5 sm:grid-cols-3 lg:grid-cols-6;
+  }
+
+  .ds-segmented-tabs__btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+
+  .ds-segmented-tabs__btn--active {
+    @apply bg-card text-foreground shadow-e1;
+  }
+
+  .ds-org-tree {
+    @apply flex min-h-[280px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border/70 bg-card p-2 text-[13px];
+  }
+
+  .ds-org-tree__row {
+    @apply flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-sunk/80;
+  }
+
+  .ds-org-tree__row--selected {
+    @apply bg-cham-soft ring-1 ring-cham/25;
+  }
+
+  /* ---------- Employee profile dialogs (employee-detail-dialog / employee-form-dialog) ---------- */
+  .ds-dialog--xl {
+    @apply max-w-[min(52rem,calc(100%-2rem))];
+  }
+
+  .ds-dialog-form-header {
+    @apply flex items-start gap-2.5 border-b border-border px-4 py-3 sm:px-5;
+  }
+
+  .ds-dialog-form-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-dialog-form-icon--primary {
+    @apply text-primary;
+  }
+
+  .ds-detail-panel {
+    @apply min-h-[12rem] overflow-y-auto rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4;
+  }
+
+  .ds-detail-grid {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+
+  .ds-detail-field {
+    @apply flex flex-col gap-1 rounded-lg border border-border/50 bg-card/80 px-3 py-2;
+  }
+
+  .ds-detail-field--wide {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field--full {
+    @apply sm:col-span-2;
+  }
+
+  .ds-detail-field__label {
+    @apply text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-detail-field__value {
+    @apply text-[13px] font-medium text-foreground;
+  }
+
+  .ds-form-section-title {
+    @apply text-sm font-semibold text-foreground;
+  }
+
+  .ds-form-section {
+    @apply space-y-3 border-t border-border/60 pt-4 first:border-0 first:pt-0;
+  }
+
+  .ds-scrim {
+    @apply pointer-events-none absolute inset-0 bg-background/55 backdrop-blur-[1px];
+  }
   .ds-mobile-card {
     @apply mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1;
   }
@@ -1144,225 +1428,197 @@
       </section>
       
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Danh sách</span><span><strong>Operation</strong> GET /employees</span></div>
+  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Danh sách</span><span><strong>Route</strong> <code class="ds-mono text-xs">/hr</code> · <code class="ds-mono text-xs">CrudDataTable</code></span></div>
   <h2 class="ds-heading">Danh sách nhân viên</h2>
-  <p class="ds-subheading">Lọc khối SX/VP, đơn vị, trạng thái (dropdown gõ trực tiếp trên ô); mặc định active_only.</p>
+  <p class="ds-subheading">Khớp prototype React: <code class="ds-mono text-xs">HrPage</code> + <code class="ds-mono text-xs">CrudDataTable</code> (<code class="ds-mono text-xs">crudMode=&quot;view&quot;</code>, <code class="ds-mono text-xs">alwaysRowMenu</code>). Cột tự sinh từ bản ghi mock, tìm kiếm global + bộ lọc facet (tối đa 4), nút <strong>Thêm</strong> mở dialog hồ sơ; click hàng hoặc <strong>Xem chi tiết</strong> mở dialog chi tiết; menu <strong>Chỉnh sửa hồ sơ</strong> mở dialog sửa.</p>
   <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Danh sách nhân viên</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
+    <div class="ds-page--app min-h-[28rem]">
+      <header class="ds-topbar ds-topbar--app">
+        <nav class="ds-crumb" aria-label="Breadcrumb"><span>Con người</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Hồ sơ nhân sự</b></nav>
+        <div class="ds-toolbar-actions">
+          <button type="button" class="ds-icon-btn relative" title="Thông báo" aria-label="Thông báo"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
+          <button type="button" class="ds-user-menu" aria-label="Tài khoản"><span class="ds-avatar ds-avatar--sm">HT</span></button>
+        </div>
+      </header>
+      <main class="ds-shell-content ds-stack ds-gap-2">
+        <h2 class="sr-only">Danh sách nhân viên</h2>
+        <div class="ds-crud-panel">
+          <div class="ds-crud-toolbar">
+            <div class="ds-crud-toolbar__filters">
+              <div class="ds-crud-search">
+                <svg class="ds-crud-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="ds-crud-search__input" type="search" placeholder="Tìm theo mã, tên, trạng thái" aria-label="Tìm kiếm bảng" value="" />
+              </div>
+              <button type="button" class="ds-facet-btn" aria-haspopup="listbox">Giới tính <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="ds-facet-btn" aria-haspopup="listbox">Hôn nhân <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="ds-facet-btn" aria-haspopup="listbox">Trạng thái <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="ds-facet-btn" aria-haspopup="listbox">Bộ phận <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            </div>
+            <div class="ds-crud-toolbar__actions">
+              <button type="button" class="ds-facet-btn" aria-haspopup="menu"><svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg> <span class="hidden sm:inline">Cột</span></button>
+              <button type="button" class="ds-btn ds-btn--primary ds-btn--sm h-8 text-xs"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Thêm</button>
+            </div>
           </div>
-        </header>
-  <main class="px-6 py-5 ds-stack ds-gap-md">
-    <div class="ds-stack ds-gap-sm">
-    <div class="ds-topbar border border-border rounded-md shadow-none px-4 py-3 gap-4">
-      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-        <input class="ds-input max-w-[12rem]" id="emp-list-q" type="search" placeholder="Mã hoặc họ tên…" aria-label="Tìm kiếm (q)" value="" />
-        <div class="ds-combobox max-w-[11rem]" id="emp-list-division" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter" data-ds-combobox-initial="production">
-          <div class="ds-combobox__control">
-            <input class="ds-combobox__input" id="emp-list-division-filter" data-ds-combobox-input type="search" placeholder="Tất cả khối" aria-label="Khối (division_filter)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
-            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          <div class="ds-crud-scroll">
+            <table class="ds-crud-table">
+              <thead>
+                <tr>
+                  <th class="ds-crud-th">Mã</th>
+                  <th class="ds-crud-th">Tên</th>
+                  <th class="ds-crud-th">Giới tính</th>
+                  <th class="ds-crud-th">Hôn nhân</th>
+                  <th class="ds-crud-th">Trạng thái</th>
+                  <th class="ds-crud-th">Bộ phận</th>
+                  <th class="ds-crud-th">Chức danh</th>
+                  <th class="ds-crud-th">Ngày vào làm</th>
+                  <th class="ds-crud-th">Điện thoại</th>
+                  <th class="ds-crud-th ds-crud-th--actions">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="ds-crud-tr">
+                  <td class="ds-crud-td ds-mono text-xs whitespace-nowrap">BL-0001</td>
+                  <td class="ds-crud-td font-medium">Nguyễn Thị Lan</td>
+                  <td class="ds-crud-td whitespace-nowrap">Nữ</td>
+                  <td class="ds-crud-td whitespace-nowrap">Độc thân</td>
+                  <td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--ok">Đang làm</span></td>
+                  <td class="ds-crud-td min-w-[8rem]">Chuyền may 01</td>
+                  <td class="ds-crud-td min-w-[8rem]">Công nhân may</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">01/04/2023</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">0901000001</td>
+                  <td class="ds-crud-td ds-crud-td--actions">
+                    <div class="flex justify-center sm:justify-end">
+                      <div class="ds-menu">
+                        <button type="button" class="ds-menu-trigger" aria-haspopup="menu" aria-label="Menu thao tác" title="Menu thao tác"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                        <div class="ds-menu__panel" role="menu" hidden>
+                          <button type="button" class="ds-row-menu-item" role="menuitem"><span class="ds-row-menu-icon"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span> Xem chi tiết</button>
+                          <button type="button" class="ds-row-menu-item" role="menuitem"><span class="ds-row-menu-icon"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span> Chỉnh sửa hồ sơ</button>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="ds-crud-tr">
+                  <td class="ds-crud-td ds-mono text-xs whitespace-nowrap">BL-0002</td>
+                  <td class="ds-crud-td font-medium">Hoàng Thu Hà</td>
+                  <td class="ds-crud-td whitespace-nowrap">Nữ</td>
+                  <td class="ds-crud-td whitespace-nowrap">Đã kết hôn</td>
+                  <td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--ok">Đang làm</span></td>
+                  <td class="ds-crud-td">Phòng Nhân sự</td>
+                  <td class="ds-crud-td">Chuyên viên nhân sự</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">15/06/2019</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">0901000002</td>
+                  <td class="ds-crud-td ds-crud-td--actions">
+                    <div class="flex justify-center sm:justify-end">
+                      <button type="button" class="ds-menu-trigger" aria-label="Menu thao tác"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="ds-crud-tr">
+                  <td class="ds-crud-td ds-mono text-xs whitespace-nowrap">BL-0003</td>
+                  <td class="ds-crud-td font-medium">Nguyễn Văn An</td>
+                  <td class="ds-crud-td whitespace-nowrap">Nam</td>
+                  <td class="ds-crud-td whitespace-nowrap">Đã kết hôn</td>
+                  <td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--ok">Đang làm</span></td>
+                  <td class="ds-crud-td">Ban Giám đốc</td>
+                  <td class="ds-crud-td">Giám đốc</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">04/01/2016</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">0901000003</td>
+                  <td class="ds-crud-td ds-crud-td--actions">
+                    <div class="flex justify-center sm:justify-end">
+                      <button type="button" class="ds-menu-trigger" aria-label="Menu thao tác"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="ds-crud-tr">
+                  <td class="ds-crud-td ds-mono text-xs whitespace-nowrap">BL-0010</td>
+                  <td class="ds-crud-td font-medium">Bùi Thị Nga</td>
+                  <td class="ds-crud-td whitespace-nowrap">Nữ</td>
+                  <td class="ds-crud-td whitespace-nowrap">Đã kết hôn</td>
+                  <td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--warn">Thử việc</span></td>
+                  <td class="ds-crud-td">Chuyền may 02</td>
+                  <td class="ds-crud-td">Công nhân may</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">01/10/2026</td>
+                  <td class="ds-crud-td whitespace-nowrap tabular-nums">0901000010</td>
+                  <td class="ds-crud-td ds-crud-td--actions">
+                    <div class="flex justify-center sm:justify-end">
+                      <button type="button" class="ds-menu-trigger" aria-label="Menu thao tác"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
-            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Khối">
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="production" data-ds-combobox-label="Sản xuất">Sản xuất</button>
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="non_production" data-ds-combobox-label="Phi sản xuất">Phi sản xuất</button>
-              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có khối khớp.</p>
+          <div class="ds-crud-pagination">
+            <p class="ds-crud-pagination__meta">23 bản ghi</p>
+            <div class="ds-crud-pagination__controls">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-muted-foreground">Số dòng mỗi trang</span>
+                <select class="ds-select h-7 w-16 px-2 text-xs" aria-label="Số dòng mỗi trang"><option selected>20</option><option>30</option><option>50</option><option>100</option></select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="hidden text-xs font-medium tabular-nums md:inline">Trang 1 / 2</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="ds-page-btn hidden h-8 w-8 md:inline-flex" disabled aria-label="Trang đầu">«</button>
+                  <button type="button" class="ds-page-btn h-8 w-8" disabled aria-label="Trang trước">‹</button>
+                  <button type="button" class="ds-page-btn ds-page-btn--active h-8 min-w-8" aria-current="page">1</button>
+                  <button type="button" class="ds-page-btn h-8 min-w-8">2</button>
+                  <button type="button" class="ds-page-btn h-8 w-8" aria-label="Trang sau">›</button>
+                  <button type="button" class="ds-page-btn hidden h-8 w-8 md:inline-flex" aria-label="Trang cuối">»</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="ds-combobox max-w-[12rem]" id="emp-list-unit" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter" data-ds-combobox-initial="bl6-may01">
-          <div class="ds-combobox__control">
-            <input class="ds-combobox__input" id="emp-list-unit-filter" data-ds-combobox-input type="search" placeholder="Tất cả đơn vị" aria-label="Đơn vị (org_unit_id)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
-            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-          </div>
-          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
-            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Đơn vị">
-<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="bgd-dh" data-ds-combobox-label="BGD-DH — Ban Giám đốc">BGD-DH<span class="ds-combobox__option-meta">BGD-DH</span></button>
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="bl6-may01" data-ds-combobox-label="BL6-MAY01 — Chuyền May 01">BL6-MAY01<span class="ds-combobox__option-meta">BL6-MAY01</span></button>
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="vp-tckt-ktth" data-ds-combobox-label="VP-TCKT-KTTH">VP-TCKT-KTTH<span class="ds-combobox__option-meta">VP-TCKT-KTTH</span></button>
-              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có đơn vị khớp.</p>
-            </div>
-          </div>
-        </div>
-        <div class="ds-combobox max-w-[11rem]" id="emp-list-status" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter" data-ds-combobox-initial="official">
-          <div class="ds-combobox__control">
-            <input class="ds-combobox__input" id="emp-list-status-filter" data-ds-combobox-input type="search" placeholder="Mọi trạng thái" aria-label="Trạng thái làm việc" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
-            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-          </div>
-          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
-            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Trạng thái làm việc">
-<button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="official" data-ds-combobox-label="Chính thức">Chính thức</button>
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="probation" data-ds-combobox-label="Thử việc">Thử việc</button>
-              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có trạng thái khớp.</p>
-            </div>
-          </div>
-        </div>
-        <label class="ds-check-row text-sm whitespace-nowrap"><input class="ds-check" type="checkbox" checked aria-label="Chỉ đang hoạt động (active_only)" /> Chỉ đang hoạt động</label>
-      </div>
-      <div class="ds-toolbar-actions">
-        <button type="button" class="ds-btn ds-btn--outline">Xuất Excel (mẫu)</button>
-        <a class="ds-btn ds-btn--primary" href="employee-form.html"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Thêm nhân viên</a>
-      </div>
+        <p class="ds-hint">Dữ liệu mẫu từ <span class="ds-mono text-xs">src/lib/mock/seed.ts</span>. Bản ghi <span class="ds-mono text-xs">resigned</span> và ngoài phạm vi scope bị ẩn giống <span class="ds-mono text-xs">rowFilter</span> trên <span class="ds-mono text-xs">HrPage</span>.</p>
+      </main>
     </div>
-    <div class="ds-table-wrap">
-      <table class="ds-table">
-        <thead>
-          <tr>
-            <th class="ds-th w-10"><input class="ds-check" type="checkbox" aria-label="Chọn tất cả" /></th>
-            <th class="ds-th">Mã</th>
-            <th class="ds-th">Họ tên</th>
-            <th class="ds-th">Đơn vị</th>
-            <th class="ds-th">Vị trí</th>
-            <th class="ds-th">Khối</th>
-            <th class="ds-th">Trạng thái LV</th>
-            <th class="ds-th">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="ds-td"><input class="ds-check" type="checkbox" aria-label="Chọn Trần Quốc Bảo" /></td>
-            <td class="ds-td ds-mono text-xs">BL-0001</td>
-            <td class="ds-td"><strong>Trần Quốc Bảo</strong></td>
-            <td class="ds-td">BGD-DH</td>
-            <td class="ds-td">Tổng Giám đốc</td>
-            <td class="ds-td"><span class="ds-badge">Phi SX</span></td>
-            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-            <td class="ds-td ds-td--actions">
-              <div class="ds-row-actions">
-                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0001"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td class="ds-td"><input class="ds-check" type="checkbox" aria-label="Chọn Nguyễn Văn Minh" /></td>
-            <td class="ds-td ds-mono text-xs">BL-0002</td>
-            <td class="ds-td"><strong>Nguyễn Văn Minh</strong></td>
-            <td class="ds-td">VP-TCKT-KTTH</td>
-            <td class="ds-td">Trưởng phòng</td>
-            <td class="ds-td"><span class="ds-badge">Phi SX</span></td>
-            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-            <td class="ds-td ds-td--actions">
-              <div class="ds-row-actions">
-                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0002"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-              </div>
-            </td>
-          </tr>
-          <tr>
-            <td class="ds-td"><input class="ds-check" type="checkbox" checked aria-label="Chọn Trần Thị Mai" /></td>
-            <td class="ds-td ds-mono text-xs">BL-0003</td>
-            <td class="ds-td"><strong>Trần Thị Mai</strong></td>
-            <td class="ds-td">BL6-MAY01</td>
-            <td class="ds-td">Công nhân may công nghiệp</td>
-            <td class="ds-td"><span class="ds-badge">Sản xuất</span></td>
-            <td class="ds-td"><span class="ds-badge ds-badge--ok">Chính thức</span></td>
-            <td class="ds-td ds-td--actions">
-              <div class="ds-row-actions">
-                <a class="ds-icon-btn" href="employee-detail.html" title="Mở hồ sơ" aria-label="Mở hồ sơ BL-0003"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="ds-hint">Cột khối từ <span class="ds-mono text-xs">org_placement_labels.division_type</span> (M02). Mặc định <span class="ds-mono text-xs">active_only=true</span>.</p>
-    <nav class="ds-pagination" aria-label="Phân trang danh sách">
-      <span>Trang 1 / 1 · 3 nhân viên (mẫu inputs v4)</span>
-      <div class="ds-pagination__controls">
-        <button type="button" class="ds-page-btn" disabled aria-label="Trang trước">‹</button>
-        <button type="button" class="ds-page-btn ds-page-btn--active" aria-current="page">1</button>
-        <button type="button" class="ds-page-btn" disabled aria-label="Trang sau">›</button>
-      </div>
-    </nav>
-    </div>
-    <a class="ds-btn ds-btn--primary ds-btn--sm w-fit" href="employee-form.html">Bước 2 · Tạo hồ sơ →</a>
-  </main>
-</div>
   </div>
 </section>
 <section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Operation</strong> GET /employees?q=…</span></div>
-  <h2 class="ds-heading">Không có kết quả</h2>
-  <p class="ds-subheading">Danh sách trống sau lọc.</p>
+  <div class="ds-meta ds-meta--inset"><span><strong>Feature</strong> employee-profile</span><span><strong>Node</strong> Không có kết quả</span></div>
+  <h2 class="ds-heading">Sau lọc / tìm kiếm — không có dữ liệu</h2>
+  <p class="ds-subheading">Cùng layout bảng; hàng trống hiển thị <code class="ds-mono text-xs">common.empty</code> trong vùng cuộn (không còn bộ lọc khối SX/VP hay checkbox hàng loạt).</p>
   <div class="rounded-lg border border-border overflow-hidden bg-background">
-    
-<div class="ds-page--app min-h-[24rem]">
-  <header class="ds-topbar ds-topbar--app">
-          <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hồ sơ nhân sự</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Không có kết quả</b></nav>
-          <div class="ds-toolbar-actions">
-            
-            <button type="button" class="ds-icon-btn relative" title="Thông báo (mẫu)" aria-label="Thông báo (mẫu)"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-cham"></span></button>
-            <button type="button" class="ds-user-menu" aria-label="Tài khoản (mẫu)"><span class="ds-avatar ds-avatar--sm">TH</span></button>
-          </div>
-        </header>
-  <main class="px-6 py-5 ds-stack ds-gap-md">
-    <div class="ds-stack ds-gap-sm">
-    <div class="ds-topbar border border-border rounded-md shadow-none px-4 py-3 gap-4">
-      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-        <input class="ds-input max-w-[12rem]" id="emp-empty-q" type="search" placeholder="Mã hoặc họ tên…" aria-label="Tìm kiếm (q)" value="ZZ-9999" />
-        <div class="ds-combobox max-w-[11rem]" id="emp-empty-division" data-ds-combobox data-ds-combobox-mode="typeahead" data-ds-combobox-variant="list-filter" data-ds-combobox-initial="production">
-          <div class="ds-combobox__control">
-            <input class="ds-combobox__input" id="emp-empty-division-filter" data-ds-combobox-input type="search" placeholder="Tất cả khối" aria-label="Khối (division_filter)" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
-            <svg class="ds-combobox__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          <button type="button" class="ds-combobox__clear" data-ds-combobox-clear hidden aria-label="Xóa bộ lọc" title="Xóa bộ lọc"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-          </div>
-          <div class="ds-combobox__panel" data-ds-combobox-panel hidden>
-            <div class="ds-combobox__list" data-ds-combobox-list role="listbox" aria-label="Khối">
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="production" data-ds-combobox-label="Sản xuất">Sản xuất</button>
-              <button type="button" class="ds-combobox__option" role="option" data-ds-combobox-value="non_production" data-ds-combobox-label="Phi sản xuất">Phi sản xuất</button>
-              <p class="ds-combobox__empty" data-ds-combobox-empty hidden>Không có khối khớp.</p>
+    <div class="ds-page--app min-h-[20rem]">
+      <header class="ds-topbar ds-topbar--app">
+        <nav class="ds-crumb" aria-label="Breadcrumb"><span>Con người</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Hồ sơ nhân sự</b></nav>
+      </header>
+      <main class="ds-shell-content">
+        <div class="ds-crud-panel">
+          <div class="ds-crud-toolbar">
+            <div class="ds-crud-toolbar__filters">
+              <div class="ds-crud-search">
+                <svg class="ds-crud-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="ds-crud-search__input" type="search" value="ZZ-9999" aria-label="Tìm kiếm bảng" />
+              </div>
+              <button type="button" class="ds-btn ds-btn--ghost ds-btn--sm h-8 text-xs text-muted-foreground">Đặt lại <svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="ds-crud-toolbar__actions">
+              <button type="button" class="ds-btn ds-btn--primary ds-btn--sm h-8 text-xs"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Thêm</button>
             </div>
           </div>
+          <div class="ds-crud-scroll">
+            <table class="ds-crud-table">
+              <thead>
+                <tr>
+                  <th class="ds-crud-th">Mã</th>
+                  <th class="ds-crud-th">Tên</th>
+                  <th class="ds-crud-th">Trạng thái</th>
+                  <th class="ds-crud-th ds-crud-th--actions">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ds-crud-td text-center text-muted-foreground" colspan="4">Không có dữ liệu phù hợp.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="ds-toolbar-actions">
-        <a class="ds-btn ds-btn--primary ds-btn--sm" href="employee-form.html">+ Thêm nhân viên</a>
-      </div>
+      </main>
     </div>
-    <div class="ds-table-wrap">
-      <table class="ds-table">
-        <thead>
-          <tr>
-            <th class="ds-th w-10"><input class="ds-check" type="checkbox" disabled aria-label="Chọn tất cả" /></th>
-            <th class="ds-th">Mã</th>
-            <th class="ds-th">Họ tên</th>
-            <th class="ds-th">Đơn vị</th>
-            <th class="ds-th">Khối</th>
-            <th class="ds-th">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="ds-empty" colspan="6">
-              <p class="ds-empty__title">Chưa có nhân viên phù hợp</p>
-              <p class="ds-empty__body">Đổi từ khóa hoặc bỏ bộ lọc khối / đơn vị.</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <nav class="ds-pagination" aria-label="Phân trang — không có kết quả">
-      <span>Trang 1 / 1 · 0 nhân viên</span>
-      <div class="ds-pagination__controls">
-        <button type="button" class="ds-page-btn" disabled aria-label="Trang trước">‹</button>
-        <button type="button" class="ds-page-btn ds-page-btn--active" aria-current="page">1</button>
-        <button type="button" class="ds-page-btn" disabled aria-label="Trang sau">›</button>
-      </div>
-    </nav>
-    </div>
-  </main>
-</div>
   </div>
-</section>
-    </main>
-    <script src="../../../B-design-system/ds-combobox-preview.js"></script>
+</section>    </main>
   </body>
 </html>

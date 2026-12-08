@@ -22,7 +22,8 @@
 <div class="conclusion-body">
 <p class="conclusion-lead">Phân hệ là nguồn duy nhất của <strong>hồ sơ nhân viên Balitex</strong> trên bảng <code>employees</code>: định danh và liên hệ đầy đủ, CCCD, gán <code>org_unit_id</code> (mã đơn vị kiểu <code>BL6-MAY01</code> trên M02), chức danh/chức vụ hiện tại, quản lý trực tiếp/gián tiếp, mốc lao động (vào làm, thử việc, chính thức, nghỉ), <strong>ảnh chụp lương &amp; phụ cấp &amp; BHXH</strong>, thông tin ngân hàng/thuế, và tài liệu đính kèm (<code>employee_documents</code>: CCCD, HĐLĐ). Chấm công thuộc M05/M06. Job này vẫn chỉ thiết kế nhóm <strong>Hồ sơ lõi</strong>.</p>
 <p class="conclusion-lead">Lịch sử hợp đồng (sheet 3), người phụ thuộc (sheet 4), chứng chỉ (sheet 5), cấp phát tài sản (sheet 6) nằm ở feature hoãn; ER logic đã đặt tên bảng đích.</p>
-</div>
+
+<p class="conclusion-lead"><strong>App prototype:</strong> CRUD hồ sơ trên <code>/hr</code> bằng dialog (form cuộn 6 nhóm; chi tiết 6 tab). <a href="../APP_UI_MAP.md">APP_UI_MAP.md</a>.</p></div>
 </div>
 
 Nền tảng: `P-runtime`, `P-database`, `P-api`, `P-auth`, `P-frontend`, `P-frontend-build`, `P-frontend-style`. Hợp đồng JSON theo [`api_contract.md`](../A-foundation/api_contract.md).

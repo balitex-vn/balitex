@@ -1121,6 +1121,131 @@
     @apply mt-auto flex flex-wrap items-center gap-4 border-t border-dashed border-border pt-3.5 text-xs text-faint;
   }
 
+  /* ---------- Prototype CrudDataTable — mirrors src/components/shared/data-table.tsx ---------- */
+  .ds-crud-panel {
+    @apply flex min-h-0 min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border/70 bg-card p-2 shadow-e1;
+  }
+
+  .ds-crud-toolbar {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5;
+  }
+
+  .ds-crud-toolbar__filters {
+    @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+  }
+
+  .ds-crud-search {
+    @apply relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[13rem] md:w-56 lg:w-60 sm:flex-none;
+  }
+
+  .ds-crud-search__icon {
+    @apply pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground;
+  }
+
+  .ds-crud-search__input {
+    @apply h-8 w-full rounded-md border border-border bg-card py-0 pl-8 pr-2.5 text-xs text-foreground shadow-none placeholder:text-xs placeholder:text-faint
+      focus:border-cham focus:outline-none focus:ring-3 focus:ring-cham/20;
+  }
+
+  .ds-facet-btn {
+    @apply inline-flex h-8 max-w-none shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-sunk;
+  }
+
+  .ds-facet-btn svg {
+    @apply size-3 text-muted-foreground;
+  }
+
+  .ds-crud-toolbar__actions {
+    @apply flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end;
+  }
+
+  .ds-crud-scroll {
+    @apply min-h-[12rem] min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto rounded-xl border border-border/60 bg-card;
+  }
+
+  .ds-crud-table {
+    @apply w-full min-w-max border-collapse text-left text-[13px];
+  }
+
+  .ds-crud-th {
+    @apply sticky top-0 z-10 h-8 whitespace-nowrap border-b border-border bg-muted/40 px-2.5 text-[11px] font-medium text-muted-foreground;
+  }
+
+  .ds-crud-th--actions {
+    @apply sticky right-0 z-20 w-10 bg-muted/40 text-center text-[11px] font-semibold tracking-wide uppercase shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)];
+  }
+
+  .ds-crud-td {
+    @apply border-b border-line-subtle px-2.5 py-1 text-foreground;
+  }
+
+  .ds-crud-td--actions {
+    @apply sticky right-0 z-10 w-10 bg-card px-0.5 text-right shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)];
+  }
+
+  .ds-crud-tr {
+    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+  }
+
+  .ds-crud-tr:hover .ds-crud-td--actions {
+    @apply bg-sunk/60;
+  }
+
+  .ds-crud-badge {
+    @apply inline-flex min-w-[4.5rem] items-center justify-center rounded-full border border-transparent px-2 py-0 text-[11px] leading-5 font-medium;
+  }
+
+  .ds-crud-badge--ok {
+    @apply bg-success-soft text-success;
+  }
+
+  .ds-crud-badge--warn {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .ds-crud-pagination {
+    @apply flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .ds-crud-pagination__meta {
+    @apply hidden text-xs text-muted-foreground sm:block;
+  }
+
+  .ds-crud-pagination__controls {
+    @apply flex flex-col gap-3 sm:ml-auto sm:flex-row sm:items-center sm:gap-6;
+  }
+
+  .ds-row-menu-item {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-sunk;
+  }
+
+  .ds-row-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-border/60;
+  }
+
+  .ds-segmented-tabs {
+    @apply grid w-full max-w-3xl shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border bg-sunk p-0.5 sm:grid-cols-4;
+  }
+
+  .ds-segmented-tabs__btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+
+  .ds-segmented-tabs__btn--active {
+    @apply bg-card text-foreground shadow-e1;
+  }
+
+  .ds-org-tree {
+    @apply flex min-h-[280px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border/70 bg-card p-2 text-[13px];
+  }
+
+  .ds-org-tree__row {
+    @apply flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-sunk/80;
+  }
+
+  .ds-org-tree__row--selected {
+    @apply bg-cham-soft ring-1 ring-cham/25;
+  }
   .ds-mobile-card {
     @apply mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1;
   }
@@ -1151,7 +1276,7 @@
           <span><strong>Feature</strong> org-units</span><span><strong>Node</strong> Cây đơn vị</span><span><strong>Operation</strong> GET /org-units/tree?active_only=true</span>
         </div>
         <h2 class="ds-heading">Danh sách cây (đang hoạt động)</h2>
-        <p class="ds-subheading">org_units.read — mặc định chỉ bản ghi is_active=true.</p>
+        <p class="ds-subheading">Trong app: tab <strong>Cơ cấu</strong> trên <code class="ds-mono text-xs">/catalog</code> — cây trái + <code class="ds-mono text-xs">CrudDataTable</code> phải. Xem <a class="text-cham" href="../catalog.html">catalog.html</a>.</p>
         <div class="rounded-lg border border-border overflow-hidden bg-background">
           <div class="ds-page--app min-h-[22rem]">
             <header class="ds-topbar ds-topbar--app">

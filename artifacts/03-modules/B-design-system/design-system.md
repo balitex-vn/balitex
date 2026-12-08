@@ -180,7 +180,18 @@ Flow previews use the same inline pattern as the catalog. After a design-system 
 
 App chrome and the “Cần xử lý” pattern are shown at full size in [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html). Preview pages that show a post-login screen use the rail + sub-nav + `ds-topbar--app` (frames without a rail show the breadcrumb and an avatar-only `ds-user-menu`).
 
+
+### Prototype app patterns (M04 · M02 · M01)
+
+Documented in [`../APP_UI_MAP.md`](../APP_UI_MAP.md). In the running app:
+
+- **Employee profile (`/hr`)** — list page; create, edit, and read-only detail use modal `AppDialog` / `DialogFormShell` (`ds-dialog--wide`). Form = one vertical scroll with six labelled sections; detail = six tabs in a fixed-height dialog; list row opens detail; **⋮** row menu when multiple actions exist (`CrudDataTable.alwaysRowMenu`).
+- **Organization catalog (`/catalog`)** — segmented tabs for structure tree, job grades, positions, and shifts on one page.
+- **Users (`/users`)** — generic CRUD table; full permission admin UI remains preview-only under M01 `permission/`.
+
 ## Changelog
 
+- **2026-12-08 (b)** — Full UI sync pass: `sign-in`, `users`, `catalog.html`, employee list/detail touch-ups; permission hub labelled not-in-app; `ds-crud-components.css` snippet.
+- **2026-12-08** — Documented prototype dialog/tab/list patterns in `APP_UI_MAP.md`; synced M04 employee-profile `feature.md` and employee UI previews (list ⋮ menu, form scroll dialog frame, detail copy). No token changes.
 - **2026-12-07 (BCM-9)** — Re-synced to the implemented Concept 1 “Xưởng”. Tokens renamed to the app vocabulary (`canvas→background`, `surface→card`, `ink→foreground`, `muted→muted-foreground`, `line→border`, `brand→cham`, `danger→destructive`, `ok→success`, `rounded-ds-*→rounded-*`, `shadow-ds-*→shadow-e1/e2/e3`); teal `#0f766e` and the `action-*` colors removed; Newsreader added for display text; `ds-btn--ghost` → `ds-btn--outline` (new transparent `--ghost`, new `--accent`); `ds-spinner--on-brand` → `--on-ink`; added `ds-kbd`, `ds-avatar`, badge variants `--warn/--info/--outline/--dot`; **removed** `ds-sidebar`, `ds-nav*`, `ds-user-chip`, `ds-kpi*`, `ds-section-head`; **added** rail, sub-nav, `ds-topbar--app`, `ds-user-menu`, tab bar, “Cần xử lý” inbox classes; icon set → Lucide at stroke 1.75. Every `ui-preview/**/*.html`, `catalog.html` and `main-layout.html` re-inlined from the new `theme.css`.
 - Earlier — teal “Gate B” system (canvas `#f1f5f9`, brand `#0f766e`, Gate B accepted).

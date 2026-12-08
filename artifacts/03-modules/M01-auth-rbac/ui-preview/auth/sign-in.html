@@ -1155,37 +1155,47 @@
           <span><strong>Operation</strong> POST /sessions</span>
         </div>
         <h2 class="ds-heading">Màn hình đăng nhập (trước khi vào hệ thống)</h2>
-        <p class="ds-subheading">Gửi username và password; không có sidebar.</p>
+        <p class="ds-subheading">Khớp <code class="ds-mono text-xs">login-page.tsx</code>: layout 2 cột (brand + form), <strong>LocaleSwitcher</strong> góc phải, không shell.</p>
         
         <div class="rounded-lg border border-border overflow-hidden bg-background">
-          <div class="flex min-h-[28rem] flex-col items-center justify-center px-4 py-10">
-            <article class="ds-card ds-stack w-full max-w-md shadow-ds-dialog">
-              <div class="flex flex-col items-center gap-2 text-center">
+          <div class="grid min-h-[32rem] lg:grid-cols-2">
+            <section class="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex" style="background:linear-gradient(160deg,#2a2825 0%,#1a1917 70%)">
+              <div>
                 <div class="ds-logo">
-                  <span class="ds-logo__mark">B</span>
-                  <span class="ds-logo__wordmark">Balitex ERP</span>
+                  <span class="ds-logo__mark bg-primary-foreground text-primary">B</span>
+                  <span class="ds-logo__wordmark text-primary-foreground">Balitex ERP</span>
                 </div>
-                <h2 class="ds-heading text-base">Đăng nhập hệ thống</h2>
-                <p class="ds-caption">Chỉ dành cho người có tài khoản (không cấp cho công nhân).</p>
+                <p class="mt-12 max-w-md font-serif text-3xl leading-snug">Nền tảng nhân sự và vận hành cho xưởng may Balitex.</p>
+                <ul class="mt-8 space-y-4 text-sm text-primary-foreground/80">
+                  <li><strong class="text-primary-foreground">Hồ sơ nhân sự</strong> — hồ sơ lõi, đối soát CCCD mẫu.</li>
+                  <li><strong class="text-primary-foreground">Chấm công và phép</strong> — bản demo (Sắp có trên shell).</li>
+                  <li><strong class="text-primary-foreground">Lộ trình và đánh giá</strong> — bản demo (Sắp có).</li>
+                </ul>
               </div>
-              
-              
-              <form class="ds-form w-full max-w-none">
-                <div class="ds-field">
-                  <label class="ds-label" for="user-default">Tên đăng nhập</label>
-                  <input class="ds-input" id="user-default" value="nguyen.van.a"  />
-                </div>
-                <div class="ds-field">
-                  <label class="ds-label" for="pass-default">Mật khẩu</label>
-                  <input class="ds-input" id="pass-default" type="password" value="••••••••"  />
-                  
-                </div>
-                <div class="ds-form-actions w-full flex-col items-stretch gap-3 pt-2">
-                  <button type="button" class="ds-btn ds-btn--primary ds-btn--lg w-full">Đăng nhập</button>
-                </div>
-              </form>
-              <p class="ds-hint text-center">Access TTL: 15 phút · Refresh: 8 giờ, xoay mỗi lần dùng</p>
-            </article>
+              <p class="text-xs text-primary-foreground/70">Balitex · Prototype frontend</p>
+            </section>
+            <div class="relative flex items-center justify-center bg-card p-8">
+              <button type="button" class="absolute right-6 top-6 ds-btn ds-btn--outline ds-btn--sm">VI · EN</button>
+              <div class="w-full max-w-[26rem]">
+                <p class="text-[13px] font-semibold text-cham">Cổng nhân sự</p>
+                <h2 class="mt-2 font-serif text-2xl font-medium">Đăng nhập</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Đăng nhập để xem bản demo</p>
+                <form class="ds-form mt-8 w-full max-w-none">
+                  <div class="ds-field">
+                    <label class="ds-label" for="user-default">Tên đăng nhập</label>
+                    <input class="ds-input" id="user-default" value="admin" placeholder="admin" />
+                  </div>
+                  <div class="ds-field">
+                    <label class="ds-label" for="pass-default">Mật khẩu</label>
+                    <input class="ds-input" id="pass-default" type="password" value="balitex" />
+                  </div>
+                  <div class="ds-form-actions w-full flex-col items-stretch gap-3 pt-2">
+                    <button type="button" class="ds-btn ds-btn--primary ds-btn--lg w-full">Đăng nhập</button>
+                  </div>
+                </form>
+                <p class="ds-hint mt-4 text-center">Tài khoản demo: admin / balitex (điền sẵn).</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
