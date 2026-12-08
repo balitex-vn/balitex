@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import type { DataTableRowAction } from "@/components/data-table";
+import { EmployeeDetailDialog } from "@/components/hr/employee-detail-dialog";
 import { EmployeeFormDialog } from "@/components/hr/employee-form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
@@ -11,7 +12,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useScopedRowFilter } from "@/hooks/use-scoped-row-filter";
 import { can } from "@/lib/auth/permissions";
-import type { Employee, JobGrade } from "@/lib/hr/types";
+import type { Employee, EmployeeDocument, JobGrade } from "@/lib/hr/types";
 import type { Position } from "@/lib/mock/seed";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
@@ -19,6 +20,8 @@ import { useAuthStore } from "@/stores/auth-store";
 type EmployeeFormNavState =
   | { mode: "create" }
   | { mode: "edit"; id: string };
+
+type EmployeeDetailNavState = { id: string };
 
 export default function HrPage() {
   const { t } = useI18n();
@@ -31,11 +34,14 @@ export default function HrPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   const { data: orgUnits, loading: loadingOrg } = useApiResource<OrgUnit[]>("org-units");
   const { data: positions, loading: loadingPositions } = useApiResource<Position[]>("positions");
   const { data: jobGrades, loading: loadingGrades } = useApiResource<JobGrade[]>("job-grades");
   const { data: employees, loading: loadingEmployees } = useApiResource<Employee[]>("employees");
+  const { data: employeeDocuments } = useApiResource<EmployeeDocument[]>("employee-documents");
 
   const editingEmployee = useMemo(
     () => (editingId ? (employees ?? []).find((row) => row.id === editingId) : null),
@@ -54,6 +60,11 @@ export default function HrPage() {
     setFormOpen(true);
   }, []);
 
+  const openDetail = useCallback((id: string) => {
+    setDetailId(id);
+    setDetailOpen(true);
+  }, []);
+
   useEffect(() => {
     const nav = (location.state as { employeeForm?: EmployeeFormNavState } | null)?.employeeForm;
     if (!nav) return;
@@ -66,6 +77,13 @@ export default function HrPage() {
   }, [location.pathname, location.state, navigate, openCreateForm, openEditForm]);
 
   useEffect(() => {
+    const nav = (location.state as { employeeDetail?: EmployeeDetailNavState } | null)?.employeeDetail;
+    if (!nav?.id) return;
+    openDetail(nav.id);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate, openDetail]);
+
+  useEffect(() => {
     if (!formOpen || formMode !== "edit" || !editingId || loadingEmployees) return;
     const list = employees ?? [];
     if (!list.find((row) => row.id === editingId)) {
@@ -73,6 +91,15 @@ export default function HrPage() {
       setEditingId(null);
     }
   }, [editingId, employees, formMode, formOpen, loadingEmployees]);
+
+  useEffect(() => {
+    if (!detailOpen || !detailId || loadingEmployees) return;
+    const list = employees ?? [];
+    if (!list.find((row) => row.id === detailId)) {
+      setDetailOpen(false);
+      setDetailId(null);
+    }
+  }, [detailId, detailOpen, employees, loadingEmployees]);
 
   const getExtraRowActions = useCallback(
     (row: Record<string, unknown>): DataTableRowAction[] => {
@@ -108,7 +135,7 @@ export default function HrPage() {
         entityLabel={t("entity.employee")}
         rowFilter={scopedFilter}
         crudMode="view"
-        onRecordOpen={(row) => navigate(`/hr/${String(row.id)}`)}
+        onRecordOpen={(row) => openDetail(String(row.id))}
         onCreateClick={canManage ? openCreateForm : undefined}
         alwaysRowMenu
         getExtraRowActions={getExtraRowActions}
@@ -124,9 +151,19 @@ export default function HrPage() {
           positions={positions ?? []}
           jobGrades={jobGrades ?? []}
           employees={employees ?? []}
-          onSaved={(employee) => navigate(`/hr/${employee.id}`)}
+          onSaved={(employee) => openDetail(employee.id)}
         />
       ) : null}
+      <EmployeeDetailDialog
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        employeeId={detailId}
+        loading={loadingEmployees}
+        employees={employees ?? []}
+        documents={employeeDocuments ?? []}
+        orgUnits={orgUnits ?? []}
+        onEdit={canManage ? openEditForm : undefined}
+      />
     </div>
   );
 }

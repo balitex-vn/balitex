@@ -44,7 +44,7 @@ export type NavBlock = {
 };
 
 export const navBlocks: NavBlock[] = [
-  { id: "today", titleKey: "block.today", railKey: "block.today", modules: "" },
+  { id: "today", titleKey: "block.today", railKey: "block.today", modules: "", soon: true },
   { id: "people", titleKey: "block.people", railKey: "block.people", modules: "M04 · M05 · M06" },
   { id: "production", titleKey: "block.production", railKey: "block.productionShort", modules: "M07 · M08 · M10", soon: true },
   { id: "stock", titleKey: "block.stock", railKey: "block.stockShort", modules: "M09", soon: true },
