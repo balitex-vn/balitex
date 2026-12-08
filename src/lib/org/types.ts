@@ -12,4 +12,6 @@ export type OrgUnit = {
   segment?: OrgSegment;
   sortOrder?: number;
   active: boolean;
+  managerEmployeeId?: string;
+  managerName?: string;
 };

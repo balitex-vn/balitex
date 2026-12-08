@@ -5,6 +5,8 @@ import AttendancePage from "@/pages/attendance-page";
 import CareerPage from "@/pages/career-page";
 import DashboardPage from "@/pages/dashboard-page";
 import HrPage from "@/pages/hr-page";
+import HrEmployeeDetailPage from "@/pages/hr-employee-detail-page";
+import HrEmployeeFormPage from "@/pages/hr-employee-form-page";
 import LeavePage from "@/pages/leave-page";
 import LoginPage from "@/pages/login-page";
 import MobileClockPage from "@/pages/mobile-clock-page";
@@ -37,6 +39,9 @@ export function AppRouter() {
       <Route element={<OfficeLayout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/hr" element={<HrPage />} />
+        <Route path="/hr/new" element={<HrEmployeeFormPage />} />
+        <Route path="/hr/:id/edit" element={<HrEmployeeFormPage />} />
+        <Route path="/hr/:id" element={<HrEmployeeDetailPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/org" element={<Navigate to="/catalog" replace />} />

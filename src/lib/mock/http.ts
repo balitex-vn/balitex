@@ -10,6 +10,8 @@ export type MockApiResult = {
 function resourceMap(db: ReturnType<typeof mockDb.get>) {
   return {
     employees: db.employees,
+    "employee-documents": db.employeeDocuments,
+    "job-grades": db.jobGrades,
     "system-users": db.systemUsers,
     "org-units": db.orgUnits,
     positions: db.positions,

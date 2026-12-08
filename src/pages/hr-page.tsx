@@ -1,43 +1,46 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { Pencil } from "lucide-react";
+import type { DataTableRowAction } from "@/components/data-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { useApiResource } from "@/hooks/use-api-resource";
 import { useScopedRowFilter } from "@/hooks/use-scoped-row-filter";
-import { orgUnitSelectOptions } from "@/lib/org/tree";
-import type { OrgUnit } from "@/lib/org/types";
+import { can } from "@/lib/auth/permissions";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function HrPage() {
   const { t } = useI18n();
-  const [formOrgUnitId, setFormOrgUnitId] = useState("");
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const rowFilter = useScopedRowFilter();
+  const canManage = user ? can(user.role, "employees.manage") : false;
 
-  const { data: orgUnits } = useApiResource<OrgUnit[]>("org-units");
-  const { data: positions } = useApiResource<{ name: string; active?: boolean; orgUnitId?: string }[]>("positions");
-
-  const orgUnitOptions = useMemo(
-    () => orgUnitSelectOptions(orgUnits ?? []).map((o) => ({ label: o.label, value: o.value })),
-    [orgUnits],
+  const getExtraRowActions = useCallback(
+    (row: Record<string, unknown>): DataTableRowAction[] => {
+      if (!canManage) return [];
+      const id = String(row.id ?? "");
+      if (!id) return [];
+      return [
+        {
+          key: "editProfile",
+          label: t("hr.list.action.editProfile"),
+          icon: Pencil,
+          onClick: () => navigate(`/hr/${id}/edit`),
+        },
+      ];
+    },
+    [canManage, navigate, t],
   );
 
-  const employeeFieldOverrides = useMemo(() => {
-    const unitId = formOrgUnitId;
-    const positionOptions = (positions ?? [])
-      .filter((p) => p.active !== false)
-      .filter((p) => !unitId || p.orgUnitId === unitId)
-      .map((p) => ({ label: p.name, value: p.name }));
-    return {
-      orgUnitId: orgUnitOptions,
-      position: positionOptions.length ? positionOptions : [{ label: "—", value: "" }],
+  const scopedFilter = useMemo(() => {
+    return (row: Record<string, unknown>) => {
+      if (row.isActive === false || row.status === "resigned") return false;
+      return rowFilter(row);
     };
-  }, [formOrgUnitId, orgUnitOptions, positions]);
-
-  const onFormValuesChange = useCallback((values: Record<string, string | boolean>) => {
-    const next = String(values.orgUnitId ?? "");
-    setFormOrgUnitId((prev) => (prev === next ? prev : next));
-  }, []);
+  }, [rowFilter]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
@@ -45,9 +48,12 @@ export default function HrPage() {
       <CrudDataTable
         apiPath="employees"
         entityLabel={t("entity.employee")}
-        rowFilter={rowFilter}
-        fieldOverrides={employeeFieldOverrides}
-        onFormValuesChange={onFormValuesChange}
+        rowFilter={scopedFilter}
+        crudMode="view"
+        onRecordOpen={(row) => navigate(`/hr/${String(row.id)}`)}
+        onCreateClick={canManage ? () => navigate("/hr/new") : undefined}
+        alwaysRowMenu
+        getExtraRowActions={getExtraRowActions}
       />
     </div>
   );

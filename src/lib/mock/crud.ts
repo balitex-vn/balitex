@@ -6,6 +6,8 @@ import type { MockDatabase } from "./seed.js";
 /** API path segment → field on in-memory mock DB (array collections only). */
 export const crudCollections: Record<string, keyof MockDatabase> = {
   employees: "employees",
+  "employee-documents": "employeeDocuments",
+  "job-grades": "jobGrades",
   "system-users": "systemUsers",
   "org-units": "orgUnits",
   positions: "positions",
@@ -33,7 +35,7 @@ const codePrefixes: Record<string, string> = {
 };
 
 function nextCode(apiPath: string, count: number): string {
-  if (apiPath === "employees") return `NV${String(count + 1).padStart(4, "0")}`;
+  if (apiPath === "employees") return `BL-${String(count + 1).padStart(4, "0")}`;
   const prefix = codePrefixes[apiPath] ?? "REC";
   const year = new Date().getFullYear();
   return `${prefix}-${year}-${String(count + 1).padStart(4, "0")}`;
@@ -156,6 +158,30 @@ function finalizeOrgUnit(db: MockDatabase, record: Record<string, unknown>) {
   if (record.sortOrder === undefined || record.sortOrder === null || record.sortOrder === "") {
     record.sortOrder = 0;
   }
+  syncOrgUnitManager(db, record);
+}
+
+function syncOrgUnitManager(db: MockDatabase, record: Record<string, unknown>) {
+  const mgrId = typeof record.managerEmployeeId === "string" ? record.managerEmployeeId : "";
+  if (mgrId) {
+    const emp = db.employees.find((item) => item.id === mgrId);
+    record.managerName = emp?.name ?? "";
+  } else {
+    record.managerEmployeeId = "";
+    record.managerName = "";
+  }
+}
+
+function validateEmployeeNationalId(
+  db: MockDatabase,
+  nationalId: string,
+  exceptId?: string,
+): string | null {
+  const normalized = nationalId.trim();
+  if (!normalized) return null;
+  const dup = db.employees.find((emp) => emp.nationalId === normalized && emp.id !== exceptId);
+  if (dup) return "National ID already used by another employee profile";
+  return null;
 }
 
 function linkOrg(db: MockDatabase, record: Record<string, unknown>) {
@@ -226,7 +252,15 @@ export function createMockRecord(
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Invalid org unit" };
     }
-  } else if (apiPath === "employees") linkOrg(db, record);
+  } else if (apiPath === "employees") {
+    linkOrg(db, record);
+    const nationalId = typeof record.nationalId === "string" ? record.nationalId : "";
+    const nationalError = validateEmployeeNationalId(db, nationalId);
+    if (nationalError) return { ok: false, error: nationalError };
+    if (record.isActive === undefined) {
+      record.isActive = record.status !== "resigned";
+    }
+  }
   else if (apiPath === "system-users") linkSystemUser(db, record);
   else linkEmployee(db, record);
   if (apiPath === "positions") linkOrg(db, record);
@@ -243,7 +277,9 @@ export function createMockRecord(
   }
 
   const hasCode = sample ? "code" in sample : "code" in body;
-  if (hasCode && (!record.code || String(record.code).trim() === "")) {
+  if (apiPath === "employees") {
+    record.code = nextCode(apiPath, list.length);
+  } else if (hasCode && (!record.code || String(record.code).trim() === "")) {
     record.code = nextCode(apiPath, list.length);
   }
 
@@ -292,7 +328,15 @@ export function updateMockRecord(
     if (prevName && nextName && prevName !== nextName) {
       syncUnitDenormalizedName(db, String(record.id), nextName);
     }
-  } else if (apiPath === "employees" || apiPath === "positions") linkOrg(db, record);
+  } else if (apiPath === "employees") {
+    linkOrg(db, record);
+    const nationalId = typeof record.nationalId === "string" ? record.nationalId : "";
+    const nationalError = validateEmployeeNationalId(db, nationalId, id);
+    if (nationalError) return { ok: false, error: nationalError };
+    if (record.isActive === undefined) {
+      record.isActive = record.status !== "resigned";
+    }
+  } else if (apiPath === "positions") linkOrg(db, record);
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
     if (!username) return { ok: false, error: "Username is required" };
@@ -329,14 +373,49 @@ export function deleteMockRecord(
 
   if (apiPath === "org-units") {
     const unitId = String(removed.id);
-    const hasChild = db.orgUnits.some((u) => u.parentId === unitId);
-    if (hasChild) return { ok: false, error: "Cannot delete: unit has child departments" };
-    if (db.employees.some((e) => e.orgUnitId === unitId)) {
-      return { ok: false, error: "Cannot delete: employees are assigned to this unit" };
+    const activeChildren = db.orgUnits.filter((u) => u.parentId === unitId && u.active !== false);
+    if (activeChildren.length) {
+      return {
+        ok: false,
+        error: `Cannot deactivate: ${activeChildren.length} child units are still active`,
+      };
     }
-    if (db.positions.some((p) => p.orgUnitId === unitId)) {
-      return { ok: false, error: "Cannot delete: positions are linked to this unit" };
+    const activePositions = db.positions.filter((p) => p.orgUnitId === unitId && p.active !== false);
+    if (activePositions.length) {
+      return {
+        ok: false,
+        error: `Cannot deactivate: ${activePositions.length} active positions remain under this unit`,
+      };
     }
+    const unit = list[idx] as Record<string, unknown>;
+    unit.active = false;
+    db.auditLogs.unshift({
+      id: `log${Date.now()}`,
+      at: new Date().toISOString(),
+      user: "Người dùng demo",
+      action: "Cập nhật",
+      entity: auditEntity(unit, id),
+    });
+    return { ok: true };
+  }
+
+  if (apiPath === "job-grades") {
+    const gradeId = String(removed.id);
+    if (db.positions.some((p) => p.jobGradeId === gradeId)) {
+      return { ok: false, error: "Cannot delete: positions reference this job grade" };
+    }
+  }
+
+  if (apiPath === "employee-documents") {
+    list.splice(idx, 1);
+    db.auditLogs.unshift({
+      id: `log${Date.now()}`,
+      at: new Date().toISOString(),
+      user: "Người dùng demo",
+      action: "Xóa",
+      entity: auditEntity(removed, id),
+    });
+    return { ok: true };
   }
 
   list.splice(idx, 1);

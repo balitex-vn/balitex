@@ -20,6 +20,7 @@ const rolePermissions: Record<Role, Permission[]> = {
   director: [
     "dashboard.view",
     "employees.view",
+    "employees.manage",
     "attendance.manage",
     "attendance.self",
     "leave.manage",

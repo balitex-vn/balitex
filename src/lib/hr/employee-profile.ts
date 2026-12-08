@@ -1,0 +1,320 @@
+import type { OrgUnit } from "@/lib/org/types";
+import { getUnitPath, inferSegment } from "@/lib/org/tree";
+import type {
+  Employee,
+  EmployeeDocumentType,
+  EmploymentStatus,
+  EmploymentType,
+  SalaryType,
+  SocialInsuranceMode,
+} from "@/lib/hr/types";
+
+export type EmployeeCreateDraft = {
+  name: string;
+  preferredName: string;
+  gender: Employee["gender"];
+  maritalStatus: Employee["maritalStatus"];
+  birthDate: string;
+  birthPlace: string;
+  nationality: string;
+  ethnicity: string;
+  nationalId: string;
+  nationalIdIssuedOn: string;
+  nationalIdIssuedAt: string;
+  phone: string;
+  workEmail: string;
+  personalEmail: string;
+  hometown: string;
+  permanentAddress: string;
+  address: string;
+  emergencyContact: string;
+  orgUnitId: string;
+  positionId: string;
+  managementTitle: string;
+  jobGradeId: string;
+  workLocation: string;
+  employmentType: EmploymentType;
+  status: EmploymentStatus;
+  hireDate: string;
+  probationEndDate: string;
+  officialDate: string;
+  lastWorkingDate: string;
+  terminationReason: string;
+  managerEmployeeId: string;
+  dottedManagerEmployeeId: string;
+  salaryType: SalaryType;
+  baseSalaryGross: number;
+  socialInsuranceSalary: number;
+  allowanceLunch: number;
+  allowanceTransport: number;
+  allowancePhone: number;
+  allowanceOther: number;
+  socialInsuranceMode: SocialInsuranceMode;
+  bankAccountNo: string;
+  bankName: string;
+  bankBranch: string;
+  personalTaxCode: string;
+  socialInsuranceNumber: string;
+  hospitalRegCode: string;
+  timekeeperId: string;
+  shiftPolicy: string;
+  annualLeaveQuota: number;
+  carryOverLeave: number;
+};
+
+export type PendingEmployeeDocument = {
+  documentType: EmployeeDocumentType;
+  title: string;
+  fileName: string;
+};
+
+function formatBankAccountDisplay(bankName: string, bankAccountNo: string, bankBranch: string) {
+  const head = [bankName, bankBranch].filter(Boolean).join(" — ");
+  if (head && bankAccountNo) return `${head} · ${bankAccountNo}`;
+  return head || bankAccountNo;
+}
+
+function parseLegacyBankAccount(combined: string): Pick<Employee, "bankName" | "bankAccountNo" | "bankBranch"> {
+  const trimmed = combined.trim();
+  if (!trimmed) return { bankName: "", bankAccountNo: "", bankBranch: "" };
+  const segments = trimmed.split("·").map((part) => part.trim());
+  if (segments.length >= 2) {
+    const bankPart = segments[0];
+    const accountNo = segments[segments.length - 1];
+    const dashSplit = bankPart.split("—").map((p) => p.trim());
+    if (dashSplit.length >= 2) {
+      return { bankName: dashSplit[0], bankBranch: dashSplit.slice(1).join(" — "), bankAccountNo: accountNo };
+    }
+    return { bankName: bankPart, bankBranch: "", bankAccountNo: accountNo };
+  }
+  return { bankName: "", bankAccountNo: trimmed, bankBranch: "" };
+}
+
+export function emptyEmployeeDraft(): EmployeeCreateDraft {
+  return {
+    name: "",
+    preferredName: "",
+    gender: "female",
+    maritalStatus: "single",
+    birthDate: "",
+    birthPlace: "",
+    nationality: "Việt Nam",
+    ethnicity: "Kinh",
+    nationalId: "",
+    nationalIdIssuedOn: "",
+    nationalIdIssuedAt: "",
+    phone: "",
+    workEmail: "",
+    personalEmail: "",
+    hometown: "",
+    permanentAddress: "",
+    address: "",
+    emergencyContact: "",
+    orgUnitId: "",
+    positionId: "",
+    managementTitle: "",
+    jobGradeId: "",
+    workLocation: "",
+    employmentType: "fullTime",
+    status: "active",
+    hireDate: "",
+    probationEndDate: "",
+    officialDate: "",
+    lastWorkingDate: "",
+    terminationReason: "",
+    managerEmployeeId: "",
+    dottedManagerEmployeeId: "",
+    salaryType: "monthly",
+    baseSalaryGross: 0,
+    socialInsuranceSalary: 0,
+    allowanceLunch: 730_000,
+    allowanceTransport: 0,
+    allowancePhone: 0,
+    allowanceOther: 0,
+    socialInsuranceMode: "full",
+    bankAccountNo: "",
+    bankName: "",
+    bankBranch: "",
+    personalTaxCode: "",
+    socialInsuranceNumber: "",
+    hospitalRegCode: "",
+    timekeeperId: "",
+    shiftPolicy: "",
+    annualLeaveQuota: 12,
+    carryOverLeave: 0,
+  };
+}
+
+export type EmployeeSeedCore = Pick<
+  Employee,
+  "id" | "name" | "gender" | "maritalStatus" | "hireDate" | "hometown" | "address" | "phone" | "orgUnitId" | "positionId" | "status"
+>;
+
+type EmployeeSeedInput = EmployeeSeedCore & Partial<Employee>;
+
+export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): Employee {
+  const status = input.status ?? "active";
+  const baseSalary = input.baseSalaryGross ?? 6_500_000;
+  const legacyBank = input.bankAccount ?? "";
+  const parsedBank =
+    input.bankName || input.bankAccountNo
+      ? {
+          bankName: input.bankName ?? "",
+          bankAccountNo: input.bankAccountNo ?? "",
+          bankBranch: input.bankBranch ?? "",
+        }
+      : parseLegacyBankAccount(legacyBank);
+  const bankName = parsedBank.bankName || "Vietcombank";
+  const bankAccountNo = parsedBank.bankAccountNo || "0123456789";
+  const bankBranch = parsedBank.bankBranch || "";
+  const bankAccount =
+    input.bankAccount?.trim() || formatBankAccountDisplay(bankName, bankAccountNo, bankBranch);
+  return {
+    preferredName: input.preferredName ?? "",
+    birthDate: input.birthDate ?? "1992-01-15",
+    birthPlace: input.birthPlace ?? input.hometown ?? "Long An",
+    nationality: input.nationality ?? "Việt Nam",
+    ethnicity: input.ethnicity ?? "Kinh",
+    nationalId: input.nationalId ?? `0790920${String(10000 + index).slice(-5)}`,
+    nationalIdIssuedOn: input.nationalIdIssuedOn ?? "2020-05-10",
+    nationalIdIssuedAt: input.nationalIdIssuedAt ?? "Cục CSQLHC về TTXH",
+    workEmail: input.workEmail ?? "",
+    personalEmail: input.personalEmail ?? "",
+    permanentAddress: input.permanentAddress ?? input.address ?? input.hometown ?? "",
+    emergencyContact: input.emergencyContact ?? "",
+    managementTitle: input.managementTitle ?? "",
+    jobGradeId: input.jobGradeId ?? "jg-worker",
+    workLocation: input.workLocation ?? "Nhà máy 1",
+    employmentType: input.employmentType ?? "fullTime",
+    probationEndDate: input.probationEndDate ?? "",
+    officialDate: input.officialDate ?? input.hireDate ?? "",
+    lastWorkingDate: input.lastWorkingDate ?? "",
+    terminationReason: input.terminationReason ?? "",
+    managerEmployeeId: input.managerEmployeeId ?? "",
+    dottedManagerEmployeeId: input.dottedManagerEmployeeId ?? "",
+    salaryType: input.salaryType ?? "pieceRate",
+    baseSalaryGross: baseSalary,
+    socialInsuranceSalary: input.socialInsuranceSalary ?? baseSalary,
+    allowanceLunch: input.allowanceLunch ?? 730_000,
+    allowanceTransport: input.allowanceTransport ?? 500_000,
+    allowancePhone: input.allowancePhone ?? 200_000,
+    allowanceOther: input.allowanceOther ?? 0,
+    socialInsuranceMode: input.socialInsuranceMode ?? "full",
+    bankAccountNo,
+    bankName,
+    bankBranch,
+    bankAccount,
+    personalTaxCode: input.personalTaxCode ?? "",
+    socialInsuranceNumber: input.socialInsuranceNumber ?? "",
+    hospitalRegCode: input.hospitalRegCode ?? "",
+    timekeeperId: input.timekeeperId ?? String(6000 + index),
+    shiftPolicy: input.shiftPolicy ?? "productionDay",
+    annualLeaveQuota: input.annualLeaveQuota ?? 14,
+    carryOverLeave: input.carryOverLeave ?? 0,
+    isActive: input.isActive ?? status !== "resigned",
+    code: input.code ?? `BL-${String(index + 1).padStart(4, "0")}`,
+    department: input.department ?? "",
+    position: input.position ?? "",
+    ...input,
+    status,
+  };
+}
+
+export function draftToCreateBody(draft: EmployeeCreateDraft) {
+  return draftToPersistBody(draft);
+}
+
+export function draftToPersistBody(draft: EmployeeCreateDraft) {
+  const socialInsuranceSalary =
+    draft.socialInsuranceSalary > 0 ? draft.socialInsuranceSalary : draft.baseSalaryGross;
+  return {
+    ...draft,
+    socialInsuranceSalary,
+    bankAccount: formatBankAccountDisplay(draft.bankName, draft.bankAccountNo, draft.bankBranch),
+    isActive: draft.status !== "resigned",
+  };
+}
+
+export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
+  const parsed =
+    employee.bankName || employee.bankAccountNo
+      ? {
+          bankName: employee.bankName ?? "",
+          bankAccountNo: employee.bankAccountNo ?? "",
+          bankBranch: employee.bankBranch ?? "",
+        }
+      : parseLegacyBankAccount(employee.bankAccount ?? "");
+  return {
+    name: employee.name,
+    preferredName: employee.preferredName ?? "",
+    gender: employee.gender,
+    maritalStatus: employee.maritalStatus,
+    birthDate: employee.birthDate ?? "",
+    birthPlace: employee.birthPlace ?? "",
+    nationality: employee.nationality ?? "",
+    ethnicity: employee.ethnicity ?? "",
+    nationalId: employee.nationalId ?? "",
+    nationalIdIssuedOn: employee.nationalIdIssuedOn ?? "",
+    nationalIdIssuedAt: employee.nationalIdIssuedAt ?? "",
+    phone: employee.phone ?? "",
+    workEmail: employee.workEmail ?? "",
+    personalEmail: employee.personalEmail ?? "",
+    hometown: employee.hometown ?? "",
+    permanentAddress: employee.permanentAddress ?? "",
+    address: employee.address ?? "",
+    emergencyContact: employee.emergencyContact ?? "",
+    orgUnitId: employee.orgUnitId ?? "",
+    positionId: employee.positionId ?? "",
+    managementTitle: employee.managementTitle ?? "",
+    jobGradeId: employee.jobGradeId ?? "",
+    workLocation: employee.workLocation ?? "",
+    employmentType: employee.employmentType ?? "fullTime",
+    status: employee.status,
+    hireDate: employee.hireDate ?? "",
+    probationEndDate: employee.probationEndDate ?? "",
+    officialDate: employee.officialDate ?? "",
+    lastWorkingDate: employee.lastWorkingDate ?? "",
+    terminationReason: employee.terminationReason ?? "",
+    managerEmployeeId: employee.managerEmployeeId ?? "",
+    dottedManagerEmployeeId: employee.dottedManagerEmployeeId ?? "",
+    salaryType: employee.salaryType ?? "monthly",
+    baseSalaryGross: employee.baseSalaryGross ?? 0,
+    socialInsuranceSalary: employee.socialInsuranceSalary ?? 0,
+    allowanceLunch: employee.allowanceLunch ?? 0,
+    allowanceTransport: employee.allowanceTransport ?? 0,
+    allowancePhone: employee.allowancePhone ?? 0,
+    allowanceOther: employee.allowanceOther ?? 0,
+    socialInsuranceMode: employee.socialInsuranceMode ?? "full",
+    bankAccountNo: parsed.bankAccountNo,
+    bankName: parsed.bankName,
+    bankBranch: parsed.bankBranch,
+    personalTaxCode: employee.personalTaxCode ?? "",
+    socialInsuranceNumber: employee.socialInsuranceNumber ?? "",
+    hospitalRegCode: employee.hospitalRegCode ?? "",
+    timekeeperId: employee.timekeeperId ?? "",
+    shiftPolicy: employee.shiftPolicy ?? "",
+    annualLeaveQuota: employee.annualLeaveQuota ?? 12,
+    carryOverLeave: employee.carryOverLeave ?? 0,
+  };
+}
+
+export type OrgPlacementLabels = {
+  divisionLabel: string;
+  unitLabel: string;
+  departmentLabel: string;
+  segmentLabel: string;
+};
+
+export function orgPlacementLabels(units: OrgUnit[], orgUnitId: string): OrgPlacementLabels {
+  const path = getUnitPath(units, orgUnitId);
+  const unit = path[path.length - 1];
+  const division = path.find((u) => u.type === "division");
+  const department = [...path].reverse().find((u) => u.type === "department" || u.type === "team");
+  const segment = unit ? inferSegment(unit, units) : "office";
+  return {
+    divisionLabel: division?.name ?? "—",
+    unitLabel: path.find((u) => u.type === "division" && u.segment !== "office")?.name ?? division?.name ?? "—",
+    departmentLabel: department?.name ?? unit?.name ?? "—",
+    segmentLabel: segment,
+  };
+}

@@ -1,7 +1,11 @@
 import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+import { enrichEmployeeProfile, type EmployeeSeedCore } from "../hr/employee-profile.js";
+import type { Employee, EmployeeDocument, JobGrade } from "../hr/types.js";
 import { isOfficeWorkUnit } from "../org/tree.js";
 import type { DocumentStatus, Role } from "../schemas/common.js";
 import { buildDemoOrgUnits, demoLineUnitIds } from "./demo-org-units.js";
+
+export type { Employee, EmployeeDocument, JobGrade } from "../hr/types.js";
 
 export const asOfDate = "2026-11-25";
 
@@ -14,6 +18,8 @@ export type Position = {
   orgUnitId: string;
   department: string;
   grade: string;
+  jobGradeId: string;
+  headcountQuota?: number;
   active: boolean;
 };
 
@@ -39,23 +45,6 @@ export type SystemUser = {
   orgUnitId?: string;
   orgUnitName?: string;
   lastLoginAt?: string;
-};
-
-export type Employee = {
-  id: string;
-  code: string;
-  name: string;
-  gender: "male" | "female";
-  maritalStatus: "single" | "married";
-  hireDate: string;
-  hometown: string;
-  address: string;
-  phone: string;
-  orgUnitId: string;
-  department: string;
-  positionId: string;
-  position: string;
-  status: "active" | "probation" | "resigned";
 };
 
 export type Punch = {
@@ -193,12 +182,69 @@ export function createSeedData() {
   const orgUnits = buildDemoOrgUnits();
   const unitName = (id: string) => orgUnits.find((u) => u.id === id)?.name ?? "";
 
+  const jobGrades: JobGrade[] = [
+    { id: "jg-exec", code: "G1", name: "Ban điều hành", rankOrder: 10, active: true },
+    { id: "jg-lead", code: "G2", name: "Quản lý tuyến", rankOrder: 20, active: true },
+    { id: "jg-staff", code: "G3", name: "Chuyên viên", rankOrder: 30, active: true },
+    { id: "jg-worker", code: "G4", name: "Công nhân may", rankOrder: 40, active: true },
+  ];
+
   const positions: Position[] = [
-    { id: "p-gd", code: "CD-GD", name: "Giám đốc", orgUnitId: "ou-vp-bgd", department: unitName("ou-vp-bgd"), grade: "B1", active: true },
-    { id: "p-hr", code: "CD-NS", name: "Chuyên viên nhân sự", orgUnitId: "ou-vp-ns", department: unitName("ou-vp-ns"), grade: "C2", active: true },
-    { id: "p-qd", code: "CD-QD", name: "Quản đốc", orgUnitId: "ou-nm1-ql", department: unitName("ou-nm1-ql"), grade: "B2", active: true },
-    { id: "p-tt", code: "CD-TT", name: "Tổ trưởng", orgUnitId: "ou-nm1-ch1", department: unitName("ou-nm1-ch1"), grade: "C1", active: true },
-    { id: "p-cn", code: "CD-CN", name: "Công nhân may", orgUnitId: "ou-nm1-ch1", department: unitName("ou-nm1-ch1"), grade: "D1", active: true },
+    {
+      id: "p-gd",
+      code: "CD-GD",
+      name: "Giám đốc",
+      orgUnitId: "ou-vp-bgd",
+      department: unitName("ou-vp-bgd"),
+      grade: "B1",
+      jobGradeId: "jg-exec",
+      headcountQuota: 1,
+      active: true,
+    },
+    {
+      id: "p-hr",
+      code: "CD-NS",
+      name: "Chuyên viên nhân sự",
+      orgUnitId: "ou-vp-ns",
+      department: unitName("ou-vp-ns"),
+      grade: "C2",
+      jobGradeId: "jg-staff",
+      headcountQuota: 3,
+      active: true,
+    },
+    {
+      id: "p-qd",
+      code: "CD-QD",
+      name: "Quản đốc",
+      orgUnitId: "ou-nm1-ql",
+      department: unitName("ou-nm1-ql"),
+      grade: "B2",
+      jobGradeId: "jg-lead",
+      headcountQuota: 2,
+      active: true,
+    },
+    {
+      id: "p-tt",
+      code: "CD-TT",
+      name: "Tổ trưởng",
+      orgUnitId: "ou-nm1-ch1",
+      department: unitName("ou-nm1-ch1"),
+      grade: "C1",
+      jobGradeId: "jg-lead",
+      headcountQuota: 4,
+      active: true,
+    },
+    {
+      id: "p-cn",
+      code: "CD-CN",
+      name: "Công nhân may",
+      orgUnitId: "ou-nm1-ch1",
+      department: unitName("ou-nm1-ch1"),
+      grade: "D1",
+      jobGradeId: "jg-worker",
+      headcountQuota: 48,
+      active: true,
+    },
   ];
 
   const shifts: Shift[] = [
@@ -211,7 +257,7 @@ export function createSeedData() {
   const positionName = Object.fromEntries(positions.map((p) => [p.id, p.name]));
   const shiftName = Object.fromEntries(shifts.map((s) => [s.id, s.name]));
 
-  const core: Omit<Employee, "code" | "department" | "position">[] = [
+  const core: EmployeeSeedCore[] = [
     {
       id: "e1",
       name: "Nguyễn Thị Lan",
@@ -279,7 +325,7 @@ export function createSeedData() {
     },
   ];
 
-  const generated: Omit<Employee, "code" | "department" | "position">[] = workers.map((worker, index) => {
+  const generated: EmployeeSeedCore[] = workers.map((worker, index) => {
     const n = index + 6;
     const id = `e${n}`;
     const orgUnitId = demoLineUnitIds[index % demoLineUnitIds.length];
@@ -300,12 +346,61 @@ export function createSeedData() {
     };
   });
 
-  const employees: Employee[] = [...core, ...generated].map((emp, index) => ({
-    ...emp,
-    code: `NV${String(index + 1).padStart(4, "0")}`,
-    department: orgName[emp.orgUnitId] ?? "",
-    position: positionName[emp.positionId] ?? "",
-  }));
+  const employees: Employee[] = [...core, ...generated].map((emp, index) =>
+    enrichEmployeeProfile(
+      {
+        ...emp,
+        department: orgName[emp.orgUnitId] ?? "",
+        position: positionName[emp.positionId] ?? "",
+        workEmail:
+          emp.id === "e2"
+            ? "hoang.thu.ha@balitex.vn"
+            : emp.id === "e3"
+              ? "nguyen.van.an@balitex.vn"
+              : "",
+        managerEmployeeId: emp.id === "e1" ? "e5" : emp.orgUnitId === "ou-vp-ns" ? "e3" : "",
+        jobGradeId:
+          emp.positionId === "p-gd"
+            ? "jg-exec"
+            : emp.positionId === "p-hr"
+              ? "jg-staff"
+              : emp.positionId === "p-qd" || emp.positionId === "p-tt"
+                ? "jg-lead"
+                : "jg-worker",
+        salaryType: emp.positionId === "p-cn" ? "pieceRate" : "monthly",
+        baseSalaryGross: emp.positionId === "p-cn" ? 6_500_000 : 12_000_000,
+      },
+      index,
+    ),
+  );
+
+  const employeeDocuments: EmployeeDocument[] = [
+    {
+      id: "ed1",
+      employeeId: "e1",
+      documentType: "national_id_scan",
+      title: "Mặt trước",
+      fileName: "cccd_front.jpg",
+    },
+    {
+      id: "ed2",
+      employeeId: "e1",
+      documentType: "national_id_scan",
+      title: "Mặt sau",
+      fileName: "cccd_back.jpg",
+    },
+  ];
+
+  orgUnits.forEach((unit) => {
+    if (unit.id === "ou-nm1-ch1") {
+      unit.managerEmployeeId = "e5";
+      unit.managerName = employees.find((e) => e.id === "e5")?.name;
+    }
+    if (unit.id === "ou-vp-ns") {
+      unit.managerEmployeeId = "e2";
+      unit.managerName = employees.find((e) => e.id === "e2")?.name;
+    }
+  });
 
   function systemUserFor(
     id: string,
@@ -687,18 +782,20 @@ export function createSeedData() {
   }));
 
   const auditLogs: AuditLog[] = [
-    { id: "log1", at: "2026-11-25T08:10:00.000Z", user: "Hoàng Thu Hà", action: "profileUpdated", entity: "NV0001" },
+    { id: "log1", at: "2026-11-25T08:10:00.000Z", user: "Hoàng Thu Hà", action: "profileUpdated", entity: "BL-0001" },
     { id: "log2", at: "2026-11-25T07:40:00.000Z", user: "Võ Minh Tuấn", action: "leaveApproved", entity: "NP-2026-0003" },
-    { id: "log3", at: "2026-11-24T07:30:00.000Z", user: "Nguyễn Thị Lan", action: "punchMobile", entity: "NV0001" },
-    { id: "log4", at: "2026-11-23T09:00:00.000Z", user: "Hoàng Thu Hà", action: "assignmentTransferred", entity: "NV0016" },
+    { id: "log3", at: "2026-11-24T07:30:00.000Z", user: "Nguyễn Thị Lan", action: "punchMobile", entity: "BL-0001" },
+    { id: "log4", at: "2026-11-23T09:00:00.000Z", user: "Hoàng Thu Hà", action: "assignmentTransferred", entity: "BL-0016" },
     { id: "log5", at: "2026-11-22T15:00:00.000Z", user: "Nguyễn Văn An", action: "rankingViewed", entity: "2026Q4" },
   ];
 
   return {
     orgUnits,
+    jobGrades,
     positions,
     shifts,
     employees,
+    employeeDocuments,
     systemUsers,
     punches,
     workdays,

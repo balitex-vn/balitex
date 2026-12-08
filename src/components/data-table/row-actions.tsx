@@ -20,10 +20,14 @@ export type DataTableRowActionsProps = {
   onView: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** Appended after view (and before inline edit/delete when mode is full). */
+  extraActions?: DataTableRowAction[];
+  /** Always show the ⋮ menu, even when only one action is available. */
+  alwaysMenu?: boolean;
   className?: string;
 };
 
-type RowAction = {
+export type DataTableRowAction = {
   key: string;
   label: string;
   icon: LucideIcon;
@@ -44,13 +48,16 @@ export function DataTableRowActions({
   onView,
   onEdit,
   onDelete,
+  extraActions = [],
+  alwaysMenu = false,
   className,
 }: DataTableRowActionsProps) {
   const { t } = useI18n();
   const canMutate = mode !== "view";
 
-  const actions: RowAction[] = [
+  const actions: DataTableRowAction[] = [
     { key: "view", label: t("common.view"), icon: Eye, onClick: onView },
+    ...extraActions,
   ];
   if (canMutate && onEdit) {
     actions.push({ key: "edit", label: t("common.edit"), icon: Pencil, onClick: onEdit });
@@ -69,7 +76,7 @@ export function DataTableRowActions({
 
   const shellClass = cn("flex justify-center sm:justify-end", className);
 
-  if (actions.length === 1) {
+  if (actions.length === 1 && !alwaysMenu) {
     const action = actions[0];
     const Icon = action.icon;
     return (

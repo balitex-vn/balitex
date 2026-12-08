@@ -23,6 +23,7 @@ import {
   DataTableColumnHeader,
   DataTablePagination,
   DataTableRowActions,
+  type DataTableRowAction,
   DataTableToolbar,
   facetFiltersFromRows,
   includesSelectedValues,
@@ -42,9 +43,13 @@ export type DataTableCrudProps = {
   entityLabel?: string;
   mutating?: boolean;
   mode?: DataTableCrudMode;
+  /** When true, show the add button even if mode is `view` (e.g. navigate to a full create form). */
+  showAddInView?: boolean;
   onAdd: () => void;
   onEdit: (row: Record<string, unknown>) => void;
   onDelete: (row: Record<string, unknown>) => void;
+  alwaysRowMenu?: boolean;
+  getExtraRowActions?: (row: Record<string, unknown>) => DataTableRowAction[];
 };
 
 export type DataTableCrudMode = "full" | "view";
@@ -147,6 +152,7 @@ export function DataTable({
   emptyMessage,
   crud,
   toolbarActions,
+  onRecordOpen,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -159,6 +165,8 @@ export function DataTable({
   crud?: DataTableCrudProps;
   /** Extra controls rendered beside view options and add (e.g. import, scan). */
   toolbarActions?: React.ReactNode;
+  /** When set, row click and “view” navigate here instead of opening the detail dialog. */
+  onRecordOpen?: (row: Record<string, unknown>) => void;
 }) {
   const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
@@ -210,7 +218,11 @@ export function DataTable({
         <DataTableRowActions
           disabled={crud.mutating}
           mode={crud.mode}
-          onView={() => setSelected(row.original)}
+          alwaysMenu={crud.alwaysRowMenu}
+          extraActions={crud.getExtraRowActions?.(row.original)}
+          onView={() =>
+            onRecordOpen ? onRecordOpen(row.original) : setSelected(row.original)
+          }
           onEdit={() => crud.onEdit(row.original)}
           onDelete={() => crud.onDelete(row.original)}
         />
@@ -218,7 +230,7 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, t, locale]);
+  }, [columnKeys, crud, onRecordOpen, t, locale]);
 
   const table = useLegacyTable({
     data: rows,
@@ -257,10 +269,10 @@ export function DataTable({
   if (!rows.length) {
     return (
       <div className={cn("space-y-3", className)}>
-        {toolbarActions || (crud && crud.mode !== "view") ? (
+        {toolbarActions || (crud && (crud.mode !== "view" || crud.showAddInView)) ? (
           <div className="flex flex-wrap justify-end gap-2">
             {toolbarActions}
-            {crud && crud.mode !== "view" ? (
+            {crud && (crud.mode !== "view" || crud.showAddInView) ? (
               <Button type="button" size="sm" className="h-8 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
@@ -295,7 +307,7 @@ export function DataTable({
         actions={
           <>
             {toolbarActions}
-            {crud && crud.mode !== "view" ? (
+            {crud && (crud.mode !== "view" || crud.showAddInView) ? (
               <Button type="button" size="sm" className="h-8 text-xs" onClick={crud.onAdd} disabled={crud.mutating}>
                 <Plus className="size-4" />
                 {t("common.add")}
@@ -326,7 +338,13 @@ export function DataTable({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="group/row cursor-pointer" onClick={() => setSelected(row.original)}>
+                <TableRow
+                  key={row.id}
+                  className="group/row cursor-pointer"
+                  onClick={() =>
+                    onRecordOpen ? onRecordOpen(row.original) : setSelected(row.original)
+                  }
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className={cn("px-2.5 py-1", columnChrome(cell.column.id))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -346,7 +364,9 @@ export function DataTable({
       </div>
 
       <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} className="shrink-0" />
-      <RecordDetailDialog record={selected} onOpenChange={(open) => !open && setSelected(null)} />
+      {!onRecordOpen ? (
+        <RecordDetailDialog record={selected} onOpenChange={(open) => !open && setSelected(null)} />
+      ) : null}
     </div>
   );
 }

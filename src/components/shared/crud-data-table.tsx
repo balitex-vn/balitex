@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { DataTableRowAction } from "@/components/data-table";
 import { DataTable, type DataTableCrudMode } from "@/components/shared/data-table";
 import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -32,6 +33,10 @@ export function CrudDataTable({
   crudMode = "full",
   resource,
   toolbarActions,
+  onRecordOpen,
+  onCreateClick,
+  alwaysRowMenu,
+  getExtraRowActions,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -66,6 +71,11 @@ export function CrudDataTable({
   /** Client-side prototype data — skips `/api/v1` fetch when set. */
   resource?: CrudResourceHandlers;
   toolbarActions?: React.ReactNode;
+  onRecordOpen?: (row: Record<string, unknown>) => void;
+  /** Opens a dedicated create flow (e.g. wizard) while keeping table CRUD in view mode. */
+  onCreateClick?: () => void;
+  alwaysRowMenu?: boolean;
+  getExtraRowActions?: (row: Record<string, unknown>) => DataTableRowAction[];
 }) {
   const { t } = useI18n();
   const label = entityLabel ?? t("entity.record");
@@ -164,11 +174,17 @@ export function CrudDataTable({
         emptyMessage={emptyMessage}
         className="min-h-0 flex-1"
         toolbarActions={toolbarActions}
+        onRecordOpen={onRecordOpen}
         crud={{
           entityLabel: label,
           mutating,
           mode: crudMode,
+          showAddInView: Boolean(onCreateClick),
           onAdd: () => {
+            if (onCreateClick) {
+              onCreateClick();
+              return;
+            }
             onBeforeCreate?.();
             setCreateDefaultsSnapshot({});
             setFormMode("create");
@@ -181,6 +197,8 @@ export function CrudDataTable({
             setFormOpen(true);
           },
           onDelete: (row) => setDeleteTarget(row),
+          alwaysRowMenu,
+          getExtraRowActions,
         }}
       />
 
