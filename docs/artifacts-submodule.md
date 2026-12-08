@@ -27,4 +27,4 @@ Backend (**balitex-api**) should use the **same submodule URL and commit** as th
 3. Bump the same commit in the API repo and implement Nest modules.
 
 See `balitex-artifacts/README.md` for full workflow.
-Submodule URL is relative (`../balitex-artifacts`); see `docs/create-balitex-artifacts-github-repo.md`.
+Submodule URL: `git@github.com:balitex-vn/balitex-artifacts.git` (see `docs/create-balitex-artifacts-github-repo.md`).

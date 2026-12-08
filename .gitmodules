@@ -1,3 +1,3 @@
 [submodule "artifacts"]
 	path = artifacts
-	url = ../balitex-artifacts
+	url = git@github.com:balitex-vn/balitex-artifacts.git

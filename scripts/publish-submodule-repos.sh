@@ -14,7 +14,7 @@ fi
 ART="$ROOT/balitex-artifacts"
 API="$ROOT/balitex-api"
 WEB="$ROOT/balitex"
-SSH_REMOTE="${SSH_REMOTE:-git@github.com-personal:balitex-vn}"
+SSH_REMOTE="${SSH_REMOTE:-git@github.com:balitex-vn}"
 
 need_gh() {
   if [[ -n "${GH_TOKEN:-}" ]]; then
