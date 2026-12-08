@@ -1,8 +1,0 @@
-files:
-  - original: "ho_so_nhan_su_balitex_database_v4.xlsx"
-    working: "ho_so_nhan_su_balitex_database_v4.md"
-    kind: "xlsx"
-    source_sha256: "b264ee77ab627e7ce0b4ea5ce57bc9adfd989c109921792353d735a61b06efa8"
-    extracted_sha256: "6e7035fd381087767a2b966b8883c9fc88b9d8e054ee9cef81a66a1ac6313bc3"
-    extract_status: "ok"
-    error: ""

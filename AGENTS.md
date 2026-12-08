@@ -1,5 +1,15 @@
 # Balitex — agent notes
 
+## Artifacts (submodule)
+
+Product specs live in [balitex-artifacts](https://github.com/balitex-vn/balitex-artifacts), mounted at `artifacts/` (git submodule).
+
+```bash
+git submodule update --init --recursive
+```
+
+See `docs/artifacts-submodule.md`. Paths like `artifacts/03-modules/...` in this file are relative to **this repo root**.
+
 ## Stack & dev
 
 - **Stack**: React 19, Vite 7, React Router 7, Tailwind CSS 4, TypeScript.
