@@ -1,14 +1,8 @@
 # Balitex — agent notes
 
-## Artifacts (submodule)
+## Artifacts
 
-Product specs live in [balitex-artifacts](https://github.com/balitex-vn/balitex-artifacts), mounted at `artifacts/` (git submodule).
-
-```bash
-git submodule update --init --recursive
-```
-
-See `docs/artifacts-submodule.md`. Paths like `artifacts/03-modules/...` in this file are relative to **this repo root**.
+Product specs and UI previews live in `artifacts/` in this repository. See `artifacts/README.md`. Paths like `artifacts/03-modules/...` in this file are relative to **this repo root**.
 
 ## Stack & dev
 

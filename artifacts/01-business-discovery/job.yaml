@@ -1,0 +1,52 @@
+# BusinessDiscoveryJob — runtime snapshot (skill: business-discovery-orchestrator)
+job_type: business_discovery
+job_id: balitex-garment-erp
+trigger: chat
+execution_mode: interactive
+
+customer_name: Balitex
+project_name: Balitex ERP — Quản trị sản xuất may mặc
+industry: Sản xuất may mặc (garment manufacturing)
+brief: >-
+  Phát triển phần mềm đa phân hệ theo docs/business-overview.md;
+  prototype React + mock API; phân tích business overview và triển khai từng phân hệ.
+
+status: completed
+
+output_dir: artifacts/01-business-discovery
+template_path: templates/brd-template.md
+
+quality_gate:
+  score_threshold: 75
+  min_dimension_score: 60
+  require_user_approve: true
+
+artifacts:
+  job: artifacts/01-business-discovery/job.yaml
+  domain_context: artifacts/01-business-discovery/domain_context.md
+  business_overview_draft: artifacts/01-business-discovery/business_overview_draft.md
+  review_report: artifacts/01-business-discovery/review_report.md
+  business_overview: artifacts/01-business-discovery/business_overview.md
+
+blocking_questions:
+  count: 4
+  resolved: true
+  answers:
+    - id: Q1
+      selected: [scale_large]
+      labels: ["Lớn — trên 800 người hoặc 3+ nhà máy"]
+    - id: Q2
+      selected: [team_leader_only]
+      labels: ["Chỉ tổ trưởng/quản đốc nhập; công nhân không account"]
+    - id: Q3
+      selected: [use_default_A3]
+      labels: ["Chưa chốt — tạm dùng giả định A3 (hỗn hợp)"]
+    - id: Q4
+      selected: [use_default_A4]
+      labels: ["Chưa chốt — tạm dùng giả định A4 (FOB)"]
+
+review:
+  overall_score: 93
+  verdict: PASS_WITH_NOTES
+  re_review_cycle: 4
+  artifact_target: business_overview_draft.md v2.0.0-draft
