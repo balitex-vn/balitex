@@ -20,6 +20,11 @@ The frontend repo already references this remote in `.gitmodules`. Until the rep
    git submodule update --init --recursive
    ```
 
+
+## Relative submodule URL
+
+`.gitmodules` in **balitex** and **balitex-api** uses `url = ../balitex-artifacts`. After all three repos live under `balitex-vn/` on GitHub, clones resolve the sibling remote automatically. Local development uses the same layout under `vtsw/`.
+
 ## Backend (`balitex-api`)
 
 ```bash
