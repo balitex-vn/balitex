@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createApi, deleteApi, fetchApi, updateApi } from "@/services/api";
 import { toast } from "sonner";
-import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { notifyApiResourceChanged, subscribeApiResource } from "@/hooks/api-resource-events";
 
 export type CrudResourceHandlers = {
   rows: Record<string, unknown>[];
@@ -61,6 +61,11 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       setLoading(false);
     }
   }, [enabled, path]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeApiResource(path, () => void reload());
+  }, [enabled, path, reload]);
 
   const create = async (body: Record<string, unknown>) => {
     setMutating(true);

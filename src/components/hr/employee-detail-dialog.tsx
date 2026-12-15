@@ -74,10 +74,9 @@ export function EmployeeDetailDialog({
   }
 
   function detailValue(key: keyof Employee, value: unknown) {
-    if (key === "gender" || key === "maritalStatus" || key === "status" || key === "employmentType") {
+    if (key === "gender" || key === "status" || key === "employmentType") {
       if (typeof value !== "string") return "—";
       if (key === "gender") return enumLabel(t, "gender", value);
-      if (key === "maritalStatus") return enumLabel(t, "marital", value);
       if (key === "status") return enumLabel(t, "employment", value);
       if (key === "employmentType") return enumLabel(t, "employmentType", value);
     }
@@ -182,10 +181,6 @@ export function EmployeeDetailDialog({
                   <DialogDetailField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
                   <DialogDetailField label={t("field.birthDate")} value={detailValue("birthDate", employee.birthDate)} />
                   <DialogDetailField label={t("field.birthPlace")} value={employee.birthPlace || "—"} />
-                  <DialogDetailField
-                    label={t("field.maritalStatus")}
-                    value={detailValue("maritalStatus", employee.maritalStatus)}
-                  />
                   <DialogDetailField label={t("field.nationality")} value={employee.nationality} />
                   <DialogDetailField label={t("field.ethnicity")} value={employee.ethnicity} />
                 </DialogDetailGrid>
@@ -220,7 +215,6 @@ export function EmployeeDetailDialog({
                     value={employee.permanentAddress || "—"}
                   />
                   <DialogDetailField label={t("field.address")} layout="full" value={employee.address} />
-                  <DialogDetailField label={t("field.hometown")} value={employee.hometown} />
                   <DialogDetailField
                     label={t("field.emergencyContact")}
                     layout="wide"

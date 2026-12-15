@@ -27,7 +27,6 @@ import {
   DataTableToolbar,
   facetFiltersFromRows,
   includesSelectedValues,
-  labelForCellValue,
 } from "@/components/data-table";
 import { RecordDetailDialog } from "@/components/shared/record-detail-dialog";
 import { Button } from "@/components/ui/button";
@@ -35,8 +34,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { foldVi } from "@/lib/ui/fold-vi";
 import { formatCellValue } from "@/lib/ui/format-cell";
-import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
+import { labelForField } from "@/lib/ui/field-labels";
+import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { cn } from "@/lib/utils";
 
 export type DataTableCrudProps = {
@@ -58,18 +59,19 @@ export type DataTableCrudMode = "full" | "view";
 const columnClassName: Record<string, string> = {
   code: "whitespace-nowrap",
   name: "min-w-[9rem]",
-  gender: "whitespace-nowrap hidden 2xl:table-cell",
-  maritalStatus: "whitespace-nowrap hidden 2xl:table-cell",
+  gender: "whitespace-nowrap",
   status: "whitespace-nowrap",
   department: "min-w-[8rem]",
   position: "min-w-[8rem]",
   hireDate: "whitespace-nowrap",
-  phone: "whitespace-nowrap hidden xl:table-cell",
-  hometown: "min-w-[7rem] hidden 2xl:table-cell",
+  phone: "whitespace-nowrap",
   address: "min-w-[16rem] max-w-[20rem]",
   actions:
     "sticky right-0 z-20 w-10 whitespace-nowrap bg-card px-0.5 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
 };
+
+/** Optional columns — start hidden; toggle via View Options (not CSS breakpoints). */
+const defaultHiddenColumns = ["gender", "phone"] as const;
 
 function columnChrome(key: string) {
   return columnClassName[key] ?? "";
@@ -91,55 +93,11 @@ function TruncatedCell({ value }: { value: unknown }) {
 }
 
 
-const preferredOrder = [
-  "username",
-  "code",
-  "name",
-  "email",
-  "role",
-  "accountStatus",
-  "employeeName",
-  "orgUnitName",
-  "lastLoginAt",
-  "gender",
-  "maritalStatus",
-  "status",
-  "department",
-  "position",
-  "hireDate",
-  "phone",
-  "hometown",
-  "address",
-  "date",
-  "punchedAt",
-  "direction",
-  "source",
-  "shiftName",
-  "type",
-  "fromDate",
-  "toDate",
-  "days",
-  "cycle",
-  "total",
-  "rank",
-  "recommendation",
-  "effectiveFrom",
-  "effectiveTo",
-  "reason",
-];
+/** Name fields — the only columns searched on a single-character query. */
+const globalSearchNameColumns = new Set(["name", "employeeName"]);
 
-function pickColumns(rows: Record<string, unknown>[]) {
-  if (!rows.length) return [];
-  const keys = Object.keys(rows[0]).filter((key) => !hiddenTableFields.has(key) && typeof rows[0][key] !== "object");
-  return [...keys].sort((a, b) => {
-    const ai = preferredOrder.indexOf(a);
-    const bi = preferredOrder.indexOf(b);
-    if (ai === -1 && bi === -1) return a.localeCompare(b);
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
-}
+/** Text search is code + name only (status/org have their own facet filters). */
+const globalSearchColumns = new Set(["code", "name", "employeeName"]);
 
 export function DataTable({
   rows,
@@ -174,12 +132,14 @@ export function DataTable({
   const showFilters = filterable ?? searchable;
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>(() =>
+    Object.fromEntries(defaultHiddenColumns.map((id) => [id, false])),
+  );
   const [globalFilter, setGlobalFilter] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
 
-  const columnKeys = useMemo(() => pickColumns(rows), [rows]);
+  const columnKeys = useMemo(() => pickTableColumns(rows), [rows]);
   const filters = useMemo(
     () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
     [columnKeys, rows, showFilters, t, locale],
@@ -248,12 +208,16 @@ export function DataTable({
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
     globalFilterFn: (row, columnId, filterValue) => {
-      const query = String(filterValue ?? "").trim().toLowerCase();
+      const query = foldVi(String(filterValue ?? "").trim());
       if (!query) return true;
+      if (query.length < 2) {
+        if (!globalSearchNameColumns.has(columnId)) return false;
+      } else if (!globalSearchColumns.has(columnId)) {
+        return false;
+      }
       const raw = row.getValue(columnId);
       if (raw == null || typeof raw === "object") return false;
-      if (String(raw).toLowerCase().includes(query)) return true;
-      return typeof raw === "string" && labelForCellValue(columnId, raw, t).toLowerCase().includes(query);
+      return foldVi(String(raw)).includes(query);
     },
   });
 

@@ -152,30 +152,29 @@ const week: { date: string; label: string; off: boolean }[] = [
 type WorkerSeed = {
   name: string;
   gender: "male" | "female";
-  maritalStatus: "single" | "married";
-  hometown: string;
+  birthPlace: string;
 };
 
 const workers: WorkerSeed[] = [
-  { name: "Phạm Thị Mai", gender: "female", maritalStatus: "married", hometown: "Thanh Hóa" },
-  { name: "Lê Văn Hùng", gender: "male", maritalStatus: "single", hometown: "Nghệ An" },
-  { name: "Đỗ Thị Hương", gender: "female", maritalStatus: "single", hometown: "Hà Tĩnh" },
-  { name: "Ngô Văn Nam", gender: "male", maritalStatus: "married", hometown: "Quảng Bình" },
-  { name: "Bùi Thị Nga", gender: "female", maritalStatus: "married", hometown: "Nam Định" },
-  { name: "Hoàng Văn Đức", gender: "male", maritalStatus: "single", hometown: "Hải Dương" },
-  { name: "Vũ Thị Thu", gender: "female", maritalStatus: "married", hometown: "Thái Bình" },
-  { name: "Đặng Văn Sơn", gender: "male", maritalStatus: "married", hometown: "Nghệ An" },
-  { name: "Lý Thị Kim", gender: "female", maritalStatus: "single", hometown: "An Giang" },
-  { name: "Phan Văn Tài", gender: "male", maritalStatus: "single", hometown: "Bình Định" },
-  { name: "Cao Thị Yến", gender: "female", maritalStatus: "married", hometown: "Đồng Nai" },
-  { name: "Mai Văn Long", gender: "male", maritalStatus: "married", hometown: "Gia Lai" },
-  { name: "Trịnh Thị Hoa", gender: "female", maritalStatus: "single", hometown: "Quảng Ngãi" },
-  { name: "Đinh Văn Khôi", gender: "male", maritalStatus: "single", hometown: "Phú Thọ" },
-  { name: "Lưu Thị Ngọc", gender: "female", maritalStatus: "married", hometown: "Thanh Hóa" },
-  { name: "Tô Văn Phát", gender: "male", maritalStatus: "married", hometown: "Bình Phước" },
-  { name: "Hà Thị Dung", gender: "female", maritalStatus: "single", hometown: "Hà Nam" },
-  { name: "Châu Văn Minh", gender: "male", maritalStatus: "single", hometown: "Tiền Giang" },
-  { name: "Khuất Thị Sen", gender: "female", maritalStatus: "married", hometown: "Nghệ An" },
+  { name: "Phạm Thị Mai", gender: "female", birthPlace: "Thanh Hóa" },
+  { name: "Lê Văn Hùng", gender: "male", birthPlace: "Nghệ An" },
+  { name: "Đỗ Thị Hương", gender: "female", birthPlace: "Hà Tĩnh" },
+  { name: "Ngô Văn Nam", gender: "male", birthPlace: "Quảng Bình" },
+  { name: "Bùi Thị Nga", gender: "female", birthPlace: "Nam Định" },
+  { name: "Hoàng Văn Đức", gender: "male", birthPlace: "Hải Dương" },
+  { name: "Vũ Thị Thu", gender: "female", birthPlace: "Thái Bình" },
+  { name: "Đặng Văn Sơn", gender: "male", birthPlace: "Nghệ An" },
+  { name: "Lý Thị Kim", gender: "female", birthPlace: "An Giang" },
+  { name: "Phan Văn Tài", gender: "male", birthPlace: "Bình Định" },
+  { name: "Cao Thị Yến", gender: "female", birthPlace: "Đồng Nai" },
+  { name: "Mai Văn Long", gender: "male", birthPlace: "Gia Lai" },
+  { name: "Trịnh Thị Hoa", gender: "female", birthPlace: "Quảng Ngãi" },
+  { name: "Đinh Văn Khôi", gender: "male", birthPlace: "Phú Thọ" },
+  { name: "Lưu Thị Ngọc", gender: "female", birthPlace: "Thanh Hóa" },
+  { name: "Tô Văn Phát", gender: "male", birthPlace: "Bình Phước" },
+  { name: "Hà Thị Dung", gender: "female", birthPlace: "Hà Nam" },
+  { name: "Châu Văn Minh", gender: "male", birthPlace: "Tiền Giang" },
+  { name: "Khuất Thị Sen", gender: "female", birthPlace: "Nghệ An" },
 ];
 
 export function createSeedData() {
@@ -257,14 +256,13 @@ export function createSeedData() {
   const positionName = Object.fromEntries(positions.map((p) => [p.id, p.name]));
   const shiftName = Object.fromEntries(shifts.map((s) => [s.id, s.name]));
 
-  const core: EmployeeSeedCore[] = [
+  const core: (EmployeeSeedCore & Partial<Employee>)[] = [
     {
       id: "e1",
       name: "Nguyễn Thị Lan",
       gender: "female",
-      maritalStatus: "single",
       hireDate: "2023-04-01",
-      hometown: "Nghệ An",
+      birthPlace: "Nghệ An",
       address: "KCN VSIP 1, Thuận An, Bình Dương",
       phone: "0901000001",
       orgUnitId: "ou-nm1-ch1",
@@ -275,9 +273,8 @@ export function createSeedData() {
       id: "e2",
       name: "Hoàng Thu Hà",
       gender: "female",
-      maritalStatus: "married",
       hireDate: "2019-06-15",
-      hometown: "Hà Nội",
+      birthPlace: "Hà Nội",
       address: "12 Đại lộ Bình Dương, Thủ Dầu Một",
       phone: "0901000002",
       orgUnitId: "ou-vp-ns",
@@ -288,9 +285,8 @@ export function createSeedData() {
       id: "e3",
       name: "Nguyễn Văn An",
       gender: "male",
-      maritalStatus: "married",
       hireDate: "2016-01-04",
-      hometown: "Bình Dương",
+      birthPlace: "Bình Dương",
       address: "45 Yersin, Thủ Dầu Một",
       phone: "0901000003",
       orgUnitId: "ou-vp-bgd",
@@ -301,9 +297,8 @@ export function createSeedData() {
       id: "e4",
       name: "Võ Minh Tuấn",
       gender: "male",
-      maritalStatus: "married",
       hireDate: "2020-01-15",
-      hometown: "Quảng Nam",
+      birthPlace: "Quảng Nam",
       address: "Khu phố 3, Thuận An, Bình Dương",
       phone: "0901000004",
       orgUnitId: "ou-nm1",
@@ -314,9 +309,8 @@ export function createSeedData() {
       id: "e5",
       name: "Trần Văn Khoa",
       gender: "male",
-      maritalStatus: "married",
       hireDate: "2018-09-01",
-      hometown: "Quảng Ngãi",
+      birthPlace: "Quảng Ngãi",
       address: "Khu phố 5, Dĩ An, Bình Dương",
       phone: "0901000005",
       orgUnitId: "ou-nm1-ch2",
@@ -325,7 +319,7 @@ export function createSeedData() {
     },
   ];
 
-  const generated: EmployeeSeedCore[] = workers.map((worker, index) => {
+  const generated: (EmployeeSeedCore & Partial<Employee>)[] = workers.map((worker, index) => {
     const n = index + 6;
     const id = `e${n}`;
     const orgUnitId = demoLineUnitIds[index % demoLineUnitIds.length];
@@ -335,9 +329,8 @@ export function createSeedData() {
       id,
       name: worker.name,
       gender: worker.gender,
-      maritalStatus: worker.maritalStatus,
       hireDate: id === "e10" ? "2026-10-01" : `${year}-0${(index % 8) + 1}-15`,
-      hometown: worker.hometown,
+      birthPlace: worker.birthPlace,
       address: `Nhà trọ khu ${n}, Thuận An, Bình Dương`,
       phone: `0901${String(n).padStart(6, "0")}`,
       orgUnitId,

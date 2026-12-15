@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { fieldLayoutClass } from "@/components/shared/app-dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -68,10 +69,7 @@ export function FormBooleanSwitch({
 }) {
   const { t } = useI18n();
   return (
-    <label
-      htmlFor={id}
-      className="flex h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-ring/25 hover:bg-muted/45 hover:shadow-soft"
-    >
+    <label htmlFor={id} className="flex h-10 cursor-pointer select-none items-center gap-2.5">
       <div className="relative shrink-0">
         <input
           id={id}
@@ -121,6 +119,21 @@ export function FormTextField({
   layout?: FormFieldLayout;
   className?: string;
 }) {
+  if (type === "date") {
+    return (
+      <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
+        <DatePicker
+          id={id}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          className={dialogFieldControlClass}
+          aria-invalid={error ? true : undefined}
+        />
+      </FormFieldShell>
+    );
+  }
+
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
       <Input
@@ -187,6 +200,7 @@ export function FormSelectField({
   placeholder,
   required,
   error,
+  invalid,
   layout,
   className,
 }: {
@@ -198,6 +212,7 @@ export function FormSelectField({
   placeholder?: string;
   required?: boolean;
   error?: string;
+  invalid?: boolean;
   layout?: FormFieldLayout;
   className?: string;
 }) {
@@ -210,6 +225,7 @@ export function FormSelectField({
           id={id}
           className="w-full max-w-full"
           title={placeholderHint(placeholder ?? t("common.select"), value)}
+          aria-invalid={error || invalid ? true : undefined}
         >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
         </SelectTrigger>
@@ -242,7 +258,9 @@ export function RecordFormField({
   const { t, locale } = useI18n();
   const id = `field-${field.key}`;
   const label = field.labelKey ? t(field.labelKey) : labelForField(field.key, t, locale);
-  const placeholder = placeholderForField(field.key, t, field.kind);
+  const placeholder = field.placeholderKey
+    ? t(field.placeholderKey)
+    : placeholderForField(field.key, t, field.kind);
 
   if (overrideOptions) {
     const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
@@ -336,17 +354,33 @@ export function RecordFormField({
     );
   }
 
+  if (field.kind === "date") {
+    return (
+      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
+        <DatePicker
+          id={id}
+          value={String(value ?? "")}
+          onChange={(next) => onChange(field, next)}
+          placeholder={placeholder}
+          className={dialogFieldControlClass}
+          aria-invalid={error ? true : undefined}
+        />
+      </FormFieldShell>
+    );
+  }
+
   return (
     <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
       <Input
         id={id}
-        type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
+        type={field.kind === "number" ? "number" : "text"}
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}
         title={placeholderHint(placeholder, value)}
         className={dialogFieldControlClass}
         aria-invalid={error ? true : undefined}
+        min={field.key === "sortOrder" && field.kind === "number" ? 1 : undefined}
       />
     </FormFieldShell>
   );

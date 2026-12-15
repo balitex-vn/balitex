@@ -46,10 +46,11 @@ export function DialogFormShell({
         {icon ? (
           <div
             className={cn(
-              "dialog-chrome-icon flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4",
+              "dialog-chrome-icon flex size-7 shrink-0 items-center justify-center [&_svg]:size-[1.125rem]",
               iconToneClass,
               description ? "mt-0.5" : null,
             )}
+            aria-hidden
           >
             {icon}
           </div>
@@ -64,9 +65,11 @@ export function DialogFormShell({
         </div>
       </DialogHeader>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:max-h-[calc(92dvh-8.25rem)] sm:max-h-[calc(88dvh-8.25rem)]">
-        {children}
-      </div>
+      {children ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:max-h-[calc(92dvh-8.25rem)] sm:max-h-[calc(88dvh-8.25rem)]">
+          {children}
+        </div>
+      ) : null}
 
       {footer ? (
         <DialogFooter className="dialog-chrome-footer mt-0 shrink-0 flex-row justify-end gap-2 px-4 py-2.5 sm:px-5 [&_button]:min-h-9 [&_button]:px-4">

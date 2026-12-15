@@ -13,7 +13,6 @@ export type EmployeeCreateDraft = {
   name: string;
   preferredName: string;
   gender: Employee["gender"];
-  maritalStatus: Employee["maritalStatus"];
   birthDate: string;
   birthPlace: string;
   nationality: string;
@@ -24,7 +23,6 @@ export type EmployeeCreateDraft = {
   phone: string;
   workEmail: string;
   personalEmail: string;
-  hometown: string;
   permanentAddress: string;
   address: string;
   emergencyContact: string;
@@ -95,7 +93,6 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     name: "",
     preferredName: "",
     gender: "female",
-    maritalStatus: "single",
     birthDate: "",
     birthPlace: "",
     nationality: "Việt Nam",
@@ -106,7 +103,6 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     phone: "",
     workEmail: "",
     personalEmail: "",
-    hometown: "",
     permanentAddress: "",
     address: "",
     emergencyContact: "",
@@ -147,7 +143,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
 
 export type EmployeeSeedCore = Pick<
   Employee,
-  "id" | "name" | "gender" | "maritalStatus" | "hireDate" | "hometown" | "address" | "phone" | "orgUnitId" | "positionId" | "status"
+  "id" | "name" | "gender" | "hireDate" | "address" | "phone" | "orgUnitId" | "positionId" | "status"
 >;
 
 type EmployeeSeedInput = EmployeeSeedCore & Partial<Employee>;
@@ -172,7 +168,7 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
   return {
     preferredName: input.preferredName ?? "",
     birthDate: input.birthDate ?? "1992-01-15",
-    birthPlace: input.birthPlace ?? input.hometown ?? "Long An",
+    birthPlace: input.birthPlace ?? "Long An",
     nationality: input.nationality ?? "Việt Nam",
     ethnicity: input.ethnicity ?? "Kinh",
     nationalId: input.nationalId ?? `0790920${String(10000 + index).slice(-5)}`,
@@ -180,7 +176,7 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     nationalIdIssuedAt: input.nationalIdIssuedAt ?? "Cục CSQLHC về TTXH",
     workEmail: input.workEmail ?? "",
     personalEmail: input.personalEmail ?? "",
-    permanentAddress: input.permanentAddress ?? input.address ?? input.hometown ?? "",
+    permanentAddress: input.permanentAddress ?? input.address ?? "",
     emergencyContact: input.emergencyContact ?? "",
     managementTitle: input.managementTitle ?? "",
     jobGradeId: input.jobGradeId ?? "jg-worker",
@@ -248,7 +244,6 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     name: employee.name,
     preferredName: employee.preferredName ?? "",
     gender: employee.gender,
-    maritalStatus: employee.maritalStatus,
     birthDate: employee.birthDate ?? "",
     birthPlace: employee.birthPlace ?? "",
     nationality: employee.nationality ?? "",
@@ -259,7 +254,6 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     phone: employee.phone ?? "",
     workEmail: employee.workEmail ?? "",
     personalEmail: employee.personalEmail ?? "",
-    hometown: employee.hometown ?? "",
     permanentAddress: employee.permanentAddress ?? "",
     address: employee.address ?? "",
     emergencyContact: employee.emergencyContact ?? "",

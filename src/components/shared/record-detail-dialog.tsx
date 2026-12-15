@@ -19,6 +19,7 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import type { MessageKey } from "@/lib/i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
+import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ function detailDialogSize(record: Record<string, unknown>): AppDialogSize {
   const scalarKeys = Object.keys(record).filter(
     (key) => !hiddenTableFields.has(key) && key !== "lines" && typeof record[key] !== "object",
   );
-  if ("hometown" in record || "address" in record) return "xl";
+  if ("address" in record || "birthPlace" in record) return "xl";
   if (Array.isArray(record.lines)) return scalarKeys.length > 8 ? "xl" : "lg";
   if (scalarKeys.length > 10) return "xl";
   if (scalarKeys.length > 6 || ("username" in record && "email" in record)) return "lg";
@@ -151,7 +152,7 @@ function DetailFieldPanel({
 function NestedTable({ items }: { items: Record<string, unknown>[] }) {
   const { t, locale } = useI18n();
   if (!items.length) return null;
-  const keys = Object.keys(items[0]);
+  const keys = pickTableColumns(items, new Set());
   return (
     <DialogFormSection title={t("crud.detailLines")} className="space-y-3">
       <div className="overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30">

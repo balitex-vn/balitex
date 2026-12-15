@@ -45,9 +45,13 @@ export function DataTablePagination<TData extends RowData>({
             <SelectTrigger className="h-7 w-16 text-xs">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
-            <SelectContent side="top">
+            <SelectContent side="top" align="end" className="min-w-0 p-1">
               {sizes.map((pageSize) => (
-                <SelectItem key={pageSize} value={`${pageSize}`} className="text-xs">
+                <SelectItem
+                  key={pageSize}
+                  value={`${pageSize}`}
+                  className="min-h-7 gap-1.5 px-2 py-1 text-xs tabular-nums"
+                >
                   {pageSize}
                 </SelectItem>
               ))}

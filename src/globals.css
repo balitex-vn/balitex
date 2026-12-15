@@ -933,25 +933,23 @@
 }
 
 .dialog-chrome-icon {
-  background: color-mix(in oklab, var(--card) 88%, var(--secondary));
-  border: 1px solid color-mix(in oklab, var(--border) 70%, var(--primary) 8%);
-  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  opacity: 0.92;
 }
 
 .dialog-chrome-icon--destructive {
-  background: color-mix(in oklab, var(--card) 82%, var(--destructive) 8%);
-  border-color: color-mix(in oklab, var(--border) 60%, var(--destructive) 18%);
+  color: var(--destructive);
 }
 
 .dialog-chrome-icon--primary {
-  background: color-mix(in oklab, var(--card) 80%, var(--primary) 10%);
-  border-color: color-mix(in oklab, var(--border) 65%, var(--primary) 14%);
+  color: var(--cham);
 }
 
 .dialog-chrome-icon--muted {
-    background: color-mix(in oklab, var(--card) 92%, var(--muted));
-    border-color: color-mix(in oklab, var(--border) 82%, transparent);
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent);
+    color: var(--muted-foreground);
+    opacity: 0.8;
   }
 
   /** Dialog fields: smaller placeholder text fits long hints without changing grid or control height. */

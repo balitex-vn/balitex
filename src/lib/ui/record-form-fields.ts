@@ -27,6 +27,8 @@ export type FormFieldDef = {
   layout: FormFieldLayout;
   /** Overrides default `field.{key}` label when a form uses different copy (e.g. position `active` → status). */
   labelKey?: MessageKey;
+  /** Overrides default `placeholder.{key}` when the same field means different things across forms. */
+  placeholderKey?: MessageKey;
 };
 
 function isPositionForm(formKeys?: ReadonlySet<string>) {
@@ -39,19 +41,53 @@ function isPositionForm(formKeys?: ReadonlySet<string>) {
   );
 }
 
+function isOrgUnitForm(formKeys?: ReadonlySet<string>) {
+  // `segment` is absent on the company root sample (often rows[0]), so do not require it.
+  return Boolean(formKeys?.has("parentId") && formKeys?.has("type"));
+}
+
+function isJobGradeForm(formKeys?: ReadonlySet<string>) {
+  // `rankOrder` is skipped from the dialog, so detect from the visible shape.
+  return Boolean(
+    formKeys?.has("code") &&
+      formKeys?.has("name") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("startTime") &&
+      !formKeys?.has("parentId") &&
+      !formKeys?.has("department") &&
+      !formKeys?.has("jobGradeId") &&
+      !formKeys?.has("username"),
+  );
+}
+
+function isShiftForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("startTime") &&
+      formKeys?.has("endTime") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("punchedAt"),
+  );
+}
+
+function namePlaceholderKey(formKeys: ReadonlySet<string>): MessageKey | undefined {
+  if (isOrgUnitForm(formKeys)) return "placeholder.orgUnitName";
+  if (isPositionForm(formKeys)) return "placeholder.positionName";
+  if (isJobGradeForm(formKeys)) return "placeholder.jobGradeName";
+  if (isShiftForm(formKeys)) return "placeholder.shiftName";
+  return undefined;
+}
+
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   code: "third",
   username: "half",
   email: "full",
   name: "wide",
-  hometown: "third",
   address: "wide",
   note: "multiline",
   department: "half",
   position: "half",
   phone: "third",
   gender: "third",
-  maritalStatus: "third",
   hireDate: "third",
   status: "third",
   role: "half",
@@ -88,9 +124,7 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   name: "profile",
   employeeName: "profile",
   gender: "profile",
-  maritalStatus: "profile",
   phone: "profile",
-  hometown: "location",
   address: "location",
   hireDate: "work",
   department: "work",
@@ -233,9 +267,7 @@ const sectionFieldOrder: string[] = [
   "email",
   "employeeName",
   "gender",
-  "maritalStatus",
   "phone",
-  "hometown",
   "address",
   "department",
   "position",
@@ -360,7 +392,6 @@ const selectOptions: Record<string, FormOption[]> = {
   gender: options("gender", ["male", "female"]),
   role: roleOptions,
   accountStatus: options("account", ["active", "locked"]),
-  maritalStatus: options("marital", ["single", "married"]),
   employmentType: options("employmentType", ["fullTime", "partTime"]),
   salaryType: options("salaryType", ["monthly", "pieceRate"]),
   socialInsuranceMode: options("socialInsuranceMode", ["full", "partial"]),
@@ -458,6 +489,7 @@ export function buildFormFields(
       const kind = inferKind(key, sample);
       const labelKey =
         key === "active" && isPositionForm(formKeys) ? ("field.status" as MessageKey) : undefined;
+      const placeholderKey = key === "name" ? namePlaceholderKey(formKeys) : undefined;
       return {
         key,
         kind,
@@ -465,6 +497,7 @@ export function buildFormFields(
         required: key === "name" || key === "employeeName" || key === "username",
         layout: layoutForFieldKey(key, kind, formKeys),
         ...(labelKey ? { labelKey } : {}),
+        ...(placeholderKey ? { placeholderKey } : {}),
       };
     });
 }
