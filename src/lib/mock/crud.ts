@@ -213,6 +213,17 @@ function linkOrg(db: MockDatabase, record: Record<string, unknown>) {
     if (position) record.position = position.name;
   }
 
+  if (typeof record.shiftId === "string" && record.shiftId) {
+    const shift = db.shifts.find((item) => item.id === record.shiftId);
+    if (shift) record.shiftName = shift.name;
+  } else if (typeof record.shiftName === "string" && record.shiftName) {
+    const shift = db.shifts.find((item) => item.name === record.shiftName);
+    if (shift) {
+      record.shiftId = shift.id;
+      record.shiftName = shift.name;
+    }
+  }
+
   if (typeof record.parentId === "string" && record.parentId) {
     const parent = units.find((item) => item.id === record.parentId);
     if (parent) record.parentName = parent.name;

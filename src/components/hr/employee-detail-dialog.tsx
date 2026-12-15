@@ -95,7 +95,6 @@ export function EmployeeDetailDialog({
     ) {
       return formatNumber(value);
     }
-    if (key === "shiftPolicy" && typeof value === "string") return enumLabel(t, "shiftPolicy", value);
     return formatCellValue(key, value, t);
   }
 
@@ -275,8 +274,8 @@ export function EmployeeDetailDialog({
                   />
                   <DialogDetailField label={t("field.timekeeperId")} value={employee.timekeeperId || "—"} />
                   <DialogDetailField
-                    label={t("field.shiftPolicy")}
-                    value={employee.shiftPolicy ? detailValue("shiftPolicy", employee.shiftPolicy) : "—"}
+                    label={t("field.shiftId")}
+                    value={employee.shiftName || "—"}
                   />
                   <DialogDetailField
                     label={t("field.annualLeaveQuota")}

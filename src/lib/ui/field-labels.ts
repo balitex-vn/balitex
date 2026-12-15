@@ -46,7 +46,6 @@ export const hiddenTableFields = new Set([
   "socialInsuranceNumber",
   "hospitalRegCode",
   "timekeeperId",
-  "shiftPolicy",
   "annualLeaveQuota",
   "carryOverLeave",
   "isActive",

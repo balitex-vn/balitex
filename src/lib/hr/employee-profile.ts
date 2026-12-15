@@ -55,7 +55,7 @@ export type EmployeeCreateDraft = {
   socialInsuranceNumber: string;
   hospitalRegCode: string;
   timekeeperId: string;
-  shiftPolicy: string;
+  shiftId: string;
   annualLeaveQuota: number;
   carryOverLeave: number;
 };
@@ -135,7 +135,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     socialInsuranceNumber: "",
     hospitalRegCode: "",
     timekeeperId: "",
-    shiftPolicy: "",
+    shiftId: "",
     annualLeaveQuota: 12,
     carryOverLeave: 0,
   };
@@ -204,7 +204,8 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     socialInsuranceNumber: input.socialInsuranceNumber ?? "",
     hospitalRegCode: input.hospitalRegCode ?? "",
     timekeeperId: input.timekeeperId ?? String(6000 + index),
-    shiftPolicy: input.shiftPolicy ?? "productionDay",
+    shiftId: input.shiftId ?? "sh-ca1",
+    shiftName: input.shiftName ?? "",
     annualLeaveQuota: input.annualLeaveQuota ?? 14,
     carryOverLeave: input.carryOverLeave ?? 0,
     isActive: input.isActive ?? status !== "resigned",
@@ -286,7 +287,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     socialInsuranceNumber: employee.socialInsuranceNumber ?? "",
     hospitalRegCode: employee.hospitalRegCode ?? "",
     timekeeperId: employee.timekeeperId ?? "",
-    shiftPolicy: employee.shiftPolicy ?? "",
+    shiftId: employee.shiftId ?? "",
     annualLeaveQuota: employee.annualLeaveQuota ?? 12,
     carryOverLeave: employee.carryOverLeave ?? 0,
   };

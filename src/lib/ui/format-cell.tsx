@@ -34,7 +34,6 @@ const enumGroups: Record<string, string> = {
   employmentType: "employmentType",
   salaryType: "salaryType",
   socialInsuranceMode: "socialInsuranceMode",
-  shiftPolicy: "shiftPolicy",
   documentType: "documentType",
   direction: "direction",
   source: "source",

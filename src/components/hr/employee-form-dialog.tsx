@@ -27,7 +27,7 @@ import {
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
 import type { Employee, EmployeeDocument, JobGrade } from "@/lib/hr/types";
-import type { Position } from "@/lib/mock/seed";
+import type { Position, Shift } from "@/lib/mock/seed";
 import { orgUnitSelectOptions } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { createApi, updateApi } from "@/services/api";
@@ -44,6 +44,7 @@ export function EmployeeFormDialog({
   orgUnits,
   positions,
   jobGrades,
+  shifts,
   employees,
   onSaved,
 }: {
@@ -55,6 +56,7 @@ export function EmployeeFormDialog({
   orgUnits: OrgUnit[];
   positions: Position[];
   jobGrades: JobGrade[];
+  shifts: Shift[];
   employees: Employee[];
   onSaved?: (employee: Employee) => void;
 }) {
@@ -94,6 +96,7 @@ export function EmployeeFormDialog({
           orgUnits={orgUnits}
           positions={positions}
           jobGrades={jobGrades}
+          shifts={shifts}
           employees={employees}
           onOpenChange={onOpenChange}
           onSaved={onSaved}
@@ -124,6 +127,7 @@ function EmployeeFormDialogInner({
   orgUnits,
   positions,
   jobGrades,
+  shifts,
   employees,
   onOpenChange,
   onSaved,
@@ -134,6 +138,7 @@ function EmployeeFormDialogInner({
   orgUnits: OrgUnit[];
   positions: Position[];
   jobGrades: JobGrade[];
+  shifts: Shift[];
   employees: Employee[];
   onOpenChange: (open: boolean) => void;
   onSaved?: (employee: Employee) => void;
@@ -167,6 +172,17 @@ function EmployeeFormDialogInner({
         .filter((g) => g.active !== false)
         .map((g) => ({ value: g.id, label: `${g.code} — ${g.name}` })),
     [jobGrades],
+  );
+
+  const shiftOptions = useMemo(
+    () =>
+      shifts
+        .filter((s) => s.active !== false || s.id === draft.shiftId)
+        .map((s) => ({
+          value: s.id,
+          label: `${s.code} — ${s.name} (${s.startTime}–${s.endTime})`,
+        })),
+    [draft.shiftId, shifts],
   );
 
   const positionGrade = useMemo(
@@ -232,7 +248,7 @@ function EmployeeFormDialogInner({
     }
     if (section === "labor") {
       if (!draft.hireDate) return "hireDate";
-      if (!draft.shiftPolicy.trim()) return "shiftPolicy";
+      if (!draft.shiftId.trim()) return "shiftId";
     }
     if (section === "payroll") {
       if (draft.baseSalaryGross <= 0) return "baseSalaryGross";
@@ -638,17 +654,13 @@ function EmployeeFormDialogInner({
                 />
               </FormFieldShell>
               <FormSelectField
-                id="shiftPolicy"
-                label={t("field.shiftPolicy")}
+                id="shiftId"
+                label={t("field.shiftId")}
                 required
-                value={draft.shiftPolicy}
-                invalid={fieldInvalid("shiftPolicy")}
-                onValueChange={(v) => patch({ shiftPolicy: v })}
-                options={[
-                  { value: "", label: "—" },
-                  { value: "adminOffice", label: enumLabel(t, "shiftPolicy", "adminOffice") },
-                  { value: "productionDay", label: enumLabel(t, "shiftPolicy", "productionDay") },
-                ]}
+                value={draft.shiftId}
+                invalid={fieldInvalid("shiftId")}
+                onValueChange={(v) => patch({ shiftId: v })}
+                options={[{ value: "", label: "—" }, ...shiftOptions]}
                 layout="half"
               />
               <FormFieldShell id="annualLeaveQuota" label={t("field.annualLeaveQuota")} required layout="half">

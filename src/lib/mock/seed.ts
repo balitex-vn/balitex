@@ -339,12 +339,19 @@ export function createSeedData() {
     };
   });
 
-  const employees: Employee[] = [...core, ...generated].map((emp, index) =>
-    enrichEmployeeProfile(
+  const employees: Employee[] = [...core, ...generated].map((emp, index) => {
+    const shiftId = isOfficeWorkUnit(orgUnits, emp.orgUnitId)
+      ? "sh-hc"
+      : emp.id === "e6"
+        ? "sh-ca2"
+        : "sh-ca1";
+    return enrichEmployeeProfile(
       {
         ...emp,
         department: orgName[emp.orgUnitId] ?? "",
         position: positionName[emp.positionId] ?? "",
+        shiftId,
+        shiftName: shiftName[shiftId] ?? "",
         workEmail:
           emp.id === "e2"
             ? "hoang.thu.ha@balitex.vn"
@@ -364,8 +371,8 @@ export function createSeedData() {
         baseSalaryGross: emp.positionId === "p-cn" ? 6_500_000 : 12_000_000,
       },
       index,
-    ),
-  );
+    );
+  });
 
   const employeeDocuments: EmployeeDocument[] = [
     {

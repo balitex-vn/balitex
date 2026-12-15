@@ -55,7 +55,8 @@ export type Employee = {
   socialInsuranceNumber: string;
   hospitalRegCode: string;
   timekeeperId: string;
-  shiftPolicy: string;
+  shiftId: string;
+  shiftName: string;
   annualLeaveQuota: number;
   carryOverLeave: number;
   isActive: boolean;
