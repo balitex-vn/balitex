@@ -30,7 +30,7 @@ function detailDialogSize(record: Record<string, unknown>): AppDialogSize {
   const scalarKeys = Object.keys(record).filter(
     (key) => !hiddenTableFields.has(key) && key !== "lines" && typeof record[key] !== "object",
   );
-  if ("hometown" in record || "address" in record) return "xl";
+  if ("address" in record || "birthPlace" in record) return "xl";
   if (Array.isArray(record.lines)) return scalarKeys.length > 8 ? "xl" : "lg";
   if (scalarKeys.length > 10) return "xl";
   if (scalarKeys.length > 6 || ("username" in record && "email" in record)) return "lg";

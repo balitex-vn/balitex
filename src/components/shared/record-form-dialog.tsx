@@ -27,7 +27,7 @@ export type { FieldSelectOption } from "@/components/shared/form-field";
 
 function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
-  if ("hometown" in sample || "address" in sample) return "xl";
+  if ("address" in sample || "birthPlace" in sample) return "xl";
   const fieldCount = Object.keys(sample).length;
   if (fieldCount > 10) return "xl";
   if (fieldCount > 6 || ("username" in sample && "email" in sample)) return "lg";

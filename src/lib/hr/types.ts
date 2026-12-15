@@ -9,7 +9,6 @@ export type Employee = {
   name: string;
   preferredName: string;
   gender: "male" | "female";
-  maritalStatus: "single" | "married";
   birthDate: string;
   birthPlace: string;
   nationality: string;
@@ -20,7 +19,6 @@ export type Employee = {
   phone: string;
   workEmail: string;
   personalEmail: string;
-  hometown: string;
   permanentAddress: string;
   address: string;
   emergencyContact: string;

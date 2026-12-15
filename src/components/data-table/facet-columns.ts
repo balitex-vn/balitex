@@ -5,7 +5,6 @@ import type { DataTableFilter } from "@/components/data-table/types";
 const facetColumnIds = [
   "status",
   "gender",
-  "maritalStatus",
   "department",
   "position",
   "source",
@@ -21,7 +20,6 @@ const enumGroups: Record<string, string[]> = {
   status: ["employment", "workday", "document", "approval"],
   type: ["leave", "org"],
   gender: ["gender"],
-  maritalStatus: ["marital"],
   direction: ["direction"],
   source: ["source"],
   reason: ["assignment"],

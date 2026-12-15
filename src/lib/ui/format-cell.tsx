@@ -31,7 +31,6 @@ function statusBadge(value: string, t: Translator): ReactNode | null {
 
 const enumGroups: Record<string, string> = {
   gender: "gender",
-  maritalStatus: "marital",
   employmentType: "employmentType",
   salaryType: "salaryType",
   socialInsuranceMode: "socialInsuranceMode",

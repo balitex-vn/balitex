@@ -169,6 +169,11 @@ function EmployeeFormDialogInner({
     [jobGrades],
   );
 
+  const positionGrade = useMemo(
+    () => positions.find((p) => p.id === draft.positionId)?.grade ?? "",
+    [draft.positionId, positions],
+  );
+
   const managerOptions = useMemo(
     () =>
       employees
@@ -361,7 +366,7 @@ function EmployeeFormDialogInner({
 
           <DialogFormSection title={t("hr.wizard.step.identity")}>
             <DialogFieldGrid>
-              <FormFieldShell id="name" label={t("field.name")} required layout="full">
+              <FormFieldShell id="name" label={t("field.name")} required layout="half">
                 <Input
                   id="name"
                   value={draft.name}
@@ -386,7 +391,7 @@ function EmployeeFormDialogInner({
                   { value: "female", label: enumLabel(t, "gender", "female") },
                   { value: "male", label: enumLabel(t, "gender", "male") },
                 ]}
-                layout="half"
+                layout="third"
               />
               <FormFieldShell id="birthDate" label={t("field.birthDate")} required layout="third">
                 <DatePicker
@@ -403,17 +408,6 @@ function EmployeeFormDialogInner({
                   onChange={(e) => patch({ birthPlace: e.target.value })}
                 />
               </FormFieldShell>
-              <FormSelectField
-                id="maritalStatus"
-                label={t("field.maritalStatus")}
-                value={draft.maritalStatus}
-                onValueChange={(v) => patch({ maritalStatus: v as EmployeeCreateDraft["maritalStatus"] })}
-                options={[
-                  { value: "single", label: enumLabel(t, "marital", "single") },
-                  { value: "married", label: enumLabel(t, "marital", "married") },
-                ]}
-                layout="third"
-              />
               <FormFieldShell id="nationality" label={t("field.nationality")} layout="half">
                 <Input
                   id="nationality"
@@ -480,10 +474,7 @@ function EmployeeFormDialogInner({
               <FormFieldShell id="address" label={t("field.address")} layout="full">
                 <Input id="address" value={draft.address} onChange={(e) => patch({ address: e.target.value })} />
               </FormFieldShell>
-              <FormFieldShell id="hometown" label={t("field.hometown")} layout="half">
-                <Input id="hometown" value={draft.hometown} onChange={(e) => patch({ hometown: e.target.value })} />
-              </FormFieldShell>
-              <FormFieldShell id="emergencyContact" label={t("field.emergencyContact")} layout="half">
+              <FormFieldShell id="emergencyContact" label={t("field.emergencyContact")} layout="full">
                 <Input
                   id="emergencyContact"
                   value={draft.emergencyContact}
@@ -534,6 +525,20 @@ function EmployeeFormDialogInner({
                 options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
                 layout="half"
               />
+              <FormFieldShell
+                id="grade"
+                label={`${t("field.grade")} (${t("hr.wizard.gradeFromPosition")})`}
+                layout="half"
+              >
+                <Input
+                  id="grade"
+                  value={positionGrade}
+                  disabled
+                  readOnly
+                  placeholder="—"
+                  className="font-medium text-foreground disabled:opacity-90"
+                />
+              </FormFieldShell>
               <FormSelectField
                 id="jobGradeId"
                 label={t("field.jobGradeId")}

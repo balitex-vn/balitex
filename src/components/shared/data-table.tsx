@@ -59,20 +59,18 @@ const columnClassName: Record<string, string> = {
   code: "whitespace-nowrap",
   name: "min-w-[9rem]",
   gender: "whitespace-nowrap",
-  maritalStatus: "whitespace-nowrap",
   status: "whitespace-nowrap",
   department: "min-w-[8rem]",
   position: "min-w-[8rem]",
   hireDate: "whitespace-nowrap",
   phone: "whitespace-nowrap",
-  hometown: "min-w-[7rem]",
   address: "min-w-[16rem] max-w-[20rem]",
   actions:
     "sticky right-0 z-20 w-10 whitespace-nowrap bg-card px-0.5 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
 };
 
 /** Optional columns — start hidden; toggle via View Options (not CSS breakpoints). */
-const defaultHiddenColumns = ["gender", "maritalStatus", "phone", "hometown"] as const;
+const defaultHiddenColumns = ["gender", "phone"] as const;
 
 function columnChrome(key: string) {
   return columnClassName[key] ?? "";
@@ -105,13 +103,11 @@ const preferredOrder = [
   "orgUnitName",
   "lastLoginAt",
   "gender",
-  "maritalStatus",
   "status",
   "department",
   "position",
   "hireDate",
   "phone",
-  "hometown",
   "address",
   "date",
   "punchedAt",
