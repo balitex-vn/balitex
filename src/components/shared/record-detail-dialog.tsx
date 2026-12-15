@@ -19,6 +19,7 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import type { MessageKey } from "@/lib/i18n";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
+import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -151,7 +152,7 @@ function DetailFieldPanel({
 function NestedTable({ items }: { items: Record<string, unknown>[] }) {
   const { t, locale } = useI18n();
   if (!items.length) return null;
-  const keys = Object.keys(items[0]);
+  const keys = pickTableColumns(items, new Set());
   return (
     <DialogFormSection title={t("crud.detailLines")} className="space-y-3">
       <div className="overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30">

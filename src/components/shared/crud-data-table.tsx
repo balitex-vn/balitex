@@ -141,9 +141,15 @@ export function CrudDataTable({
 
   const rowSample = rows[0] ?? crudFormSamples[apiPath];
   const sample = useMemo(() => {
+    const template = crudFormSamples[apiPath];
+    const merged =
+      template || rowSample
+        ? { ...(template ?? {}), ...(rowSample ?? {}) }
+        : undefined;
+    if (!merged) return undefined;
     const hidden = crudFormHiddenFields[apiPath];
-    if (!rowSample || !hidden?.length) return rowSample;
-    const next = { ...rowSample };
+    if (!hidden?.length) return merged;
+    const next = { ...merged };
     for (const key of hidden) delete next[key];
     return next;
   }, [apiPath, rowSample]);

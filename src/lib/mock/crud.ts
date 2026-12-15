@@ -263,7 +263,10 @@ export function createMockRecord(
   }
   else if (apiPath === "system-users") linkSystemUser(db, record);
   else linkEmployee(db, record);
-  if (apiPath === "positions") linkOrg(db, record);
+  if (apiPath === "positions") {
+    linkOrg(db, record);
+    if (record.grade === undefined || record.grade === null) record.grade = "";
+  }
 
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
@@ -336,7 +339,10 @@ export function updateMockRecord(
     if (record.isActive === undefined) {
       record.isActive = record.status !== "resigned";
     }
-  } else if (apiPath === "positions") linkOrg(db, record);
+  } else if (apiPath === "positions") {
+    linkOrg(db, record);
+    if (record.grade === undefined || record.grade === null) record.grade = "";
+  }
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
     if (!username) return { ok: false, error: "Username is required" };

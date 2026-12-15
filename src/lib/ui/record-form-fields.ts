@@ -47,7 +47,17 @@ function isOrgUnitForm(formKeys?: ReadonlySet<string>) {
 }
 
 function isJobGradeForm(formKeys?: ReadonlySet<string>) {
-  return Boolean(formKeys?.has("rankOrder") && formKeys?.has("code") && formKeys?.has("active"));
+  // `rankOrder` is skipped from the dialog, so detect from the visible shape.
+  return Boolean(
+    formKeys?.has("code") &&
+      formKeys?.has("name") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("startTime") &&
+      !formKeys?.has("parentId") &&
+      !formKeys?.has("department") &&
+      !formKeys?.has("jobGradeId") &&
+      !formKeys?.has("username"),
+  );
 }
 
 function isShiftForm(formKeys?: ReadonlySet<string>) {

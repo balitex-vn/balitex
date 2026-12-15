@@ -36,7 +36,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
 import { formatCellValue } from "@/lib/ui/format-cell";
-import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
+import { labelForField } from "@/lib/ui/field-labels";
+import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { cn } from "@/lib/utils";
 
 export type DataTableCrudProps = {
@@ -92,59 +93,11 @@ function TruncatedCell({ value }: { value: unknown }) {
 }
 
 
-const preferredOrder = [
-  "username",
-  "code",
-  "name",
-  "email",
-  "role",
-  "accountStatus",
-  "employeeName",
-  "orgUnitName",
-  "lastLoginAt",
-  "gender",
-  "status",
-  "department",
-  "position",
-  "hireDate",
-  "phone",
-  "address",
-  "date",
-  "punchedAt",
-  "direction",
-  "source",
-  "shiftName",
-  "type",
-  "fromDate",
-  "toDate",
-  "days",
-  "cycle",
-  "total",
-  "rank",
-  "recommendation",
-  "effectiveFrom",
-  "effectiveTo",
-  "reason",
-];
-
 /** Name fields — the only columns searched on a single-character query. */
 const globalSearchNameColumns = new Set(["name", "employeeName"]);
 
 /** Text search is code + name only (status/org have their own facet filters). */
 const globalSearchColumns = new Set(["code", "name", "employeeName"]);
-
-function pickColumns(rows: Record<string, unknown>[]) {
-  if (!rows.length) return [];
-  const keys = Object.keys(rows[0]).filter((key) => !hiddenTableFields.has(key) && typeof rows[0][key] !== "object");
-  return [...keys].sort((a, b) => {
-    const ai = preferredOrder.indexOf(a);
-    const bi = preferredOrder.indexOf(b);
-    if (ai === -1 && bi === -1) return a.localeCompare(b);
-    if (ai === -1) return 1;
-    if (bi === -1) return -1;
-    return ai - bi;
-  });
-}
 
 export function DataTable({
   rows,
@@ -186,7 +139,7 @@ export function DataTable({
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
 
-  const columnKeys = useMemo(() => pickColumns(rows), [rows]);
+  const columnKeys = useMemo(() => pickTableColumns(rows), [rows]);
   const filters = useMemo(
     () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
     [columnKeys, rows, showFilters, t, locale],
