@@ -1,0 +1,12 @@
+---
+description: NestJS implementation reads shared Balitex specs from artifacts/.
+globs: artifacts/03-modules/A-foundation/**, artifacts/03-modules/M*/features/**, artifacts/03-modules/M*/module_overview.md
+alwaysApply: false
+---
+
+# Artifacts (backend)
+
+- Keep `artifacts/` in sync with **balitex** (copy or mirror the same tree in **balitex-api**).
+- REST envelope, pagination, and error codes: `artifacts/03-modules/A-foundation/api_contract.md`.
+- Per-feature routes, DTOs, and PostgreSQL columns: `artifacts/03-modules/M*/features/*/feature.md` (sections on contract and physical data).
+- Programmatic identifiers stay English; user-facing messages may reference i18n keys aligned with frontend.

@@ -1,5 +1,9 @@
 # Balitex — agent notes
 
+## Artifacts
+
+Product specs and UI previews live in `artifacts/` in this repository. See `artifacts/README.md`. Paths like `artifacts/03-modules/...` in this file are relative to **this repo root**.
+
 ## Stack & dev
 
 - **Stack**: React 19, Vite 7, React Router 7, Tailwind CSS 4, TypeScript.
