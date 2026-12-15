@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { fieldLayoutClass } from "@/components/shared/app-dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -121,6 +122,21 @@ export function FormTextField({
   layout?: FormFieldLayout;
   className?: string;
 }) {
+  if (type === "date") {
+    return (
+      <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
+        <DatePicker
+          id={id}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          className={dialogFieldControlClass}
+          aria-invalid={error ? true : undefined}
+        />
+      </FormFieldShell>
+    );
+  }
+
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
       <Input
@@ -187,6 +203,7 @@ export function FormSelectField({
   placeholder,
   required,
   error,
+  invalid,
   layout,
   className,
 }: {
@@ -198,6 +215,7 @@ export function FormSelectField({
   placeholder?: string;
   required?: boolean;
   error?: string;
+  invalid?: boolean;
   layout?: FormFieldLayout;
   className?: string;
 }) {
@@ -210,6 +228,7 @@ export function FormSelectField({
           id={id}
           className="w-full max-w-full"
           title={placeholderHint(placeholder ?? t("common.select"), value)}
+          aria-invalid={error || invalid ? true : undefined}
         >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
         </SelectTrigger>
@@ -336,11 +355,26 @@ export function RecordFormField({
     );
   }
 
+  if (field.kind === "date") {
+    return (
+      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
+        <DatePicker
+          id={id}
+          value={String(value ?? "")}
+          onChange={(next) => onChange(field, next)}
+          placeholder={placeholder}
+          className={dialogFieldControlClass}
+          aria-invalid={error ? true : undefined}
+        />
+      </FormFieldShell>
+    );
+  }
+
   return (
     <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
       <Input
         id={id}
-        type={field.kind === "number" ? "number" : field.kind === "date" ? "date" : "text"}
+        type={field.kind === "number" ? "number" : "text"}
         value={String(value ?? "")}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}

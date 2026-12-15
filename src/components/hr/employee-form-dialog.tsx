@@ -12,6 +12,7 @@ import {
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { FormFieldShell, FormSelectField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { enumLabel } from "@/lib/i18n";
@@ -147,6 +148,7 @@ function EmployeeFormDialogInner({
   });
   const [pendingDocs, setPendingDocs] = useState<PendingEmployeeDocument[]>([]);
   const [saving, setSaving] = useState(false);
+  const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
 
   const orgOptions = useMemo(() => orgUnitSelectOptions(orgUnits.filter((u) => u.active !== false)), [orgUnits]);
 
@@ -199,52 +201,79 @@ function EmployeeFormDialogInner({
 
   function patch(values: Partial<EmployeeCreateDraft>) {
     setDraft((prev) => ({ ...prev, ...values }));
+    if (invalidFieldId && invalidFieldId in values) {
+      setInvalidFieldId(null);
+    }
   }
 
-  function validateSection(section: (typeof SECTIONS)[number]): boolean {
+  function fieldInvalid(fieldId: string) {
+    return invalidFieldId === fieldId;
+  }
+
+  /** First missing required field id in form order, or null when the section is valid. */
+  function firstInvalidFieldId(section: (typeof SECTIONS)[number]): string | null {
     if (section === "identity") {
-      if (!draft.name.trim() || !draft.birthDate) {
-        toast.error(t("hr.wizard.error.identity"));
-        return false;
-      }
+      if (!draft.name.trim()) return "name";
+      if (!draft.birthDate) return "birthDate";
     }
     if (section === "contact") {
-      if (!draft.phone.trim() || !draft.nationalId.trim()) {
-        toast.error(t("hr.wizard.error.contact"));
-        return false;
-      }
+      if (!draft.nationalId.trim()) return "nationalId";
+      if (!draft.phone.trim()) return "phone";
     }
     if (section === "placement") {
-      if (!draft.orgUnitId || !draft.positionId || !draft.workLocation.trim()) {
-        toast.error(t("hr.wizard.error.placement"));
-        return false;
-      }
+      if (!draft.orgUnitId) return "orgUnitId";
+      if (!draft.positionId) return "positionId";
+      if (!draft.workLocation.trim()) return "workLocation";
     }
     if (section === "labor") {
-      if (!draft.hireDate || !draft.shiftPolicy.trim()) {
-        toast.error(t("hr.wizard.error.labor"));
-        return false;
-      }
+      if (!draft.hireDate) return "hireDate";
+      if (!draft.shiftPolicy.trim()) return "shiftPolicy";
     }
     if (section === "payroll") {
-      if (!draft.bankAccountNo.trim() || !draft.bankName.trim() || draft.baseSalaryGross <= 0) {
-        toast.error(t("hr.wizard.error.payroll"));
-        return false;
-      }
+      if (draft.baseSalaryGross <= 0) return "baseSalaryGross";
+      if (!draft.bankName.trim()) return "bankName";
+      if (!draft.bankAccountNo.trim()) return "bankAccountNo";
     }
-    return true;
+    return null;
   }
 
-  function validateAll(): boolean {
+  function focusField(fieldId: string) {
+    const el = document.getElementById(fieldId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    window.setTimeout(() => {
+      el.focus({ preventScroll: true });
+    }, 280);
+  }
+
+  function validateSection(section: (typeof SECTIONS)[number]): string | null {
+    const fieldId = firstInvalidFieldId(section);
+    if (!fieldId) return null;
+    if (section === "identity") toast.error(t("hr.wizard.error.identity"));
+    else if (section === "contact") toast.error(t("hr.wizard.error.contact"));
+    else if (section === "placement") toast.error(t("hr.wizard.error.placement"));
+    else if (section === "labor") toast.error(t("hr.wizard.error.labor"));
+    else if (section === "payroll") toast.error(t("hr.wizard.error.payroll"));
+    return fieldId;
+  }
+
+  function validateAll(): string | null {
     for (const section of SECTIONS) {
       if (section === "documents") continue;
-      if (!validateSection(section)) return false;
+      const fieldId = validateSection(section);
+      if (fieldId) return fieldId;
     }
-    return true;
+    return null;
   }
 
   async function submit() {
-    if (!validateAll()) return;
+    const nextInvalid = validateAll();
+    if (nextInvalid) {
+      setInvalidFieldId(nextInvalid);
+      focusField(nextInvalid);
+      return;
+    }
+    setInvalidFieldId(null);
     setSaving(true);
     try {
       if (isEdit && editingEmployee) {
@@ -333,7 +362,12 @@ function EmployeeFormDialogInner({
           <DialogFormSection title={t("hr.wizard.step.identity")}>
             <DialogFieldGrid>
               <FormFieldShell id="name" label={t("field.name")} required layout="full">
-                <Input id="name" value={draft.name} onChange={(e) => patch({ name: e.target.value })} />
+                <Input
+                  id="name"
+                  value={draft.name}
+                  aria-invalid={fieldInvalid("name") || undefined}
+                  onChange={(e) => patch({ name: e.target.value })}
+                />
               </FormFieldShell>
               <FormFieldShell id="preferredName" label={t("field.preferredName")} layout="half">
                 <Input
@@ -355,11 +389,11 @@ function EmployeeFormDialogInner({
                 layout="half"
               />
               <FormFieldShell id="birthDate" label={t("field.birthDate")} required layout="third">
-                <Input
+                <DatePicker
                   id="birthDate"
-                  type="date"
                   value={draft.birthDate}
-                  onChange={(e) => patch({ birthDate: e.target.value })}
+                  aria-invalid={fieldInvalid("birthDate") || undefined}
+                  onChange={(birthDate) => patch({ birthDate })}
                 />
               </FormFieldShell>
               <FormFieldShell id="birthPlace" label={t("field.birthPlace")} layout="third">
@@ -399,15 +433,15 @@ function EmployeeFormDialogInner({
                 <Input
                   id="nationalId"
                   value={draft.nationalId}
+                  aria-invalid={fieldInvalid("nationalId") || undefined}
                   onChange={(e) => patch({ nationalId: e.target.value })}
                 />
               </FormFieldShell>
               <FormFieldShell id="nationalIdIssuedOn" label={t("field.nationalIdIssuedOn")} layout="half">
-                <Input
+                <DatePicker
                   id="nationalIdIssuedOn"
-                  type="date"
                   value={draft.nationalIdIssuedOn}
-                  onChange={(e) => patch({ nationalIdIssuedOn: e.target.value })}
+                  onChange={(nationalIdIssuedOn) => patch({ nationalIdIssuedOn })}
                 />
               </FormFieldShell>
               <FormFieldShell id="nationalIdIssuedAt" label={t("field.nationalIdIssuedAt")} layout="full">
@@ -418,7 +452,12 @@ function EmployeeFormDialogInner({
                 />
               </FormFieldShell>
               <FormFieldShell id="phone" label={t("field.phone")} required layout="half">
-                <Input id="phone" value={draft.phone} onChange={(e) => patch({ phone: e.target.value })} />
+                <Input
+                  id="phone"
+                  value={draft.phone}
+                  aria-invalid={fieldInvalid("phone") || undefined}
+                  onChange={(e) => patch({ phone: e.target.value })}
+                />
               </FormFieldShell>
               <FormFieldShell id="workEmail" label={t("field.workEmail")} layout="half">
                 <Input id="workEmail" value={draft.workEmail} onChange={(e) => patch({ workEmail: e.target.value })} />
@@ -461,6 +500,7 @@ function EmployeeFormDialogInner({
                 label={t("field.orgUnitId")}
                 required
                 value={draft.orgUnitId}
+                invalid={fieldInvalid("orgUnitId")}
                 onValueChange={(v) => patch({ orgUnitId: v, positionId: "" })}
                 options={orgOptions.map((o) => ({ value: o.value, label: o.label }))}
                 layout="full"
@@ -489,6 +529,7 @@ function EmployeeFormDialogInner({
                 label={t("field.positionId")}
                 required
                 value={draft.positionId}
+                invalid={fieldInvalid("positionId")}
                 onValueChange={(v) => patch({ positionId: v })}
                 options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
                 layout="half"
@@ -512,6 +553,7 @@ function EmployeeFormDialogInner({
                 <Input
                   id="workLocation"
                   value={draft.workLocation}
+                  aria-invalid={fieldInvalid("workLocation") || undefined}
                   onChange={(e) => patch({ workLocation: e.target.value })}
                 />
               </FormFieldShell>
@@ -546,27 +588,25 @@ function EmployeeFormDialogInner({
                 layout="half"
               />
               <FormFieldShell id="hireDate" label={t("field.hireDate")} required layout="third">
-                <Input
+                <DatePicker
                   id="hireDate"
-                  type="date"
                   value={draft.hireDate}
-                  onChange={(e) => patch({ hireDate: e.target.value })}
+                  aria-invalid={fieldInvalid("hireDate") || undefined}
+                  onChange={(hireDate) => patch({ hireDate })}
                 />
               </FormFieldShell>
               <FormFieldShell id="probationEndDate" label={t("field.probationEndDate")} layout="third">
-                <Input
+                <DatePicker
                   id="probationEndDate"
-                  type="date"
                   value={draft.probationEndDate}
-                  onChange={(e) => patch({ probationEndDate: e.target.value })}
+                  onChange={(probationEndDate) => patch({ probationEndDate })}
                 />
               </FormFieldShell>
               <FormFieldShell id="officialDate" label={t("field.officialDate")} layout="third">
-                <Input
+                <DatePicker
                   id="officialDate"
-                  type="date"
                   value={draft.officialDate}
-                  onChange={(e) => patch({ officialDate: e.target.value })}
+                  onChange={(officialDate) => patch({ officialDate })}
                 />
               </FormFieldShell>
               <FormSelectField
@@ -597,6 +637,7 @@ function EmployeeFormDialogInner({
                 label={t("field.shiftPolicy")}
                 required
                 value={draft.shiftPolicy}
+                invalid={fieldInvalid("shiftPolicy")}
                 onValueChange={(v) => patch({ shiftPolicy: v })}
                 options={[
                   { value: "", label: "—" },
@@ -626,11 +667,10 @@ function EmployeeFormDialogInner({
               {draft.status === "resigned" ? (
                 <>
                   <FormFieldShell id="lastWorkingDate" label={t("field.lastWorkingDate")} layout="half">
-                    <Input
+                    <DatePicker
                       id="lastWorkingDate"
-                      type="date"
                       value={draft.lastWorkingDate}
-                      onChange={(e) => patch({ lastWorkingDate: e.target.value })}
+                      onChange={(lastWorkingDate) => patch({ lastWorkingDate })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="terminationReason" label={t("field.terminationReason")} layout="half">
@@ -676,6 +716,7 @@ function EmployeeFormDialogInner({
                   type="number"
                   min={0}
                   value={draft.baseSalaryGross || ""}
+                  aria-invalid={fieldInvalid("baseSalaryGross") || undefined}
                   onChange={(e) => patch({ baseSalaryGross: Number(e.target.value) || 0 })}
                 />
               </FormFieldShell>
@@ -725,7 +766,12 @@ function EmployeeFormDialogInner({
                 />
               </FormFieldShell>
               <FormFieldShell id="bankName" label={t("field.bankName")} required layout="half">
-                <Input id="bankName" value={draft.bankName} onChange={(e) => patch({ bankName: e.target.value })} />
+                <Input
+                  id="bankName"
+                  value={draft.bankName}
+                  aria-invalid={fieldInvalid("bankName") || undefined}
+                  onChange={(e) => patch({ bankName: e.target.value })}
+                />
               </FormFieldShell>
               <FormFieldShell id="bankBranch" label={t("field.bankBranch")} layout="half">
                 <Input
@@ -738,6 +784,7 @@ function EmployeeFormDialogInner({
                 <Input
                   id="bankAccountNo"
                   value={draft.bankAccountNo}
+                  aria-invalid={fieldInvalid("bankAccountNo") || undefined}
                   onChange={(e) => patch({ bankAccountNo: e.target.value })}
                 />
               </FormFieldShell>
