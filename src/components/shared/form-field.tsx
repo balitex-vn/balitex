@@ -69,10 +69,7 @@ export function FormBooleanSwitch({
 }) {
   const { t } = useI18n();
   return (
-    <label
-      htmlFor={id}
-      className="flex h-10 cursor-pointer select-none items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-3.5 transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-ring/25 hover:bg-muted/45 hover:shadow-soft"
-    >
+    <label htmlFor={id} className="flex h-10 cursor-pointer select-none items-center gap-2.5">
       <div className="relative shrink-0">
         <input
           id={id}
@@ -261,7 +258,9 @@ export function RecordFormField({
   const { t, locale } = useI18n();
   const id = `field-${field.key}`;
   const label = field.labelKey ? t(field.labelKey) : labelForField(field.key, t, locale);
-  const placeholder = placeholderForField(field.key, t, field.kind);
+  const placeholder = field.placeholderKey
+    ? t(field.placeholderKey)
+    : placeholderForField(field.key, t, field.kind);
 
   if (overrideOptions) {
     const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
@@ -381,6 +380,7 @@ export function RecordFormField({
         title={placeholderHint(placeholder, value)}
         className={dialogFieldControlClass}
         aria-invalid={error ? true : undefined}
+        min={field.key === "sortOrder" && field.kind === "number" ? 1 : undefined}
       />
     </FormFieldShell>
   );

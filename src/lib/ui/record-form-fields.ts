@@ -27,6 +27,8 @@ export type FormFieldDef = {
   layout: FormFieldLayout;
   /** Overrides default `field.{key}` label when a form uses different copy (e.g. position `active` → status). */
   labelKey?: MessageKey;
+  /** Overrides default `placeholder.{key}` when the same field means different things across forms. */
+  placeholderKey?: MessageKey;
 };
 
 function isPositionForm(formKeys?: ReadonlySet<string>) {
@@ -37,6 +39,32 @@ function isPositionForm(formKeys?: ReadonlySet<string>) {
       !formKeys?.has("hireDate") &&
       !formKeys?.has("position"),
   );
+}
+
+function isOrgUnitForm(formKeys?: ReadonlySet<string>) {
+  // `segment` is absent on the company root sample (often rows[0]), so do not require it.
+  return Boolean(formKeys?.has("parentId") && formKeys?.has("type"));
+}
+
+function isJobGradeForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(formKeys?.has("rankOrder") && formKeys?.has("code") && formKeys?.has("active"));
+}
+
+function isShiftForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("startTime") &&
+      formKeys?.has("endTime") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("punchedAt"),
+  );
+}
+
+function namePlaceholderKey(formKeys: ReadonlySet<string>): MessageKey | undefined {
+  if (isOrgUnitForm(formKeys)) return "placeholder.orgUnitName";
+  if (isPositionForm(formKeys)) return "placeholder.positionName";
+  if (isJobGradeForm(formKeys)) return "placeholder.jobGradeName";
+  if (isShiftForm(formKeys)) return "placeholder.shiftName";
+  return undefined;
 }
 
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
@@ -458,6 +486,7 @@ export function buildFormFields(
       const kind = inferKind(key, sample);
       const labelKey =
         key === "active" && isPositionForm(formKeys) ? ("field.status" as MessageKey) : undefined;
+      const placeholderKey = key === "name" ? namePlaceholderKey(formKeys) : undefined;
       return {
         key,
         kind,
@@ -465,6 +494,7 @@ export function buildFormFields(
         required: key === "name" || key === "employeeName" || key === "username",
         layout: layoutForFieldKey(key, kind, formKeys),
         ...(labelKey ? { labelKey } : {}),
+        ...(placeholderKey ? { placeholderKey } : {}),
       };
     });
 }

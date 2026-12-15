@@ -156,7 +156,7 @@ function finalizeOrgUnit(db: MockDatabase, record: Record<string, unknown>) {
   const unit = record as unknown as OrgUnit;
   if (!unit.segment) unit.segment = inferSegment(unit, units);
   if (record.sortOrder === undefined || record.sortOrder === null || record.sortOrder === "") {
-    record.sortOrder = 0;
+    record.sortOrder = 1;
   }
   syncOrgUnitManager(db, record);
 }

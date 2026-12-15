@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Loader2, Pencil, Plus } from "lucide-react";
+import { Loader2, NotebookPen, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import {
   AppDialog,
@@ -341,7 +341,7 @@ function EmployeeFormDialogInner({
           isEdit ? (
             <Pencil className="text-amber-600 dark:text-amber-400" aria-hidden />
           ) : (
-            <Plus className="text-primary" aria-hidden />
+            <NotebookPen className="text-cham" aria-hidden />
           )
         }
         footer={

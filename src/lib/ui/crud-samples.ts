@@ -36,7 +36,7 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     parentId: "ou-co",
     type: "department",
     segment: "office",
-    sortOrder: 0,
+    sortOrder: 1,
     active: true,
   },
   positions: {

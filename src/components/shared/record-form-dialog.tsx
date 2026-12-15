@@ -21,7 +21,7 @@ import {
   sortFieldKeys,
   type FormFieldDef,
 } from "@/lib/ui/record-form-fields";
-import { Loader2, Pencil, Plus } from "lucide-react";
+import { Loader2, NotebookPen, Pencil } from "lucide-react";
 
 export type { FieldSelectOption } from "@/components/shared/form-field";
 
@@ -72,6 +72,8 @@ function initialFormValues(
         next[field.key] = sampleUsable ? String(sampleVal) : field.options[0].value;
       } else if (field.kind === "date" && field.key === "createdAt") {
         next[field.key] = new Date().toISOString().slice(0, 10);
+      } else if (field.kind === "number" && field.key === "sortOrder") {
+        next[field.key] = "1";
       } else {
         next[field.key] = "";
       }
@@ -275,7 +277,7 @@ function RecordFormInner({
             title={title}
             icon={
               mode === "create" ? (
-                <Plus className="text-primary" aria-hidden />
+                <NotebookPen className="text-cham" aria-hidden />
               ) : (
                 <Pencil className="text-amber-600 dark:text-amber-400" aria-hidden />
               )
