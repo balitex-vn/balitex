@@ -1,18 +1,23 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { handleMockApi } from "../../src/lib/mock/http.js";
 
-type ApiRequest = {
-  method?: string;
-  body?: unknown;
-  url?: string;
-  query: Record<string, string | string[] | undefined>;
-};
+function readBody(req: VercelRequest): Record<string, unknown> {
+  const raw = req.body;
+  if (raw === undefined || raw === null || raw === "") return {};
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+  if (typeof raw === "object" && !Buffer.isBuffer(raw)) {
+    return raw as Record<string, unknown>;
+  }
+  return {};
+}
 
-type ApiResponse = {
-  status: (code: number) => ApiResponse;
-  json: (body: unknown) => void;
-};
-
-function pathFromRequest(req: ApiRequest): string[] {
+function pathFromRequest(req: VercelRequest): string[] {
   const queryPath = req.query.path;
   if (queryPath !== undefined) {
     if (Array.isArray(queryPath)) return queryPath;
@@ -39,14 +44,18 @@ function pathFromRequest(req: ApiRequest): string[] {
   return trimmed ? trimmed.split("/").filter(Boolean) : [];
 }
 
-export default function handler(req: ApiRequest, res: ApiResponse) {
-  const method = req.method ?? "GET";
-  const path = pathFromRequest(req);
-  const body =
-    method === "GET" || method === "DELETE"
-      ? {}
-      : ((typeof req.body === "object" && req.body !== null ? req.body : {}) as Record<string, unknown>);
-
-  const result = handleMockApi(method, path, body);
-  res.status(result.status).json(result.body);
+export default function handler(req: VercelRequest, res: VercelResponse) {
+  try {
+    const method = req.method ?? "GET";
+    const path = pathFromRequest(req);
+    const body = method === "GET" || method === "DELETE" ? {} : readBody(req);
+    const result = handleMockApi(method, path, body);
+    res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("[mock-api]", error);
+    res.status(500).json({
+      error: "Mock API failed",
+      detail: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
 }

@@ -1,4 +1,4 @@
-import type { OrgUnit } from "@/lib/org/types";
+import type { OrgUnit } from "../org/types.js";
 
 /** Demo org tree: VP (10 phòng) + 3 nhà máy with support depts and sewing lines. */
 export function buildDemoOrgUnits(): OrgUnit[] {

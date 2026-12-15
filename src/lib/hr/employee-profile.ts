@@ -1,5 +1,5 @@
-import type { OrgUnit } from "@/lib/org/types";
-import { getUnitPath, inferSegment } from "@/lib/org/tree";
+import type { OrgUnit } from "../org/types.js";
+import { getUnitPath, inferSegment } from "../org/tree.js";
 import type {
   Employee,
   EmployeeDocumentType,
@@ -7,7 +7,7 @@ import type {
   EmploymentType,
   SalaryType,
   SocialInsuranceMode,
-} from "@/lib/hr/types";
+} from "./types.js";
 
 export type EmployeeCreateDraft = {
   name: string;

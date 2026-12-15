@@ -1,4 +1,4 @@
-import type { OrgSegment, OrgUnit } from "@/lib/org/types";
+import type { OrgSegment, OrgUnit } from "./types.js";
 
 export type OrgTreeNode = OrgUnit & { children: OrgTreeNode[] };
 
