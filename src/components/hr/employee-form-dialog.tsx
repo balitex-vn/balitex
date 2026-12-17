@@ -490,7 +490,7 @@ function EmployeeFormDialogInner({
     ? editingEmployee
       ? t("hr.wizard.editingCode", { code: editingEmployee.code })
       : t("hr.wizard.editDescription")
-    : t("hr.wizard.dialogDescription");
+    : undefined;
 
   return (
     <form
@@ -523,8 +523,6 @@ function EmployeeFormDialogInner({
         }
       >
         <DialogFormBody className="space-y-5">
-          {!isEdit ? <p className="text-xs text-muted-foreground">{t("hr.wizard.codeHint")}</p> : null}
-
           <EmployeeAvatarField
             name={draft.name}
             preferredName={draft.preferredName}
