@@ -201,6 +201,7 @@ export function FormSelectField({
   required,
   error,
   invalid,
+  disabled,
   layout,
   className,
 }: {
@@ -213,6 +214,7 @@ export function FormSelectField({
   required?: boolean;
   error?: string;
   invalid?: boolean;
+  disabled?: boolean;
   layout?: FormFieldLayout;
   className?: string;
 }) {
@@ -220,12 +222,18 @@ export function FormSelectField({
   const selectItems = options.map((opt) => ({ value: opt.value, label: opt.label }));
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
-      <Select value={value} items={selectItems} onValueChange={(v) => onValueChange(v ?? "")}>
+      <Select
+        value={value}
+        items={selectItems}
+        disabled={disabled}
+        onValueChange={(v) => onValueChange(v ?? "")}
+      >
         <SelectTrigger
           id={id}
           className="w-full max-w-full"
           title={placeholderHint(placeholder ?? t("common.select"), value)}
           aria-invalid={error || invalid ? true : undefined}
+          disabled={disabled}
         >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
         </SelectTrigger>

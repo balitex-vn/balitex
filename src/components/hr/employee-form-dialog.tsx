@@ -1,20 +1,38 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { Loader2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  AppDialog,
-  DialogFieldGrid,
-  DialogFormBody,
-  DialogFormSection,
-} from "@/components/shared/app-dialog";
+  Banknote,
+  Briefcase,
+  Building2,
+  CalendarCheck,
+  CalendarDays,
+  FileText,
+  GraduationCap,
+  IdCard,
+  ImagePlus,
+  Landmark,
+  Loader2,
+  MapPin,
+  NotebookPen,
+  Paperclip,
+  Pencil,
+  Phone,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { toast } from "sonner";
+import { AppDialog, DialogFieldGrid, DialogFormBody } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
-import { FormFieldShell, FormSelectField } from "@/components/shared/form-field";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { FormFieldShell, FormSelectField, formFieldLabelClass } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
@@ -31,20 +49,25 @@ import {
 import type { ContractType, Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
 import type { Position, Shift } from "@/lib/mock/seed";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
-import { getUnitPath } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { createApi, updateApi } from "@/services/api";
+import { cn } from "@/lib/utils";
 
-const SECTIONS = [
-  "identity",
-  "contact",
-  "placement",
-  "labor",
-  "payroll",
-  "diplomas",
-  "contracts",
-  "documents",
-] as const;
+const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachments"] as const;
+
+type WizardTabId = (typeof WIZARD_TABS)[number];
+
+type ValidationBlock = "identity" | "contact" | "placement" | "labor" | "payroll";
+
+const FORM_DIALOG_CHROME =
+  "sm:w-[min(52rem,calc(100%-2rem))] sm:h-[min(88dvh,42rem)] sm:max-h-[88dvh] sm:min-h-[20rem]";
+
+function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
+  return cn(
+    "col-start-1 row-start-1 mt-0 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4 data-[hidden]:hidden",
+    activeTab !== id && "hidden",
+  );
+}
 
 type DiplomaFormRow = { rowId: string; title: string; fileName: string };
 type ContractFormRow = { rowId: string; contractTypeId: string; fileName: string };
@@ -103,7 +126,7 @@ export function EmployeeFormDialog({
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      className="sm:w-[min(52rem,calc(100%-2rem))] sm:min-h-[20rem]"
+      className={FORM_DIALOG_CHROME}
     >
       {open && catalogsLoading ? (
         <DialogFormShell
@@ -192,6 +215,8 @@ function EmployeeFormDialogInner({
   const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<WizardTabId>("profile");
+  const activeTabIndex = WIZARD_TABS.indexOf(activeTab);
 
   const pendingAttachments = useMemo(
     () =>
@@ -283,11 +308,6 @@ function EmployeeFormDialogInner({
     [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
   );
 
-  const placementPath = useMemo(
-    () => (draft.orgUnitId ? getUnitPath(orgUnits, draft.orgUnitId) : []),
-    [draft.orgUnitId, orgUnits],
-  );
-
   function patch(values: Partial<EmployeeCreateDraft>) {
     setDraft((prev) => ({ ...prev, ...values }));
     if (invalidFieldId && invalidFieldId in values) {
@@ -299,28 +319,28 @@ function EmployeeFormDialogInner({
     return invalidFieldId === fieldId;
   }
 
-  /** First missing required field id in form order, or null when the section is valid. */
-  function firstInvalidFieldId(section: (typeof SECTIONS)[number]): string | null {
-    if (section === "identity") {
+  /** First missing required field id in form order, or null when the block is valid. */
+  function firstInvalidInBlock(block: ValidationBlock): string | null {
+    if (block === "identity") {
       if (!draft.name.trim()) return "name";
       if (!draft.birthDate) return "birthDate";
     }
-    if (section === "contact") {
+    if (block === "contact") {
       if (!draft.nationalId.trim()) return "nationalId";
       if (!draft.phone.trim()) return "phone";
     }
-    if (section === "placement") {
+    if (block === "placement") {
       if (!draft.orgUnitId || !isOrgUnitLeaf(orgUnits, draft.orgUnitId)) return "orgUnitId";
       if (!draft.jobGradeId) return "jobGradeId";
       if (!draft.jobTitleId) return "jobTitleId";
       if (!draft.positionId) return "positionId";
       if (!draft.workLocation.trim()) return "workLocation";
     }
-    if (section === "labor") {
+    if (block === "labor") {
       if (!draft.hireDate) return "hireDate";
       if (!draft.shiftId.trim()) return "shiftId";
     }
-    if (section === "payroll") {
+    if (block === "payroll") {
       if (draft.baseSalaryGross <= 0) return "baseSalaryGross";
       if (!draft.bankName.trim()) return "bankName";
       if (!draft.bankAccountNo.trim()) return "bankAccountNo";
@@ -337,31 +357,65 @@ function EmployeeFormDialogInner({
     }, 280);
   }
 
-  function validateSection(section: (typeof SECTIONS)[number]): string | null {
-    const fieldId = firstInvalidFieldId(section);
+  function firstInvalidInTab(tab: WizardTabId): string | null {
+    if (tab === "profile") {
+      return firstInvalidInBlock("identity") ?? firstInvalidInBlock("contact");
+    }
+    if (tab === "placement") return firstInvalidInBlock("placement");
+    if (tab === "employment") return firstInvalidInBlock("labor");
+    if (tab === "payroll") return firstInvalidInBlock("payroll");
+    return null;
+  }
+
+  function validateTab(tab: WizardTabId): string | null {
+    const fieldId = firstInvalidInTab(tab);
     if (!fieldId) return null;
-    if (section === "identity") toast.error(t("hr.wizard.error.identity"));
-    else if (section === "contact") toast.error(t("hr.wizard.error.contact"));
-    else if (section === "placement") toast.error(t("hr.wizard.error.placement"));
-    else if (section === "labor") toast.error(t("hr.wizard.error.labor"));
-    else if (section === "payroll") toast.error(t("hr.wizard.error.payroll"));
+    if (tab === "profile") {
+      toast.error(
+        firstInvalidInBlock("identity")
+          ? t("hr.wizard.error.identity")
+          : t("hr.wizard.error.contact"),
+      );
+    } else if (tab === "placement") toast.error(t("hr.wizard.error.placement"));
+    else if (tab === "employment") toast.error(t("hr.wizard.error.labor"));
+    else if (tab === "payroll") toast.error(t("hr.wizard.error.payroll"));
     return fieldId;
   }
 
-  function validateAll(): string | null {
-    for (const section of SECTIONS) {
-      if (section === "documents" || section === "diplomas" || section === "contracts") continue;
-      const fieldId = validateSection(section);
-      if (fieldId) return fieldId;
+  function firstInvalidInWizard(): { section: WizardTabId; fieldId: string } | null {
+    for (const tab of WIZARD_TABS) {
+      if (tab === "attachments") continue;
+      const fieldId = firstInvalidInTab(tab);
+      if (fieldId) return { section: tab, fieldId };
     }
     return null;
   }
 
+  function goBack() {
+    if (activeTabIndex <= 0) return;
+    setActiveTab(WIZARD_TABS[activeTabIndex - 1]);
+  }
+
+  function goNext() {
+    const fieldId = validateTab(activeTab);
+    if (fieldId) {
+      setInvalidFieldId(fieldId);
+      focusField(fieldId);
+      return;
+    }
+    setInvalidFieldId(null);
+    if (activeTabIndex < WIZARD_TABS.length - 1) {
+      setActiveTab(WIZARD_TABS[activeTabIndex + 1]);
+    }
+  }
+
   async function submit() {
-    const nextInvalid = validateAll();
-    if (nextInvalid) {
-      setInvalidFieldId(nextInvalid);
-      focusField(nextInvalid);
+    const hit = firstInvalidInWizard();
+    if (hit) {
+      validateTab(hit.section);
+      setActiveTab(hit.section);
+      setInvalidFieldId(hit.fieldId);
+      window.setTimeout(() => focusField(hit.fieldId), 50);
       return;
     }
     setInvalidFieldId(null);
@@ -515,489 +569,663 @@ function EmployeeFormDialogInner({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
-              {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
-              {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
-            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {activeTabIndex > 0 ? (
+                <Button type="button" variant="outline" onClick={goBack} disabled={saving}>
+                  {t("hr.wizard.back")}
+                </Button>
+              ) : null}
+              {activeTabIndex < WIZARD_TABS.length - 1 ? (
+                <Button type="button" variant="secondary" onClick={goNext} disabled={saving}>
+                  {t("hr.wizard.next")}
+                </Button>
+              ) : null}
+              <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
+                {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
+                {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
+              </Button>
+            </div>
           </>
         }
       >
-        <DialogFormBody className="space-y-5">
-          <EmployeeAvatarField
-            name={draft.name}
-            preferredName={draft.preferredName}
-            dataUrl={draft.avatarDataUrl}
-            label={t("field.avatarFileName")}
-            onPicked={(fileName, dataUrl) => patch({ avatarFileName: fileName, avatarDataUrl: dataUrl })}
-          />
+        <DialogFormBody className="flex min-h-0 flex-1 flex-col gap-3 pt-2">
+          <Tabs
+            className="flex min-h-0 flex-1 flex-col gap-3"
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as WizardTabId)}
+          >
+            <TabsList
+              variant="segmented"
+              aria-label={t("hr.wizard.stepsLabel")}
+              className="grid w-full shrink-0 grid-cols-2 sm:grid-cols-5"
+            >
+              <TabsIndicator />
+              {WIZARD_TABS.map((id) => (
+                <TabsTrigger key={id} value={id} className="px-1 text-[10px] sm:text-xs">
+                  {t(`hr.wizard.tab.${id}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-          <DialogFormSection title={t("hr.wizard.step.identity")}>
-            <DialogFieldGrid>
-              <FormFieldShell id="name" label={t("field.name")} required layout="half">
-                <Input
-                  id="name"
-                  value={draft.name}
-                  aria-invalid={fieldInvalid("name") || undefined}
-                  onChange={(e) => patch({ name: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="preferredName" label={t("field.preferredName")} layout="half">
-                <Input
-                  id="preferredName"
-                  value={draft.preferredName}
-                  onChange={(e) => patch({ preferredName: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormSelectField
-                id="gender"
-                label={t("field.gender")}
-                required
-                value={draft.gender}
-                onValueChange={(v) => patch({ gender: v as EmployeeCreateDraft["gender"] })}
-                options={[
-                  { value: "female", label: enumLabel(t, "gender", "female") },
-                  { value: "male", label: enumLabel(t, "gender", "male") },
-                ]}
-                layout="third"
-              />
-              <FormFieldShell id="birthDate" label={t("field.birthDate")} required layout="third">
-                <DatePicker
-                  id="birthDate"
-                  value={draft.birthDate}
-                  aria-invalid={fieldInvalid("birthDate") || undefined}
-                  onChange={(birthDate) => patch({ birthDate })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="birthPlace" label={t("field.birthPlace")} layout="third">
-                <Input
-                  id="birthPlace"
-                  value={draft.birthPlace}
-                  onChange={(e) => patch({ birthPlace: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="nationality" label={t("field.nationality")} layout="half">
-                <Input
-                  id="nationality"
-                  value={draft.nationality}
-                  onChange={(e) => patch({ nationality: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="ethnicity" label={t("field.ethnicity")} layout="half">
-                <Input id="ethnicity" value={draft.ethnicity} onChange={(e) => patch({ ethnicity: e.target.value })} />
-              </FormFieldShell>
-            </DialogFieldGrid>
-          </DialogFormSection>
-
-          <DialogFormSection title={t("hr.wizard.step.contact")}>
-            <DialogFieldGrid>
-              <FormFieldShell id="nationalId" label={t("field.nationalId")} required layout="half">
-                <Input
-                  id="nationalId"
-                  value={draft.nationalId}
-                  aria-invalid={fieldInvalid("nationalId") || undefined}
-                  onChange={(e) => patch({ nationalId: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="nationalIdIssuedOn" label={t("field.nationalIdIssuedOn")} layout="half">
-                <DatePicker
-                  id="nationalIdIssuedOn"
-                  value={draft.nationalIdIssuedOn}
-                  onChange={(nationalIdIssuedOn) => patch({ nationalIdIssuedOn })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="nationalIdIssuedAt" label={t("field.nationalIdIssuedAt")} layout="full">
-                <Input
-                  id="nationalIdIssuedAt"
-                  value={draft.nationalIdIssuedAt}
-                  onChange={(e) => patch({ nationalIdIssuedAt: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="phone" label={t("field.phone")} required layout="half">
-                <Input
-                  id="phone"
-                  value={draft.phone}
-                  aria-invalid={fieldInvalid("phone") || undefined}
-                  onChange={(e) => patch({ phone: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="workEmail" label={t("field.workEmail")} layout="half">
-                <Input id="workEmail" value={draft.workEmail} onChange={(e) => patch({ workEmail: e.target.value })} />
-              </FormFieldShell>
-              <FormFieldShell id="personalEmail" label={t("field.personalEmail")} layout="half">
-                <Input
-                  id="personalEmail"
-                  type="email"
-                  value={draft.personalEmail}
-                  onChange={(e) => patch({ personalEmail: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="permanentAddress" label={t("field.permanentAddress")} layout="full">
-                <Input
-                  id="permanentAddress"
-                  value={draft.permanentAddress}
-                  onChange={(e) => patch({ permanentAddress: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="address" label={t("field.address")} layout="full">
-                <Input id="address" value={draft.address} onChange={(e) => patch({ address: e.target.value })} />
-              </FormFieldShell>
-              <FormFieldShell id="emergencyContact" label={t("field.emergencyContact")} layout="full">
-                <Input
-                  id="emergencyContact"
-                  value={draft.emergencyContact}
-                  onChange={(e) => patch({ emergencyContact: e.target.value })}
-                />
-              </FormFieldShell>
-            </DialogFieldGrid>
-          </DialogFormSection>
-
-          <DialogFormSection title={t("hr.wizard.step.placement")}>
-            <DialogFieldGrid>
-              <div className="sm:col-span-12 rounded-lg border border-border/60 bg-muted/20 p-3 text-sm">
-                <p className="mb-2 text-xs font-medium text-muted-foreground">{t("hr.wizard.placementReadonly")}</p>
-                {placementPath.length > 0 ? (
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {placementPath.map((unit) => (
-                      <div key={unit.id}>
-                        <span className="text-muted-foreground">{enumLabel(t, "org", unit.type)}</span>
-                        <p>{unit.name}</p>
-                      </div>
-                    ))}
+            <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="profile"
+                className={formTabPanelClass(activeTab, "profile")}
+              >
+            <div className="space-y-3.5">
+              <ProfileBusinessBlock
+                tone="identity"
+                title={t("hr.wizard.step.identity")}
+                icon={<UserRound strokeWidth={1.75} />}
+              >
+                <div className="space-y-4 sm:space-y-4.5">
+                  <div className="grid grid-cols-1 items-stretch gap-y-4 sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-3.5 sm:gap-y-4.5">
+                    <EmployeeAvatarField
+                      className="sm:row-span-2 sm:h-full"
+                      size="span"
+                      name={draft.name}
+                      preferredName={draft.preferredName}
+                      dataUrl={draft.avatarDataUrl}
+                      label={t("field.avatarFileName")}
+                      onPicked={(fileName, dataUrl) =>
+                        patch({ avatarFileName: fileName, avatarDataUrl: dataUrl })
+                      }
+                    />
+                    <DialogFieldGrid className="sm:col-start-2">
+                      <FormFieldShell id="name" label={t("field.name")} required layout="half">
+                        <Input
+                          id="name"
+                          value={draft.name}
+                          aria-invalid={fieldInvalid("name") || undefined}
+                          onChange={(e) => patch({ name: e.target.value })}
+                        />
+                      </FormFieldShell>
+                      <FormFieldShell id="preferredName" label={t("field.preferredName")} layout="half">
+                        <Input
+                          id="preferredName"
+                          value={draft.preferredName}
+                          onChange={(e) => patch({ preferredName: e.target.value })}
+                        />
+                      </FormFieldShell>
+                    </DialogFieldGrid>
+                    <DialogFieldGrid className="sm:col-start-2">
+                      <FormSelectField
+                        id="gender"
+                        label={t("field.gender")}
+                        required
+                        value={draft.gender}
+                        onValueChange={(v) => patch({ gender: v as EmployeeCreateDraft["gender"] })}
+                        options={[
+                          { value: "female", label: enumLabel(t, "gender", "female") },
+                          { value: "male", label: enumLabel(t, "gender", "male") },
+                        ]}
+                        layout="third"
+                      />
+                      <FormFieldShell id="birthDate" label={t("field.birthDate")} required layout="third">
+                        <DatePicker
+                          id="birthDate"
+                          value={draft.birthDate}
+                          aria-invalid={fieldInvalid("birthDate") || undefined}
+                          onChange={(birthDate) => patch({ birthDate })}
+                        />
+                      </FormFieldShell>
+                      <FormFieldShell id="birthPlace" label={t("field.birthPlace")} layout="third">
+                        <Input
+                          id="birthPlace"
+                          value={draft.birthPlace}
+                          onChange={(e) => patch({ birthPlace: e.target.value })}
+                        />
+                      </FormFieldShell>
+                    </DialogFieldGrid>
                   </div>
-                ) : (
-                  <p className="text-muted-foreground">—</p>
-                )}
-              </div>
-              <OrgUnitCascadeSelect
-                units={orgUnits}
-                value={draft.orgUnitId}
-                required
-                invalid={fieldInvalid("orgUnitId")}
-                onValueChange={(v) => patch({ orgUnitId: v, positionId: "" })}
-              />
-              <FormSelectField
-                id="jobGradeId"
-                label={t("field.jobGradeId")}
-                required
-                value={draft.jobGradeId}
-                invalid={fieldInvalid("jobGradeId")}
-                onValueChange={(v) =>
-                  patch({
-                    jobGradeId: v,
-                    jobTitleId: "",
-                    positionId: "",
-                    managementTitle: "",
-                  })
-                }
-                options={gradeOptions.length ? gradeOptions : [{ value: "", label: "—" }]}
-                layout="half"
-              />
-              <FormSelectField
-                id="jobTitleId"
-                label={t("field.jobTitleId")}
-                required
-                value={draft.jobTitleId}
-                invalid={fieldInvalid("jobTitleId")}
-                onValueChange={(v) => {
-                  const title = jobTitles.find((item) => item.id === v);
-                  const matchedPosition =
-                    title && draft.orgUnitId
-                      ? positions.find(
-                          (p) =>
-                            p.active !== false &&
-                            p.orgUnitId === draft.orgUnitId &&
-                            p.jobGradeId === draft.jobGradeId &&
-                            p.name === title.name,
-                        )
-                      : undefined;
-                  patch({
-                    jobTitleId: v,
-                    managementTitle: title?.name ?? "",
-                    positionId: matchedPosition?.id ?? "",
-                  });
-                }}
-                options={jobTitleOptions}
-                layout="half"
-              />
-              <FormSelectField
-                id="positionId"
-                label={t("org.positions")}
-                required
-                value={draft.positionId}
-                invalid={fieldInvalid("positionId")}
-                onValueChange={(v) => patch({ positionId: v })}
-                options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
-                layout="half"
-              />
-              <FormFieldShell id="managementTitle" label={t("field.managementTitle")} layout="half">
-                <Input
-                  id="managementTitle"
-                  value={draft.managementTitle}
-                  onChange={(e) => patch({ managementTitle: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="workLocation" label={t("field.workLocation")} required layout="half">
-                <Input
-                  id="workLocation"
-                  value={draft.workLocation}
-                  aria-invalid={fieldInvalid("workLocation") || undefined}
-                  onChange={(e) => patch({ workLocation: e.target.value })}
-                />
-              </FormFieldShell>
-            </DialogFieldGrid>
-          </DialogFormSection>
-
-          <DialogFormSection title={t("hr.wizard.step.labor")}>
-            <DialogFieldGrid>
-              <FormSelectField
-                id="employmentType"
-                label={t("field.employmentType")}
-                required
-                value={draft.employmentType}
-                onValueChange={(v) => patch({ employmentType: v as EmployeeCreateDraft["employmentType"] })}
-                options={[
-                  { value: "fullTime", label: enumLabel(t, "employmentType", "fullTime") },
-                  { value: "partTime", label: enumLabel(t, "employmentType", "partTime") },
-                ]}
-                layout="half"
-              />
-              <FormSelectField
-                id="status"
-                label={t("field.status")}
-                required
-                value={draft.status}
-                onValueChange={(v) => patch({ status: v as EmployeeCreateDraft["status"] })}
-                options={[
-                  { value: "active", label: enumLabel(t, "employment", "active") },
-                  { value: "probation", label: enumLabel(t, "employment", "probation") },
-                  { value: "resigned", label: enumLabel(t, "employment", "resigned") },
-                ]}
-                layout="half"
-              />
-              <FormFieldShell id="hireDate" label={t("field.hireDate")} required layout="third">
-                <DatePicker
-                  id="hireDate"
-                  value={draft.hireDate}
-                  aria-invalid={fieldInvalid("hireDate") || undefined}
-                  onChange={(hireDate) => patch({ hireDate })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="probationEndDate" label={t("field.probationEndDate")} layout="third">
-                <DatePicker
-                  id="probationEndDate"
-                  value={draft.probationEndDate}
-                  onChange={(probationEndDate) => patch({ probationEndDate })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="officialDate" label={t("field.officialDate")} layout="third">
-                <DatePicker
-                  id="officialDate"
-                  value={draft.officialDate}
-                  onChange={(officialDate) => patch({ officialDate })}
-                />
-              </FormFieldShell>
-              <FormSelectField
-                id="managerEmployeeId"
-                label={t("field.managerEmployeeId")}
-                value={draft.managerEmployeeId}
-                onValueChange={(v) => patch({ managerEmployeeId: v })}
-                options={[{ value: "", label: "—" }, ...managerOptions]}
-                layout="half"
-              />
-              <FormSelectField
-                id="dottedManagerEmployeeId"
-                label={t("field.dottedManagerEmployeeId")}
-                value={draft.dottedManagerEmployeeId}
-                onValueChange={(v) => patch({ dottedManagerEmployeeId: v })}
-                options={[{ value: "", label: "—" }, ...dottedManagerOptions]}
-                layout="half"
-              />
-              <FormFieldShell id="timekeeperId" label={t("field.timekeeperId")} layout="half">
-                <Input
-                  id="timekeeperId"
-                  value={draft.timekeeperId}
-                  onChange={(e) => patch({ timekeeperId: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormSelectField
-                id="shiftId"
-                label={t("field.shiftId")}
-                required
-                value={draft.shiftId}
-                invalid={fieldInvalid("shiftId")}
-                onValueChange={(v) => patch({ shiftId: v })}
-                options={[{ value: "", label: "—" }, ...shiftOptions]}
-                layout="half"
-              />
-              <FormFieldShell id="annualLeaveQuota" label={t("field.annualLeaveQuota")} required layout="half">
-                <Input
-                  id="annualLeaveQuota"
-                  type="number"
-                  min={0}
-                  value={draft.annualLeaveQuota || ""}
-                  onChange={(e) => patch({ annualLeaveQuota: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="carryOverLeave" label={t("field.carryOverLeave")} layout="half">
-                <Input
-                  id="carryOverLeave"
-                  type="number"
-                  min={0}
-                  value={draft.carryOverLeave || ""}
-                  onChange={(e) => patch({ carryOverLeave: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              {draft.status === "resigned" ? (
-                <>
-                  <FormFieldShell id="lastWorkingDate" label={t("field.lastWorkingDate")} layout="half">
-                    <DatePicker
-                      id="lastWorkingDate"
-                      value={draft.lastWorkingDate}
-                      onChange={(lastWorkingDate) => patch({ lastWorkingDate })}
-                    />
-                  </FormFieldShell>
-                  <FormFieldShell id="terminationReason" label={t("field.terminationReason")} layout="half">
+                <DialogFieldGrid>
+                  <FormFieldShell id="nationality" label={t("field.nationality")} layout="half">
                     <Input
-                      id="terminationReason"
-                      value={draft.terminationReason}
-                      onChange={(e) => patch({ terminationReason: e.target.value })}
+                      id="nationality"
+                      value={draft.nationality}
+                      onChange={(e) => patch({ nationality: e.target.value })}
                     />
                   </FormFieldShell>
-                </>
-              ) : null}
-            </DialogFieldGrid>
-          </DialogFormSection>
+                  <FormFieldShell id="ethnicity" label={t("field.ethnicity")} layout="half">
+                    <Input
+                      id="ethnicity"
+                      value={draft.ethnicity}
+                      onChange={(e) => patch({ ethnicity: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+                </div>
+              </ProfileBusinessBlock>
 
-          <DialogFormSection title={t("hr.wizard.step.payroll")}>
-            <DialogFieldGrid>
-              <FormSelectField
-                id="salaryType"
-                label={t("field.salaryType")}
-                required
-                value={draft.salaryType}
-                onValueChange={(v) => patch({ salaryType: v as EmployeeCreateDraft["salaryType"] })}
-                options={[
-                  { value: "daily", label: enumLabel(t, "salaryType", "daily") },
-                  { value: "pieceProduct", label: enumLabel(t, "salaryType", "pieceProduct") },
-                  { value: "piecePerformance", label: enumLabel(t, "salaryType", "piecePerformance") },
-                  { value: "hybrid", label: enumLabel(t, "salaryType", "hybrid") },
-                ]}
-                layout="half"
-              />
-              <FormSelectField
-                id="socialInsuranceMode"
-                label={t("field.socialInsuranceMode")}
-                value={draft.socialInsuranceMode}
-                onValueChange={(v) => patch({ socialInsuranceMode: v as EmployeeCreateDraft["socialInsuranceMode"] })}
-                options={[
-                  { value: "full", label: enumLabel(t, "socialInsuranceMode", "full") },
-                  { value: "partial", label: enumLabel(t, "socialInsuranceMode", "partial") },
-                ]}
-                layout="half"
-              />
-              <FormFieldShell id="baseSalaryGross" label={t("field.baseSalaryGross")} required layout="half">
-                <Input
-                  id="baseSalaryGross"
-                  type="number"
-                  min={0}
-                  value={draft.baseSalaryGross || ""}
-                  aria-invalid={fieldInvalid("baseSalaryGross") || undefined}
-                  onChange={(e) => patch({ baseSalaryGross: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="socialInsuranceSalary" label={t("field.socialInsuranceSalary")} layout="half">
-                <Input
-                  id="socialInsuranceSalary"
-                  type="number"
-                  min={0}
-                  value={draft.socialInsuranceSalary || ""}
-                  onChange={(e) => patch({ socialInsuranceSalary: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="allowanceLunch" label={t("field.allowanceLunch")} layout="half">
-                <Input
-                  id="allowanceLunch"
-                  type="number"
-                  min={0}
-                  value={draft.allowanceLunch || ""}
-                  onChange={(e) => patch({ allowanceLunch: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="allowanceTransport" label={t("field.allowanceTransport")} layout="half">
-                <Input
-                  id="allowanceTransport"
-                  type="number"
-                  min={0}
-                  value={draft.allowanceTransport || ""}
-                  onChange={(e) => patch({ allowanceTransport: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="allowancePhone" label={t("field.allowancePhone")} layout="half">
-                <Input
-                  id="allowancePhone"
-                  type="number"
-                  min={0}
-                  value={draft.allowancePhone || ""}
-                  onChange={(e) => patch({ allowancePhone: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="allowanceOther" label={t("field.allowanceOther")} layout="half">
-                <Input
-                  id="allowanceOther"
-                  type="number"
-                  min={0}
-                  value={draft.allowanceOther || ""}
-                  onChange={(e) => patch({ allowanceOther: Number(e.target.value) || 0 })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="bankName" label={t("field.bankName")} required layout="half">
-                <Input
-                  id="bankName"
-                  value={draft.bankName}
-                  aria-invalid={fieldInvalid("bankName") || undefined}
-                  onChange={(e) => patch({ bankName: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="bankBranch" label={t("field.bankBranch")} layout="half">
-                <Input
-                  id="bankBranch"
-                  value={draft.bankBranch}
-                  onChange={(e) => patch({ bankBranch: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="bankAccountNo" label={t("field.bankAccountNo")} required layout="full">
-                <Input
-                  id="bankAccountNo"
-                  value={draft.bankAccountNo}
-                  aria-invalid={fieldInvalid("bankAccountNo") || undefined}
-                  onChange={(e) => patch({ bankAccountNo: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="personalTaxCode" label={t("field.personalTaxCode")} layout="half">
-                <Input
-                  id="personalTaxCode"
-                  value={draft.personalTaxCode}
-                  onChange={(e) => patch({ personalTaxCode: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="socialInsuranceNumber" label={t("field.socialInsuranceNumber")} layout="half">
-                <Input
-                  id="socialInsuranceNumber"
-                  value={draft.socialInsuranceNumber}
-                  onChange={(e) => patch({ socialInsuranceNumber: e.target.value })}
-                />
-              </FormFieldShell>
-              <FormFieldShell id="hospitalRegCode" label={t("field.hospitalRegCode")} layout="half">
-                <Input
-                  id="hospitalRegCode"
-                  value={draft.hospitalRegCode}
-                  onChange={(e) => patch({ hospitalRegCode: e.target.value })}
-                />
-              </FormFieldShell>
-            </DialogFieldGrid>
-          </DialogFormSection>
+              <ProfileBusinessBlock
+                tone="citizen"
+                title={t("hr.wizard.step.citizenId")}
+                icon={<IdCard strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormFieldShell id="nationalId" label={t("field.nationalId")} required layout="half">
+                    <Input
+                      id="nationalId"
+                      value={draft.nationalId}
+                      aria-invalid={fieldInvalid("nationalId") || undefined}
+                      onChange={(e) => patch({ nationalId: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="nationalIdIssuedOn" label={t("field.nationalIdIssuedOn")} layout="half">
+                    <DatePicker
+                      id="nationalIdIssuedOn"
+                      value={draft.nationalIdIssuedOn}
+                      onChange={(nationalIdIssuedOn) => patch({ nationalIdIssuedOn })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="nationalIdIssuedAt" label={t("field.nationalIdIssuedAt")} layout="full">
+                    <Input
+                      id="nationalIdIssuedAt"
+                      value={draft.nationalIdIssuedAt}
+                      onChange={(e) => patch({ nationalIdIssuedAt: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
 
-          <DialogFormSection title={t("hr.wizard.step.diplomas")}>
+              <ProfileBusinessBlock
+                tone="contact"
+                title={t("hr.wizard.step.reach")}
+                icon={<Phone strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormFieldShell id="phone" label={t("field.phone")} required layout="third">
+                    <Input
+                      id="phone"
+                      value={draft.phone}
+                      aria-invalid={fieldInvalid("phone") || undefined}
+                      onChange={(e) => patch({ phone: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="personalEmail" label={t("field.personalEmail")} layout="third">
+                    <Input
+                      id="personalEmail"
+                      type="email"
+                      value={draft.personalEmail}
+                      onChange={(e) => patch({ personalEmail: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="workEmail" label={t("field.workEmail")} layout="third">
+                    <Input
+                      id="workEmail"
+                      value={draft.workEmail}
+                      onChange={(e) => patch({ workEmail: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+                <div className="mt-4 rounded-md border border-dashed border-border bg-sunk/70 p-3">
+                  <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    {t("hr.wizard.block.emergency")}
+                  </p>
+                  <FormFieldShell id="emergencyContact" label={t("field.emergencyContact")}>
+                    <Input
+                      id="emergencyContact"
+                      value={draft.emergencyContact}
+                      onChange={(e) => patch({ emergencyContact: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </div>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="address"
+                title={t("hr.wizard.step.address")}
+                icon={<MapPin strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormFieldShell id="permanentAddress" label={t("field.permanentAddress")} layout="full">
+                    <Input
+                      id="permanentAddress"
+                      value={draft.permanentAddress}
+                      onChange={(e) => patch({ permanentAddress: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="address" label={t("field.address")} layout="full">
+                    <Input
+                      id="address"
+                      value={draft.address}
+                      onChange={(e) => patch({ address: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+            </div>
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="placement"
+                className={formTabPanelClass(activeTab, "placement")}
+              >
+            <div className="space-y-3.5">
+              <ProfileBusinessBlock
+                tone="identity"
+                title={t("hr.wizard.block.org")}
+                icon={<Building2 strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <OrgUnitCascadeSelect
+                    units={orgUnits}
+                    value={draft.orgUnitId}
+                    required
+                    invalid={fieldInvalid("orgUnitId")}
+                    onValueChange={(v) => patch({ orgUnitId: v, positionId: "" })}
+                  />
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="citizen"
+                title={t("hr.wizard.block.role")}
+                icon={<Briefcase strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormSelectField
+                    id="jobGradeId"
+                    label={t("field.jobGradeId")}
+                    required
+                    value={draft.jobGradeId}
+                    invalid={fieldInvalid("jobGradeId")}
+                    onValueChange={(v) =>
+                      patch({
+                        jobGradeId: v,
+                        jobTitleId: "",
+                        positionId: "",
+                        managementTitle: "",
+                      })
+                    }
+                    options={gradeOptions.length ? gradeOptions : [{ value: "", label: "—" }]}
+                    layout="half"
+                  />
+                  <FormSelectField
+                    id="jobTitleId"
+                    label={t("field.jobTitleId")}
+                    required
+                    value={draft.jobTitleId}
+                    invalid={fieldInvalid("jobTitleId")}
+                    onValueChange={(v) => {
+                      const title = jobTitles.find((item) => item.id === v);
+                      const matchedPosition =
+                        title && draft.orgUnitId
+                          ? positions.find(
+                              (p) =>
+                                p.active !== false &&
+                                p.orgUnitId === draft.orgUnitId &&
+                                p.jobGradeId === draft.jobGradeId &&
+                                p.name === title.name,
+                            )
+                          : undefined;
+                      patch({
+                        jobTitleId: v,
+                        managementTitle: title?.name ?? "",
+                        positionId: matchedPosition?.id ?? "",
+                      });
+                    }}
+                    options={jobTitleOptions}
+                    layout="half"
+                  />
+                  <FormSelectField
+                    id="positionId"
+                    label={t("org.positions")}
+                    required
+                    value={draft.positionId}
+                    invalid={fieldInvalid("positionId")}
+                    onValueChange={(v) => patch({ positionId: v })}
+                    options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
+                    layout="half"
+                  />
+                  <FormFieldShell id="managementTitle" label={t("field.managementTitle")} layout="half">
+                    <Input
+                      id="managementTitle"
+                      value={draft.managementTitle}
+                      onChange={(e) => patch({ managementTitle: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="workLocation" label={t("field.workLocation")} required layout="half">
+                    <Input
+                      id="workLocation"
+                      value={draft.workLocation}
+                      aria-invalid={fieldInvalid("workLocation") || undefined}
+                      onChange={(e) => patch({ workLocation: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+            </div>
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="employment"
+                className={formTabPanelClass(activeTab, "employment")}
+              >
+            <div className="space-y-3.5">
+              <ProfileBusinessBlock
+                tone="contact"
+                title={t("hr.wizard.block.tenure")}
+                icon={<CalendarDays strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormSelectField
+                    id="employmentType"
+                    label={t("field.employmentType")}
+                    required
+                    value={draft.employmentType}
+                    onValueChange={(v) => patch({ employmentType: v as EmployeeCreateDraft["employmentType"] })}
+                    options={[
+                      { value: "fullTime", label: enumLabel(t, "employmentType", "fullTime") },
+                      { value: "partTime", label: enumLabel(t, "employmentType", "partTime") },
+                    ]}
+                    layout="half"
+                  />
+                  <FormSelectField
+                    id="status"
+                    label={t("field.status")}
+                    required
+                    value={draft.status}
+                    onValueChange={(v) => patch({ status: v as EmployeeCreateDraft["status"] })}
+                    options={[
+                      { value: "active", label: enumLabel(t, "employment", "active") },
+                      { value: "probation", label: enumLabel(t, "employment", "probation") },
+                      { value: "resigned", label: enumLabel(t, "employment", "resigned") },
+                    ]}
+                    layout="half"
+                  />
+                  <FormFieldShell id="hireDate" label={t("field.hireDate")} required layout="third">
+                    <DatePicker
+                      id="hireDate"
+                      value={draft.hireDate}
+                      aria-invalid={fieldInvalid("hireDate") || undefined}
+                      onChange={(hireDate) => patch({ hireDate })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="probationEndDate" label={t("field.probationEndDate")} layout="third">
+                    <DatePicker
+                      id="probationEndDate"
+                      value={draft.probationEndDate}
+                      onChange={(probationEndDate) => patch({ probationEndDate })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="officialDate" label={t("field.officialDate")} layout="third">
+                    <DatePicker
+                      id="officialDate"
+                      value={draft.officialDate}
+                      onChange={(officialDate) => patch({ officialDate })}
+                    />
+                  </FormFieldShell>
+                  {draft.status === "resigned" ? (
+                    <>
+                      <FormFieldShell id="lastWorkingDate" label={t("field.lastWorkingDate")} layout="half">
+                        <DatePicker
+                          id="lastWorkingDate"
+                          value={draft.lastWorkingDate}
+                          onChange={(lastWorkingDate) => patch({ lastWorkingDate })}
+                        />
+                      </FormFieldShell>
+                      <FormFieldShell id="terminationReason" label={t("field.terminationReason")} layout="half">
+                        <Input
+                          id="terminationReason"
+                          value={draft.terminationReason}
+                          onChange={(e) => patch({ terminationReason: e.target.value })}
+                        />
+                      </FormFieldShell>
+                    </>
+                  ) : null}
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="address"
+                title={t("hr.wizard.block.reporting")}
+                icon={<Users strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormSelectField
+                    id="managerEmployeeId"
+                    label={t("field.managerEmployeeId")}
+                    value={draft.managerEmployeeId}
+                    onValueChange={(v) => patch({ managerEmployeeId: v })}
+                    options={[{ value: "", label: "—" }, ...managerOptions]}
+                    layout="half"
+                  />
+                  <FormSelectField
+                    id="dottedManagerEmployeeId"
+                    label={t("field.dottedManagerEmployeeId")}
+                    value={draft.dottedManagerEmployeeId}
+                    onValueChange={(v) => patch({ dottedManagerEmployeeId: v })}
+                    options={[{ value: "", label: "—" }, ...dottedManagerOptions]}
+                    layout="half"
+                  />
+                  <FormFieldShell id="timekeeperId" label={t("field.timekeeperId")} layout="half">
+                    <Input
+                      id="timekeeperId"
+                      value={draft.timekeeperId}
+                      onChange={(e) => patch({ timekeeperId: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormSelectField
+                    id="shiftId"
+                    label={t("field.shiftId")}
+                    required
+                    value={draft.shiftId}
+                    invalid={fieldInvalid("shiftId")}
+                    onValueChange={(v) => patch({ shiftId: v })}
+                    options={[{ value: "", label: "—" }, ...shiftOptions]}
+                    layout="half"
+                  />
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="identity"
+                title={t("hr.wizard.block.leave")}
+                icon={<CalendarCheck strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormFieldShell id="annualLeaveQuota" label={t("field.annualLeaveQuota")} required layout="half">
+                    <Input
+                      id="annualLeaveQuota"
+                      type="number"
+                      min={0}
+                      value={draft.annualLeaveQuota || ""}
+                      onChange={(e) => patch({ annualLeaveQuota: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="carryOverLeave" label={t("field.carryOverLeave")} layout="half">
+                    <Input
+                      id="carryOverLeave"
+                      type="number"
+                      min={0}
+                      value={draft.carryOverLeave || ""}
+                      onChange={(e) => patch({ carryOverLeave: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+            </div>
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="payroll"
+                className={formTabPanelClass(activeTab, "payroll")}
+              >
+            <div className="space-y-3.5">
+              <ProfileBusinessBlock
+                tone="citizen"
+                title={t("hr.wizard.block.pay")}
+                icon={<Banknote strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormSelectField
+                    id="salaryType"
+                    label={t("field.salaryType")}
+                    required
+                    value={draft.salaryType}
+                    onValueChange={(v) => patch({ salaryType: v as EmployeeCreateDraft["salaryType"] })}
+                    options={[
+                      { value: "daily", label: enumLabel(t, "salaryType", "daily") },
+                      { value: "pieceProduct", label: enumLabel(t, "salaryType", "pieceProduct") },
+                      { value: "piecePerformance", label: enumLabel(t, "salaryType", "piecePerformance") },
+                      { value: "hybrid", label: enumLabel(t, "salaryType", "hybrid") },
+                    ]}
+                    layout="half"
+                  />
+                  <FormFieldShell id="baseSalaryGross" label={t("field.baseSalaryGross")} required layout="half">
+                    <Input
+                      id="baseSalaryGross"
+                      type="number"
+                      min={0}
+                      value={draft.baseSalaryGross || ""}
+                      aria-invalid={fieldInvalid("baseSalaryGross") || undefined}
+                      onChange={(e) => patch({ baseSalaryGross: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="allowanceLunch" label={t("field.allowanceLunch")} layout="half">
+                    <Input
+                      id="allowanceLunch"
+                      type="number"
+                      min={0}
+                      value={draft.allowanceLunch || ""}
+                      onChange={(e) => patch({ allowanceLunch: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="allowanceTransport" label={t("field.allowanceTransport")} layout="half">
+                    <Input
+                      id="allowanceTransport"
+                      type="number"
+                      min={0}
+                      value={draft.allowanceTransport || ""}
+                      onChange={(e) => patch({ allowanceTransport: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="allowancePhone" label={t("field.allowancePhone")} layout="half">
+                    <Input
+                      id="allowancePhone"
+                      type="number"
+                      min={0}
+                      value={draft.allowancePhone || ""}
+                      onChange={(e) => patch({ allowancePhone: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="allowanceOther" label={t("field.allowanceOther")} layout="half">
+                    <Input
+                      id="allowanceOther"
+                      type="number"
+                      min={0}
+                      value={draft.allowanceOther || ""}
+                      onChange={(e) => patch({ allowanceOther: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="contact"
+                title={t("hr.wizard.block.insurance")}
+                icon={<ShieldCheck strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormSelectField
+                    id="socialInsuranceMode"
+                    label={t("field.socialInsuranceMode")}
+                    value={draft.socialInsuranceMode}
+                    onValueChange={(v) => patch({ socialInsuranceMode: v as EmployeeCreateDraft["socialInsuranceMode"] })}
+                    options={[
+                      { value: "full", label: enumLabel(t, "socialInsuranceMode", "full") },
+                      { value: "partial", label: enumLabel(t, "socialInsuranceMode", "partial") },
+                    ]}
+                    layout="half"
+                  />
+                  <FormFieldShell id="socialInsuranceSalary" label={t("field.socialInsuranceSalary")} layout="half">
+                    <Input
+                      id="socialInsuranceSalary"
+                      type="number"
+                      min={0}
+                      value={draft.socialInsuranceSalary || ""}
+                      onChange={(e) => patch({ socialInsuranceSalary: Number(e.target.value) || 0 })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="socialInsuranceNumber" label={t("field.socialInsuranceNumber")} layout="half">
+                    <Input
+                      id="socialInsuranceNumber"
+                      value={draft.socialInsuranceNumber}
+                      onChange={(e) => patch({ socialInsuranceNumber: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="hospitalRegCode" label={t("field.hospitalRegCode")} layout="half">
+                    <Input
+                      id="hospitalRegCode"
+                      value={draft.hospitalRegCode}
+                      onChange={(e) => patch({ hospitalRegCode: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="personalTaxCode" label={t("field.personalTaxCode")} layout="half">
+                    <Input
+                      id="personalTaxCode"
+                      value={draft.personalTaxCode}
+                      onChange={(e) => patch({ personalTaxCode: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+
+              <ProfileBusinessBlock
+                tone="address"
+                title={t("hr.wizard.block.bank")}
+                icon={<Landmark strokeWidth={1.75} />}
+              >
+                <DialogFieldGrid>
+                  <FormFieldShell id="bankName" label={t("field.bankName")} required layout="half">
+                    <Input
+                      id="bankName"
+                      value={draft.bankName}
+                      aria-invalid={fieldInvalid("bankName") || undefined}
+                      onChange={(e) => patch({ bankName: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="bankBranch" label={t("field.bankBranch")} layout="half">
+                    <Input
+                      id="bankBranch"
+                      value={draft.bankBranch}
+                      onChange={(e) => patch({ bankBranch: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell id="bankAccountNo" label={t("field.bankAccountNo")} required layout="full">
+                    <Input
+                      id="bankAccountNo"
+                      value={draft.bankAccountNo}
+                      aria-invalid={fieldInvalid("bankAccountNo") || undefined}
+                      onChange={(e) => patch({ bankAccountNo: e.target.value })}
+                    />
+                  </FormFieldShell>
+                </DialogFieldGrid>
+              </ProfileBusinessBlock>
+            </div>
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="attachments"
+                className={formTabPanelClass(activeTab, "attachments")}
+              >
+            <div className="space-y-3.5">
+              <ProfileBusinessBlock
+                tone="identity"
+                title={t("hr.wizard.step.diplomas")}
+                icon={<GraduationCap strokeWidth={1.75} />}
+              >
             <div className="space-y-4">
               {diplomaRows.map((row) => (
                 <DialogFieldGrid key={row.rowId}>
@@ -1051,9 +1279,13 @@ function EmployeeFormDialogInner({
                 </DialogFieldGrid>
               ))}
             </div>
-          </DialogFormSection>
+              </ProfileBusinessBlock>
 
-          <DialogFormSection title={t("hr.wizard.step.contracts")}>
+              <ProfileBusinessBlock
+                tone="citizen"
+                title={t("hr.wizard.step.contracts")}
+                icon={<FileText strokeWidth={1.75} />}
+              >
             <div className="space-y-4">
               {contractRows.map((row) => (
                 <DialogFieldGrid key={row.rowId}>
@@ -1104,9 +1336,13 @@ function EmployeeFormDialogInner({
                 </DialogFieldGrid>
               ))}
             </div>
-          </DialogFormSection>
+              </ProfileBusinessBlock>
 
-          <DialogFormSection title={t("hr.wizard.step.documents")}>
+              <ProfileBusinessBlock
+                tone="contact"
+                title={t("hr.wizard.step.documents")}
+                icon={<Paperclip strokeWidth={1.75} />}
+              >
             <div className="space-y-4">
               <DialogFieldGrid>
                 <FormFieldShell id="cccdFront" label={t("hr.wizard.docFront")} layout="half">
@@ -1136,10 +1372,62 @@ function EmployeeFormDialogInner({
                 </ul>
               ) : null}
             </div>
-          </DialogFormSection>
+              </ProfileBusinessBlock>
+            </div>
+              </TabsContent>
+            </div>
+          </Tabs>
         </DialogFormBody>
       </DialogFormShell>
     </form>
+  );
+}
+
+type ProfileBlockTone = "identity" | "citizen" | "contact" | "address";
+
+const profileBlockTone: Record<ProfileBlockTone, { head: string; icon: string }> = {
+  identity: {
+    head: "bg-cham-soft",
+    icon: "bg-card text-cham ring-1 ring-cham/25",
+  },
+  citizen: {
+    head: "bg-sunk",
+    icon: "bg-card text-foreground ring-1 ring-border",
+  },
+  contact: {
+    head: "bg-card",
+    icon: "bg-cham-soft text-cham",
+  },
+  address: {
+    head: "bg-sunk/80",
+    icon: "bg-card text-foreground ring-1 ring-border",
+  },
+};
+
+function ProfileBusinessBlock({
+  tone,
+  title,
+  icon,
+  children,
+}: {
+  tone: ProfileBlockTone;
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  const style = profileBlockTone[tone];
+  return (
+    <section
+      className="overflow-hidden rounded-lg border border-border/70 bg-card shadow-e1"
+    >
+      <header className={cn("flex items-center gap-2.5 border-b border-border/60 px-3 py-2 sm:px-3.5", style.head)}>
+        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5", style.icon)}>
+          {icon}
+        </span>
+        <h3 className="min-w-0 font-serif text-[15px] leading-tight text-foreground">{title}</h3>
+      </header>
+      <div className="p-3 sm:p-3.5">{children}</div>
+    </section>
   );
 }
 
@@ -1149,36 +1437,70 @@ function EmployeeAvatarField({
   dataUrl,
   label,
   onPicked,
+  className,
+  size = "compact",
 }: {
   name: string;
   preferredName: string;
   dataUrl: string;
   label: string;
   onPicked: (fileName: string, dataUrl: string) => void;
+  className?: string;
+  size?: "compact" | "portrait" | "span";
 }) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const previewName = name.trim() || preferredName.trim() || "?";
   const colors = avatarStyle(previewName);
 
+  const spanRows = size === "span";
+
   return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="text-sm font-medium text-foreground">{label}</span>
-      <button
-        type="button"
-        className="rounded-full outline-none ring-offset-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        aria-label={label}
-        onClick={() => inputRef.current?.click()}
+    <div className={cn("relative min-w-0", spanRows ? "sm:h-full" : "space-y-1.5", className)}>
+      <Label htmlFor="avatarFileName-pick" className={cn(formFieldLabelClass, spanRows && "mb-1.5 block sm:sr-only")}>
+        {label}
+      </Label>
+      <div
+        className={cn(
+          "relative min-w-0",
+          size === "compact" && "max-sm:flex max-sm:justify-end",
+          size === "portrait" && "flex justify-center sm:justify-start",
+          spanRows && "sm:absolute sm:inset-0",
+        )}
       >
-        <Avatar className="size-20 after:hidden" style={{ width: 80, height: 80 }}>
-          {dataUrl ? <AvatarImage src={dataUrl} alt={previewName} /> : null}
-          <AvatarFallback
-            className="rounded-full text-lg font-semibold"
-            style={{ background: colors.bg, color: colors.fg }}
-          >
-            {getInitials(previewName)}
-          </AvatarFallback>
-        </Avatar>
-      </button>
+        <button
+          id="avatarFileName-pick"
+          type="button"
+          className={cn(
+            "shrink-0 overflow-hidden rounded-md border bg-card shadow-e1 transition-colors",
+            size === "portrait" && "h-[4.75rem] w-16 sm:h-20 sm:w-[4.25rem]",
+            size === "compact" && "h-10 w-[4.25rem]",
+            spanRows && "h-[7.25rem] w-[5.5rem] sm:size-full",
+            "hover:border-cham/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            dataUrl ? "border-border" : "border-dashed border-border/90 bg-muted/25",
+          )}
+          aria-label={label}
+          onClick={() => inputRef.current?.click()}
+        >
+          {dataUrl ? (
+            <img src={dataUrl} alt={previewName} className="size-full object-cover" />
+          ) : previewName !== "?" ? (
+            <span
+              className="flex size-full items-center justify-center text-xs font-semibold"
+              style={{ background: colors.bg, color: colors.fg }}
+            >
+              {getInitials(previewName)}
+            </span>
+          ) : (
+            <span className="flex size-full flex-col items-center justify-center gap-0.5 px-1 text-muted-foreground">
+              <ImagePlus className="size-3.5 shrink-0 opacity-80" aria-hidden />
+              <span className="text-center text-[9px] font-medium leading-none">
+                {t("hr.wizard.avatarPick")}
+              </span>
+            </span>
+          )}
+        </button>
+      </div>
       <input
         ref={inputRef}
         id="avatarFileName"
