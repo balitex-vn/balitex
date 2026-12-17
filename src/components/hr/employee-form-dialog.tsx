@@ -287,11 +287,10 @@ function EmployeeFormDialogInner({
           (e) =>
             e.isActive &&
             e.id !== editingId &&
-            e.id !== draft.managerEmployeeId &&
             e.id !== draft.dottedManagerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
-    [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
+    [draft.dottedManagerEmployeeId, editingId, employees],
   );
 
   const dottedManagerOptions = useMemo(
@@ -301,11 +300,10 @@ function EmployeeFormDialogInner({
           (e) =>
             e.isActive &&
             e.id !== editingId &&
-            e.id !== draft.dottedManagerEmployeeId &&
             e.id !== draft.managerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
-    [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
+    [draft.managerEmployeeId, editingId, employees],
   );
 
   function patch(values: Partial<EmployeeCreateDraft>) {
@@ -540,11 +538,10 @@ function EmployeeFormDialogInner({
   }
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
-  const description = isEdit
-    ? editingEmployee
+  const description =
+    isEdit && editingEmployee
       ? t("hr.wizard.editingCode", { code: editingEmployee.code })
-      : t("hr.wizard.editDescription")
-    : undefined;
+      : undefined;
 
   return (
     <form
@@ -624,7 +621,6 @@ function EmployeeFormDialogInner({
                   <div className="grid grid-cols-1 items-stretch gap-y-4 sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-3.5 sm:gap-y-4.5">
                     <EmployeeAvatarField
                       className="sm:row-span-2 sm:h-full"
-                      size="span"
                       name={draft.name}
                       preferredName={draft.preferredName}
                       dataUrl={draft.avatarDataUrl}
@@ -1438,7 +1434,6 @@ function EmployeeAvatarField({
   label,
   onPicked,
   className,
-  size = "compact",
 }: {
   name: string;
   preferredName: string;
@@ -1446,36 +1441,23 @@ function EmployeeAvatarField({
   label: string;
   onPicked: (fileName: string, dataUrl: string) => void;
   className?: string;
-  size?: "compact" | "portrait" | "span";
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const previewName = name.trim() || preferredName.trim() || "?";
   const colors = avatarStyle(previewName);
 
-  const spanRows = size === "span";
-
   return (
-    <div className={cn("relative min-w-0", spanRows ? "sm:h-full" : "space-y-1.5", className)}>
-      <Label htmlFor="avatarFileName-pick" className={cn(formFieldLabelClass, spanRows && "mb-1.5 block sm:sr-only")}>
+    <div className={cn("relative min-w-0 sm:h-full", className)}>
+      <Label htmlFor="avatarFileName-pick" className={cn(formFieldLabelClass, "mb-1.5 block sm:sr-only")}>
         {label}
       </Label>
-      <div
-        className={cn(
-          "relative min-w-0",
-          size === "compact" && "max-sm:flex max-sm:justify-end",
-          size === "portrait" && "flex justify-center sm:justify-start",
-          spanRows && "sm:absolute sm:inset-0",
-        )}
-      >
+      <div className="relative min-w-0 sm:absolute sm:inset-0">
         <button
           id="avatarFileName-pick"
           type="button"
           className={cn(
-            "shrink-0 overflow-hidden rounded-md border bg-card shadow-e1 transition-colors",
-            size === "portrait" && "h-[4.75rem] w-16 sm:h-20 sm:w-[4.25rem]",
-            size === "compact" && "h-10 w-[4.25rem]",
-            spanRows && "h-[7.25rem] w-[5.5rem] sm:size-full",
+            "h-[7.25rem] w-[5.5rem] shrink-0 overflow-hidden rounded-md border bg-card shadow-e1 transition-colors sm:size-full",
             "hover:border-cham/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             dataUrl ? "border-border" : "border-dashed border-border/90 bg-muted/25",
           )}

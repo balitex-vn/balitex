@@ -219,12 +219,11 @@ export function FormSelectField({
   className?: string;
 }) {
   const { t } = useI18n();
-  const selectItems = options.map((opt) => ({ value: opt.value, label: opt.label }));
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
       <Select
         value={value}
-        items={selectItems}
+        items={options}
         disabled={disabled}
         onValueChange={(v) => onValueChange(v ?? "")}
       >
@@ -273,32 +272,18 @@ export function RecordFormField({
     : placeholderForField(field.key, t, field.kind);
 
   if (overrideOptions) {
-    const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
     return (
-      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
-        <Select
-          value={String(value ?? "")}
-          items={selectItems}
-          disabled={readOnly}
-          onValueChange={(v) => onChange(field, v ?? "")}
-        >
-          <SelectTrigger
-            id={id}
-            className="w-full max-w-full"
-            title={placeholderHint(t("common.select"), value)}
-            disabled={readOnly}
-          >
-            <SelectValue placeholder={t("common.select")} />
-          </SelectTrigger>
-          <SelectContent>
-            {overrideOptions.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormFieldShell>
+      <FormSelectField
+        id={id}
+        label={label}
+        required={field.required}
+        error={error}
+        layout={field.layout}
+        value={String(value ?? "")}
+        disabled={readOnly}
+        onValueChange={(next) => onChange(field, next)}
+        options={overrideOptions}
+      />
     );
   }
 
@@ -318,35 +303,18 @@ export function RecordFormField({
   }
 
   if (field.kind === "select" && field.options) {
-    const selectItems = field.options.map((opt) => ({
-      value: opt.value,
-      label: t(opt.labelKey),
-    }));
     return (
-      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
-        <Select
-          value={String(value ?? "")}
-          items={selectItems}
-          disabled={readOnly}
-          onValueChange={(v) => onChange(field, v ?? "")}
-        >
-          <SelectTrigger
-            id={id}
-            className="w-full max-w-full"
-            title={placeholderHint(t("common.select"), value)}
-            disabled={readOnly}
-          >
-            <SelectValue placeholder={t("common.select")} />
-          </SelectTrigger>
-          <SelectContent>
-            {field.options.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormFieldShell>
+      <FormSelectField
+        id={id}
+        label={label}
+        required={field.required}
+        error={error}
+        layout={field.layout}
+        value={String(value ?? "")}
+        disabled={readOnly}
+        onValueChange={(next) => onChange(field, next)}
+        options={field.options.map((opt) => ({ value: opt.value, label: t(opt.labelKey) }))}
+      />
     );
   }
 

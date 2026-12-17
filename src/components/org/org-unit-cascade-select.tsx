@@ -66,9 +66,7 @@ export function OrgUnitCascadeSelect({
 
   const pathIds = useMemo(() => {
     const fromValue = value ? getUnitPath(active, value).map((u) => u.id) : [];
-    if (!lockedGroupId) return fromValue;
-    if (fromValue[0] === lockedGroupId) return fromValue;
-    if (fromValue.length === 0) return [lockedGroupId];
+    if (lockedGroupId && fromValue.length === 0) return [lockedGroupId];
     return fromValue;
   }, [active, lockedGroupId, value]);
 
@@ -97,8 +95,7 @@ export function OrgUnitCascadeSelect({
     // Base UI Select emits null/"" when a deeper level's controlled value is
     // cleared after a parent change — ignore those so ancestors stay selected.
     if (!nextId) return;
-    const nextPath = [...pathIds.slice(0, index), nextId];
-    onValueChange(nextPath[nextPath.length - 1] ?? "");
+    onValueChange(nextId);
   };
 
   return (
