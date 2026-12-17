@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Loader2, NotebookPen, Pencil } from "lucide-react";
+import { Loader2, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AppDialog,
@@ -27,14 +27,41 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
-import type { Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
+import type { ContractType, Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
 import type { Position, Shift } from "@/lib/mock/seed";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
 import { getUnitPath } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { createApi, updateApi } from "@/services/api";
 
-const SECTIONS = ["identity", "contact", "placement", "labor", "payroll", "diplomas", "documents"] as const;
+const SECTIONS = [
+  "identity",
+  "contact",
+  "placement",
+  "labor",
+  "payroll",
+  "diplomas",
+  "contracts",
+  "documents",
+] as const;
+
+type DiplomaFormRow = { rowId: string; title: string; fileName: string };
+type ContractFormRow = { rowId: string; contractTypeId: string; fileName: string };
+
+function createFormRowId() {
+  return `row-${Math.random().toString(36).slice(2, 11)}`;
+}
+
+function emptyDiplomaRow(): DiplomaFormRow {
+  return { rowId: createFormRowId(), title: "", fileName: "" };
+}
+
+function emptyContractRow(): ContractFormRow {
+  return { rowId: createFormRowId(), contractTypeId: "", fileName: "" };
+}
+
+const rowFieldSpanClass = "sm:col-span-5";
+const rowActionsSpanClass = "flex justify-end gap-1 sm:col-span-2 sm:items-end sm:pb-0.5";
 
 export function EmployeeFormDialog({
   open,
@@ -47,6 +74,7 @@ export function EmployeeFormDialog({
   jobGrades,
   jobTitles,
   shifts,
+  contractTypes,
   employees,
   onSaved,
 }: {
@@ -60,6 +88,7 @@ export function EmployeeFormDialog({
   jobGrades: JobGrade[];
   jobTitles: JobTitle[];
   shifts: Shift[];
+  contractTypes: ContractType[];
   employees: Employee[];
   onSaved?: (employee: Employee) => void;
 }) {
@@ -101,6 +130,7 @@ export function EmployeeFormDialog({
           jobGrades={jobGrades}
           jobTitles={jobTitles}
           shifts={shifts}
+          contractTypes={contractTypes}
           employees={employees}
           onOpenChange={onOpenChange}
           onSaved={onSaved}
@@ -133,6 +163,7 @@ function EmployeeFormDialogInner({
   jobGrades,
   jobTitles,
   shifts,
+  contractTypes,
   employees,
   onOpenChange,
   onSaved,
@@ -145,6 +176,7 @@ function EmployeeFormDialogInner({
   jobGrades: JobGrade[];
   jobTitles: JobTitle[];
   shifts: Shift[];
+  contractTypes: ContractType[];
   employees: Employee[];
   onOpenChange: (open: boolean) => void;
   onSaved?: (employee: Employee) => void;
@@ -155,18 +187,33 @@ function EmployeeFormDialogInner({
     return emptyEmployeeDraft();
   });
   const [pendingDocs, setPendingDocs] = useState<PendingEmployeeDocument[]>([]);
-  const [diplomaName, setDiplomaName] = useState("");
-  const [diplomaFileName, setDiplomaFileName] = useState("");
+  const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() => [emptyDiplomaRow()]);
+  const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
 
-  const pendingDiplomas = useMemo(
-    () => pendingDocs.filter((doc) => doc.documentType === "diploma"),
+  const pendingAttachments = useMemo(
+    () =>
+      pendingDocs.filter(
+        (doc) => doc.documentType !== "diploma" && doc.documentType !== "labor_contract",
+      ),
     [pendingDocs],
   );
-  const pendingAttachments = useMemo(
-    () => pendingDocs.filter((doc) => doc.documentType !== "diploma"),
-    [pendingDocs],
+
+  const contractTypeOptions = useMemo(
+    () => {
+      const codeOrder = ["probation", "under_12", "fixed_12_to_36", "indefinite"] as const;
+      const sortIndex = (code: string) => {
+        const i = codeOrder.indexOf(code as (typeof codeOrder)[number]);
+        return i === -1 ? codeOrder.length : i;
+      };
+      return contractTypes
+        .filter((ct) => ct.active !== false)
+        .slice()
+        .sort((a, b) => sortIndex(a.code) - sortIndex(b.code))
+        .map((ct) => ({ value: ct.id, label: ct.name }));
+    },
+    [contractTypes],
   );
 
   const gradeOptions = useMemo(
@@ -208,7 +255,7 @@ function EmployeeFormDialogInner({
         .filter((s) => s.active !== false || s.id === draft.shiftId)
         .map((s) => ({
           value: s.id,
-          label: `${s.code} — ${s.name} (${s.startTime}–${s.endTime})`,
+          label: `${s.name} (${s.startTime}–${s.endTime})`,
         })),
     [draft.shiftId, shifts],
   );
@@ -308,7 +355,7 @@ function EmployeeFormDialogInner({
 
   function validateAll(): string | null {
     for (const section of SECTIONS) {
-      if (section === "documents" || section === "diplomas") continue;
+      if (section === "documents" || section === "diplomas" || section === "contracts") continue;
       const fieldId = validateSection(section);
       if (fieldId) return fieldId;
     }
@@ -324,6 +371,7 @@ function EmployeeFormDialogInner({
     }
     setInvalidFieldId(null);
     setSaving(true);
+    const docsForSave = docsToPersist();
     try {
       if (isEdit && editingEmployee) {
         const updated = await updateApi<Employee>(
@@ -331,7 +379,7 @@ function EmployeeFormDialogInner({
           editingEmployee.id,
           draftToPersistBody(draft),
         );
-        for (const doc of pendingDocs) {
+        for (const doc of docsForSave) {
           await createApi<EmployeeDocument>("employee-documents", {
             employeeId: updated.id,
             ...doc,
@@ -345,7 +393,7 @@ function EmployeeFormDialogInner({
         return;
       }
       const created = await createApi<Employee>("employees", draftToCreateBody(draft));
-      for (const doc of pendingDocs) {
+      for (const doc of docsForSave) {
         await createApi<EmployeeDocument>("employee-documents", {
           employeeId: created.id,
           ...doc,
@@ -368,17 +416,78 @@ function EmployeeFormDialogInner({
     setPendingDocs((prev) => [...prev, { documentType, title, fileName: file.name }]);
   }
 
-  function addPendingDiploma() {
-    const title = diplomaName.trim();
-    if (!title || !diplomaFileName) {
-      toast.error(t("hr.wizard.error.diplomas"));
-      return;
-    }
-    setPendingDocs((prev) => [...prev, { documentType: "diploma", title, fileName: diplomaFileName }]);
-    setDiplomaName("");
-    setDiplomaFileName("");
-    const fileInput = document.getElementById("diplomaFile") as HTMLInputElement | null;
-    if (fileInput) fileInput.value = "";
+  function contractTypeName(id: string) {
+    return contractTypes.find((ct) => ct.id === id)?.name ?? "";
+  }
+
+  function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingEmployeeDocument[] {
+    return rows
+      .filter((row) => row.title.trim() || row.fileName)
+      .map((row) => ({
+        documentType: "diploma" as const,
+        title: row.title.trim() || row.fileName,
+        fileName: row.fileName,
+      }));
+  }
+
+  function contractRowsToDocs(rows: ContractFormRow[]): PendingEmployeeDocument[] {
+    return rows
+      .filter((row) => row.contractTypeId || row.fileName)
+      .map((row) => {
+        const title = row.contractTypeId ? contractTypeName(row.contractTypeId) : "";
+        return {
+          documentType: "labor_contract" as const,
+          title: title || row.fileName,
+          fileName: row.fileName,
+        };
+      });
+  }
+
+  function docsToPersist(): PendingEmployeeDocument[] {
+    return [...pendingDocs, ...diplomaRowsToDocs(diplomaRows), ...contractRowsToDocs(contractRows)];
+  }
+
+  function insertDiplomaRowAfter(rowId: string) {
+    setDiplomaRows((rows) => {
+      const index = rows.findIndex((row) => row.rowId === rowId);
+      const next = emptyDiplomaRow();
+      if (index === -1) return [...rows, next];
+      return [...rows.slice(0, index + 1), next, ...rows.slice(index + 1)];
+    });
+  }
+
+  function removeDiplomaRow(rowId: string) {
+    setDiplomaRows((rows) => {
+      const next = rows.filter((row) => row.rowId !== rowId);
+      return next.length ? next : [emptyDiplomaRow()];
+    });
+  }
+
+  function patchDiplomaRow(rowId: string, patch: Partial<Pick<DiplomaFormRow, "title" | "fileName">>) {
+    setDiplomaRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
+  }
+
+  function insertContractRowAfter(rowId: string) {
+    setContractRows((rows) => {
+      const index = rows.findIndex((row) => row.rowId === rowId);
+      const next = emptyContractRow();
+      if (index === -1) return [...rows, next];
+      return [...rows.slice(0, index + 1), next, ...rows.slice(index + 1)];
+    });
+  }
+
+  function removeContractRow(rowId: string) {
+    setContractRows((rows) => {
+      const next = rows.filter((row) => row.rowId !== rowId);
+      return next.length ? next : [emptyContractRow()];
+    });
+  }
+
+  function patchContractRow(
+    rowId: string,
+    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileName">>,
+  ) {
+    setContractRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
@@ -897,35 +1006,110 @@ function EmployeeFormDialogInner({
 
           <DialogFormSection title={t("hr.wizard.step.diplomas")}>
             <div className="space-y-4">
-              <DialogFieldGrid>
-                <FormFieldShell id="diplomaName" label={t("hr.wizard.diplomaName")} layout="half">
-                  <Input
-                    id="diplomaName"
-                    value={diplomaName}
-                    onChange={(e) => setDiplomaName(e.target.value)}
+              {diplomaRows.map((row) => (
+                <DialogFieldGrid key={row.rowId}>
+                  <FormFieldShell
+                    id={`diplomaName-${row.rowId}`}
+                    label={t("hr.wizard.diplomaName")}
+                    className={rowFieldSpanClass}
+                  >
+                    <Input
+                      id={`diplomaName-${row.rowId}`}
+                      value={row.title}
+                      onChange={(e) => patchDiplomaRow(row.rowId, { title: e.target.value })}
+                    />
+                  </FormFieldShell>
+                  <FormFieldShell
+                    id={`diplomaFile-${row.rowId}`}
+                    label={t("hr.wizard.diplomaFile")}
+                    className={rowFieldSpanClass}
+                  >
+                    <Input
+                      id={`diplomaFile-${row.rowId}`}
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={(e) =>
+                        patchDiplomaRow(row.rowId, { fileName: e.target.files?.[0]?.name ?? "" })
+                      }
+                    />
+                  </FormFieldShell>
+                  <div className={rowActionsSpanClass}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-9 shrink-0"
+                      aria-label={t("hr.wizard.diplomaAdd")}
+                      onClick={() => insertDiplomaRowAfter(row.rowId)}
+                    >
+                      <Plus className="size-4" aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-9 shrink-0"
+                      aria-label={t("common.delete")}
+                      onClick={() => removeDiplomaRow(row.rowId)}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </Button>
+                  </div>
+                </DialogFieldGrid>
+              ))}
+            </div>
+          </DialogFormSection>
+
+          <DialogFormSection title={t("hr.wizard.step.contracts")}>
+            <div className="space-y-4">
+              {contractRows.map((row) => (
+                <DialogFieldGrid key={row.rowId}>
+                  <FormSelectField
+                    id={`contractTypeId-${row.rowId}`}
+                    label={t("entity.contractType")}
+                    value={row.contractTypeId}
+                    onValueChange={(value) => patchContractRow(row.rowId, { contractTypeId: value })}
+                    options={[{ value: "", label: "—" }, ...contractTypeOptions]}
+                    className={rowFieldSpanClass}
                   />
-                </FormFieldShell>
-                <FormFieldShell id="diplomaFile" label={t("hr.wizard.diplomaFile")} layout="half">
-                  <Input
-                    id="diplomaFile"
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => setDiplomaFileName(e.target.files?.[0]?.name ?? "")}
-                  />
-                </FormFieldShell>
-              </DialogFieldGrid>
-              <Button type="button" variant="outline" size="sm" onClick={addPendingDiploma}>
-                {t("hr.wizard.diplomaAdd")}
-              </Button>
-              {pendingDiplomas.length ? (
-                <ul className="text-sm text-muted-foreground">
-                  {pendingDiplomas.map((doc, i) => (
-                    <li key={`diploma-${doc.fileName}-${i}`}>
-                      {doc.title}: {doc.fileName}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+                  <FormFieldShell
+                    id={`contractFile-${row.rowId}`}
+                    label={t("hr.wizard.contractFile")}
+                    className={rowFieldSpanClass}
+                  >
+                    <Input
+                      id={`contractFile-${row.rowId}`}
+                      type="file"
+                      accept=".pdf,image/*"
+                      onChange={(e) =>
+                        patchContractRow(row.rowId, { fileName: e.target.files?.[0]?.name ?? "" })
+                      }
+                    />
+                  </FormFieldShell>
+                  <div className={rowActionsSpanClass}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-9 shrink-0"
+                      aria-label={t("hr.wizard.contractAdd")}
+                      onClick={() => insertContractRowAfter(row.rowId)}
+                    >
+                      <Plus className="size-4" aria-hidden />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-9 shrink-0"
+                      aria-label={t("common.delete")}
+                      onClick={() => removeContractRow(row.rowId)}
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </Button>
+                  </div>
+                </DialogFieldGrid>
+              ))}
             </div>
           </DialogFormSection>
 
@@ -946,14 +1130,6 @@ function EmployeeFormDialogInner({
                     type="file"
                     accept="image/*,.pdf"
                     onChange={(e) => addFileInput("national_id_scan", t("hr.wizard.docBack"), e.target.files?.[0])}
-                  />
-                </FormFieldShell>
-                <FormFieldShell id="laborContract" label={t("hr.wizard.docContract")} layout="full">
-                  <Input
-                    id="laborContract"
-                    type="file"
-                    accept=".pdf,image/*"
-                    onChange={(e) => addFileInput("labor_contract", t("hr.wizard.docContract"), e.target.files?.[0])}
                   />
                 </FormFieldShell>
               </DialogFieldGrid>

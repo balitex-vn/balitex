@@ -21,7 +21,15 @@ import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { cn, formatNumber } from "@/lib/utils";
 
-type TabId = "identity" | "contact" | "placement" | "labor" | "payroll" | "diplomas" | "documents";
+type TabId =
+  | "identity"
+  | "contact"
+  | "placement"
+  | "labor"
+  | "payroll"
+  | "diplomas"
+  | "contracts"
+  | "documents";
 
 const DETAIL_TABS = [
   "identity",
@@ -30,6 +38,7 @@ const DETAIL_TABS = [
   "labor",
   "payroll",
   "diplomas",
+  "contracts",
   "documents",
 ] as const satisfies readonly TabId[];
 
@@ -73,7 +82,12 @@ export function EmployeeDetailDialog({
   const employeeDocs = useMemo(
     () =>
       employeeId
-        ? documents.filter((doc) => doc.employeeId === employeeId && doc.documentType !== "diploma")
+        ? documents.filter(
+            (doc) =>
+              doc.employeeId === employeeId &&
+              doc.documentType !== "diploma" &&
+              doc.documentType !== "labor_contract",
+          )
         : [],
     [documents, employeeId],
   );
@@ -82,6 +96,16 @@ export function EmployeeDetailDialog({
     () =>
       employeeId
         ? documents.filter((doc) => doc.employeeId === employeeId && doc.documentType === "diploma")
+        : [],
+    [documents, employeeId],
+  );
+
+  const employeeContracts = useMemo(
+    () =>
+      employeeId
+        ? documents.filter(
+            (doc) => doc.employeeId === employeeId && doc.documentType === "labor_contract",
+          )
         : [],
     [documents, employeeId],
   );
@@ -181,7 +205,7 @@ export function EmployeeDetailDialog({
             >
               <TabsList
                 variant="segmented"
-                className="grid w-full shrink-0 grid-cols-3 sm:grid-cols-4 lg:grid-cols-7"
+                className="grid w-full shrink-0 grid-cols-3 sm:grid-cols-4 lg:grid-cols-8"
               >
                 <TabsIndicator />
                 {DETAIL_TABS.map((id) => (
@@ -410,6 +434,36 @@ export function EmployeeDetailDialog({
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
+                )}
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
+                value="contracts"
+                className={detailTabPanelClass(tab, "contracts")}
+              >
+                {employeeContracts.length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[28rem] text-sm">
+                      <thead>
+                        <tr className="border-b text-left text-xs text-muted-foreground">
+                          <th className="pb-2 pr-3">{t("entity.contractType")}</th>
+                          <th className="pb-2">{t("field.fileName")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {employeeContracts.map((doc) => (
+                          <tr key={doc.id} className="border-b border-border/50">
+                            <td className="py-2 pr-3">{doc.title}</td>
+                            <td className="py-2 font-mono text-xs">{doc.fileName || "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
                 )}
               </TabsContent>
 
