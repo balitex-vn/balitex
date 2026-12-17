@@ -345,6 +345,14 @@ export function RecordFormField({
   const readOnlyInputClass = readOnly ? "cursor-not-allowed bg-muted/60 text-muted-foreground" : undefined;
 
   if (field.layout === "multiline" || field.layout === "multilineWide") {
+    const isDescription = field.key === "description";
+    const isWide = field.layout === "multilineWide";
+    const textareaClass = isWide
+      ? "min-h-[3.5rem] max-h-32 py-2"
+      : isDescription
+        ? "min-h-[5rem] max-h-28 py-2.5"
+        : "min-h-[4.5rem]";
+    const textareaRows = isWide ? 2 : isDescription ? 3 : 3;
     return (
       <FormFieldShell id={id} label={label} error={error} layout={field.layout}>
         <Textarea
@@ -353,15 +361,10 @@ export function RecordFormField({
           readOnly={readOnly}
           disabled={readOnly}
           onChange={(e) => onChange(field, e.target.value)}
-          className={cn(
-            "resize-y",
-            dialogFieldControlClass,
-            readOnlyInputClass,
-            field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
-          )}
+          className={cn("resize-y", dialogFieldControlClass, readOnlyInputClass, textareaClass)}
           placeholder={placeholder ?? t("placeholder.note")}
           title={placeholderHint(placeholder ?? t("placeholder.note"), value)}
-          rows={field.layout === "multilineWide" ? 2 : 3}
+          rows={textareaRows}
           aria-invalid={error ? true : undefined}
         />
       </FormFieldShell>

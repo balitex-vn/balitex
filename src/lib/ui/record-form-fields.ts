@@ -263,7 +263,7 @@ export function layoutForFieldKey(
     if (key === "code") return "third";
     if (key === "name") return "wide";
     if (key === "rankOrder" || key === "active") return "half";
-    if (key === "description") return "full";
+    if (key === "description") return "multiline";
   }
   if (isJobTitleForm(formKeys) && (key === "name" || key === "jobGradeId" || key === "active")) {
     if (key === "name") return "wide";
