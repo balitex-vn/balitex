@@ -383,6 +383,7 @@ export function createSeedData() {
       orgUnitId: "ou-bl6-ch1",
       positionId: "p-cn",
       status: "active",
+      avatarFileName: "lan_avatar.jpg",
     },
     {
       id: "e2",
@@ -510,6 +511,13 @@ export function createSeedData() {
       documentType: "national_id_scan",
       title: "Mặt sau",
       fileName: "cccd_back.jpg",
+    },
+    {
+      id: "ed3",
+      employeeId: "e1",
+      documentType: "diploma",
+      title: "Cao đẳng may công nghiệp",
+      fileName: "bang_cao_dang.pdf",
     },
   ];
 

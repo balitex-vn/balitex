@@ -59,6 +59,8 @@ export type EmployeeCreateDraft = {
   shiftId: string;
   annualLeaveQuota: number;
   carryOverLeave: number;
+  avatarFileName: string;
+  avatarDataUrl: string;
 };
 
 export type PendingEmployeeDocument = {
@@ -140,6 +142,8 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     shiftId: "",
     annualLeaveQuota: 12,
     carryOverLeave: 0,
+    avatarFileName: "",
+    avatarDataUrl: "",
   };
 }
 
@@ -211,6 +215,8 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     shiftName: input.shiftName ?? "",
     annualLeaveQuota: input.annualLeaveQuota ?? 14,
     carryOverLeave: input.carryOverLeave ?? 0,
+    avatarFileName: input.avatarFileName ?? "",
+    avatarDataUrl: input.avatarDataUrl ?? "",
     isActive: input.isActive ?? status !== "resigned",
     code: input.code ?? `BL-${String(index + 1).padStart(4, "0")}`,
     department: input.department ?? "",
@@ -294,6 +300,8 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     shiftId: employee.shiftId ?? "",
     annualLeaveQuota: employee.annualLeaveQuota ?? 12,
     carryOverLeave: employee.carryOverLeave ?? 0,
+    avatarFileName: employee.avatarFileName ?? "",
+    avatarDataUrl: employee.avatarDataUrl ?? "",
   };
 }
 

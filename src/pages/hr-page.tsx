@@ -143,6 +143,7 @@ export default function HrPage() {
         entityLabel={t("entity.employee")}
         rowFilter={scopedFilter}
         crudMode="view"
+        omitColumns={["avatarFileName", "avatarDataUrl"]}
         onRecordOpen={(row) => openDetail(String(row.id))}
         onCreateClick={canManage ? openCreateForm : undefined}
         alwaysRowMenu

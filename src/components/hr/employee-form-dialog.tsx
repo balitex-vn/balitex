@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Loader2, NotebookPen, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -11,12 +11,14 @@ import {
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { FormFieldShell, FormSelectField } from "@/components/shared/form-field";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import {
   draftToCreateBody,
   draftToPersistBody,
@@ -32,7 +34,7 @@ import { getUnitPath } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { createApi, updateApi } from "@/services/api";
 
-const SECTIONS = ["identity", "contact", "placement", "labor", "payroll", "documents"] as const;
+const SECTIONS = ["identity", "contact", "placement", "labor", "payroll", "diplomas", "documents"] as const;
 
 export function EmployeeFormDialog({
   open,
@@ -153,8 +155,19 @@ function EmployeeFormDialogInner({
     return emptyEmployeeDraft();
   });
   const [pendingDocs, setPendingDocs] = useState<PendingEmployeeDocument[]>([]);
+  const [diplomaName, setDiplomaName] = useState("");
+  const [diplomaFileName, setDiplomaFileName] = useState("");
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
+
+  const pendingDiplomas = useMemo(
+    () => pendingDocs.filter((doc) => doc.documentType === "diploma"),
+    [pendingDocs],
+  );
+  const pendingAttachments = useMemo(
+    () => pendingDocs.filter((doc) => doc.documentType !== "diploma"),
+    [pendingDocs],
+  );
 
   const gradeOptions = useMemo(
     () =>
@@ -295,7 +308,7 @@ function EmployeeFormDialogInner({
 
   function validateAll(): string | null {
     for (const section of SECTIONS) {
-      if (section === "documents") continue;
+      if (section === "documents" || section === "diplomas") continue;
       const fieldId = validateSection(section);
       if (fieldId) return fieldId;
     }
@@ -355,6 +368,19 @@ function EmployeeFormDialogInner({
     setPendingDocs((prev) => [...prev, { documentType, title, fileName: file.name }]);
   }
 
+  function addPendingDiploma() {
+    const title = diplomaName.trim();
+    if (!title || !diplomaFileName) {
+      toast.error(t("hr.wizard.error.diplomas"));
+      return;
+    }
+    setPendingDocs((prev) => [...prev, { documentType: "diploma", title, fileName: diplomaFileName }]);
+    setDiplomaName("");
+    setDiplomaFileName("");
+    const fileInput = document.getElementById("diplomaFile") as HTMLInputElement | null;
+    if (fileInput) fileInput.value = "";
+  }
+
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
   const description = isEdit
     ? editingEmployee
@@ -394,6 +420,14 @@ function EmployeeFormDialogInner({
       >
         <DialogFormBody className="space-y-5">
           {!isEdit ? <p className="text-xs text-muted-foreground">{t("hr.wizard.codeHint")}</p> : null}
+
+          <EmployeeAvatarField
+            name={draft.name}
+            preferredName={draft.preferredName}
+            dataUrl={draft.avatarDataUrl}
+            label={t("field.avatarFileName")}
+            onPicked={(fileName, dataUrl) => patch({ avatarFileName: fileName, avatarDataUrl: dataUrl })}
+          />
 
           <DialogFormSection title={t("hr.wizard.step.identity")}>
             <DialogFieldGrid>
@@ -861,9 +895,42 @@ function EmployeeFormDialogInner({
             </DialogFieldGrid>
           </DialogFormSection>
 
+          <DialogFormSection title={t("hr.wizard.step.diplomas")}>
+            <div className="space-y-4">
+              <DialogFieldGrid>
+                <FormFieldShell id="diplomaName" label={t("hr.wizard.diplomaName")} layout="half">
+                  <Input
+                    id="diplomaName"
+                    value={diplomaName}
+                    onChange={(e) => setDiplomaName(e.target.value)}
+                  />
+                </FormFieldShell>
+                <FormFieldShell id="diplomaFile" label={t("hr.wizard.diplomaFile")} layout="half">
+                  <Input
+                    id="diplomaFile"
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => setDiplomaFileName(e.target.files?.[0]?.name ?? "")}
+                  />
+                </FormFieldShell>
+              </DialogFieldGrid>
+              <Button type="button" variant="outline" size="sm" onClick={addPendingDiploma}>
+                {t("hr.wizard.diplomaAdd")}
+              </Button>
+              {pendingDiplomas.length ? (
+                <ul className="text-sm text-muted-foreground">
+                  {pendingDiplomas.map((doc, i) => (
+                    <li key={`diploma-${doc.fileName}-${i}`}>
+                      {doc.title}: {doc.fileName}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </DialogFormSection>
+
           <DialogFormSection title={t("hr.wizard.step.documents")}>
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">{t("hr.wizard.documentsHint")}</p>
               <DialogFieldGrid>
                 <FormFieldShell id="cccdFront" label={t("hr.wizard.docFront")} layout="half">
                   <Input
@@ -890,9 +957,9 @@ function EmployeeFormDialogInner({
                   />
                 </FormFieldShell>
               </DialogFieldGrid>
-              {pendingDocs.length ? (
+              {pendingAttachments.length ? (
                 <ul className="text-sm text-muted-foreground">
-                  {pendingDocs.map((doc, i) => (
+                  {pendingAttachments.map((doc, i) => (
                     <li key={`${doc.fileName}-${i}`}>
                       {doc.title}: {doc.fileName}
                     </li>
@@ -904,5 +971,64 @@ function EmployeeFormDialogInner({
         </DialogFormBody>
       </DialogFormShell>
     </form>
+  );
+}
+
+function EmployeeAvatarField({
+  name,
+  preferredName,
+  dataUrl,
+  label,
+  onPicked,
+}: {
+  name: string;
+  preferredName: string;
+  dataUrl: string;
+  label: string;
+  onPicked: (fileName: string, dataUrl: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const previewName = name.trim() || preferredName.trim() || "?";
+  const colors = avatarStyle(previewName);
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <span className="text-sm font-medium text-foreground">{label}</span>
+      <button
+        type="button"
+        className="rounded-full outline-none ring-offset-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={label}
+        onClick={() => inputRef.current?.click()}
+      >
+        <Avatar className="size-20 after:hidden" style={{ width: 80, height: 80 }}>
+          {dataUrl ? <AvatarImage src={dataUrl} alt={previewName} /> : null}
+          <AvatarFallback
+            className="rounded-full text-lg font-semibold"
+            style={{ background: colors.bg, color: colors.fg }}
+          >
+            {getInitials(previewName)}
+          </AvatarFallback>
+        </Avatar>
+      </button>
+      <input
+        ref={inputRef}
+        id="avatarFileName"
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const nextUrl = typeof reader.result === "string" ? reader.result : "";
+            onPicked(file.name, nextUrl);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = "";
+        }}
+      />
+    </div>
   );
 }

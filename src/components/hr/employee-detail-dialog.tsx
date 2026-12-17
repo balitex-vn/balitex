@@ -9,6 +9,7 @@ import {
   DialogFormBody,
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { enumLabel } from "@/lib/i18n";
@@ -16,12 +17,21 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import { orgPlacementLabels } from "@/lib/hr/employee-profile";
 import type { Employee, EmployeeDocument } from "@/lib/hr/types";
 import type { OrgUnit } from "@/lib/org/types";
+import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { cn, formatNumber } from "@/lib/utils";
 
-type TabId = "identity" | "contact" | "placement" | "labor" | "payroll" | "documents";
+type TabId = "identity" | "contact" | "placement" | "labor" | "payroll" | "diplomas" | "documents";
 
-const DETAIL_TABS = ["identity", "contact", "placement", "labor", "payroll", "documents"] as const satisfies readonly TabId[];
+const DETAIL_TABS = [
+  "identity",
+  "contact",
+  "placement",
+  "labor",
+  "payroll",
+  "diplomas",
+  "documents",
+] as const satisfies readonly TabId[];
 
 const DETAIL_DIALOG_CHROME =
   "sm:w-[min(52rem,calc(100%-2rem))] sm:h-[min(88dvh,42rem)] sm:max-h-[88dvh]";
@@ -61,7 +71,18 @@ export function EmployeeDetailDialog({
   );
 
   const employeeDocs = useMemo(
-    () => (employeeId ? documents.filter((doc) => doc.employeeId === employeeId) : []),
+    () =>
+      employeeId
+        ? documents.filter((doc) => doc.employeeId === employeeId && doc.documentType !== "diploma")
+        : [],
+    [documents, employeeId],
+  );
+
+  const employeeDiplomas = useMemo(
+    () =>
+      employeeId
+        ? documents.filter((doc) => doc.employeeId === employeeId && doc.documentType === "diploma")
+        : [],
     [documents, employeeId],
   );
 
@@ -158,7 +179,10 @@ export function EmployeeDetailDialog({
               value={tab}
               onValueChange={(v) => setTab(v as TabId)}
             >
-              <TabsList variant="segmented" className="grid w-full shrink-0 grid-cols-3 lg:grid-cols-6">
+              <TabsList
+                variant="segmented"
+                className="grid w-full shrink-0 grid-cols-3 sm:grid-cols-4 lg:grid-cols-7"
+              >
                 <TabsIndicator />
                 {DETAIL_TABS.map((id) => (
                   <TabsTrigger key={id} value={id} className="text-xs sm:text-sm">
@@ -177,6 +201,11 @@ export function EmployeeDetailDialog({
                 <DialogDetailGrid variant="cards">
                   <DialogDetailField label={t("field.name")} layout="wide" value={employee.name} />
                   <DialogDetailField label={t("field.preferredName")} value={employee.preferredName || "—"} />
+                  <DialogDetailField
+                    label={t("field.avatarFileName")}
+                    layout="wide"
+                    value={<EmployeeAvatarPreview employee={employee} />}
+                  />
                   <DialogDetailField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
                   <DialogDetailField label={t("field.birthDate")} value={detailValue("birthDate", employee.birthDate)} />
                   <DialogDetailField label={t("field.birthPlace")} value={employee.birthPlace || "—"} />
@@ -357,6 +386,36 @@ export function EmployeeDetailDialog({
               <TabsContent
                 keepMounted
                 animated={false}
+                value="diplomas"
+                className={detailTabPanelClass(tab, "diplomas")}
+              >
+                {employeeDiplomas.length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[28rem] text-sm">
+                      <thead>
+                        <tr className="border-b text-left text-xs text-muted-foreground">
+                          <th className="pb-2 pr-3">{t("hr.wizard.diplomaName")}</th>
+                          <th className="pb-2">{t("field.fileName")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {employeeDiplomas.map((doc) => (
+                          <tr key={doc.id} className="border-b border-border/50">
+                            <td className="py-2 pr-3">{doc.title}</td>
+                            <td className="py-2 font-mono text-xs">{doc.fileName}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
+                )}
+              </TabsContent>
+
+              <TabsContent
+                keepMounted
+                animated={false}
                 value="documents"
                 className={detailTabPanelClass(tab, "documents")}
               >
@@ -391,5 +450,27 @@ export function EmployeeDetailDialog({
         </DialogFormShell>
       ) : null}
     </AppDialog>
+  );
+}
+
+function EmployeeAvatarPreview({ employee }: { employee: Employee }) {
+  const colors = avatarStyle(employee.name);
+  return (
+    <span className="flex items-center gap-3">
+      <Avatar className="size-12 shrink-0 after:hidden" style={{ width: 48, height: 48 }}>
+        {employee.avatarDataUrl ? (
+          <AvatarImage src={employee.avatarDataUrl} alt={employee.name} />
+        ) : null}
+        <AvatarFallback
+          className="rounded-full text-sm font-semibold"
+          style={{ background: colors.bg, color: colors.fg }}
+        >
+          {getInitials(employee.name)}
+        </AvatarFallback>
+      </Avatar>
+      <span className="truncate font-mono text-xs text-muted-foreground">
+        {employee.avatarFileName || "—"}
+      </span>
+    </span>
   );
 }

@@ -444,7 +444,7 @@ const selectOptions: Record<string, FormOption[]> = {
   employmentType: options("employmentType", ["fullTime", "partTime"]),
   salaryType: options("salaryType", ["daily", "pieceProduct", "piecePerformance", "hybrid"]),
   socialInsuranceMode: options("socialInsuranceMode", ["full", "partial"]),
-  documentType: options("documentType", ["national_id_scan", "labor_contract", "other"]),
+  documentType: options("documentType", ["national_id_scan", "labor_contract", "diploma", "other"]),
   direction: options("direction", ["in", "out"]),
   source: options("source", ["device", "import", "mobile", "manual"]),
   reason: options("assignment", ["hire", "transfer", "promotion"]),

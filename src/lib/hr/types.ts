@@ -62,10 +62,14 @@ export type Employee = {
   shiftName: string;
   annualLeaveQuota: number;
   carryOverLeave: number;
+  /** Prototype: metadata only (file name), no binary upload. */
+  avatarFileName: string;
+  /** Prototype: in-browser preview (data URL) after the user picks a file. */
+  avatarDataUrl: string;
   isActive: boolean;
 };
 
-export type EmployeeDocumentType = "national_id_scan" | "labor_contract" | "other";
+export type EmployeeDocumentType = "national_id_scan" | "labor_contract" | "diploma" | "other";
 
 export type EmployeeDocument = {
   id: string;
