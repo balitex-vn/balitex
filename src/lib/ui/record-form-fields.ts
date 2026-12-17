@@ -47,7 +47,6 @@ function isOrgUnitForm(formKeys?: ReadonlySet<string>) {
 }
 
 function isJobGradeForm(formKeys?: ReadonlySet<string>) {
-  // `rankOrder` is skipped from the dialog, so detect from the visible shape.
   return Boolean(
     formKeys?.has("code") &&
       formKeys?.has("name") &&
@@ -260,8 +259,11 @@ export function layoutForFieldKey(
   if (isPositionForm(formKeys) && key === "active") {
     return "thirdLead";
   }
-  if (isJobGradeForm(formKeys) && (key === "code" || key === "name" || key === "active")) {
-    return key === "name" ? "wide" : "half";
+  if (isJobGradeForm(formKeys)) {
+    if (key === "code") return "third";
+    if (key === "name") return "wide";
+    if (key === "rankOrder" || key === "active") return "half";
+    if (key === "description") return "full";
   }
   if (isJobTitleForm(formKeys) && (key === "name" || key === "jobGradeId" || key === "active")) {
     if (key === "name") return "wide";
@@ -532,7 +534,18 @@ export function buildFormFields(
 
   const keys = Object.keys(sample).filter((key) => !skipFormFields.has(key));
   const formKeys = new Set(keys);
-  const sortedKeys = sortFieldKeys(keys);
+  let sortedKeys = sortFieldKeys(keys);
+  if (isJobGradeForm(formKeys)) {
+    const order = ["code", "name", "rankOrder", "active", "description"];
+    sortedKeys = [...sortedKeys].sort((a, b) => {
+      const ai = order.indexOf(a);
+      const bi = order.indexOf(b);
+      if (ai === -1 && bi === -1) return a.localeCompare(b);
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    });
+  }
 
   return sortedKeys
     .filter((key) => mode === "edit" || key !== "id")

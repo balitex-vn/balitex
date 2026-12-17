@@ -247,12 +247,14 @@ export function RecordFormField({
   value,
   overrideOptions,
   error,
+  readOnly,
   onChange,
 }: {
   field: FormFieldDef;
   value: string | boolean | undefined;
   overrideOptions?: FieldSelectOption[];
   error?: string;
+  readOnly?: boolean;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
   const { t, locale } = useI18n();
@@ -269,12 +271,14 @@ export function RecordFormField({
         <Select
           value={String(value ?? "")}
           items={selectItems}
+          disabled={readOnly}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
           <SelectTrigger
             id={id}
             className="w-full max-w-full"
             title={placeholderHint(t("common.select"), value)}
+            disabled={readOnly}
           >
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
@@ -296,7 +300,10 @@ export function RecordFormField({
         <FormBooleanSwitch
           id={id}
           checked={Boolean(value)}
-          onCheckedChange={(checked) => onChange(field, checked)}
+          onCheckedChange={(checked) => {
+            if (readOnly) return;
+            onChange(field, checked);
+          }}
         />
       </FormFieldShell>
     );
@@ -312,12 +319,14 @@ export function RecordFormField({
         <Select
           value={String(value ?? "")}
           items={selectItems}
+          disabled={readOnly}
           onValueChange={(v) => onChange(field, v ?? "")}
         >
           <SelectTrigger
             id={id}
             className="w-full max-w-full"
             title={placeholderHint(t("common.select"), value)}
+            disabled={readOnly}
           >
             <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
@@ -333,16 +342,21 @@ export function RecordFormField({
     );
   }
 
+  const readOnlyInputClass = readOnly ? "cursor-not-allowed bg-muted/60 text-muted-foreground" : undefined;
+
   if (field.layout === "multiline" || field.layout === "multilineWide") {
     return (
       <FormFieldShell id={id} label={label} error={error} layout={field.layout}>
         <Textarea
           id={id}
           value={String(value ?? "")}
+          readOnly={readOnly}
+          disabled={readOnly}
           onChange={(e) => onChange(field, e.target.value)}
           className={cn(
             "resize-y",
             dialogFieldControlClass,
+            readOnlyInputClass,
             field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
           )}
           placeholder={placeholder ?? t("placeholder.note")}
@@ -362,7 +376,8 @@ export function RecordFormField({
           value={String(value ?? "")}
           onChange={(next) => onChange(field, next)}
           placeholder={placeholder}
-          className={dialogFieldControlClass}
+          className={cn(dialogFieldControlClass, readOnlyInputClass)}
+          disabled={readOnly}
           aria-invalid={error ? true : undefined}
         />
       </FormFieldShell>
@@ -375,10 +390,12 @@ export function RecordFormField({
         id={id}
         type={field.kind === "number" ? "number" : "text"}
         value={String(value ?? "")}
+        readOnly={readOnly}
+        disabled={readOnly}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}
         title={placeholderHint(placeholder, value)}
-        className={dialogFieldControlClass}
+        className={cn(dialogFieldControlClass, readOnlyInputClass)}
         aria-invalid={error ? true : undefined}
         min={field.key === "sortOrder" && field.kind === "number" ? 1 : undefined}
       />
