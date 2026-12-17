@@ -1,9 +1,15 @@
 /** Fields omitted from create/edit dialogs per API resource (table may still show them). */
+/** Catalog codes are server-assigned (`PREFIX-XX`) and not editable in forms. */
+const autoAssignedCodeFields = ["code"] as const;
+
 export const crudFormHiddenFields: Record<string, readonly string[]> = {
   employees: ["department", "positionId", "code", "jobGradeId"],
-  positions: ["orgUnitId"],
+  positions: ["orgUnitId", ...autoAssignedCodeFields],
   "org-units": ["parentName", "managerName"],
-  "job-grades": [],
+  "job-grades": [...autoAssignedCodeFields],
+  "contract-types": [...autoAssignedCodeFields],
+  "education-levels": [...autoAssignedCodeFields],
+  shifts: [...autoAssignedCodeFields],
 };
 
 /** Empty-list form samples. Department names match the demo org records. */

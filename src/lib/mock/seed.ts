@@ -276,18 +276,18 @@ export function createSeedData() {
   ];
 
   const contractTypes: ContractType[] = [
-    { id: "ct-probation", code: "CT-PROB", name: "Hợp đồng thử việc", type: "probation", active: true },
-    { id: "ct-under12", code: "CT-FIX-S", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
+    { id: "ct-probation", code: "CT-01", name: "Hợp đồng thử việc", type: "probation", active: true },
+    { id: "ct-under12", code: "CT-02", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
     {
       id: "ct-fixed12to36",
-      code: "CT-FIX-M",
+      code: "CT-03",
       name: "Hợp đồng 12 - 36 tháng",
       type: "official",
       active: true,
     },
     {
       id: "ct-indefinite",
-      code: "CT-INDEF",
+      code: "CT-04",
       name: "Hợp đồng không xác định thời hạn",
       type: "official",
       active: true,
@@ -308,7 +308,7 @@ export function createSeedData() {
   const positions: Position[] = [
     {
       id: "p-gd",
-      code: "CD-GD",
+      code: "CD-01",
       name: "Giám đốc",
       orgUnitId: "ou-vp-bgd",
       department: unitName("ou-vp-bgd"),
@@ -319,7 +319,7 @@ export function createSeedData() {
     },
     {
       id: "p-hr",
-      code: "CD-NS",
+      code: "CD-02",
       name: "Chuyên viên Nhân sự",
       orgUnitId: "ou-vp-ns",
       department: unitName("ou-vp-ns"),
@@ -330,7 +330,7 @@ export function createSeedData() {
     },
     {
       id: "p-qd",
-      code: "CD-QD",
+      code: "CD-03",
       name: "Quản đốc",
       orgUnitId: "ou-bl6-bql",
       department: unitName("ou-bl6-bql"),
@@ -341,7 +341,7 @@ export function createSeedData() {
     },
     {
       id: "p-tt",
-      code: "CD-TT",
+      code: "CD-04",
       name: "Tổ trưởng",
       orgUnitId: "ou-bl6-ch1",
       department: unitName("ou-bl6-ch1"),
@@ -352,7 +352,7 @@ export function createSeedData() {
     },
     {
       id: "p-cn",
-      code: "CD-CN",
+      code: "CD-05",
       name: "Công nhân may",
       orgUnitId: "ou-bl6-ch1",
       department: unitName("ou-bl6-ch1"),
@@ -364,7 +364,7 @@ export function createSeedData() {
   ];
 
   const shifts: Shift[] = [
-    { id: "sh-hc", code: "SH-HC", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
+    { id: "sh-hc", code: "SH-01", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
   ];
 
   const orgName = Object.fromEntries(orgUnits.map((u) => [u.id, u.name]));

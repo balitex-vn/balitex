@@ -7,6 +7,7 @@ import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/re
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource, type CrudResourceHandlers } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { usesCatalogCodeConvention } from "@/lib/catalog/reference-codes";
 import { crudFormHiddenFields, crudFormSamples } from "@/lib/ui/crud-samples";
 import type { CellValueLabels } from "@/lib/ui/format-cell";
 import { cn } from "@/lib/utils";
@@ -113,6 +114,8 @@ export function CrudDataTable({
     return { ...base, ...createDefaultsSnapshot, ...pending };
   }, [apiPath, createDefaultsSnapshot, defaultCreateValues]);
 
+  const defaultSortByCode = usesCatalogCodeConvention(apiPath);
+
   const createFormResetKey = `${openCreateSignal ?? 0}:${String(createFormInitial.parentId ?? "")}`;
 
   const formInitial = formMode === "edit" ? editing : createFormInitial;
@@ -198,6 +201,7 @@ export function CrudDataTable({
         searchable={searchable}
         emptyMessage={emptyMessage}
         className="min-h-0 flex-1"
+        defaultSortColumnId={defaultSortByCode ? "code" : undefined}
         toolbarActions={toolbarActions}
         onRecordOpen={onRecordOpen}
         valueLabels={tableValueLabels}

@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { compareCatalogCodes } from "@/lib/catalog/reference-codes";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
 import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
@@ -113,6 +114,7 @@ export function DataTable({
   onRecordOpen,
   valueLabels,
   omitColumns,
+  defaultSortColumnId,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -122,6 +124,8 @@ export function DataTable({
   variant?: "default" | "embedded";
   className?: string;
   emptyMessage?: string;
+  /** Initial ascending sort when the column exists (e.g. catalog `code`). */
+  defaultSortColumnId?: string;
   crud?: DataTableCrudProps;
   /** Extra controls rendered beside view options and add (e.g. import, scan). */
   toolbarActions?: React.ReactNode;
@@ -136,7 +140,9 @@ export function DataTable({
   const resolvedEmpty = emptyMessage ?? t("common.empty");
   const embedded = variant === "embedded";
   const showFilters = filterable ?? searchable;
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>(() =>
+    defaultSortColumnId ? [{ id: defaultSortColumnId, desc: false }] : [],
+  );
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>(() =>
     Object.fromEntries(defaultHiddenColumns.map((id) => [id, false])),
@@ -172,6 +178,19 @@ export function DataTable({
           formatCellValue(key, row.original[key], t, locale, valueLabels)
         ),
       filterFn: (row, columnId, value) => includesSelectedValues(row, columnId, value),
+      ...(key === "code"
+        ? {
+            sortingFn: (
+              rowA: { getValue: (id: string) => unknown },
+              rowB: { getValue: (id: string) => unknown },
+              columnId: string,
+            ) => {
+              const a = String(rowA.getValue(columnId) ?? "");
+              const b = String(rowB.getValue(columnId) ?? "");
+              return compareCatalogCodes(a, b);
+            },
+          }
+        : {}),
     }));
 
     if (!crud) return dataColumns;
