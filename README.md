@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người dùng mẫu.
+Mở http://localhost:5173 — đăng nhập demo bằng cách chọn người dùng mẫu. (Trên macOS không dùng cổng 5000 — trùng AirPlay, dễ gặp HTTP 403.)
 
 `pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`).
 

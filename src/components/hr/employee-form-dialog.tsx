@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
@@ -201,18 +202,12 @@ function EmployeeFormDialogInner({
   );
 
   const contractTypeOptions = useMemo(
-    () => {
-      const codeOrder = ["probation", "under_12", "fixed_12_to_36", "indefinite"] as const;
-      const sortIndex = (code: string) => {
-        const i = codeOrder.indexOf(code as (typeof codeOrder)[number]);
-        return i === -1 ? codeOrder.length : i;
-      };
-      return contractTypes
+    () =>
+      contractTypes
         .filter((ct) => ct.active !== false)
         .slice()
-        .sort((a, b) => sortIndex(a.code) - sortIndex(b.code))
-        .map((ct) => ({ value: ct.id, label: ct.name }));
-    },
+        .sort((a, b) => compareContractTypeCodes(a.code, b.code))
+        .map((ct) => ({ value: ct.id, label: ct.name })),
     [contractTypes],
   );
 

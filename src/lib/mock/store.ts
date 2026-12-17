@@ -1,6 +1,7 @@
 import { createSeedData, type MockDatabase } from "./seed.js";
 
-const MOCK_VERSION = 19;
+/** Bump when seed shape or reference catalog codes change — forces in-memory DB refresh. */
+const MOCK_VERSION = 20;
 
 const globalForMock = globalThis as unknown as {
   balitexMockDb?: MockDatabase;
@@ -17,6 +18,7 @@ function getDb(): MockDatabase {
 
 export const mockDb = {
   get: getDb,
+  version: MOCK_VERSION,
   reset: () => {
     globalForMock.balitexMockDb = createSeedData();
     globalForMock.balitexMockVersion = MOCK_VERSION;

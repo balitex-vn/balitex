@@ -197,7 +197,7 @@ export function createSeedData() {
   const jobGrades: JobGrade[] = [
     {
       id: "jg-1",
-      code: "senior_leadership",
+      code: "JG-01",
       name: "Lãnh đạo cấp cao",
       description:
         "Ra quyết định chiến lược, chịu trách nhiệm toàn diện hoặc một khối lớn của công ty.",
@@ -206,7 +206,7 @@ export function createSeedData() {
     },
     {
       id: "jg-2",
-      code: "management",
+      code: "JG-02",
       name: "Quản lý",
       description:
         "Quản lý một phòng ban hoặc một phân xưởng; biến mục tiêu thành kế hoạch hành động.",
@@ -215,7 +215,7 @@ export function createSeedData() {
     },
     {
       id: "jg-3",
-      code: "frontline_supervision",
+      code: "JG-03",
       name: "Giám sát tuyến đầu",
       description:
         "Trực tiếp điều phối, giám sát công nhân/nhân viên làm việc hàng ngày tại hiện trường.",
@@ -224,7 +224,7 @@ export function createSeedData() {
     },
     {
       id: "jg-4",
-      code: "specialist",
+      code: "JG-04",
       name: "Chuyên viên",
       description:
         "Thực thi chuyên môn độc lập, giải quyết nghiệp vụ phức tạp hoặc kiểm soát kỹ thuật.",
@@ -233,7 +233,7 @@ export function createSeedData() {
     },
     {
       id: "jg-5",
-      code: "staff",
+      code: "JG-05",
       name: "Nhân viên",
       description: "Thực thi các nghiệp vụ văn phòng/hỗ trợ theo quy trình có sẵn.",
       rankOrder: 5,
@@ -241,7 +241,7 @@ export function createSeedData() {
     },
     {
       id: "jg-6",
-      code: "worker",
+      code: "JG-06",
       name: "Công nhân",
       description:
         "Trực tiếp tạo ra sản phẩm vật chất hoặc làm công việc lao động chân tay tại xưởng.",
@@ -276,18 +276,18 @@ export function createSeedData() {
   ];
 
   const contractTypes: ContractType[] = [
-    { id: "ct-probation", code: "probation", name: "Hợp đồng thử việc", type: "probation", active: true },
-    { id: "ct-under12", code: "under_12", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
+    { id: "ct-probation", code: "CT-PROB", name: "Hợp đồng thử việc", type: "probation", active: true },
+    { id: "ct-under12", code: "CT-FIX-S", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
     {
       id: "ct-fixed12to36",
-      code: "fixed_12_to_36",
+      code: "CT-FIX-M",
       name: "Hợp đồng 12 - 36 tháng",
       type: "official",
       active: true,
     },
     {
       id: "ct-indefinite",
-      code: "indefinite",
+      code: "CT-INDEF",
       name: "Hợp đồng không xác định thời hạn",
       type: "official",
       active: true,
@@ -295,14 +295,14 @@ export function createSeedData() {
   ];
 
   const educationLevels: EducationLevel[] = [
-    { id: "edu-above", code: "above_bachelor", name: "Trên ĐH", rankOrder: 8, active: true },
-    { id: "edu-bachelor", code: "bachelor", name: "Đại học", rankOrder: 7, active: true },
-    { id: "edu-college", code: "college", name: "Cao đẳng", rankOrder: 6, active: true },
-    { id: "edu-intermediate", code: "intermediate", name: "Trung cấp", rankOrder: 5, active: true },
-    { id: "edu-vocational", code: "vocational", name: "Trung cấp nghề", rankOrder: 4, active: true },
-    { id: "edu-high", code: "high_school", name: "THPT", rankOrder: 3, active: true },
-    { id: "edu-lower", code: "lower_secondary", name: "THCS", rankOrder: 2, active: true },
-    { id: "edu-primary", code: "primary", name: "Tiểu học", rankOrder: 1, active: true },
+    { id: "edu-above", code: "EDU-08", name: "Trên ĐH", rankOrder: 8, active: true },
+    { id: "edu-bachelor", code: "EDU-07", name: "Đại học", rankOrder: 7, active: true },
+    { id: "edu-college", code: "EDU-06", name: "Cao đẳng", rankOrder: 6, active: true },
+    { id: "edu-intermediate", code: "EDU-05", name: "Trung cấp", rankOrder: 5, active: true },
+    { id: "edu-vocational", code: "EDU-04", name: "Trung cấp nghề", rankOrder: 4, active: true },
+    { id: "edu-high", code: "EDU-03", name: "THPT", rankOrder: 3, active: true },
+    { id: "edu-lower", code: "EDU-02", name: "THCS", rankOrder: 2, active: true },
+    { id: "edu-primary", code: "EDU-01", name: "Tiểu học", rankOrder: 1, active: true },
   ];
 
   const positions: Position[] = [
@@ -312,7 +312,7 @@ export function createSeedData() {
       name: "Giám đốc",
       orgUnitId: "ou-vp-bgd",
       department: unitName("ou-vp-bgd"),
-      grade: "senior_leadership",
+      grade: "JG-01",
       jobGradeId: "jg-1",
       headcountQuota: 1,
       active: true,
@@ -323,7 +323,7 @@ export function createSeedData() {
       name: "Chuyên viên Nhân sự",
       orgUnitId: "ou-vp-ns",
       department: unitName("ou-vp-ns"),
-      grade: "specialist",
+      grade: "JG-04",
       jobGradeId: "jg-4",
       headcountQuota: 3,
       active: true,
@@ -334,7 +334,7 @@ export function createSeedData() {
       name: "Quản đốc",
       orgUnitId: "ou-bl6-bql",
       department: unitName("ou-bl6-bql"),
-      grade: "management",
+      grade: "JG-02",
       jobGradeId: "jg-2",
       headcountQuota: 2,
       active: true,
@@ -345,7 +345,7 @@ export function createSeedData() {
       name: "Tổ trưởng",
       orgUnitId: "ou-bl6-ch1",
       department: unitName("ou-bl6-ch1"),
-      grade: "frontline_supervision",
+      grade: "JG-03",
       jobGradeId: "jg-3",
       headcountQuota: 4,
       active: true,
@@ -356,7 +356,7 @@ export function createSeedData() {
       name: "Công nhân may",
       orgUnitId: "ou-bl6-ch1",
       department: unitName("ou-bl6-ch1"),
-      grade: "worker",
+      grade: "JG-06",
       jobGradeId: "jg-6",
       headcountQuota: 48,
       active: true,
@@ -364,7 +364,7 @@ export function createSeedData() {
   ];
 
   const shifts: Shift[] = [
-    { id: "sh-hc", code: "HC", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
+    { id: "sh-hc", code: "SH-HC", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
   ];
 
   const orgName = Object.fromEntries(orgUnits.map((u) => [u.id, u.name]));

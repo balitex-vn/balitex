@@ -47,6 +47,11 @@ export function handleMockApi(
   body: Record<string, unknown> = {},
   query: URLSearchParams = new URLSearchParams(),
 ): MockApiResult {
+  if (method === "POST" && path[0] === "_dev" && path[1] === "reset-mock") {
+    mockDb.reset();
+    return { status: 200, body: { ok: true, reloaded: true } };
+  }
+
   const db = mockDb.get();
   const map = resourceMap(db);
   const key = path[0];
@@ -56,7 +61,10 @@ export function handleMockApi(
       return { status: 200, body: { resources: Object.keys(map) } };
     }
     if (key === "health") {
-      return { status: 200, body: { status: "ok", mock: true } };
+      return {
+        status: 200,
+        body: { status: "ok", mock: true, mockDataVersion: mockDb.version },
+      };
     }
     const data = map[key as keyof typeof map];
     if (data === undefined) {
