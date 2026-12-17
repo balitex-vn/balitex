@@ -1,11 +1,24 @@
 import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
 import { enrichEmployeeProfile, type EmployeeSeedCore } from "../hr/employee-profile.js";
-import type { Employee, EmployeeDocument, JobGrade } from "../hr/types.js";
-import { isOfficeWorkUnit } from "../org/tree.js";
+import type {
+  ContractType,
+  EducationLevel,
+  Employee,
+  EmployeeDocument,
+  JobGrade,
+  JobTitle,
+} from "../hr/types.js";
 import type { DocumentStatus, Role } from "../schemas/common.js";
 import { buildDemoOrgUnits, demoLineUnitIds } from "./demo-org-units.js";
 
-export type { Employee, EmployeeDocument, JobGrade } from "../hr/types.js";
+export type {
+  ContractType,
+  EducationLevel,
+  Employee,
+  EmployeeDocument,
+  JobGrade,
+  JobTitle,
+} from "../hr/types.js";
 
 export const asOfDate = "2026-11-25";
 
@@ -182,10 +195,114 @@ export function createSeedData() {
   const unitName = (id: string) => orgUnits.find((u) => u.id === id)?.name ?? "";
 
   const jobGrades: JobGrade[] = [
-    { id: "jg-exec", code: "G1", name: "Ban điều hành", rankOrder: 10, active: true },
-    { id: "jg-lead", code: "G2", name: "Quản lý tuyến", rankOrder: 20, active: true },
-    { id: "jg-staff", code: "G3", name: "Chuyên viên", rankOrder: 30, active: true },
-    { id: "jg-worker", code: "G4", name: "Công nhân may", rankOrder: 40, active: true },
+    {
+      id: "jg-1",
+      code: "senior_leadership",
+      name: "Lãnh đạo cấp cao",
+      description:
+        "Ra quyết định chiến lược, chịu trách nhiệm toàn diện hoặc một khối lớn của công ty.",
+      rankOrder: 1,
+      active: true,
+    },
+    {
+      id: "jg-2",
+      code: "management",
+      name: "Quản lý",
+      description:
+        "Quản lý một phòng ban hoặc một phân xưởng; biến mục tiêu thành kế hoạch hành động.",
+      rankOrder: 2,
+      active: true,
+    },
+    {
+      id: "jg-3",
+      code: "frontline_supervision",
+      name: "Giám sát tuyến đầu",
+      description:
+        "Trực tiếp điều phối, giám sát công nhân/nhân viên làm việc hàng ngày tại hiện trường.",
+      rankOrder: 3,
+      active: true,
+    },
+    {
+      id: "jg-4",
+      code: "specialist",
+      name: "Chuyên viên",
+      description:
+        "Thực thi chuyên môn độc lập, giải quyết nghiệp vụ phức tạp hoặc kiểm soát kỹ thuật.",
+      rankOrder: 4,
+      active: true,
+    },
+    {
+      id: "jg-5",
+      code: "staff",
+      name: "Nhân viên",
+      description: "Thực thi các nghiệp vụ văn phòng/hỗ trợ theo quy trình có sẵn.",
+      rankOrder: 5,
+      active: true,
+    },
+    {
+      id: "jg-6",
+      code: "worker",
+      name: "Công nhân",
+      description:
+        "Trực tiếp tạo ra sản phẩm vật chất hoặc làm công việc lao động chân tay tại xưởng.",
+      rankOrder: 6,
+      active: true,
+    },
+  ];
+
+  const jobTitles: JobTitle[] = [
+    { id: "jt-chairman", jobGradeId: "jg-1", name: "Chủ tịch HĐQT", description: "", active: true },
+    { id: "jt-director", jobGradeId: "jg-1", name: "Giám đốc", description: "", active: true },
+    { id: "jt-deputy-director", jobGradeId: "jg-1", name: "Phó Giám đốc", description: "", active: true },
+    { id: "jt-dept-head", jobGradeId: "jg-2", name: "Trưởng phòng", description: "", active: true },
+    { id: "jt-dept-deputy", jobGradeId: "jg-2", name: "Phó phòng", description: "", active: true },
+    { id: "jt-factory-mgr", jobGradeId: "jg-2", name: "Quản đốc", description: "", active: true },
+    { id: "jt-factory-deputy", jobGradeId: "jg-2", name: "Phó Quản đốc", description: "", active: true },
+    { id: "jt-shift-lead", jobGradeId: "jg-3", name: "Trưởng ca", description: "", active: true },
+    { id: "jt-team-lead", jobGradeId: "jg-3", name: "Tổ trưởng", description: "", active: true },
+    { id: "jt-team-deputy", jobGradeId: "jg-3", name: "Tổ phó", description: "", active: true },
+    { id: "jt-acct-spec", jobGradeId: "jg-4", name: "Chuyên viên Kế toán", description: "", active: true },
+    { id: "jt-hr-spec", jobGradeId: "jg-4", name: "Chuyên viên Nhân sự", description: "", active: true },
+    { id: "jt-technician", jobGradeId: "jg-4", name: "Kỹ thuật viên", description: "", active: true },
+    { id: "jt-kcs-lead", jobGradeId: "jg-4", name: "KCS trưởng", description: "", active: true },
+    { id: "jt-admin-staff", jobGradeId: "jg-5", name: "Nhân viên hành chính", description: "", active: true },
+    { id: "jt-accountant", jobGradeId: "jg-5", name: "Kế toán viên", description: "", active: true },
+    { id: "jt-storekeeper", jobGradeId: "jg-5", name: "Thủ kho", description: "", active: true },
+    { id: "jt-receptionist", jobGradeId: "jg-5", name: "Lễ tân", description: "", active: true },
+    { id: "jt-sewer", jobGradeId: "jg-6", name: "Công nhân may", description: "", active: true },
+    { id: "jt-machine-op", jobGradeId: "jg-6", name: "Công nhân vận hành máy", description: "", active: true },
+    { id: "jt-maintainer", jobGradeId: "jg-6", name: "Thợ bảo trì", description: "", active: true },
+    { id: "jt-general-labor", jobGradeId: "jg-6", name: "Lao động phổ thông", description: "", active: true },
+  ];
+
+  const contractTypes: ContractType[] = [
+    { id: "ct-probation", code: "probation", name: "Hợp đồng thử việc", type: "probation", active: true },
+    { id: "ct-under12", code: "under_12", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
+    {
+      id: "ct-fixed12to36",
+      code: "fixed_12_to_36",
+      name: "Hợp đồng 12 - 36 tháng",
+      type: "official",
+      active: true,
+    },
+    {
+      id: "ct-indefinite",
+      code: "indefinite",
+      name: "Hợp đồng không xác định thời hạn",
+      type: "official",
+      active: true,
+    },
+  ];
+
+  const educationLevels: EducationLevel[] = [
+    { id: "edu-above", code: "above_bachelor", name: "Trên ĐH", rankOrder: 8, active: true },
+    { id: "edu-bachelor", code: "bachelor", name: "Đại học", rankOrder: 7, active: true },
+    { id: "edu-college", code: "college", name: "Cao đẳng", rankOrder: 6, active: true },
+    { id: "edu-intermediate", code: "intermediate", name: "Trung cấp", rankOrder: 5, active: true },
+    { id: "edu-vocational", code: "vocational", name: "Trung cấp nghề", rankOrder: 4, active: true },
+    { id: "edu-high", code: "high_school", name: "THPT", rankOrder: 3, active: true },
+    { id: "edu-lower", code: "lower_secondary", name: "THCS", rankOrder: 2, active: true },
+    { id: "edu-primary", code: "primary", name: "Tiểu học", rankOrder: 1, active: true },
   ];
 
   const positions: Position[] = [
@@ -195,19 +312,19 @@ export function createSeedData() {
       name: "Giám đốc",
       orgUnitId: "ou-vp-bgd",
       department: unitName("ou-vp-bgd"),
-      grade: "B1",
-      jobGradeId: "jg-exec",
+      grade: "senior_leadership",
+      jobGradeId: "jg-1",
       headcountQuota: 1,
       active: true,
     },
     {
       id: "p-hr",
       code: "CD-NS",
-      name: "Chuyên viên nhân sự",
+      name: "Chuyên viên Nhân sự",
       orgUnitId: "ou-vp-ns",
       department: unitName("ou-vp-ns"),
-      grade: "C2",
-      jobGradeId: "jg-staff",
+      grade: "specialist",
+      jobGradeId: "jg-4",
       headcountQuota: 3,
       active: true,
     },
@@ -215,10 +332,10 @@ export function createSeedData() {
       id: "p-qd",
       code: "CD-QD",
       name: "Quản đốc",
-      orgUnitId: "ou-nm1-ql",
-      department: unitName("ou-nm1-ql"),
-      grade: "B2",
-      jobGradeId: "jg-lead",
+      orgUnitId: "ou-bl6-bql",
+      department: unitName("ou-bl6-bql"),
+      grade: "management",
+      jobGradeId: "jg-2",
       headcountQuota: 2,
       active: true,
     },
@@ -226,10 +343,10 @@ export function createSeedData() {
       id: "p-tt",
       code: "CD-TT",
       name: "Tổ trưởng",
-      orgUnitId: "ou-nm1-ch1",
-      department: unitName("ou-nm1-ch1"),
-      grade: "C1",
-      jobGradeId: "jg-lead",
+      orgUnitId: "ou-bl6-ch1",
+      department: unitName("ou-bl6-ch1"),
+      grade: "frontline_supervision",
+      jobGradeId: "jg-3",
       headcountQuota: 4,
       active: true,
     },
@@ -237,19 +354,17 @@ export function createSeedData() {
       id: "p-cn",
       code: "CD-CN",
       name: "Công nhân may",
-      orgUnitId: "ou-nm1-ch1",
-      department: unitName("ou-nm1-ch1"),
-      grade: "D1",
-      jobGradeId: "jg-worker",
+      orgUnitId: "ou-bl6-ch1",
+      department: unitName("ou-bl6-ch1"),
+      grade: "worker",
+      jobGradeId: "jg-6",
       headcountQuota: 48,
       active: true,
     },
   ];
 
   const shifts: Shift[] = [
-    { id: "sh-hc", code: "HC", name: "Hành chính", startTime: "08:00", endTime: "17:00", active: true },
-    { id: "sh-ca1", code: "CA1", name: "Ca 1", startTime: "07:30", endTime: "16:30", active: true },
-    { id: "sh-ca2", code: "CA2", name: "Ca 2", startTime: "16:00", endTime: "00:30", active: true },
+    { id: "sh-hc", code: "HC", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
   ];
 
   const orgName = Object.fromEntries(orgUnits.map((u) => [u.id, u.name]));
@@ -265,7 +380,7 @@ export function createSeedData() {
       birthPlace: "Nghệ An",
       address: "KCN VSIP 1, Thuận An, Bình Dương",
       phone: "0901000001",
-      orgUnitId: "ou-nm1-ch1",
+      orgUnitId: "ou-bl6-ch1",
       positionId: "p-cn",
       status: "active",
     },
@@ -301,7 +416,7 @@ export function createSeedData() {
       birthPlace: "Quảng Nam",
       address: "Khu phố 3, Thuận An, Bình Dương",
       phone: "0901000004",
-      orgUnitId: "ou-nm1",
+      orgUnitId: "ou-bl6",
       positionId: "p-qd",
       status: "active",
     },
@@ -313,7 +428,7 @@ export function createSeedData() {
       birthPlace: "Quảng Ngãi",
       address: "Khu phố 5, Dĩ An, Bình Dương",
       phone: "0901000005",
-      orgUnitId: "ou-nm1-ch2",
+      orgUnitId: "ou-bl6-ch2",
       positionId: "p-tt",
       status: "active",
     },
@@ -339,17 +454,22 @@ export function createSeedData() {
     };
   });
 
+  const jobTitleByPosition: Record<string, string> = {
+    "p-gd": "jt-director",
+    "p-hr": "jt-hr-spec",
+    "p-qd": "jt-factory-mgr",
+    "p-tt": "jt-team-lead",
+    "p-cn": "jt-sewer",
+  };
+
   const employees: Employee[] = [...core, ...generated].map((emp, index) => {
-    const shiftId = isOfficeWorkUnit(orgUnits, emp.orgUnitId)
-      ? "sh-hc"
-      : emp.id === "e6"
-        ? "sh-ca2"
-        : "sh-ca1";
+    const shiftId = "sh-hc";
     return enrichEmployeeProfile(
       {
         ...emp,
         department: orgName[emp.orgUnitId] ?? "",
         position: positionName[emp.positionId] ?? "",
+        jobTitleId: jobTitleByPosition[emp.positionId] ?? "jt-sewer",
         shiftId,
         shiftName: shiftName[shiftId] ?? "",
         workEmail:
@@ -361,13 +481,15 @@ export function createSeedData() {
         managerEmployeeId: emp.id === "e1" ? "e5" : emp.orgUnitId === "ou-vp-ns" ? "e3" : "",
         jobGradeId:
           emp.positionId === "p-gd"
-            ? "jg-exec"
+            ? "jg-1"
             : emp.positionId === "p-hr"
-              ? "jg-staff"
-              : emp.positionId === "p-qd" || emp.positionId === "p-tt"
-                ? "jg-lead"
-                : "jg-worker",
-        salaryType: emp.positionId === "p-cn" ? "pieceRate" : "monthly",
+              ? "jg-4"
+              : emp.positionId === "p-qd"
+                ? "jg-2"
+                : emp.positionId === "p-tt"
+                  ? "jg-3"
+                  : "jg-6",
+        salaryType: emp.positionId === "p-cn" ? "pieceProduct" : "daily",
         baseSalaryGross: emp.positionId === "p-cn" ? 6_500_000 : 12_000_000,
       },
       index,
@@ -392,7 +514,7 @@ export function createSeedData() {
   ];
 
   orgUnits.forEach((unit) => {
-    if (unit.id === "ou-nm1-ch1") {
+    if (unit.id === "ou-bl6-ch1") {
       unit.managerEmployeeId = "e5";
       unit.managerName = employees.find((e) => e.id === "e5")?.name;
     }
@@ -450,7 +572,7 @@ export function createSeedData() {
   for (const day of [...week].reverse()) {
     employees.forEach((emp, index) => {
       if (emp.status === "resigned") return;
-      const shiftId = isOfficeWorkUnit(orgUnits, emp.orgUnitId) ? "sh-hc" : emp.id === "e6" ? "sh-ca2" : "sh-ca1";
+      const shiftId = "sh-hc";
       let status: Workday["status"] = "present";
       if (day.off) status = "off";
       else if (day.date === asOfDate && (emp.id === "e7" || emp.id === "e12")) status = "leave";
@@ -480,12 +602,7 @@ export function createSeedData() {
       if (emp.id === "e4" && day.date === asOfDate) source = "manual";
       const note =
         source === "import" ? "File máy chấm công đợt 25/11" : source === "mobile" ? "Chấm ngoài công ty" : "";
-      const [inTime, outTime] =
-        shiftId === "sh-hc"
-          ? [late ? "08:14" : "07:58", "17:05"]
-          : shiftId === "sh-ca2"
-            ? [late ? "16:18" : "15:56", "23:50"]
-            : [late ? "07:42" : "07:28", ot ? "17:35" : "16:32"];
+      const [inTime, outTime] = [late ? "07:14" : "06:58", ot ? "17:05" : "16:35"];
       punches.push(
         {
           id: `pu-${emp.id}-${day.date}-in`,
@@ -625,8 +742,8 @@ export function createSeedData() {
           id: "as-e1-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1-ch2",
-          department: unitName("ou-nm1-ch2"),
+          orgUnitId: "ou-bl6-ch2",
+          department: unitName("ou-bl6-ch2"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2023-04-01",
@@ -638,8 +755,8 @@ export function createSeedData() {
           id: "as-e1-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1-ch1",
-          department: unitName("ou-nm1-ch1"),
+          orgUnitId: "ou-bl6-ch1",
+          department: unitName("ou-bl6-ch1"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2025-08-01",
@@ -656,8 +773,8 @@ export function createSeedData() {
           id: "as-e4-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1-ch1",
-          department: unitName("ou-nm1-ch1"),
+          orgUnitId: "ou-bl6-ch1",
+          department: unitName("ou-bl6-ch1"),
           positionId: "p-tt",
           position: "Tổ trưởng",
           effectiveFrom: "2020-01-15",
@@ -669,8 +786,8 @@ export function createSeedData() {
           id: "as-e4-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1",
-          department: unitName("ou-nm1"),
+          orgUnitId: "ou-bl6",
+          department: unitName("ou-bl6"),
           positionId: "p-qd",
           position: "Quản đốc",
           effectiveFrom: "2025-01-01",
@@ -687,8 +804,8 @@ export function createSeedData() {
           id: "as-e16-1",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1-ch2",
-          department: unitName("ou-nm1-ch2"),
+          orgUnitId: "ou-bl6-ch2",
+          department: unitName("ou-bl6-ch2"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: emp.hireDate,
@@ -700,8 +817,8 @@ export function createSeedData() {
           id: "as-e16-2",
           employeeId: emp.id,
           employeeName: emp.name,
-          orgUnitId: "ou-nm1-ch1",
-          department: unitName("ou-nm1-ch1"),
+          orgUnitId: "ou-bl6-ch1",
+          department: unitName("ou-bl6-ch1"),
           positionId: "p-cn",
           position: "Công nhân may",
           effectiveFrom: "2026-02-01",
@@ -792,6 +909,9 @@ export function createSeedData() {
   return {
     orgUnits,
     jobGrades,
+    jobTitles,
+    contractTypes,
+    educationLevels,
     positions,
     shifts,
     employees,

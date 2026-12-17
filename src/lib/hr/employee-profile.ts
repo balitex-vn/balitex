@@ -28,6 +28,7 @@ export type EmployeeCreateDraft = {
   emergencyContact: string;
   orgUnitId: string;
   positionId: string;
+  jobTitleId: string;
   managementTitle: string;
   jobGradeId: string;
   workLocation: string;
@@ -108,6 +109,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     emergencyContact: "",
     orgUnitId: "",
     positionId: "",
+    jobTitleId: "",
     managementTitle: "",
     jobGradeId: "",
     workLocation: "",
@@ -120,7 +122,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     terminationReason: "",
     managerEmployeeId: "",
     dottedManagerEmployeeId: "",
-    salaryType: "monthly",
+    salaryType: "daily",
     baseSalaryGross: 0,
     socialInsuranceSalary: 0,
     allowanceLunch: 730_000,
@@ -178,9 +180,10 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     personalEmail: input.personalEmail ?? "",
     permanentAddress: input.permanentAddress ?? input.address ?? "",
     emergencyContact: input.emergencyContact ?? "",
+    jobTitleId: input.jobTitleId ?? "",
     managementTitle: input.managementTitle ?? "",
-    jobGradeId: input.jobGradeId ?? "jg-worker",
-    workLocation: input.workLocation ?? "Nhà máy 1",
+    jobGradeId: input.jobGradeId ?? "jg-6",
+    workLocation: input.workLocation ?? "Nhà máy BL6",
     employmentType: input.employmentType ?? "fullTime",
     probationEndDate: input.probationEndDate ?? "",
     officialDate: input.officialDate ?? input.hireDate ?? "",
@@ -188,7 +191,7 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     terminationReason: input.terminationReason ?? "",
     managerEmployeeId: input.managerEmployeeId ?? "",
     dottedManagerEmployeeId: input.dottedManagerEmployeeId ?? "",
-    salaryType: input.salaryType ?? "pieceRate",
+    salaryType: input.salaryType ?? "pieceProduct",
     baseSalaryGross: baseSalary,
     socialInsuranceSalary: input.socialInsuranceSalary ?? baseSalary,
     allowanceLunch: input.allowanceLunch ?? 730_000,
@@ -204,7 +207,7 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
     socialInsuranceNumber: input.socialInsuranceNumber ?? "",
     hospitalRegCode: input.hospitalRegCode ?? "",
     timekeeperId: input.timekeeperId ?? String(6000 + index),
-    shiftId: input.shiftId ?? "sh-ca1",
+    shiftId: input.shiftId ?? "sh-hc",
     shiftName: input.shiftName ?? "",
     annualLeaveQuota: input.annualLeaveQuota ?? 14,
     carryOverLeave: input.carryOverLeave ?? 0,
@@ -260,6 +263,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     emergencyContact: employee.emergencyContact ?? "",
     orgUnitId: employee.orgUnitId ?? "",
     positionId: employee.positionId ?? "",
+    jobTitleId: employee.jobTitleId ?? "",
     managementTitle: employee.managementTitle ?? "",
     jobGradeId: employee.jobGradeId ?? "",
     workLocation: employee.workLocation ?? "",
@@ -272,7 +276,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     terminationReason: employee.terminationReason ?? "",
     managerEmployeeId: employee.managerEmployeeId ?? "",
     dottedManagerEmployeeId: employee.dottedManagerEmployeeId ?? "",
-    salaryType: employee.salaryType ?? "monthly",
+    salaryType: employee.salaryType ?? "daily",
     baseSalaryGross: employee.baseSalaryGross ?? 0,
     socialInsuranceSalary: employee.socialInsuranceSalary ?? 0,
     allowanceLunch: employee.allowanceLunch ?? 0,
@@ -304,11 +308,16 @@ export function orgPlacementLabels(units: OrgUnit[], orgUnitId: string): OrgPlac
   const path = getUnitPath(units, orgUnitId);
   const unit = path[path.length - 1];
   const division = path.find((u) => u.type === "division");
+  const factory = path.find((u) => u.type === "factory");
   const department = [...path].reverse().find((u) => u.type === "department" || u.type === "team");
   const segment = unit ? inferSegment(unit, units) : "office";
   return {
     divisionLabel: division?.name ?? "—",
-    unitLabel: path.find((u) => u.type === "division" && u.segment !== "office")?.name ?? division?.name ?? "—",
+    unitLabel:
+      factory?.name ??
+      path.find((u) => u.type === "division" && u.segment !== "office")?.name ??
+      division?.name ??
+      "—",
     departmentLabel: department?.name ?? unit?.name ?? "—",
     segmentLabel: segment,
   };

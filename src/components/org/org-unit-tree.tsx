@@ -8,6 +8,7 @@ import {
   Factory,
   Layers,
   ListTree,
+  Network,
   Pencil,
   Plus,
   Trash2,
@@ -27,8 +28,10 @@ const treeChevronClass = "size-3.5 stroke-[2] text-muted-foreground";
 const treeActionIconClass = "size-[13px] stroke-[2.25]";
 
 const typeIcons = {
+  group: Network,
   company: Building2,
-  division: Factory,
+  division: Layers,
+  factory: Factory,
   department: Layers,
   team: Users,
 } satisfies Record<OrgUnit["type"], typeof Layers>;

@@ -25,9 +25,24 @@ import { Loader2, NotebookPen, Pencil } from "lucide-react";
 
 export type { FieldSelectOption } from "@/components/shared/form-field";
 
+function isContractTypeSample(sample: Record<string, unknown>) {
+  return (
+    "type" in sample &&
+    "code" in sample &&
+    "name" in sample &&
+    "active" in sample &&
+    !("parentId" in sample) &&
+    !("parentName" in sample) &&
+    !("segment" in sample) &&
+    !("hireDate" in sample) &&
+    !("startTime" in sample)
+  );
+}
+
 function defaultDialogSize(sample?: Record<string, unknown>): AppDialogSize {
   if (!sample) return "md";
   if ("address" in sample || "birthPlace" in sample) return "xl";
+  if (isContractTypeSample(sample)) return "sm";
   const fieldCount = Object.keys(sample).length;
   if (fieldCount > 10) return "xl";
   if (fieldCount > 6 || ("username" in sample && "email" in sample)) return "lg";

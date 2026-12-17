@@ -39,7 +39,7 @@ createServer(async (req, res) => {
 
   const path = url.pathname.slice(PREFIX.length).split("/").filter(Boolean);
   const body = req.method === "GET" || req.method === "DELETE" ? {} : await readJsonBody(req);
-  const result = handleMockApi(req.method, path, body);
+  const result = handleMockApi(req.method, path, body, url.searchParams);
 
   res.writeHead(result.status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(result.body));

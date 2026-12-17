@@ -12,6 +12,9 @@ function resourceMap(db: ReturnType<typeof mockDb.get>) {
     employees: db.employees,
     "employee-documents": db.employeeDocuments,
     "job-grades": db.jobGrades,
+    "job-titles": db.jobTitles,
+    "contract-types": db.contractTypes,
+    "education-levels": db.educationLevels,
     "system-users": db.systemUsers,
     "org-units": db.orgUnits,
     positions: db.positions,
@@ -27,7 +30,23 @@ function resourceMap(db: ReturnType<typeof mockDb.get>) {
   } as const;
 }
 
-export function handleMockApi(method: string, path: string[], body: Record<string, unknown> = {}): MockApiResult {
+function filterByJobGradeId(rows: unknown[], jobGradeId: string | null): unknown[] {
+  if (!jobGradeId) return rows;
+  return rows.filter(
+    (row) =>
+      row != null &&
+      typeof row === "object" &&
+      "jobGradeId" in row &&
+      (row as { jobGradeId?: unknown }).jobGradeId === jobGradeId,
+  );
+}
+
+export function handleMockApi(
+  method: string,
+  path: string[],
+  body: Record<string, unknown> = {},
+  query: URLSearchParams = new URLSearchParams(),
+): MockApiResult {
   const db = mockDb.get();
   const map = resourceMap(db);
   const key = path[0];
@@ -42,6 +61,9 @@ export function handleMockApi(method: string, path: string[], body: Record<strin
     const data = map[key as keyof typeof map];
     if (data === undefined) {
       return { status: 404, body: { error: "Not found" } };
+    }
+    if (Array.isArray(data) && (key === "job-titles" || key === "positions")) {
+      return { status: 200, body: filterByJobGradeId(data as unknown[], query.get("jobGradeId")) };
     }
     return { status: 200, body: data };
   }

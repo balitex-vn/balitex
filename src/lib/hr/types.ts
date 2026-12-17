@@ -1,6 +1,7 @@
 export type EmploymentStatus = "active" | "probation" | "resigned";
 export type EmploymentType = "fullTime" | "partTime";
-export type SalaryType = "monthly" | "pieceRate";
+/** Sheet: Công nhật / Khoán sản phẩm / Khoán hiệu quả / Hỗn hợp */
+export type SalaryType = "daily" | "pieceProduct" | "piecePerformance" | "hybrid";
 export type SocialInsuranceMode = "full" | "partial";
 
 export type Employee = {
@@ -26,6 +27,8 @@ export type Employee = {
   department: string;
   positionId: string;
   position: string;
+  /** Optional catalog title from sheet «Chức danh - Cấp bậc». */
+  jobTitleId: string;
   managementTitle: string;
   jobGradeId: string;
   workLocation: string;
@@ -72,7 +75,39 @@ export type EmployeeDocument = {
   fileName: string;
 };
 
+/** Sheet «Chức danh - Cấp bậc»: six bands (1–6). */
 export type JobGrade = {
+  id: string;
+  code: string;
+  name: string;
+  /** Sheet column «Bản chất vai trò». */
+  description: string;
+  rankOrder: number;
+  active: boolean;
+};
+
+/** Job title under a job grade (not org-scoped; see Position for headcount). */
+export type JobTitle = {
+  id: string;
+  jobGradeId: string;
+  name: string;
+  /** Optional free-text; empty in seed from sheet «Chức danh tương ứng». */
+  description: string;
+  active: boolean;
+};
+
+export type ContractCategory = "probation" | "official";
+
+export type ContractType = {
+  id: string;
+  code: string;
+  name: string;
+  /** Sheet Column C: thử việc | chính thức */
+  type: ContractCategory;
+  active: boolean;
+};
+
+export type EducationLevel = {
   id: string;
   code: string;
   name: string;

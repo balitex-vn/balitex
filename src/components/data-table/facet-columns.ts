@@ -18,7 +18,7 @@ const facetColumnIds = [
 
 const enumGroups: Record<string, string[]> = {
   status: ["employment", "workday", "document", "approval"],
-  type: ["leave", "org"],
+  type: ["leave", "org", "contractCategory"],
   gender: ["gender"],
   direction: ["direction"],
   source: ["source"],

@@ -35,7 +35,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
-import { formatCellValue } from "@/lib/ui/format-cell";
+import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
 import { labelForField } from "@/lib/ui/field-labels";
 import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { cn } from "@/lib/utils";
@@ -111,6 +111,8 @@ export function DataTable({
   crud,
   toolbarActions,
   onRecordOpen,
+  valueLabels,
+  omitColumns,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -125,6 +127,10 @@ export function DataTable({
   toolbarActions?: React.ReactNode;
   /** When set, row click and “view” navigate here instead of opening the detail dialog. */
   onRecordOpen?: (row: Record<string, unknown>) => void;
+  /** Resolve FK/select ids to labels (e.g. jobGradeId → grade name). */
+  valueLabels?: CellValueLabels;
+  /** Extra keys hidden from the table (still available in forms/detail). */
+  omitColumns?: readonly string[];
 }) {
   const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
@@ -139,7 +145,12 @@ export function DataTable({
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
 
-  const columnKeys = useMemo(() => pickTableColumns(rows), [rows]);
+  const columnKeys = useMemo(() => {
+    const keys = pickTableColumns(rows);
+    if (!omitColumns?.length) return keys;
+    const omit = new Set(omitColumns);
+    return keys.filter((key) => !omit.has(key));
+  }, [rows, omitColumns]);
   const filters = useMemo(
     () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
     [columnKeys, rows, showFilters, t, locale],
@@ -158,7 +169,7 @@ export function DataTable({
         key === "address" ? (
           <TruncatedCell value={row.original[key]} />
         ) : (
-          formatCellValue(key, row.original[key], t, locale)
+          formatCellValue(key, row.original[key], t, locale, valueLabels)
         ),
       filterFn: (row, columnId, value) => includesSelectedValues(row, columnId, value),
     }));
@@ -190,7 +201,7 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, onRecordOpen, t, locale]);
+  }, [columnKeys, crud, onRecordOpen, t, locale, valueLabels]);
 
   const table = useLegacyTable({
     data: rows,
@@ -329,7 +340,11 @@ export function DataTable({
 
       <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} className="shrink-0" />
       {!onRecordOpen ? (
-        <RecordDetailDialog record={selected} onOpenChange={(open) => !open && setSelected(null)} />
+        <RecordDetailDialog
+          record={selected}
+          valueLabels={valueLabels}
+          onOpenChange={(open) => !open && setSelected(null)}
+        />
       ) : null}
     </div>
   );

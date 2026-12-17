@@ -22,16 +22,15 @@ import {
   draftToPersistBody,
   emptyEmployeeDraft,
   employeeToDraft,
-  orgPlacementLabels,
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
-import type { Employee, EmployeeDocument, JobGrade } from "@/lib/hr/types";
+import type { Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
 import type { Position, Shift } from "@/lib/mock/seed";
-import { orgUnitSelectOptions } from "@/lib/org/tree";
+import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
+import { getUnitPath } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 import { createApi, updateApi } from "@/services/api";
-import { cn } from "@/lib/utils";
 
 const SECTIONS = ["identity", "contact", "placement", "labor", "payroll", "documents"] as const;
 
@@ -44,6 +43,7 @@ export function EmployeeFormDialog({
   orgUnits,
   positions,
   jobGrades,
+  jobTitles,
   shifts,
   employees,
   onSaved,
@@ -56,6 +56,7 @@ export function EmployeeFormDialog({
   orgUnits: OrgUnit[];
   positions: Position[];
   jobGrades: JobGrade[];
+  jobTitles: JobTitle[];
   shifts: Shift[];
   employees: Employee[];
   onSaved?: (employee: Employee) => void;
@@ -96,6 +97,7 @@ export function EmployeeFormDialog({
           orgUnits={orgUnits}
           positions={positions}
           jobGrades={jobGrades}
+          jobTitles={jobTitles}
           shifts={shifts}
           employees={employees}
           onOpenChange={onOpenChange}
@@ -127,6 +129,7 @@ function EmployeeFormDialogInner({
   orgUnits,
   positions,
   jobGrades,
+  jobTitles,
   shifts,
   employees,
   onOpenChange,
@@ -138,6 +141,7 @@ function EmployeeFormDialogInner({
   orgUnits: OrgUnit[];
   positions: Position[];
   jobGrades: JobGrade[];
+  jobTitles: JobTitle[];
   shifts: Shift[];
   employees: Employee[];
   onOpenChange: (open: boolean) => void;
@@ -146,32 +150,43 @@ function EmployeeFormDialogInner({
   const { t } = useI18n();
   const [draft, setDraft] = useState<EmployeeCreateDraft>(() => {
     if (isEdit && editingEmployee) return employeeToDraft(editingEmployee);
-    return {
-      ...emptyEmployeeDraft(),
-      orgUnitId: orgUnits.find((u) => u.active !== false && u.type === "team")?.id ?? "",
-    };
+    return emptyEmployeeDraft();
   });
   const [pendingDocs, setPendingDocs] = useState<PendingEmployeeDocument[]>([]);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
 
-  const orgOptions = useMemo(() => orgUnitSelectOptions(orgUnits.filter((u) => u.active !== false)), [orgUnits]);
+  const gradeOptions = useMemo(
+    () =>
+      jobGrades
+        .filter((g) => g.active !== false)
+        .slice()
+        .sort((a, b) => a.rankOrder - b.rankOrder)
+        .map((g) => ({
+          value: g.id,
+          label: g.name,
+        })),
+    [jobGrades],
+  );
+
+  const jobTitleOptions = useMemo(() => {
+    if (!draft.jobGradeId) return [{ value: "", label: "—" }];
+    return [
+      { value: "", label: "—" },
+      ...jobTitles
+        .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
+        .map((title) => ({ value: title.id, label: title.name })),
+    ];
+  }, [draft.jobGradeId, jobTitles]);
 
   const positionOptions = useMemo(
     () =>
       positions
         .filter((p) => p.active !== false)
         .filter((p) => !draft.orgUnitId || p.orgUnitId === draft.orgUnitId)
+        .filter((p) => !draft.jobGradeId || p.jobGradeId === draft.jobGradeId)
         .map((p) => ({ value: p.id, label: p.name })),
-    [draft.orgUnitId, positions],
-  );
-
-  const gradeOptions = useMemo(
-    () =>
-      jobGrades
-        .filter((g) => g.active !== false)
-        .map((g) => ({ value: g.id, label: `${g.code} — ${g.name}` })),
-    [jobGrades],
+    [draft.jobGradeId, draft.orgUnitId, positions],
   );
 
   const shiftOptions = useMemo(
@@ -183,11 +198,6 @@ function EmployeeFormDialogInner({
           label: `${s.code} — ${s.name} (${s.startTime}–${s.endTime})`,
         })),
     [draft.shiftId, shifts],
-  );
-
-  const positionGrade = useMemo(
-    () => positions.find((p) => p.id === draft.positionId)?.grade ?? "",
-    [draft.positionId, positions],
   );
 
   const managerOptions = useMemo(
@@ -218,7 +228,10 @@ function EmployeeFormDialogInner({
     [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
   );
 
-  const placement = draft.orgUnitId ? orgPlacementLabels(orgUnits, draft.orgUnitId) : null;
+  const placementPath = useMemo(
+    () => (draft.orgUnitId ? getUnitPath(orgUnits, draft.orgUnitId) : []),
+    [draft.orgUnitId, orgUnits],
+  );
 
   function patch(values: Partial<EmployeeCreateDraft>) {
     setDraft((prev) => ({ ...prev, ...values }));
@@ -242,7 +255,9 @@ function EmployeeFormDialogInner({
       if (!draft.phone.trim()) return "phone";
     }
     if (section === "placement") {
-      if (!draft.orgUnitId) return "orgUnitId";
+      if (!draft.orgUnitId || !isOrgUnitLeaf(orgUnits, draft.orgUnitId)) return "orgUnitId";
+      if (!draft.jobGradeId) return "jobGradeId";
+      if (!draft.jobTitleId) return "jobTitleId";
       if (!draft.positionId) return "positionId";
       if (!draft.workLocation.trim()) return "workLocation";
     }
@@ -502,65 +517,80 @@ function EmployeeFormDialogInner({
 
           <DialogFormSection title={t("hr.wizard.step.placement")}>
             <DialogFieldGrid>
-              <FormSelectField
-                id="orgUnitId"
-                label={t("field.orgUnitId")}
-                required
+              <div className="sm:col-span-12 rounded-lg border border-border/60 bg-muted/20 p-3 text-sm">
+                <p className="mb-2 text-xs font-medium text-muted-foreground">{t("hr.wizard.placementReadonly")}</p>
+                {placementPath.length > 0 ? (
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {placementPath.map((unit) => (
+                      <div key={unit.id}>
+                        <span className="text-muted-foreground">{enumLabel(t, "org", unit.type)}</span>
+                        <p>{unit.name}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground">—</p>
+                )}
+              </div>
+              <OrgUnitCascadeSelect
+                units={orgUnits}
                 value={draft.orgUnitId}
+                required
                 invalid={fieldInvalid("orgUnitId")}
                 onValueChange={(v) => patch({ orgUnitId: v, positionId: "" })}
-                options={orgOptions.map((o) => ({ value: o.value, label: o.label }))}
-                layout="full"
               />
-              {placement ? (
-                <div className={cn("sm:col-span-12 rounded-lg border border-border/60 bg-muted/20 p-3 text-sm")}>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">{t("hr.wizard.placementReadonly")}</p>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    <div>
-                      <span className="text-muted-foreground">{t("hr.wizard.placementDivision")}</span>
-                      <p>{placement.divisionLabel}</p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">{t("hr.wizard.placementUnit")}</span>
-                      <p>{placement.unitLabel}</p>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">{t("hr.wizard.placementDept")}</span>
-                      <p>{placement.departmentLabel}</p>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
+              <FormSelectField
+                id="jobGradeId"
+                label={t("field.jobGradeId")}
+                required
+                value={draft.jobGradeId}
+                invalid={fieldInvalid("jobGradeId")}
+                onValueChange={(v) =>
+                  patch({
+                    jobGradeId: v,
+                    jobTitleId: "",
+                    positionId: "",
+                    managementTitle: "",
+                  })
+                }
+                options={gradeOptions.length ? gradeOptions : [{ value: "", label: "—" }]}
+                layout="half"
+              />
+              <FormSelectField
+                id="jobTitleId"
+                label={t("field.jobTitleId")}
+                required
+                value={draft.jobTitleId}
+                invalid={fieldInvalid("jobTitleId")}
+                onValueChange={(v) => {
+                  const title = jobTitles.find((item) => item.id === v);
+                  const matchedPosition =
+                    title && draft.orgUnitId
+                      ? positions.find(
+                          (p) =>
+                            p.active !== false &&
+                            p.orgUnitId === draft.orgUnitId &&
+                            p.jobGradeId === draft.jobGradeId &&
+                            p.name === title.name,
+                        )
+                      : undefined;
+                  patch({
+                    jobTitleId: v,
+                    managementTitle: title?.name ?? "",
+                    positionId: matchedPosition?.id ?? "",
+                  });
+                }}
+                options={jobTitleOptions}
+                layout="half"
+              />
               <FormSelectField
                 id="positionId"
-                label={t("field.positionId")}
+                label={t("org.positions")}
                 required
                 value={draft.positionId}
                 invalid={fieldInvalid("positionId")}
                 onValueChange={(v) => patch({ positionId: v })}
                 options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
-                layout="half"
-              />
-              <FormFieldShell
-                id="grade"
-                label={`${t("field.grade")} (${t("hr.wizard.gradeFromPosition")})`}
-                layout="half"
-              >
-                <Input
-                  id="grade"
-                  value={positionGrade}
-                  disabled
-                  readOnly
-                  placeholder="—"
-                  className="font-medium text-foreground disabled:opacity-90"
-                />
-              </FormFieldShell>
-              <FormSelectField
-                id="jobGradeId"
-                label={t("field.jobGradeId")}
-                value={draft.jobGradeId}
-                onValueChange={(v) => patch({ jobGradeId: v })}
-                options={gradeOptions.length ? gradeOptions : [{ value: "", label: "—" }]}
                 layout="half"
               />
               <FormFieldShell id="managementTitle" label={t("field.managementTitle")} layout="half">
@@ -711,8 +741,10 @@ function EmployeeFormDialogInner({
                 value={draft.salaryType}
                 onValueChange={(v) => patch({ salaryType: v as EmployeeCreateDraft["salaryType"] })}
                 options={[
-                  { value: "monthly", label: enumLabel(t, "salaryType", "monthly") },
-                  { value: "pieceRate", label: enumLabel(t, "salaryType", "pieceRate") },
+                  { value: "daily", label: enumLabel(t, "salaryType", "daily") },
+                  { value: "pieceProduct", label: enumLabel(t, "salaryType", "pieceProduct") },
+                  { value: "piecePerformance", label: enumLabel(t, "salaryType", "piecePerformance") },
+                  { value: "hybrid", label: enumLabel(t, "salaryType", "hybrid") },
                 ]}
                 layout="half"
               />

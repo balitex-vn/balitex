@@ -44,12 +44,28 @@ function pathFromRequest(req: VercelRequest): string[] {
   return trimmed ? trimmed.split("/").filter(Boolean) : [];
 }
 
+function queryFromRequest(req: VercelRequest): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(req.query)) {
+    if (key === "path") continue;
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item != null) params.append(key, String(item));
+      }
+    } else if (value != null) {
+      params.set(key, String(value));
+    }
+  }
+  return params;
+}
+
 export default function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const method = req.method ?? "GET";
     const path = pathFromRequest(req);
     const body = method === "GET" || method === "DELETE" ? {} : readBody(req);
-    const result = handleMockApi(method, path, body);
+    const result = handleMockApi(method, path, body, queryFromRequest(req));
     res.status(result.status).json(result.body);
   } catch (error) {
     console.error("[mock-api]", error);

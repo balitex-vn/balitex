@@ -9,17 +9,26 @@ import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/compo
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCrudResource } from "@/hooks/use-crud-resource";
-import type { Employee } from "@/lib/hr/types";
+import type { ContractCategory, Employee } from "@/lib/hr/types";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { getDescendantIds, getOrgRootUnit, hasOrgRoot, orgUnitParentSelectOptions } from "@/lib/org/tree";
 import type { OrgUnit, OrgUnitType } from "@/lib/org/types";
 import type { FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Briefcase, Clock, GitBranch, Layers, Menu } from "lucide-react";
+import { Award, Briefcase, Clock, FileText, GitBranch, GraduationCap, Layers, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type CatalogTab = "structure" | "grades" | "positions" | "shifts";
+const CONTRACT_CATEGORIES: ContractCategory[] = ["probation", "official"];
+
+type CatalogTab =
+  | "structure"
+  | "grades"
+  | "jobTitles"
+  | "positions"
+  | "contracts"
+  | "education"
+  | "shifts";
 
 function CatalogPageInner() {
   const { t } = useI18n();
@@ -51,14 +60,14 @@ function CatalogPageInner() {
       initial: Record<string, unknown> | null;
     }): { overrides: Record<string, FieldSelectOption[]>; omit: string[] } => {
       const parentIdOptions = orgUnitParentSelectOptions(units);
-      const editableTypes: OrgUnitType[] = ["division", "department", "team"];
-      const isRootCompanyEdit =
+      const editableTypes: OrgUnitType[] = ["company", "division", "factory", "department", "team"];
+      const isRootGroupEdit =
         mode === "edit" &&
-        initial?.type === "company" &&
+        initial?.type === "group" &&
         !(typeof initial.parentId === "string" && initial.parentId);
       const typeOptions: FieldSelectOption[] = (() => {
-        if (isRootCompanyEdit) {
-          return [{ value: "company", label: enumLabel(t, "org", "company") }];
+        if (isRootGroupEdit) {
+          return [{ value: "group", label: enumLabel(t, "org", "group") }];
         }
         if (orgRootExists) {
           return editableTypes.map((value) => ({
@@ -66,7 +75,7 @@ function CatalogPageInner() {
             label: enumLabel(t, "org", value),
           }));
         }
-        return (["company", ...editableTypes] as OrgUnitType[]).map((value) => ({
+        return (["group", ...editableTypes] as OrgUnitType[]).map((value) => ({
           value,
           label: enumLabel(t, "org", value),
         }));
@@ -77,7 +86,7 @@ function CatalogPageInner() {
           .filter((e) => e.isActive)
           .map((e) => ({ label: `${e.code} — ${e.name}`, value: e.id })),
       ];
-      const omit = isRootCompanyEdit ? ["parentId"] : [];
+      const omit = isRootGroupEdit ? ["parentId"] : [];
       return {
         overrides: { parentId: parentIdOptions, type: typeOptions, managerEmployeeId: managerOptions },
         omit,
@@ -91,10 +100,19 @@ function CatalogPageInner() {
       jobGradesCrud.rows
         .filter((row) => row.active !== false)
         .map((row) => ({
-          label: `${String(row.code ?? "")} — ${String(row.name ?? "")}`,
+          label: String(row.name ?? ""),
           value: String(row.id ?? ""),
         })),
     [jobGradesCrud.rows],
+  );
+
+  const contractCategoryOptions = useMemo(
+    () =>
+      CONTRACT_CATEGORIES.map((value) => ({
+        label: enumLabel(t, "contractCategory", value),
+        value,
+      })),
+    [t],
   );
 
   const orgUnitDepartmentOptions = useMemo(
@@ -158,25 +176,42 @@ function CatalogPageInner() {
     />
   );
 
+  const tabTriggerClass = "[&_svg]:opacity-65 data-active:[&_svg]:opacity-100";
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <PageHeader title={t("catalog.title")} description={t("catalog.description")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(v) => setTab(v as CatalogTab)}>
-        <TabsList variant="segmented" className="grid w-full max-w-3xl shrink-0 grid-cols-2 sm:grid-cols-4">
+        <TabsList
+          variant="segmented"
+          className="grid w-full max-w-5xl shrink-0 grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+        >
           <TabsIndicator />
-          <TabsTrigger value="structure" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
+          <TabsTrigger value="structure" className={tabTriggerClass}>
             <GitBranch />
             <span className="truncate">{t("catalog.structure")}</span>
           </TabsTrigger>
-          <TabsTrigger value="grades" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
+          <TabsTrigger value="grades" className={tabTriggerClass}>
             <Layers />
             <span className="truncate">{t("catalog.grades")}</span>
           </TabsTrigger>
-          <TabsTrigger value="positions" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
+          <TabsTrigger value="jobTitles" className={tabTriggerClass}>
+            <Award />
+            <span className="truncate">{t("catalog.jobTitles")}</span>
+          </TabsTrigger>
+          <TabsTrigger value="positions" className={tabTriggerClass}>
             <Briefcase />
             <span className="truncate">{t("org.positions")}</span>
           </TabsTrigger>
-          <TabsTrigger value="shifts" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
+          <TabsTrigger value="contracts" className={tabTriggerClass}>
+            <FileText />
+            <span className="truncate">{t("catalog.contractTypes")}</span>
+          </TabsTrigger>
+          <TabsTrigger value="education" className={tabTriggerClass}>
+            <GraduationCap />
+            <span className="truncate">{t("catalog.educationLevels")}</span>
+          </TabsTrigger>
+          <TabsTrigger value="shifts" className={tabTriggerClass}>
             <Clock />
             <span className="truncate">{t("org.shifts")}</span>
           </TabsTrigger>
@@ -256,6 +291,24 @@ function CatalogPageInner() {
           <TabsContent
             keepMounted
             animated={false}
+            value="jobTitles"
+            className={cn(
+              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
+              tab !== "jobTitles" && "hidden",
+            )}
+          >
+            <CrudDataTable
+              apiPath="job-titles"
+              entityLabel={t("entity.jobTitle")}
+              fieldOverrides={{
+                jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: "—", value: "" }],
+              }}
+            />
+          </TabsContent>
+
+          <TabsContent
+            keepMounted
+            animated={false}
             value="positions"
             className={cn(
               "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
@@ -270,6 +323,40 @@ function CatalogPageInner() {
                 department: orgUnitDepartmentOptions,
                 jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: "—", value: "" }],
               }}
+            />
+          </TabsContent>
+
+          <TabsContent
+            keepMounted
+            animated={false}
+            value="contracts"
+            className={cn(
+              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
+              tab !== "contracts" && "hidden",
+            )}
+          >
+            <CrudDataTable
+              apiPath="contract-types"
+              entityLabel={t("entity.contractType")}
+              fieldOverrides={{
+                type: contractCategoryOptions,
+              }}
+            />
+          </TabsContent>
+
+          <TabsContent
+            keepMounted
+            animated={false}
+            value="education"
+            className={cn(
+              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
+              tab !== "education" && "hidden",
+            )}
+          >
+            <CrudDataTable
+              apiPath="education-levels"
+              entityLabel={t("entity.educationLevel")}
+              omitColumns={["rankOrder"]}
             />
           </TabsContent>
 

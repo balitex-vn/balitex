@@ -265,7 +265,7 @@ export function RecordFormField({
   if (overrideOptions) {
     const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
     return (
-      <FormFieldShell id={id} label={label} error={error} layout={field.layout}>
+      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
         <Select
           value={String(value ?? "")}
           items={selectItems}
@@ -308,7 +308,7 @@ export function RecordFormField({
       label: t(opt.labelKey),
     }));
     return (
-      <FormFieldShell id={id} label={label} error={error} layout={field.layout}>
+      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
         <Select
           value={String(value ?? "")}
           items={selectItems}

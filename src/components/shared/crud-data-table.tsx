@@ -8,7 +8,20 @@ import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource, type CrudResourceHandlers } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { crudFormHiddenFields, crudFormSamples } from "@/lib/ui/crud-samples";
+import type { CellValueLabels } from "@/lib/ui/format-cell";
 import { cn } from "@/lib/utils";
+
+function valueLabelsFromOverrides(
+  overrides?: Record<string, FieldSelectOption[]>,
+): CellValueLabels | undefined {
+  if (!overrides) return undefined;
+  const out: CellValueLabels = {};
+  for (const [key, options] of Object.entries(overrides)) {
+    if (!options.length) continue;
+    out[key] = Object.fromEntries(options.map((opt) => [opt.value, opt.label]));
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 export function CrudDataTable({
   apiPath,
@@ -37,6 +50,7 @@ export function CrudDataTable({
   onCreateClick,
   alwaysRowMenu,
   getExtraRowActions,
+  omitColumns,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -45,6 +59,8 @@ export function CrudDataTable({
   emptyMessage?: string;
   className?: string;
   rowFilter?: (row: Record<string, unknown>) => boolean;
+  /** Extra keys hidden from the table (still available in forms/detail). */
+  omitColumns?: readonly string[];
   fieldOverrides?: Record<string, FieldSelectOption[]>;
   fieldOverridesResolver?: (ctx: {
     mode: "create" | "edit";
@@ -109,6 +125,9 @@ export function CrudDataTable({
   const resolvedOmitFormFields = useMemo(() => {
     return omitFormFieldsResolver?.({ mode: formMode, initial: formInitial ?? null }) ?? [];
   }, [formInitial, formMode, omitFormFieldsResolver]);
+
+  /** Static overrides for table/detail cells (resolver is form-mode-specific). */
+  const tableValueLabels = useMemo(() => valueLabelsFromOverrides(fieldOverrides), [fieldOverrides]);
 
   useLayoutEffect(() => {
     const signal = openCreateSignal ?? 0;
@@ -181,6 +200,8 @@ export function CrudDataTable({
         className="min-h-0 flex-1"
         toolbarActions={toolbarActions}
         onRecordOpen={onRecordOpen}
+        valueLabels={tableValueLabels}
+        omitColumns={omitColumns}
         crud={{
           entityLabel: label,
           mutating,

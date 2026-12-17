@@ -51,12 +51,28 @@ function isJobGradeForm(formKeys?: ReadonlySet<string>) {
   return Boolean(
     formKeys?.has("code") &&
       formKeys?.has("name") &&
+      formKeys?.has("description") &&
       formKeys?.has("active") &&
       !formKeys?.has("startTime") &&
       !formKeys?.has("parentId") &&
       !formKeys?.has("department") &&
       !formKeys?.has("jobGradeId") &&
+      !formKeys?.has("type") &&
       !formKeys?.has("username"),
+  );
+}
+
+/** Catalog job titles: name + parent grade + optional description (no code/department). */
+function isJobTitleForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("jobGradeId") &&
+      formKeys?.has("name") &&
+      formKeys?.has("description") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("code") &&
+      !formKeys?.has("department") &&
+      !formKeys?.has("parentId") &&
+      !formKeys?.has("startTime"),
   );
 }
 
@@ -69,9 +85,25 @@ function isShiftForm(formKeys?: ReadonlySet<string>) {
   );
 }
 
+/** Catalog contract types: code + name + category `type` + active (not org-unit `type`). */
+function isContractTypeForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("type") &&
+      formKeys?.has("code") &&
+      formKeys?.has("name") &&
+      formKeys?.has("active") &&
+      !formKeys?.has("parentId") &&
+      !formKeys?.has("parentName") &&
+      !formKeys?.has("segment") &&
+      !formKeys?.has("hireDate") &&
+      !formKeys?.has("startTime"),
+  );
+}
+
 function namePlaceholderKey(formKeys: ReadonlySet<string>): MessageKey | undefined {
   if (isOrgUnitForm(formKeys)) return "placeholder.orgUnitName";
   if (isPositionForm(formKeys)) return "placeholder.positionName";
+  if (isJobTitleForm(formKeys)) return "placeholder.jobTitleName";
   if (isJobGradeForm(formKeys)) return "placeholder.jobGradeName";
   if (isShiftForm(formKeys)) return "placeholder.shiftName";
   return undefined;
@@ -84,6 +116,7 @@ const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   name: "wide",
   address: "wide",
   note: "multiline",
+  description: "multilineWide",
   department: "half",
   position: "half",
   phone: "third",
@@ -151,6 +184,7 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   shiftName: "schedule",
   createdAt: "meta",
   note: "meta",
+  description: "profile",
   active: "meta",
   paid: "meta",
 };
@@ -226,6 +260,20 @@ export function layoutForFieldKey(
   if (isPositionForm(formKeys) && key === "active") {
     return "thirdLead";
   }
+  if (isJobGradeForm(formKeys) && (key === "code" || key === "name" || key === "active")) {
+    return key === "name" ? "wide" : "half";
+  }
+  if (isJobTitleForm(formKeys) && (key === "name" || key === "jobGradeId" || key === "active")) {
+    if (key === "name") return "wide";
+    if (key === "jobGradeId") return "wide";
+    return "third";
+  }
+  if (
+    isContractTypeForm(formKeys) &&
+    (key === "code" || key === "name" || key === "type" || key === "active")
+  ) {
+    return "half";
+  }
   if (key === "type" && formKeys?.has("parentName")) {
     return "half";
   }
@@ -278,6 +326,7 @@ const sectionFieldOrder: string[] = [
   "sortOrder",
   "grade",
   "jobGradeId",
+  "description",
   "headcountQuota",
   "managerEmployeeId",
   "rankOrder",
@@ -380,7 +429,7 @@ const employmentStatusOptions = options("employment", ["active", "probation", "r
 const workdayStatusOptions = options("workday", ["present", "absent", "leave", "holiday", "off"]);
 const documentStatusOptions = options("document", ["draft", "submitted", "approved", "rejected", "cancelled"]);
 const leaveTypeOptions = options("leave", ["annual", "sick", "unpaid"]);
-const orgTypeOptions = options("org", ["company", "division", "department", "team"]);
+const orgTypeOptions = options("org", ["group", "company", "division", "factory", "department", "team"]);
 const orgSegmentOptions = options("orgSegment", ["office", "production_direct", "production_support"]);
 
 const roleOptions: FormOption[] = roles.map((value) => ({
@@ -393,7 +442,7 @@ const selectOptions: Record<string, FormOption[]> = {
   role: roleOptions,
   accountStatus: options("account", ["active", "locked"]),
   employmentType: options("employmentType", ["fullTime", "partTime"]),
-  salaryType: options("salaryType", ["monthly", "pieceRate"]),
+  salaryType: options("salaryType", ["daily", "pieceProduct", "piecePerformance", "hybrid"]),
   socialInsuranceMode: options("socialInsuranceMode", ["full", "partial"]),
   documentType: options("documentType", ["national_id_scan", "labor_contract", "other"]),
   direction: options("direction", ["in", "out"]),
@@ -454,7 +503,9 @@ function optionsFor(key: string, sample: Record<string, unknown>) {
   if (key === "type") {
     const value = String(sample.type ?? "");
     if (value in { annual: 1, unpaid: 1, sick: 1 }) return leaveTypeOptions;
-    if (value in { company: 1, division: 1, department: 1, team: 1 }) return orgTypeOptions;
+    if (value in { group: 1, company: 1, division: 1, factory: 1, department: 1, team: 1 }) {
+      return orgTypeOptions;
+    }
   }
   if (key === "segment") return orgSegmentOptions;
   return selectOptions[key];
@@ -494,7 +545,11 @@ export function buildFormFields(
         key,
         kind,
         options: optionsFor(key, sample),
-        required: key === "name" || key === "employeeName" || key === "username",
+        required:
+          key === "name" ||
+          key === "employeeName" ||
+          key === "username" ||
+          (key === "jobGradeId" && isJobTitleForm(formKeys)),
         layout: layoutForFieldKey(key, kind, formKeys),
         ...(labelKey ? { labelKey } : {}),
         ...(placeholderKey ? { placeholderKey } : {}),

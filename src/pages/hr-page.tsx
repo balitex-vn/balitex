@@ -12,7 +12,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useScopedRowFilter } from "@/hooks/use-scoped-row-filter";
 import { can } from "@/lib/auth/permissions";
-import type { Employee, EmployeeDocument, JobGrade } from "@/lib/hr/types";
+import type { Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
 import type { Position, Shift } from "@/lib/mock/seed";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
@@ -40,6 +40,7 @@ export default function HrPage() {
   const { data: orgUnits, loading: loadingOrg } = useApiResource<OrgUnit[]>("org-units");
   const { data: positions, loading: loadingPositions } = useApiResource<Position[]>("positions");
   const { data: jobGrades, loading: loadingGrades } = useApiResource<JobGrade[]>("job-grades");
+  const { data: jobTitles, loading: loadingTitles } = useApiResource<JobTitle[]>("job-titles");
   const { data: shifts, loading: loadingShifts } = useApiResource<Shift[]>("shifts");
   const { data: employees, loading: loadingEmployees } = useApiResource<Employee[]>("employees");
   const { data: employeeDocuments } = useApiResource<EmployeeDocument[]>("employee-documents");
@@ -127,7 +128,12 @@ export default function HrPage() {
   }, [rowFilter]);
 
   const catalogsLoading =
-    loadingOrg || loadingPositions || loadingGrades || loadingShifts || loadingEmployees;
+    loadingOrg ||
+    loadingPositions ||
+    loadingGrades ||
+    loadingTitles ||
+    loadingShifts ||
+    loadingEmployees;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
@@ -152,6 +158,7 @@ export default function HrPage() {
           orgUnits={orgUnits ?? []}
           positions={positions ?? []}
           jobGrades={jobGrades ?? []}
+          jobTitles={jobTitles ?? []}
           shifts={shifts ?? []}
           employees={employees ?? []}
           onSaved={(employee) => openDetail(employee.id)}

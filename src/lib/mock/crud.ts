@@ -8,6 +8,9 @@ export const crudCollections: Record<string, keyof MockDatabase> = {
   employees: "employees",
   "employee-documents": "employeeDocuments",
   "job-grades": "jobGrades",
+  "job-titles": "jobTitles",
+  "contract-types": "contractTypes",
+  "education-levels": "educationLevels",
   "system-users": "systemUsers",
   "org-units": "orgUnits",
   positions: "positions",
@@ -198,6 +201,14 @@ function linkOrg(db: MockDatabase, record: Record<string, unknown>) {
     }
   }
 
+  if (typeof record.jobTitleId === "string" && record.jobTitleId) {
+    const title = db.jobTitles.find((item) => item.id === record.jobTitleId);
+    if (title) {
+      if (!record.jobGradeId) record.jobGradeId = title.jobGradeId;
+      if (!record.position && !record.positionId) record.position = title.name;
+    }
+  }
+
   if (typeof record.position === "string" && record.position) {
     const scoped =
       typeof record.orgUnitId === "string"
@@ -207,10 +218,14 @@ function linkOrg(db: MockDatabase, record: Record<string, unknown>) {
     if (position) {
       record.positionId = position.id;
       record.position = position.name;
+      if (!record.jobGradeId) record.jobGradeId = position.jobGradeId;
     }
   } else if (typeof record.positionId === "string" && record.positionId) {
     const position = db.positions.find((item) => item.id === record.positionId);
-    if (position) record.position = position.name;
+    if (position) {
+      record.position = position.name;
+      if (!record.jobGradeId) record.jobGradeId = position.jobGradeId;
+    }
   }
 
   if (typeof record.shiftId === "string" && record.shiftId) {
@@ -277,6 +292,14 @@ export function createMockRecord(
   if (apiPath === "positions") {
     linkOrg(db, record);
     if (record.grade === undefined || record.grade === null) record.grade = "";
+  } else if (apiPath === "job-titles") {
+    const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
+    if (!jobGradeId) return { ok: false, error: "jobGradeId is required" };
+    if (!db.jobGrades.some((g) => g.id === jobGradeId)) {
+      return { ok: false, error: "Unknown job grade" };
+    }
+    record.jobGradeId = jobGradeId;
+    if (record.description === undefined || record.description === null) record.description = "";
   }
 
   if (apiPath === "system-users") {
@@ -353,6 +376,14 @@ export function updateMockRecord(
   } else if (apiPath === "positions") {
     linkOrg(db, record);
     if (record.grade === undefined || record.grade === null) record.grade = "";
+  } else if (apiPath === "job-titles") {
+    const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
+    if (!jobGradeId) return { ok: false, error: "jobGradeId is required" };
+    if (!db.jobGrades.some((g) => g.id === jobGradeId)) {
+      return { ok: false, error: "Unknown job grade" };
+    }
+    record.jobGradeId = jobGradeId;
+    if (record.description === undefined || record.description === null) record.description = "";
   }
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
@@ -420,6 +451,9 @@ export function deleteMockRecord(
     const gradeId = String(removed.id);
     if (db.positions.some((p) => p.jobGradeId === gradeId)) {
       return { ok: false, error: "Cannot delete: positions reference this job grade" };
+    }
+    if (db.jobTitles.some((t) => t.jobGradeId === gradeId)) {
+      return { ok: false, error: "Cannot delete: job titles reference this job grade" };
     }
   }
 

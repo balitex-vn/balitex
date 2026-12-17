@@ -44,9 +44,23 @@ const enumGroups: Record<string, string> = {
   segment: "orgSegment",
 };
 
-export function formatCellValue(key: string, value: unknown, t: Translator, locale: Locale = defaultLocale): ReactNode {
+/** Optional FK/select label maps: field key → stored value → display label. */
+export type CellValueLabels = Record<string, Record<string, string>>;
+
+export function formatCellValue(
+  key: string,
+  value: unknown,
+  t: Translator,
+  locale: Locale = defaultLocale,
+  valueLabels?: CellValueLabels,
+): ReactNode {
   if (value === null || value === undefined || value === "") {
     return <span className="text-muted-foreground/70">—</span>;
+  }
+
+  if (typeof value === "string" || typeof value === "number") {
+    const mapped = valueLabels?.[key]?.[String(value)];
+    if (mapped) return mapped;
   }
 
   if ((key === "status" || key === "accountStatus") && typeof value === "string") {
@@ -69,6 +83,7 @@ export function formatCellValue(key: string, value: unknown, t: Translator, loca
   if (key === "type" && typeof value === "string") {
     if (hasMessage(`enum.leave.${value}`)) return enumLabel(t, "leave", value);
     if (hasMessage(`enum.org.${value}`)) return enumLabel(t, "org", value);
+    if (hasMessage(`enum.contractCategory.${value}`)) return enumLabel(t, "contractCategory", value);
   }
 
   if (key === "recommendation" && typeof value === "string" && hasMessage(`enum.recommendation.${value}`)) {

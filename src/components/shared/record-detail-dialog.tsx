@@ -17,7 +17,7 @@ import {
 } from "@/lib/ui/record-form-fields";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import type { MessageKey } from "@/lib/i18n";
-import { formatCellValue } from "@/lib/ui/format-cell";
+import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
 import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
 import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -83,11 +83,13 @@ function DetailHighlightBar({
   codeChip,
   statusKeys,
   recordKeys,
+  valueLabels,
 }: {
   record: Record<string, unknown>;
   codeChip: string | null;
   statusKeys: readonly string[];
   recordKeys: Set<string>;
+  valueLabels?: CellValueLabels;
 }) {
   const { t, locale } = useI18n();
   if (!codeChip && statusKeys.length === 0) return null;
@@ -111,7 +113,7 @@ function DetailHighlightBar({
               {labelForDetailKey(key, recordKeys, t, locale)}:
             </span>
           ) : null}
-          <span className="inline-flex">{formatCellValue(key, record[key], t, locale)}</span>
+          <span className="inline-flex">{formatCellValue(key, record[key], t, locale, valueLabels)}</span>
         </div>
       ))}
     </div>
@@ -122,10 +124,12 @@ function DetailFieldPanel({
   record,
   keys,
   recordKeys,
+  valueLabels,
 }: {
   record: Record<string, unknown>;
   keys: string[];
   recordKeys: Set<string>;
+  valueLabels?: CellValueLabels;
 }) {
   const { t, locale } = useI18n();
   if (!keys.length) return null;
@@ -139,7 +143,7 @@ function DetailFieldPanel({
           <DialogDetailField
             key={key}
             label={labelForDetailKey(key, recordKeys, t, locale)}
-            value={formatCellValue(key, value, t, locale)}
+            value={formatCellValue(key, value, t, locale, valueLabels)}
             layout={layout}
             variant="rows"
           />
@@ -192,9 +196,11 @@ function excludeHighlightKeys(keys: string[], record: Record<string, unknown>, c
 export function RecordDetailDialog({
   record,
   onOpenChange,
+  valueLabels,
 }: {
   record: Record<string, unknown> | null;
   onOpenChange: (open: boolean) => void;
+  valueLabels?: CellValueLabels;
 }) {
   const { t } = useI18n();
   const title = record ? detailHeadline(record, t) : t("crud.detailFallback");
@@ -234,15 +240,26 @@ export function RecordDetailDialog({
                 codeChip={codeChip}
                 statusKeys={statusKeys}
                 recordKeys={recordKeys}
+                valueLabels={valueLabels}
               />
               {useSections && sections ? (
                 sections.map(({ section, keys }) => (
                   <DialogFormSection key={section} title={t(`form.section.${section}`)} className="space-y-2.5">
-                    <DetailFieldPanel record={record} keys={keys} recordKeys={recordKeys} />
+                    <DetailFieldPanel
+                      record={record}
+                      keys={keys}
+                      recordKeys={recordKeys}
+                      valueLabels={valueLabels}
+                    />
                   </DialogFormSection>
                 ))
               ) : (
-                <DetailFieldPanel record={record} keys={fieldKeys} recordKeys={recordKeys} />
+                <DetailFieldPanel
+                  record={record}
+                  keys={fieldKeys}
+                  recordKeys={recordKeys}
+                  valueLabels={valueLabels}
+                />
               )}
             </>
           ) : null}
