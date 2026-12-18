@@ -185,13 +185,15 @@ App chrome and the “Cần xử lý” pattern are shown at full size in [`../C
 
 Documented in [`../APP_UI_MAP.md`](../APP_UI_MAP.md). In the running app:
 
-- **Employee profile (`/hr`)** — list page; create, edit, and read-only detail use modal `AppDialog` / `DialogFormShell` (`ds-dialog--wide`). Form = one vertical scroll with six labelled sections; detail = six tabs in a fixed-height dialog; list row opens detail; **⋮** row menu when multiple actions exist (`CrudDataTable.alwaysRowMenu`).
+- **Employee profile (`/hr`)** — list page; create, edit, and read-only detail use modal `AppDialog` / `DialogFormShell` (`ds-dialog--wide`). **Create/edit** = in-dialog **wizard** (5 segmented tabs, back/next + save); **detail** = six read-only tabs in a fixed-height dialog; list row opens detail; **⋮** row menu when multiple actions exist (`CrudDataTable.alwaysRowMenu`).
 - **Organization catalog (`/catalog`)** — seven segmented tabs: structure tree, job grades, job titles, positions (headcount), contract types, education levels, shifts (`catalog-page.tsx`). Field/collection reference: `PROTOTYPE_SCHEMA.md`.
 - **Users (`/users`)** — generic CRUD table; full permission admin UI remains preview-only under M01 `permission/`.
 - **Time & people scaffold** — `/attendance`, `/leave`, `/career`, `/performance`, `/mobile/*` documented in [`../APP_UI_MAP.md`](../APP_UI_MAP.md) (no dedicated `ui-preview` yet).
 
 ## Changelog
 
+- **2026-12-18 (d)** — Employee form wizard readability: solid `bg-card` panel, clear section headers on `bg-sunk`, default segmented tab contrast, shorter VI tab labels; removed stacked translucent layers. No token value changes.
+- **2026-12-18 (c)** — Employee form wizard: sunk “step rail”, softer segmented tabs (ink active state, not chàm), lighter section panels; dialog header chàm hairline toned down; `employee-form.html` preview synced. No token value changes.
 - **2026-12-18 (b)** — Mock data + catalog UI: `PROTOTYPE_SCHEMA.md`, `APP_UI_MAP` (7 catalog tabs), `technical_overview` §6.6 ER, M02/M04 module overviews; no token value changes.
 - **2026-12-18** — Artifact sync pass: `APP_UI_MAP.md`, `index.yaml` (`layout` accepted, `prototype_ui` date), `main-layout.md` accepted, `theme_synced_hash` refreshed; no token value changes.
 - **2026-12-08 (b)** — Full UI sync pass: `sign-in`, `users`, `catalog.html`, employee list/detail touch-ups; permission hub labelled not-in-app; `ds-crud-components.css` snippet.

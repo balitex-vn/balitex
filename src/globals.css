@@ -915,11 +915,12 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in oklab, var(--cham) 18%, transparent) 22%,
-    color-mix(in oklab, var(--cham) 30%, transparent) 50%,
-    color-mix(in oklab, var(--cham) 18%, transparent) 78%,
+    color-mix(in oklab, var(--cham) 10%, transparent) 24%,
+    color-mix(in oklab, var(--cham) 16%, transparent) 50%,
+    color-mix(in oklab, var(--cham) 10%, transparent) 76%,
     transparent 100%
   );
+  opacity: 0.92;
 }
 
 .dialog-chrome-footer {

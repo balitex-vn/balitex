@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Banknote,
   Briefcase,
@@ -57,6 +57,14 @@ const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachmen
 
 type WizardTabId = (typeof WIZARD_TABS)[number];
 
+const WIZARD_TAB_ICON: Record<WizardTabId, ReactNode> = {
+  profile: <UserRound strokeWidth={1.75} className="size-3.5 shrink-0" aria-hidden />,
+  placement: <Building2 strokeWidth={1.75} className="size-3.5 shrink-0" aria-hidden />,
+  employment: <Briefcase strokeWidth={1.75} className="size-3.5 shrink-0" aria-hidden />,
+  payroll: <Banknote strokeWidth={1.75} className="size-3.5 shrink-0" aria-hidden />,
+  attachments: <Paperclip strokeWidth={1.75} className="size-3.5 shrink-0" aria-hidden />,
+};
+
 type ValidationBlock = "identity" | "contact" | "placement" | "labor" | "payroll";
 
 const FORM_DIALOG_CHROME =
@@ -64,7 +72,7 @@ const FORM_DIALOG_CHROME =
 
 function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
   return cn(
-    "col-start-1 row-start-1 mt-0 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4 data-[hidden]:hidden",
+    "col-start-1 row-start-1 mt-0 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-3.5 shadow-e1 sm:p-4 data-[hidden]:hidden",
     activeTab !== id && "hidden",
   );
 }
@@ -216,7 +224,16 @@ function EmployeeFormDialogInner({
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WizardTabId>("profile");
+  const focusAfterTabRef = useRef<string | null>(null);
   const activeTabIndex = WIZARD_TABS.indexOf(activeTab);
+
+  useEffect(() => {
+    const fieldId = focusAfterTabRef.current;
+    if (!fieldId) return;
+    focusAfterTabRef.current = null;
+    const timer = window.setTimeout(() => focusField(fieldId), 120);
+    return () => window.clearTimeout(timer);
+  }, [activeTab]);
 
   const pendingAttachments = useMemo(
     () =>
@@ -287,10 +304,11 @@ function EmployeeFormDialogInner({
           (e) =>
             e.isActive &&
             e.id !== editingId &&
+            e.id !== draft.managerEmployeeId &&
             e.id !== draft.dottedManagerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
-    [draft.dottedManagerEmployeeId, editingId, employees],
+    [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
   );
 
   const dottedManagerOptions = useMemo(
@@ -300,10 +318,11 @@ function EmployeeFormDialogInner({
           (e) =>
             e.isActive &&
             e.id !== editingId &&
+            e.id !== draft.dottedManagerEmployeeId &&
             e.id !== draft.managerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
-    [draft.managerEmployeeId, editingId, employees],
+    [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
   );
 
   function patch(values: Partial<EmployeeCreateDraft>) {
@@ -347,12 +366,37 @@ function EmployeeFormDialogInner({
   }
 
   function focusField(fieldId: string) {
-    const el = document.getElementById(fieldId);
+    const el =
+      document.getElementById(fieldId) ??
+      document.querySelector<HTMLElement>(`[id="${fieldId}"] button,[id="${fieldId}"] input,[id="${fieldId}"] select`);
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    const focusTarget =
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLSelectElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLButtonElement
+        ? el
+        : el.querySelector<HTMLElement>("input,select,textarea,button,[tabindex]:not([tabindex='-1'])");
+    const node = focusTarget ?? el;
+    node.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
     window.setTimeout(() => {
-      el.focus({ preventScroll: true });
-    }, 280);
+      node.focus({ preventScroll: true });
+    }, 200);
+  }
+
+  /** Jumps to the first missing required field in wizard order; returns true when redirecting. */
+  function redirectToFirstInvalid(): boolean {
+    const hit = firstInvalidInWizard();
+    if (!hit) return false;
+    validateTab(hit.section);
+    setInvalidFieldId(hit.fieldId);
+    if (hit.section === activeTab) {
+      window.setTimeout(() => focusField(hit.fieldId), 0);
+    } else {
+      focusAfterTabRef.current = hit.fieldId;
+      setActiveTab(hit.section);
+    }
+    return true;
   }
 
   function firstInvalidInTab(tab: WizardTabId): string | null {
@@ -395,27 +439,20 @@ function EmployeeFormDialogInner({
   }
 
   function goNext() {
-    const fieldId = validateTab(activeTab);
-    if (fieldId) {
-      setInvalidFieldId(fieldId);
-      focusField(fieldId);
-      return;
-    }
     setInvalidFieldId(null);
     if (activeTabIndex < WIZARD_TABS.length - 1) {
       setActiveTab(WIZARD_TABS[activeTabIndex + 1]);
     }
   }
 
+  function selectTab(next: WizardTabId) {
+    if (next === activeTab) return;
+    setInvalidFieldId(null);
+    setActiveTab(next);
+  }
+
   async function submit() {
-    const hit = firstInvalidInWizard();
-    if (hit) {
-      validateTab(hit.section);
-      setActiveTab(hit.section);
-      setInvalidFieldId(hit.fieldId);
-      window.setTimeout(() => focusField(hit.fieldId), 50);
-      return;
-    }
+    if (redirectToFirstInvalid()) return;
     setInvalidFieldId(null);
     setSaving(true);
     const docsForSave = docsToPersist();
@@ -539,9 +576,8 @@ function EmployeeFormDialogInner({
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
   const description =
-    isEdit && editingEmployee
-      ? t("hr.wizard.editingCode", { code: editingEmployee.code })
-      : undefined;
+    isEdit && editingEmployee ? t("hr.wizard.editingCode", { code: editingEmployee.code }) : undefined;
+  const isLastWizardStep = activeTabIndex >= WIZARD_TABS.length - 1;
 
   return (
     <form
@@ -554,26 +590,30 @@ function EmployeeFormDialogInner({
       <DialogFormShell
         title={title}
         description={description}
-        icon={
-          isEdit ? (
-            <Pencil className="text-amber-600 dark:text-amber-400" aria-hidden />
-          ) : (
-            <NotebookPen className="text-cham" aria-hidden />
-          )
-        }
+        iconTone={isEdit ? "muted" : "primary"}
+        icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={
-          <>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-              {t("common.cancel")}
-            </Button>
-            <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="hidden min-w-0 truncate text-sm text-ink-soft sm:block">
+              <span className="font-medium tabular-nums text-foreground">
+                {t("hr.wizard.stepProgress", { current: activeTabIndex + 1, total: WIZARD_TABS.length })}
+              </span>
+              <span className="mx-1.5 text-faint" aria-hidden>
+                ·
+              </span>
+              <span>{t(`hr.wizard.tabLead.${activeTab}`)}</span>
+            </p>
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+                {t("common.cancel")}
+              </Button>
               {activeTabIndex > 0 ? (
-                <Button type="button" variant="outline" onClick={goBack} disabled={saving}>
+                <Button type="button" variant="ghost" onClick={goBack} disabled={saving}>
                   {t("hr.wizard.back")}
                 </Button>
               ) : null}
-              {activeTabIndex < WIZARD_TABS.length - 1 ? (
-                <Button type="button" variant="secondary" onClick={goNext} disabled={saving}>
+              {!isLastWizardStep ? (
+                <Button type="button" variant="outline" onClick={goNext} disabled={saving}>
                   {t("hr.wizard.next")}
                 </Button>
               ) : null}
@@ -582,27 +622,41 @@ function EmployeeFormDialogInner({
                 {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
               </Button>
             </div>
-          </>
+          </div>
         }
       >
         <DialogFormBody className="flex min-h-0 flex-1 flex-col gap-3 pt-2">
           <Tabs
             className="flex min-h-0 flex-1 flex-col gap-3"
             value={activeTab}
-            onValueChange={(v) => setActiveTab(v as WizardTabId)}
+            onValueChange={(v) => selectTab(v as WizardTabId)}
           >
-            <TabsList
-              variant="segmented"
-              aria-label={t("hr.wizard.stepsLabel")}
-              className="grid w-full shrink-0 grid-cols-2 sm:grid-cols-5"
-            >
-              <TabsIndicator />
-              {WIZARD_TABS.map((id) => (
-                <TabsTrigger key={id} value={id} className="px-1 text-[10px] sm:text-xs">
-                  {t(`hr.wizard.tab.${id}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <div className="shrink-0 space-y-2.5">
+              <EmployeeWizardStepHeader
+                stepIndex={activeTabIndex}
+                stepTotal={WIZARD_TABS.length}
+                lead={t(`hr.wizard.tabLead.${activeTab}`)}
+              />
+              <TabsList
+                variant="segmented"
+                aria-label={t("hr.wizard.stepsLabel")}
+                className="flex w-full shrink-0 snap-x snap-mandatory gap-0 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+              >
+                <TabsIndicator className="hidden sm:block" />
+                {WIZARD_TABS.map((id) => (
+                  <TabsTrigger
+                    key={id}
+                    value={id}
+                    className="min-w-[4.5rem] snap-start px-1.5 text-xs sm:min-w-0 sm:px-2 sm:text-sm"
+                  >
+                    <span className="inline-flex min-w-0 items-center justify-center gap-1 sm:gap-1.5">
+                      {WIZARD_TAB_ICON[id]}
+                      <span className="truncate">{t(`hr.wizard.tab.${id}`)}</span>
+                    </span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
 
             <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
               <TabsContent
@@ -621,6 +675,7 @@ function EmployeeFormDialogInner({
                   <div className="grid grid-cols-1 items-stretch gap-y-4 sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-3.5 sm:gap-y-4.5">
                     <EmployeeAvatarField
                       className="sm:row-span-2 sm:h-full"
+                      size="span"
                       name={draft.name}
                       preferredName={draft.preferredName}
                       dataUrl={draft.avatarDataUrl}
@@ -1381,24 +1436,52 @@ function EmployeeFormDialogInner({
 
 type ProfileBlockTone = "identity" | "citizen" | "contact" | "address";
 
-const profileBlockTone: Record<ProfileBlockTone, { head: string; icon: string }> = {
-  identity: {
-    head: "bg-cham-soft",
-    icon: "bg-card text-cham ring-1 ring-cham/25",
-  },
-  citizen: {
-    head: "bg-sunk",
-    icon: "bg-card text-foreground ring-1 ring-border",
-  },
-  contact: {
-    head: "bg-card",
-    icon: "bg-cham-soft text-cham",
-  },
-  address: {
-    head: "bg-sunk/80",
-    icon: "bg-card text-foreground ring-1 ring-border",
-  },
+const profileBlockIconTone: Record<ProfileBlockTone, string> = {
+  identity: "bg-cham-soft text-cham ring-1 ring-cham/25",
+  citizen: "bg-sunk text-foreground ring-1 ring-border",
+  contact: "bg-sunk text-foreground ring-1 ring-border",
+  address: "bg-sunk text-foreground ring-1 ring-border",
 };
+
+function EmployeeWizardStepHeader({
+  stepIndex,
+  stepTotal,
+  lead,
+}: {
+  stepIndex: number;
+  stepTotal: number;
+  lead: string;
+}) {
+  const { t } = useI18n();
+  const current = stepIndex + 1;
+  const pct = (current / stepTotal) * 100;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm leading-snug">
+        <span className="font-semibold tabular-nums text-foreground">
+          {t("hr.wizard.stepProgress", { current, total: stepTotal })}
+        </span>
+        <span className="mx-1.5 text-faint" aria-hidden>
+          ·
+        </span>
+        <span className="text-ink-soft">{lead}</span>
+      </p>
+      <div
+        className="h-1 overflow-hidden rounded-full bg-sunk"
+        role="progressbar"
+        aria-valuenow={current}
+        aria-valuemin={1}
+        aria-valuemax={stepTotal}
+        aria-label={t("hr.wizard.stepProgress", { current, total: stepTotal })}
+      >
+        <div
+          className="h-full rounded-full bg-cham transition-[width] duration-300 ease-out"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 function ProfileBusinessBlock({
   tone,
@@ -1411,16 +1494,18 @@ function ProfileBusinessBlock({
   icon: ReactNode;
   children: ReactNode;
 }) {
-  const style = profileBlockTone[tone];
   return (
-    <section
-      className="overflow-hidden rounded-lg border border-border/70 bg-card shadow-e1"
-    >
-      <header className={cn("flex items-center gap-2.5 border-b border-border/60 px-3 py-2 sm:px-3.5", style.head)}>
-        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5", style.icon)}>
+    <section className="overflow-hidden rounded-lg border border-border bg-background">
+      <header className="flex items-center gap-2.5 border-b border-border bg-sunk px-3 py-2.5 sm:px-3.5">
+        <span
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5",
+            profileBlockIconTone[tone],
+          )}
+        >
           {icon}
         </span>
-        <h3 className="min-w-0 font-serif text-[15px] leading-tight text-foreground">{title}</h3>
+        <h3 className="min-w-0 text-sm font-semibold leading-snug tracking-tight text-foreground">{title}</h3>
       </header>
       <div className="p-3 sm:p-3.5">{children}</div>
     </section>
@@ -1434,6 +1519,7 @@ function EmployeeAvatarField({
   label,
   onPicked,
   className,
+  size = "compact",
 }: {
   name: string;
   preferredName: string;
@@ -1441,25 +1527,38 @@ function EmployeeAvatarField({
   label: string;
   onPicked: (fileName: string, dataUrl: string) => void;
   className?: string;
+  size?: "compact" | "portrait" | "span";
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const previewName = name.trim() || preferredName.trim() || "?";
   const colors = avatarStyle(previewName);
 
+  const spanRows = size === "span";
+
   return (
-    <div className={cn("relative min-w-0 sm:h-full", className)}>
-      <Label htmlFor="avatarFileName-pick" className={cn(formFieldLabelClass, "mb-1.5 block sm:sr-only")}>
+    <div className={cn("relative min-w-0", spanRows ? "sm:h-full" : "space-y-1.5", className)}>
+      <Label htmlFor="avatarFileName-pick" className={cn(formFieldLabelClass, spanRows && "mb-1.5 block sm:sr-only")}>
         {label}
       </Label>
-      <div className="relative min-w-0 sm:absolute sm:inset-0">
+      <div
+        className={cn(
+          "relative min-w-0",
+          size === "compact" && "max-sm:flex max-sm:justify-end",
+          size === "portrait" && "flex justify-center sm:justify-start",
+          spanRows && "sm:absolute sm:inset-0",
+        )}
+      >
         <button
           id="avatarFileName-pick"
           type="button"
           className={cn(
-            "h-[7.25rem] w-[5.5rem] shrink-0 overflow-hidden rounded-md border bg-card shadow-e1 transition-colors sm:size-full",
-            "hover:border-cham/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            dataUrl ? "border-border" : "border-dashed border-border/90 bg-muted/25",
+            "shrink-0 overflow-hidden rounded-md border bg-card shadow-e1 transition-colors",
+            size === "portrait" && "h-[4.75rem] w-16 sm:h-20 sm:w-[4.25rem]",
+            size === "compact" && "h-10 w-[4.25rem]",
+            spanRows && "h-[7.25rem] w-[5.5rem] sm:size-full",
+            "hover:border-cham/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            dataUrl ? "border-border" : "border-dashed border-border bg-sunk",
           )}
           aria-label={label}
           onClick={() => inputRef.current?.click()}

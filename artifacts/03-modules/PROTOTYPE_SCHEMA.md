@@ -64,7 +64,7 @@ Integrity rules: `src/lib/org/tree.ts` + `finalizeOrgUnit` in `crud.ts` (single 
 
 Full shape: `Employee` in `src/lib/hr/types.ts`. JSON **camelCase**; ids are strings in the prototype (not uuid enforcement).
 
-**Form UI** (`/hr`): six groups — identity → contact → placement → employment → compensation → documents. Field layout: `src/lib/ui/record-form-fields.ts` + `employee-form-dialog.tsx`.
+**Form UI** (`/hr`): wizard tabs `profile` | `placement` | `employment` | `payroll` | `attachments` (profile tab folds identity + contact). Field layout: `src/lib/ui/record-form-fields.ts` + `employee-form-dialog.tsx`.
 
 | Group | Prototype fields (representative) |
 |-------|-----------------------------------|

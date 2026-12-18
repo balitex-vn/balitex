@@ -43,7 +43,7 @@ Mock collections and field lists: [`PROTOTYPE_SCHEMA.md`](PROTOTYPE_SCHEMA.md).
 | App route | Implemented | UI preview | Notes |
 |-----------|-------------|------------|--------|
 | `/hr` | Yes | `employee-profile/employees-list.html` | List on route; create/edit/detail via **dialogs** on same page |
-| Create / edit | `EmployeeFormDialog` on `/hr` | `employee-form.html` | One scrollable dialog, six field groups; single **Lưu** |
+| Create / edit | `EmployeeFormDialog` on `/hr` | `employee-form.html` | Dialog wizard 5 tabs; **Tiếp** / **Quay lại** + **Lưu** |
 | View detail | `EmployeeDetailDialog` on `/hr` | `employee-detail.html` | Fixed-size dialog, six **tabs**; **Sửa hồ sơ** opens edit dialog |
 | Row actions | Menu ⋮ (`alwaysRowMenu`) | `employees-list.html` | Extra action: Sửa hồ sơ; click row opens detail |
 | `/hr/new`, `/hr/:id`, `/hr/:id/edit` | Redirect/state → `/hr` + dialog | — | Legacy URLs (`HrEmployeeFormPage` / `HrEmployeeDetailPage`) |
