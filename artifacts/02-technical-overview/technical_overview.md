@@ -257,7 +257,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
   <strong>Phiên bản:</strong> 0.2 (Nháp) &nbsp;|&nbsp;
   <strong>Trạng thái:</strong> Thiết kế mục tiêu + prototype hiện trạng (as-built trong mã) &nbsp;|&nbsp;
   <strong>Đối tượng:</strong> Kiến trúc sư, trưởng nhóm kỹ thuật, lập trình viên frontend/backend &nbsp;|&nbsp;
-  <strong>Cập nhật:</strong> 2026-11-30 &nbsp;|&nbsp;
+  <strong>Cập nhật:</strong> 2026-12-18 &nbsp;|&nbsp;
   <strong>Ngôn ngữ:</strong> Tiếng Việt &nbsp;|&nbsp;
   <strong>Tài liệu liên quan:</strong> <a href="../01-business-discovery/business_overview.md">../01-business-discovery/business_overview.md</a> (phạm vi nghiệp vụ)
 </p>
@@ -311,11 +311,11 @@ h3 { margin-top: 1.25em; color: #24292f; }
 <table class="stats-table">
 <thead><tr><th colspan="2">Prototype trong <code>src/</code>, <code>api/</code>, <code>server/</code></th></tr></thead>
 <tbody>
-<tr><th>Phân hệ có prototype một phần</th><td>5/13</td></tr>
-<tr><th>Phân hệ chưa có mã</th><td>8/13</td></tr>
-<tr><th>Tài nguyên Mock API (GET)</th><td>13 + <code>health</code></td></tr>
-<tr><th>Bộ sưu tập CRUD Mock API</th><td>11</td></tr>
-<tr><th>Route (đăng nhập + văn phòng + mobile)</th><td>1 + 9 + 2</td></tr>
+<tr><th>Phân hệ có prototype một phần</th><td>6/13</td></tr>
+<tr><th>Phân hệ chưa có mã</th><td>7/13</td></tr>
+<tr><th>Tài nguyên Mock API (GET)</th><td>20 + <code>health</code> + <code>dashboard</code></td></tr>
+<tr><th>Bộ sưu tập CRUD Mock API</th><td>16</td></tr>
+<tr><th>Route (đăng nhập + văn phòng + mobile)</th><td>1 + 12 + 2</td></tr>
 <tr><th>Vai trò / quyền</th><td>4 / 14</td></tr>
 </tbody>
 </table>
@@ -343,12 +343,7 @@ Bản tiếng Việt trước đây của file này mô tả thiết kế mục 
 
 <div class="section-header"><h2 id="s1-consistency-rules">Mục 1 — Quy tắc nhất quán giữa các tài liệu (BẮT BUỘC)</h2></div>
 
-<p class="section-desc">Các quy tắc giữ file này, <code>../01-business-discovery/business_overview.md</code> và tài liệu phân hệ tương lai (<code>docs/modules/&lt;slug&gt;.md</code>) nhất quán. Ý định giữ như bản trước; tham chiếu mục đã cập nhật theo bố cục mới.</p>
-
-<div class="callout callout-warning">
-<div class="callout-title">Cảnh báo độ chính xác — <code>docs/modules/</code> chưa tồn tại</div>
-Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code> hiện chỉ có <code>../01-business-discovery/business_overview.md</code> và file này. Liên kết như <code>./modules/attendance.md</code> chỉ minh họa cho đến khi có file.
-</div>
+<p class="section-desc">Các quy tắc giữ file này, <code>../01-business-discovery/business_overview.md</code> và thiết kế phân hệ trong <code>../03-modules/Mxx-*/</code> nhất quán. Bản đồ UI prototype sống: <code>../03-modules/APP_UI_MAP.md</code>.</p>
 
 <div class="report-item">
 <h2 class="report-item-title" id="s11-ssot"><span class="item-badge">1.1</span> Nguồn sự thật duy nhất</h2>
@@ -358,7 +353,7 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
 | Tên, mã, mục đích phân hệ (M01–M13) | **Mục 3 file này** | Dùng đúng mã và tên; không tự đặt thêm |
 | Mục tiêu, quy trình nghiệp vụ, vai trò người dùng, KPI | [../01-business-discovery/business_overview.md](../01-business-discovery/business_overview.md) | Liên kết tới; không chép lại |
 | Kiến trúc tổng thể, công nghệ, nguyên tắc kỹ thuật | **File này** | Liên kết tới |
-| Thiết kế chi tiết một phân hệ | `docs/modules/<slug>.md` | Chỉ mô tả phân hệ đó |
+| Thiết kế chi tiết một phân hệ | `../03-modules/Mxx-<slug>/module_overview.md` + `features/<id>/feature.md` | Chỉ mô tả phân hệ đó |
 
 </div>
 
@@ -366,11 +361,11 @@ Tài liệu từng phân hệ chưa được tạo; thư mục <code>docs/</code
 <h2 class="report-item-title" id="s12-rules"><span class="item-badge">1.2</span> Quy tắc</h2>
 
 1. **Một mã, một tên.** Mỗi phân hệ có mã `Mxx` và slug cố định (bảng mục 3). Mọi tài liệu dùng đúng mã và tên. Đổi tên hoặc mã chỉ ở bảng mục 3, rồi cập nhật mọi tham chiếu trong cùng một thay đổi.
-2. **Không chép, chỉ liên kết.** Một thông tin chỉ được định nghĩa ở một chỗ. Chỗ khác dùng liên kết tương đối, ví dụ `[M05 Chấm công](./modules/attendance.md)`.
+2. **Không chép, chỉ liên kết.** Một thông tin chỉ được định nghĩa ở một chỗ. Chỗ khác dùng liên kết tương đối, ví dụ module overview M05 khi có thư mục `../03-modules/M05-attendance/`.
 3. **Thứ tự ưu tiên khi mâu thuẫn:** ../01-business-discovery/business_overview.md (nghiệp vụ) > technical-overview.md (kỹ thuật chung) > tài liệu phân hệ. Tài liệu cấp thấp mâu thuẫn với cấp cao thì sửa cấp thấp, trừ khi đã thống nhất đổi cấp cao trước.
 4. **Thay đổi phải đồng bộ.** Sửa tên, phạm vi hoặc phụ thuộc của một phân hệ thì kiểm tra và cập nhật: bảng mục 3, sơ đồ mục 2 và 4 (kể cả 4.1) của file này, danh sách phân hệ và sơ đồ trong ../01-business-discovery/business_overview.md, và file `docs/modules/` của phân hệ đó.
 5. **Phụ thuộc chỉ đi một chiều.** Phân hệ chỉ phụ thuộc phân hệ ở tầng thấp hơn (mục 4). Chiều ngược lại dùng sự kiện, không gọi trực tiếp.
-6. **Mọi file phân hệ** (`docs/modules/<slug>.md`) ghi đầu file: mã, tên, phụ thuộc, phiên bản.
+6. **Mọi file phân hệ** (`../03-modules/Mxx-<slug>/module_overview.md`) ghi đầu file: mã, tên, phụ thuộc, phiên bản.
 7. **Thuật ngữ thống nhất** với [../01-business-discovery/business_overview.md](../01-business-discovery/business_overview.md) và bảng mục 3; không dùng đồng nghĩa khác trong tài liệu.
 8. **Ghi ngày cập nhật cuối** ở đầu mỗi tài liệu. Chưa quyết định thì ghi rõ «chưa chốt», không viết như đã chốt.
 9. **Sơ đồ chỉ ghi tên phân hệ, không ghi mã** (cho dễ đọc). Mã `Mxx` dùng ở bảng, tiêu đề và văn bản. Tên trong sơ đồ phải khớp bảng mục 3 (được phép viết gọn nếu không gây nhầm).
@@ -1357,7 +1352,7 @@ Chỉ đọc dữ liệu phân hệ khác (qua sự kiện hoặc view), không 
 
 <div class="section-header"><h2 id="s6-technology">Mục 6 — Công nghệ và prototype hiện trạng</h2></div>
 
-<p class="section-desc">Đã xác minh với repository ngày 2026-11-30. Backend và CSDL production <strong>chưa chốt</strong>. Trọng tâm: <a href="#s66-data-model">mục 6.6 — mô hình dữ liệu prototype</a>.</p>
+<p class="section-desc">Đã xác minh với repository ngày 2026-12-18 (<code>src/router.tsx</code>, <code>src/lib/mock/http.ts</code>, <code>src/lib/auth/navigation.ts</code>). Backend và CSDL production <strong>chưa chốt</strong>. Trọng tâm: <a href="#s66-data-model">mục 6.6 — mô hình dữ liệu prototype</a> và <a href="../03-modules/APP_UI_MAP.md">APP_UI_MAP.md</a>.</p>
 
 <div class="report-item">
 <h2 class="report-item-title" id="s65-auth"><span class="item-badge">6.5</span> Xác thực, vai trò và phạm vi dữ liệu</h2>
@@ -1406,22 +1401,40 @@ Phạm vi áp dụng bằng lọc trên trình duyệt (`useScopedRowFilter` ở
 <div class="report-item">
 <h2 class="report-item-title" id="s66-data-model"><span class="item-badge">6.6</span> Mô hình dữ liệu prototype</h2>
 
-<p class="diagram-caption"><strong>Hình 6.2</strong> — Thực thể cơ sở dữ liệu mock và tham chiếu khóa chuỗi (rút gọn tên trường và enum trạng thái; nguồn: <code>src/lib/mock/seed.ts</code>, <code>src/lib/org/types.ts</code>)</p>
+<p class="diagram-caption"><strong>Hình 6.2</strong> — Thực thể mock và tham chiếu khóa chuỗi (rút gọn; danh sách collection và field đầy đủ: <a href="../03-modules/PROTOTYPE_SCHEMA.md"><code>PROTOTYPE_SCHEMA.md</code></a>, <code>src/lib/hr/types.ts</code>)</p>
 
 <div class="diagram-panel diagram-panel--catalog">
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontSize': '12px'}}}%%
 erDiagram
+    JobGrade {
+        string id PK
+        string code
+        int rankOrder
+    }
+    JobTitle {
+        string id PK
+        string jobGradeId FK
+    }
+    ContractType {
+        string id PK
+        string type "probation | official"
+    }
+    EducationLevel {
+        string id PK
+        int rankOrder
+    }
     OrgUnit {
         string id PK
         string parentId FK
-        string type "company | division | department | team"
-        string segment "office | prod_direct | prod_support"
+        string type "group | company | division | factory | department | team"
+        string segment "office | production_direct | production_support"
     }
     Position {
         string id PK
         string orgUnitId FK
+        string jobGradeId FK
         string grade
     }
     Shift {
@@ -1429,10 +1442,17 @@ erDiagram
         string startTime
         string endTime
     }
+    EmployeeDocument {
+        string id PK
+        string employeeId FK
+        string documentType
+    }
     Employee {
         string id PK
         string orgUnitId FK
         string positionId FK
+        string jobTitleId FK
+        string jobGradeId FK
         string status "active | probation | resigned"
     }
     SystemUser {
@@ -1486,10 +1506,15 @@ erDiagram
         string at
         string entity
     }
+    JobGrade ||--o{ JobTitle : "jobGradeId"
+    JobGrade ||--o{ Position : "jobGradeId"
+    JobGrade ||--o{ Employee : "jobGradeId"
+    JobTitle ||--o{ Employee : "jobTitleId"
     OrgUnit ||--o{ OrgUnit : "parentId"
     OrgUnit ||--o{ Position : "orgUnitId"
     OrgUnit ||--o{ Employee : "orgUnitId"
     Position ||--o{ Employee : "positionId"
+    Employee ||--o{ EmployeeDocument : "employeeId"
     Employee ||--o| SystemUser : "employeeId"
     Employee ||--o{ Punch : "employeeId"
     Employee ||--o{ Workday : "employeeId"

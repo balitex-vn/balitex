@@ -23,15 +23,15 @@ Product specs and UI previews live in `artifacts/` in this repository. See `arti
 
 ## Domain (13 phân hệ M01–M13)
 
-Nguồn chính: `docs/business-overview.md`, `docs/technical-overview.md`, lộ trình `docs/implementation-roadmap.md`.
+Nguồn chính: `artifacts/01-business-discovery/business_overview.md`, `artifacts/02-technical-overview/technical_overview.md`, living UI map `artifacts/03-modules/APP_UI_MAP.md`, mock data shape `artifacts/03-modules/PROTOTYPE_SCHEMA.md` (sync với `src/lib/mock/*`, `hr/types.ts`).
 
 | Khối | Mã | Ghi chú prototype |
 |------|-----|-------------------|
-| Nền tảng | M01–M03 | Login/RBAC/org có một phần; **M03 workflow chưa có** |
-| Con người | M04–M06 | HR, chấm công, phép ~50%; **M06 chưa có** |
+| Nền tảng | M01–M03 | Login/users (`/login`, `/users`), org catalog (`/catalog`); **M03 workflow chưa có** |
+| Con người | M04–M06 | HR dialog CRUD (`/hr`); scaffold `/attendance`, `/leave`, `/career`, `/performance` + mobile clock/leave (**sub-nav Sắp có**); **M06 payroll chưa có route** |
 | SX–KD | M07–M10 | Chưa scaffold |
 | Tài chính | M11–M12 | Chưa có |
-| Lãnh đạo | M13 | Dashboard tối thiểu |
+| Lãnh đạo | M13 | Inbox `/dashboard` (mock), chưa báo cáo đầy đủ |
 
 Ưu tiên code giai đoạn 1: **M03** → chốt kỳ **M05** → **M06**, rồi **M07**.
 
@@ -65,10 +65,10 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 ## Technical overview
 
 - **Điều kiện**: business discovery `status: completed` (đạt — `artifacts/01-business-discovery/job.yaml`).
-- **Output**: `artifacts/02-technical-overview/` → `technical_overview.md` (đồng bộ `docs/technical-overview.md` khi user chốt).
+- **Output**: `artifacts/02-technical-overview/technical_overview.md` (SSoT; không có bản `docs/` riêng trong repo).
 - **Template**: `cursor-agents/templates/technical-overview-template.md`.
 
-## Module design (chưa chạy — sẵn sàng sau technical overview)
+## Module design (đã có M01 · M02 · M04; thêm module qua orchestrator)
 
 - **Điều kiện**: technical overview `status: completed` (đạt — `artifacts/02-technical-overview/job.yaml`).
 - **Output**: `artifacts/03-modules/` — `platform_decisions.md`, `coding_conventions.md`, `index.yaml`, per-module `Mxx-…/module_overview.md` + `features/<id>/feature.md`.

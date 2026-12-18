@@ -280,7 +280,7 @@ th, td { padding: 3px 6px !important; }
 Node <strong>Lịch sử theo ngày hiệu lực</strong> (mục 4.1.2) không nằm trong phạm vi triển khai M02; phân hệ chỉ duy trì cây đơn vị <strong>hiện tại</strong> (<code>is_active</code>, <code>updated_at</code>).
 </div>
 
-<p class="report-meta">Prototype route **`/catalog`**: four segmented tabs (structure tree + units table, job grades, positions, shifts). Preview hub: `ui-preview/catalog.html`. Map: `APP_UI_MAP.md`.</p>
+<p class="report-meta">Prototype route **`/catalog`**: seven tabs — cơ cấu cây + CRUD đơn vị, cấp bậc, danh mục chức danh, định biên, loại HĐ, trình độ, ca. Preview hub: `ui-preview/catalog.html`. Mock fields: `PROTOTYPE_SCHEMA.md`. Map: `APP_UI_MAP.md`.</p>
 
 ## Mục lục
 
@@ -305,7 +305,7 @@ Node <strong>Lịch sử theo ngày hiệu lực</strong> (mục 4.1.2) không n
 <p class="conclusion-lead">Phân hệ là nguồn duy nhất của cây đơn vị doanh nghiệp (công ty → nhà máy/chi nhánh → phòng ban/xưởng → tổ/chuyền), danh mục cấp bậc, chức danh và định biên theo chức danh. Cây đơn vị là <strong>trạng thái hiện tại</strong> (CRUD trên <code>org_units</code>, soft delete <code>is_active</code>); phát sự kiện khi đơn vị đổi để phân quyền và các phân hệ khác đồng bộ.</p>
 <p class="conclusion-lead">Hồ sơ nhân sự, tài khoản và phê duyệt chỉ tham chiếu mã đơn vị và mã chức danh; không nhân bản cây tổ chức.</p>
 
-<p class="conclusion-lead"><strong>App prototype:</strong> màn <code>/catalog</code> gộp cây đơn vị, cấp bậc, chức danh và ca làm việc (tab). Preview HTML vẫn tách <code>org-units/</code> và <code>positions/</code>. <a href="../APP_UI_MAP.md">APP_UI_MAP.md</a>.</p></div>
+<p class="conclusion-lead"><strong>App prototype:</strong> màn <code>/catalog</code> gộp cây đơn vị, danh mục HR (cấp bậc, chức danh, loại HĐ, trình độ), định biên chức danh và ca (7 tab). Preview HTML vẫn tách <code>org-units/</code> và <code>positions/</code>. <a href="../APP_UI_MAP.md">APP_UI_MAP.md</a> · <a href="../PROTOTYPE_SCHEMA.md">PROTOTYPE_SCHEMA.md</a>.</p></div>
 </div>
 
 Nền tảng đã chốt: `P-runtime`, `P-database`, `P-api`, `P-auth`, `P-frontend`, `P-frontend-build`, `P-frontend-style`. Hợp đồng JSON theo [`api_contract.md`](../A-foundation/api_contract.md) (envelope `error` / `data` / `message`, mã lỗi dạng `<module>_NNN`, phân trang qua `page`).

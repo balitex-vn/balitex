@@ -18,7 +18,7 @@
 <div class="conclusion-header">Việc của nhóm này</div>
 <div class="conclusion-body">
 <p class="conclusion-lead">Nhóm <strong>Hồ sơ lõi</strong> duy trì bảng <code>employees</code> theo mẫu Balitex Database v4 (sheet <code>1_HoSo_NhanSu</code>): định danh, liên hệ, CCCD, đơn vị tổ chức, chức danh/chức vụ, quản lý, mốc lao động, ảnh chụp lương-phụ cấp-BHXH, ngân hàng/thuế, và <strong>tải lên tài liệu đính kèm</strong> (bản scan CCCD, file HĐLĐ). Mã nhân viên đề xuất <code>BL-{4-digit}</code> immutable.</p>
-<p class="conclusion-lead">Tham số chấm công (mã máy, ca, định mức phép) thuộc M05/M06 — không trên <code>employees</code> ở feature này. Hợp đồng lịch sử dạng bảng, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn; UI hiển thị tab/read-only placeholder hoặc ẩn đến khi có feature.</p>
+<p class="conclusion-lead">Mục tiêu backend: tham số chấm công/phép tách M05/M06 khỏi bảng <code>employees</code> lõi. <strong>Prototype</strong> vẫn giữ <code>timekeeperId</code>, <code>shiftId</code>, <code>annualLeaveQuota</code> trên JSON nhân viên để demo. Hợp đồng lịch sử dạng bảng, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn.</p>
 </div>
 </div>
 
@@ -28,7 +28,7 @@
 
 Đúng nhóm mục 4.1.4 **Hồ sơ lõi** (cá nhân · liên hệ · CCCD) mở rộng theo tài liệu khách hàng.
 
-- [Tổng quan phân hệ](../../module_overview_draft.md)
+- [Tổng quan phân hệ](../../module_overview.md)
 - [Tổng quan kỹ thuật §4.1.4](../../../../02-technical-overview/technical_overview.md#s41-4)
 - [Inputs sheet 1](../../inputs/ho_so_nhan_su_balitex_database_v4.md)
 
@@ -167,6 +167,14 @@ Giá trị map từ metadata M02 (segment/unit_type/name), không lưu trên `em
 
 ## Mục 4 — Dữ liệu vật lý
 
+<div class="callout callout-warning">
+<div class="callout-title">Hai lớp tài liệu</div>
+<ul>
+<li><strong>Mục tiêu PostgreSQL</strong> (bảng dưới): <code>snake_case</code>, <code>uuid</code>, volume upload — cho backend Nest chưa triển khai.</li>
+<li><strong>Prototype hiện trạng</strong>: JSON <code>camelCase</code> qua mock API (<code>employees</code>, <code>employee-documents</code>); field list và collection → <a href="../../PROTOTYPE_SCHEMA.md"><code>PROTOTYPE_SCHEMA.md</code></a>, type <code>Employee</code> trong <code>src/lib/hr/types.ts</code>.</li>
+</ul>
+</div>
+
 ```mermaid
 erDiagram
     employees ||--o{ employee_documents : has
@@ -270,15 +278,15 @@ erDiagram
 <table class="schema-table">
 <thead><tr><th>Cột inputs (sheet 1)</th><th>Mô tả</th><th>Ghi chú</th></tr></thead>
 <tbody>
-<tr><td><code>timekeeper_id</code></td><td>Mã máy / thẻ chấm công</td><td>M05 chấm công — không trên hồ sơ lõi</td></tr>
-<tr><td><code>shift_policy</code></td><td>Chính sách ca</td><td>M05/M06</td></tr>
-<tr><td><code>annual_leave_quota</code>, <code>carry_over_leave</code></td><td>Định mức / phép tồn</td><td>M06 nghỉ phép</td></tr>
+<tr><td><code>timekeeper_id</code></td><td>Mã máy / thẻ chấm công</td><td>M05 khi backend chốt — prototype vẫn có <code>timekeeperId</code>, <code>shiftId</code>, <code>shiftName</code> trên <code>employees</code> (demo)</td></tr>
+<tr><td><code>shift_policy</code></td><td>Chính sách ca</td><td>M05/M06 — prototype dùng <code>shiftId</code> tham chiếu <code>shifts</code></td></tr>
+<tr><td><code>annual_leave_quota</code>, <code>carry_over_leave</code></td><td>Định mức / phép tồn</td><td>M06 khi backend chốt — prototype: <code>annualLeaveQuota</code>, <code>carryOverLeave</code> trên row nhân viên</td></tr>
 </tbody>
 </table>
 
 ### Bảng `employee_documents`
 
-Metadata file đính kèm. Một nhân viên có nhiều dòng cùng `document_type` (ví dụ CCCD mặt trước và mặt sau). File nhị phân trên volume Docker (`uploads/employees/{employee_id}/`). Lịch sử HĐLĐ bảng `employment_contracts` vẫn feature `employment`; tab **Tài liệu** cho scan CCCD và bản HĐLĐ đính kèm.
+Metadata file đính kèm. Một nhân viên có nhiều dòng cùng `document_type` (ví dụ CCCD mặt trước và mặt sau). **Prototype:** collection `employee-documents` với `fileName` (không volume); **mục tiêu:** file nhị phân trên volume Docker (`uploads/employees/{employee_id}/`). Lịch sử HĐLĐ bảng `employment_contracts` vẫn feature `employment`; tab **Tài liệu** cho scan CCCD và bản HĐLĐ đính kèm.
 
 <table class="schema-table">
 <thead><tr><th>Cột</th><th>Kiểu</th><th>Khóa</th><th>Rỗng</th><th>Mô tả</th><th>Ghi chú kỹ thuật</th></tr></thead>
