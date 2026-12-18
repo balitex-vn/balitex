@@ -1385,6 +1385,35 @@
   </div>
 </section>
 <section class="ds-card ds-frame">
+  <h2 class="ds-heading">Wizard — bước 5 Tài liệu</h2>
+  <p class="ds-subheading">Multi-file upload: bằng cấp / hợp đồng (nhiều file mỗi dòng), ảnh CCCD (ô riêng), tài liệu khác (drop zone + chip gỡ file). Khớp <code class="ds-mono text-xs">WizardMultiFilePickArea</code> trong <code class="ds-mono text-xs">employee-form-dialog.tsx</code>.</p>
+  <div class="ds-dialog ds-dialog--wide ds-dialog--xl mx-auto max-w-3xl border border-border shadow-e2">
+    <div class="rounded-lg border border-border bg-card p-3.5 shadow-e1 space-y-3.5">
+      <div class="overflow-hidden rounded-lg border border-border bg-background">
+        <header class="flex items-center gap-2.5 border-b border-border bg-sunk px-3.5 py-2.5">
+          <span class="flex size-7 items-center justify-center rounded-md bg-cham-soft text-cham ring-1 ring-cham/25" aria-hidden="true">🎓</span>
+          <h3 class="text-sm font-semibold text-foreground">Bằng cấp</h3>
+        </header>
+        <div class="p-3.5 space-y-3">
+          <article class="rounded-md border border-border bg-card p-3.5 shadow-e1">
+            <label class="ds-label">Tên bằng cấp</label>
+            <div class="mt-1 flex rounded-lg border border-input bg-background shadow-soft">
+              <input class="ds-input flex-1 border-0 shadow-none" value="Đại học" readonly />
+              <span class="flex items-center pr-2 text-muted-foreground" aria-hidden="true">▾</span>
+            </div>
+            <div class="mt-3 rounded-md border border-dashed border-border bg-sunk px-3 py-3.5 text-center text-xs text-muted-foreground">Chọn file — PDF hoặc ảnh, nhiều file</div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs">bang.pdf</span>
+              <span class="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs">phu-luc.pdf</span>
+            </div>
+          </article>
+        </div>
+      </div>
+      <button type="button" class="ds-btn ds-btn--primary w-full sm:w-auto">Lưu hồ sơ</button>
+    </div>
+  </div>
+</section>
+<section class="ds-card ds-frame">
   <h2 class="ds-heading">Chỉnh sửa hồ sơ</h2>
   <p class="ds-subheading">Title <code class="ds-mono text-xs">hr.wizard.editTitle</code>, mô tả <code class="ds-mono text-xs">hr.wizard.editingCode</code>, icon bút, nút <strong>Lưu thay đổi</strong>.</p>
   <div class="ds-dialog ds-dialog--wide ds-dialog--xl mx-auto max-w-3xl border border-border shadow-e2">

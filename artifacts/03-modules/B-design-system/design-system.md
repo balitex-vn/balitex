@@ -192,6 +192,7 @@ Documented in [`../APP_UI_MAP.md`](../APP_UI_MAP.md). In the running app:
 
 ## Changelog
 
+- **2026-12-18 (e)** — Employee wizard step 5 (attachments): multi-file pick areas with chip list + remove, ID scan tiles, nested row cards for diplomas/contracts; `employee-form.html` preview for tab Tài liệu. No token value changes.
 - **2026-12-18 (d)** — Employee form wizard readability: solid `bg-card` panel, clear section headers on `bg-sunk`, default segmented tab contrast, shorter VI tab labels; removed stacked translucent layers. No token value changes.
 - **2026-12-18 (c)** — Employee form wizard: sunk “step rail”, softer segmented tabs (ink active state, not chàm), lighter section panels; dialog header chàm hairline toned down; `employee-form.html` preview synced. No token value changes.
 - **2026-12-18 (b)** — Mock data + catalog UI: `PROTOTYPE_SCHEMA.md`, `APP_UI_MAP` (7 catalog tabs), `technical_overview` §6.6 ER, M02/M04 module overviews; no token value changes.

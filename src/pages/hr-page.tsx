@@ -12,7 +12,14 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useScopedRowFilter } from "@/hooks/use-scoped-row-filter";
 import { can } from "@/lib/auth/permissions";
-import type { ContractType, Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
+import type {
+  ContractType,
+  EducationLevel,
+  Employee,
+  EmployeeDocument,
+  JobGrade,
+  JobTitle,
+} from "@/lib/hr/types";
 import type { Position, Shift } from "@/lib/mock/seed";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
@@ -44,6 +51,8 @@ export default function HrPage() {
   const { data: shifts, loading: loadingShifts } = useApiResource<Shift[]>("shifts");
   const { data: contractTypes, loading: loadingContractTypes } =
     useApiResource<ContractType[]>("contract-types");
+  const { data: educationLevels, loading: loadingEducationLevels } =
+    useApiResource<EducationLevel[]>("education-levels");
   const { data: employees, loading: loadingEmployees } = useApiResource<Employee[]>("employees");
   const { data: employeeDocuments } = useApiResource<EmployeeDocument[]>("employee-documents");
 
@@ -136,6 +145,7 @@ export default function HrPage() {
     loadingTitles ||
     loadingShifts ||
     loadingContractTypes ||
+    loadingEducationLevels ||
     loadingEmployees;
 
   return (
@@ -165,6 +175,7 @@ export default function HrPage() {
           jobTitles={jobTitles ?? []}
           shifts={shifts ?? []}
           contractTypes={contractTypes ?? []}
+          educationLevels={educationLevels ?? []}
           employees={employees ?? []}
           onSaved={(employee) => openDetail(employee.id)}
         />
