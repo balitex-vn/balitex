@@ -2,10 +2,8 @@ import { test, expect } from "@playwright/test";
 
 test("đăng nhập HCNS và xem hồ sơ", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: /Hoàng Thu Hà/i }).click();
-  await expect(page).toHaveURL(/dashboard/);
-  await expect(page.getByRole("heading", { name: "Tổng quan nhân sự" })).toBeVisible();
-  await page.goto("/hr");
+  await page.getByRole("button", { name: /đăng nhập|sign in/i }).click();
+  await expect(page).toHaveURL(/\/hr/);
   await expect(page.getByRole("heading", { name: "Hồ sơ nhân sự" })).toBeVisible();
 });
 

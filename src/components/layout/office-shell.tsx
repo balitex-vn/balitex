@@ -135,7 +135,7 @@ export function LoginForm() {
     }
 
     setUser(account);
-    navigate("/dashboard");
+    navigate("/hr", { replace: true });
   };
 
   return (
