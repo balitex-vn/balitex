@@ -1,3 +1,8 @@
+import {
+  nextSequentialCatalogCode,
+  resolveCatalogCodeInput,
+  usesCatalogCodeConvention,
+} from "../catalog/reference-codes.js";
 import { inferSegment, validateOrgUnit } from "../org/tree.js";
 import type { OrgUnit } from "../org/types.js";
 const DEMO_SYSTEM_PASSWORD = "balitex";
@@ -32,16 +37,37 @@ export function getCollection(db: MockDatabase, apiPath: string): Record<string,
 
 const codePrefixes: Record<string, string> = {
   "org-units": "PB",
-  positions: "CD",
-  shifts: "CA",
   "leave-requests": "NP",
 };
 
-function nextCode(apiPath: string, count: number): string {
+function nextCode(
+  apiPath: string,
+  count: number,
+  list: Record<string, unknown>[],
+): string {
   if (apiPath === "employees") return `BL-${String(count + 1).padStart(4, "0")}`;
+  const catalogCode = nextSequentialCatalogCode(apiPath, list);
+  if (catalogCode) return catalogCode;
   const prefix = codePrefixes[apiPath] ?? "REC";
   const year = new Date().getFullYear();
   return `${prefix}-${year}-${String(count + 1).padStart(4, "0")}`;
+}
+
+function syncPositionGradeFromJobGrade(db: MockDatabase, record: Record<string, unknown>) {
+  const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
+  if (!jobGradeId) return;
+  const grade = db.jobGrades.find((g) => g.id === jobGradeId);
+  if (grade) record.grade = grade.code;
+}
+
+function normalizeCatalogCode(apiPath: string, record: Record<string, unknown>) {
+  if (!usesCatalogCodeConvention(apiPath)) return;
+  const raw = record.code;
+  if (typeof raw !== "string") return;
+  const resolved = resolveCatalogCodeInput(apiPath, raw);
+  if (resolved === null) return;
+  if (resolved === "") return;
+  record.code = resolved;
 }
 
 function templateDefaults(
@@ -291,6 +317,7 @@ export function createMockRecord(
   else linkEmployee(db, record);
   if (apiPath === "positions") {
     linkOrg(db, record);
+    syncPositionGradeFromJobGrade(db, record);
     if (record.grade === undefined || record.grade === null) record.grade = "";
   } else if (apiPath === "job-titles") {
     const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
@@ -315,9 +342,13 @@ export function createMockRecord(
 
   const hasCode = sample ? "code" in sample : "code" in body;
   if (apiPath === "employees") {
-    record.code = nextCode(apiPath, list.length);
+    record.code = nextCode(apiPath, list.length, list);
+  } else if (hasCode && usesCatalogCodeConvention(apiPath)) {
+    record.code = nextCode(apiPath, list.length, list);
   } else if (hasCode && (!record.code || String(record.code).trim() === "")) {
-    record.code = nextCode(apiPath, list.length);
+    record.code = nextCode(apiPath, list.length, list);
+  } else {
+    normalizeCatalogCode(apiPath, record);
   }
 
   if (!record.name && sample && "name" in sample && apiPath !== "system-users") {
@@ -375,6 +406,7 @@ export function updateMockRecord(
     }
   } else if (apiPath === "positions") {
     linkOrg(db, record);
+    syncPositionGradeFromJobGrade(db, record);
     if (record.grade === undefined || record.grade === null) record.grade = "";
   } else if (apiPath === "job-titles") {
     const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
@@ -393,6 +425,11 @@ export function updateMockRecord(
     if (!record.password || String(record.password).trim() === "") record.password = String(prev.password ?? DEMO_SYSTEM_PASSWORD);
     linkSystemUser(db, record);
   } else if (apiPath !== "employees") linkEmployee(db, record);
+  if (usesCatalogCodeConvention(apiPath)) {
+    record.code = prev.code;
+  } else {
+    normalizeCatalogCode(apiPath, record);
+  }
   list[idx] = record;
 
   db.auditLogs.unshift({

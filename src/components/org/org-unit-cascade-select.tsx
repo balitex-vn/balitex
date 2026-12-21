@@ -62,10 +62,13 @@ export function OrgUnitCascadeSelect({
   const byParent = useMemo(() => childrenMap(active), [active]);
   const roots = byParent.get("") ?? [];
 
+  const lockedGroupId = roots.find((unit) => unit.type === "group")?.id ?? roots[0]?.id ?? "";
+
   const pathIds = useMemo(() => {
-    if (!value) return [] as string[];
-    return getUnitPath(active, value).map((u) => u.id);
-  }, [active, value]);
+    const fromValue = value ? getUnitPath(active, value).map((u) => u.id) : [];
+    if (lockedGroupId && fromValue.length === 0) return [lockedGroupId];
+    return fromValue;
+  }, [active, lockedGroupId, value]);
 
   const levels = useMemo(() => {
     const out: { options: OrgUnit[]; selectedId: string }[] = [
@@ -88,11 +91,11 @@ export function OrgUnitCascadeSelect({
   }, [invalid, levels]);
 
   const handleLevelChange = (index: number, nextId: string) => {
+    if (index === 0 && pathIds[0] === lockedGroupId) return;
     // Base UI Select emits null/"" when a deeper level's controlled value is
     // cleared after a parent change — ignore those so ancestors stay selected.
     if (!nextId) return;
-    const nextPath = [...pathIds.slice(0, index), nextId];
-    onValueChange(nextPath[nextPath.length - 1] ?? "");
+    onValueChange(nextId);
   };
 
   return (
@@ -104,6 +107,7 @@ export function OrgUnitCascadeSelect({
           label={levelLabel(t, level.options)}
           required={required && (index === 0 || Boolean(levels[index - 1]?.selectedId))}
           value={level.selectedId}
+          disabled={index === 0 && level.selectedId === lockedGroupId}
           invalid={invalidLevelIndex === index}
           onValueChange={(nextId) => handleLevelChange(index, nextId)}
           options={level.options.map((u) => ({ value: u.id, label: u.name }))}

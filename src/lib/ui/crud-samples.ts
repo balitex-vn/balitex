@@ -4,6 +4,18 @@ export const crudFormHiddenFields: Record<string, readonly string[]> = {
   positions: ["department", "jobGradeCode", "jobGradeName"],
   "org-units": ["parentName", "managerName"],
   "job-grades": [],
+  "contract-types": [],
+  "education-levels": [],
+  shifts: [],
+};
+
+/** Shown in dialogs but not editable (`PREFIX-XX` is system-assigned). */
+export const crudFormReadOnlyFields: Record<string, readonly string[]> = {
+  positions: ["code"],
+  "job-grades": ["code"],
+  "contract-types": ["code"],
+  "education-levels": ["code"],
+  shifts: ["code"],
 };
 
 /** Empty-list form samples. Department names match the demo org records. */

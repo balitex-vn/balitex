@@ -7,7 +7,8 @@ import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/re
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { useCrudResource, type CrudResourceHandlers } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { crudFormHiddenFields, crudFormSamples } from "@/lib/ui/crud-samples";
+import { nextSequentialCatalogCode, usesCatalogCodeConvention } from "@/lib/catalog/reference-codes";
+import { crudFormHiddenFields, crudFormReadOnlyFields, crudFormSamples } from "@/lib/ui/crud-samples";
 import type { CellValueLabels } from "@/lib/ui/format-cell";
 import { cn } from "@/lib/utils";
 
@@ -121,8 +122,23 @@ export function CrudDataTable({
     const base = crudFormSamples[apiPath] ? { ...crudFormSamples[apiPath] } : {};
     const pending =
       Object.keys(defaultCreateValues ?? {}).length > 0 ? (defaultCreateValues ?? {}) : createDefaultsSnapshot;
-    return { ...base, ...createDefaultsSnapshot, ...pending };
-  }, [apiPath, createDefaultsSnapshot, defaultCreateValues]);
+    const merged = { ...base, ...createDefaultsSnapshot, ...pending };
+    if (usesCatalogCodeConvention(apiPath)) {
+      const nextCode = nextSequentialCatalogCode(apiPath, rows);
+      if (nextCode) merged.code = nextCode;
+    }
+    if (apiPath === "job-grades") {
+      let maxRank = 0;
+      for (const row of rows) {
+        const n = Number(row.rankOrder);
+        if (Number.isFinite(n)) maxRank = Math.max(maxRank, n);
+      }
+      merged.rankOrder = maxRank + 1;
+    }
+    return merged;
+  }, [apiPath, createDefaultsSnapshot, defaultCreateValues, rows]);
+
+  const defaultSortByCode = usesCatalogCodeConvention(apiPath);
 
   const createFormResetKey = `${openCreateSignal ?? 0}:${String(createFormInitial.parentId ?? "")}`;
 
@@ -209,6 +225,7 @@ export function CrudDataTable({
         searchable={searchable}
         emptyMessage={emptyMessage}
         className="min-h-0 flex-1"
+        defaultSortColumnId={defaultSortByCode ? "code" : undefined}
         toolbarActions={toolbarActions}
         onRecordOpen={onRecordOpen}
         valueLabels={tableValueLabels}
@@ -268,6 +285,7 @@ export function CrudDataTable({
         saving={mutating}
         fieldOverrides={resolvedFieldOverrides}
         omitFormFields={resolvedOmitFormFields}
+        readOnlyFormFields={crudFormReadOnlyFields[apiPath]}
         formResetKey={createFormResetKey}
         onValuesChange={onFormValuesChange}
         onOpenChange={(open) => {

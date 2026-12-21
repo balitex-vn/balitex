@@ -1,6 +1,6 @@
 # Main layout
 
-Status: deferred
+Status: accepted
 
 Post-login contextual mock — **Concept 1 “Xưởng”**, matching the implemented app shell (`src/components/layout/*`, `src/pages/dashboard-page.tsx`). Tokens and shell components come from `artifacts/03-modules/B-design-system/` (`theme.css`; the app reads the same values from `src/globals.css`). Sample names and numbers are illustrative and not a feature spec. Pre-login screens are not on `main-layout.html`. Design-system changelog: 2026-12-07 re-sync (BCM-9).
 

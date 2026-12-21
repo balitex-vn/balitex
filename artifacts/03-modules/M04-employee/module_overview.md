@@ -34,7 +34,7 @@ Nền tảng: `P-runtime`, `P-database`, `P-api`, `P-auth`, `P-frontend`, `P-fro
 
 | Feature | id | Trạng thái | Đụng danh tính/quyền | File |
 |---------|-----|------------|----------------------|------|
-| Hồ sơ lõi | `employee-profile` | đang làm | không | [features/employee-profile/feature_draft.md](features/employee-profile/feature_draft.md) |
+| Hồ sơ lõi | `employee-profile` | đang làm | không | [features/employee-profile/feature.md](features/employee-profile/feature.md) |
 | Quá trình công tác | `employment` | hoãn | không | — |
 | Năng lực | `skills` | hoãn | không | — |
 | Vòng đời | `lifecycle` | hoãn | không | — |
@@ -123,7 +123,7 @@ erDiagram
 <thead><tr><th>Bảng</th><th>Feature sở hữu</th><th>Trạng thái</th></tr></thead>
 <tbody>
 <tr><td><code>employees</code></td><td><code>employee-profile</code></td><td>đang làm</td></tr>
-<tr><td><code>employee_documents</code></td><td><code>employee-profile</code></td><td>đang làm</td></tr>
+<tr><td><code>employee-documents</code> (mock API)</td><td><code>employee-profile</code></td><td>đang làm</td></tr>
 <tr><td><code>employment_contracts</code></td><td><code>employment</code></td><td>hoãn</td></tr>
 <tr><td><code>employee_certificates</code></td><td><code>skills</code></td><td>hoãn</td></tr>
 <tr><td><code>employee_dependents</code></td><td><code>employee-extras</code></td><td>hoãn</td></tr>
@@ -137,8 +137,8 @@ erDiagram
 
 <div class="report-item">
 <p><span class="tag-ok">đang làm</span> <strong>Hồ sơ lõi</strong> (<code>employee-profile</code>)</p>
-<p>Hồ sơ Balitex v4: <code>employees</code> (không cột chấm công) + <code>employee_documents</code>, mã <code>BL-xxxx</code> (đề xuất), chọn đơn vị theo <code>org_units.code</code>, tab UI theo nhóm trường.</p>
-<p><a href="features/employee-profile/feature_draft.md">features/employee-profile/feature_draft.md</a></p>
+<p>Hồ sơ Balitex v4: <code>employees</code> + <code>employee-documents</code> (prototype JSON camelCase — <a href="../PROTOTYPE_SCHEMA.md">PROTOTYPE_SCHEMA.md</a>). Mục tiêu backend: bảng <code>employee_documents</code> snake_case trong feature spec. Mã <code>BL-xxxx</code>, chọn đơn vị theo <code>org-units</code>, tab UI sáu nhóm.</p>
+<p><a href="features/employee-profile/feature.md">features/employee-profile/feature.md</a></p>
 </div>
 
 <div class="report-item">

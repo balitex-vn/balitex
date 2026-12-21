@@ -12,7 +12,7 @@ pnpm install
 pnpm dev
 ```
 
-Mở `http://localhost:5000`. Đăng nhập tài khoản seed mặc định: `admin` / `admin123`.
+Mở `http://localhost:5173` (hoặc cổng trong `VITE_PORT`). Đăng nhập tài khoản seed mặc định: `admin` / `password`. Trên macOS không dùng cổng 5000 — trùng AirPlay, dễ gặp HTTP 403.
 
 `pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`, cổng `5001`).
 

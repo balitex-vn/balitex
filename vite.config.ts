@@ -17,7 +17,8 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5000,
+    // macOS AirPlay Receiver binds :5000 → 127.0.0.1 returns HTTP 403 (AirTunes).
+    port: Number(process.env.VITE_PORT ?? 5173),
     strictPort: true,
     proxy: {
       [beApiPattern]: {
@@ -31,7 +32,7 @@ export default defineConfig({
     },
   },
   preview: {
-    port: 5000,
+    port: Number(process.env.VITE_PORT ?? 5173),
     strictPort: true,
     proxy: {
       [beApiPattern]: {

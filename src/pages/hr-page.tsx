@@ -13,7 +13,7 @@ import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
 import { useOptions } from "@/hooks/use-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { can } from "@/lib/auth/permissions";
-import type { ContractType, Employee } from "@/types/employees";
+import type { ContractType, EducationLevel, Employee } from "@/types/employees";
 import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
@@ -94,6 +94,9 @@ export default function HrPage() {
   const { items: contractTypeRows, loading: loadingContractTypes } = useOptions("contract-types", {
     activeOnly: true,
   });
+  const { items: educationLevelRows, loading: loadingEducationLevels } = useOptions("education-levels", {
+    activeOnly: true,
+  });
   const { items: employeeRows, loading: loadingEmployees } = useOptions("employees");
 
   const positions = useMemo(() => mapOptions<Position>(positionRows), [positionRows]);
@@ -101,6 +104,10 @@ export default function HrPage() {
   const jobTitles = useMemo(() => mapOptions<JobTitle>(jobTitleRows), [jobTitleRows]);
   const shifts = useMemo(() => mapOptions<Shift>(shiftRows), [shiftRows]);
   const contractTypes = useMemo(() => mapOptions<ContractType>(contractTypeRows), [contractTypeRows]);
+  const educationLevels = useMemo(
+    () => mapOptions<EducationLevel>(educationLevelRows),
+    [educationLevelRows],
+  );
   const employees = useMemo(() => mapOptions<Employee>(employeeRows), [employeeRows]);
 
   const { employee: editingEmployee, loading: loadingEditEmployee } = useEmployee(
@@ -152,6 +159,7 @@ export default function HrPage() {
     loadingTitles ||
     loadingShifts ||
     loadingContractTypes ||
+    loadingEducationLevels ||
     loadingEmployees;
 
   return (
@@ -185,6 +193,7 @@ export default function HrPage() {
           jobTitles={jobTitles}
           shifts={shifts}
           contractTypes={contractTypes}
+          educationLevels={educationLevels}
           employees={employees}
           onSaved={(employee) => openDetail(employee.id)}
         />

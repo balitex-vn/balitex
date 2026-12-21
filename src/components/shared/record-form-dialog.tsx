@@ -117,6 +117,7 @@ export function RecordFormDialog({
   size,
   fieldOverrides,
   omitFormFields,
+  readOnlyFormFields,
   onValuesChange,
   onOpenChange,
   onSubmit,
@@ -134,6 +135,7 @@ export function RecordFormDialog({
   /** Dynamic select options that override auto-inferred field types. */
   fieldOverrides?: Record<string, FieldSelectOption[]>;
   omitFormFields?: string[];
+  readOnlyFormFields?: readonly string[];
   onValuesChange?: (values: Record<string, string | boolean>) => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
@@ -154,6 +156,7 @@ export function RecordFormDialog({
             saving={saving}
             fieldOverrides={fieldOverrides}
             omitFormFields={omitFormFields}
+            readOnlyFormFields={readOnlyFormFields}
             onValuesChange={onValuesChange}
             onOpenChange={onOpenChange}
             onSubmit={onSubmit}
@@ -172,6 +175,7 @@ function RecordFormInner({
   saving,
   fieldOverrides,
   omitFormFields,
+  readOnlyFormFields,
   onValuesChange,
   onOpenChange,
   onSubmit,
@@ -183,6 +187,7 @@ function RecordFormInner({
   saving?: boolean;
   fieldOverrides?: Record<string, FieldSelectOption[]>;
   omitFormFields?: string[];
+  readOnlyFormFields?: readonly string[];
   onValuesChange?: (values: Record<string, string | boolean>) => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: Record<string, unknown>) => void;
@@ -262,6 +267,7 @@ function RecordFormInner({
   }, [visibleFields]);
 
   function renderField(field: FormFieldDef) {
+    const readOnly = readOnlyFormFields?.includes(field.key) ?? false;
     const overrideOptions = fieldOverrides?.[field.key];
     if (overrideOptions) {
       return (
@@ -271,6 +277,7 @@ function RecordFormInner({
           value={values[field.key]}
           overrideOptions={overrideOptions}
           error={errors[field.key]}
+          readOnly={readOnly}
           onChange={setField}
         />
       );
@@ -281,6 +288,7 @@ function RecordFormInner({
         field={field}
         value={values[field.key]}
         error={errors[field.key]}
+        readOnly={readOnly}
         onChange={setField}
       />
     );

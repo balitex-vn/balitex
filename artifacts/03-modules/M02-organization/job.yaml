@@ -103,16 +103,13 @@ artifacts:
   main_layout: "artifacts/03-modules/C-main-layout/main-layout.md"
   main_layout_html: "artifacts/03-modules/C-main-layout/main-layout.html"
   choice_proposal: "artifacts/03-modules/M02-organization/choice_proposal.md"
-  module_overview_draft: "artifacts/03-modules/M02-organization/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M02-organization/module_overview.md"
   review_report: "artifacts/03-modules/M02-organization/review_report.md"
   upstream_change_request: "artifacts/03-modules/M02-organization/upstream_change_request.md"
   features:
     - id: org-units
-      draft: "artifacts/03-modules/M02-organization/features/org-units/feature_draft.md"
       final: "artifacts/03-modules/M02-organization/features/org-units/feature.md"
     - id: positions
-      draft: "artifacts/03-modules/M02-organization/features/positions/feature_draft.md"
       final: "artifacts/03-modules/M02-organization/features/positions/feature.md"
 
 stale:

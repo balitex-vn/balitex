@@ -36,7 +36,7 @@ design_system:
   review_rounds: 0
   previews_dirty: false
   markup_dirty: false
-  theme_synced_hash: c56022b91a73a77797675d52d8820847605cf30802704d2ea77344460070ea46
+  theme_synced_hash: 742abb4e2361ef64b418f3bb278b44e92dc1d7d338ecd6606858556afbe91259
   sync_plan:
     tokens: false
     component_styles: false
@@ -49,17 +49,19 @@ design_system:
     components: { status: accepted, rounds: 0 }
     preview: { status: accepted, rounds: 0 }
 layout:
-  status: deferred
-  review_rounds: 0
+  # Shell matches src/components/layout/* (rail, sub-nav, topbar, mobile tab bar).
+  status: accepted
+  review_rounds: 1
   sections:
-    regions: { status: pending, rounds: 0 }
-    navigation: { status: pending, rounds: 0 }
-    context: { status: pending, rounds: 0 }
+    regions: { status: accepted, rounds: 1 }
+    navigation: { status: accepted, rounds: 1 }
+    context: { status: accepted, rounds: 1 }
   nav_asked: []
 prototype_ui:
   # Living map: src/pages ↔ M*/ui-preview; see APP_UI_MAP.md
   map: artifacts/03-modules/APP_UI_MAP.md
-  synced_on: "2026-12-08"
+  schema: artifacts/03-modules/PROTOTYPE_SCHEMA.md
+  synced_on: "2026-12-18"
 modules:
   - id: M01
     slug: auth-rbac

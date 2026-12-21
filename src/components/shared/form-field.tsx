@@ -201,6 +201,7 @@ export function FormSelectField({
   required,
   error,
   invalid,
+  disabled,
   layout,
   className,
 }: {
@@ -213,19 +214,25 @@ export function FormSelectField({
   required?: boolean;
   error?: string;
   invalid?: boolean;
+  disabled?: boolean;
   layout?: FormFieldLayout;
   className?: string;
 }) {
   const { t } = useI18n();
-  const selectItems = options.map((opt) => ({ value: opt.value, label: opt.label }));
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
-      <Select value={value} items={selectItems} onValueChange={(v) => onValueChange(v ?? "")}>
+      <Select
+        value={value}
+        items={options}
+        disabled={disabled}
+        onValueChange={(v) => onValueChange(v ?? "")}
+      >
         <SelectTrigger
           id={id}
           className="w-full max-w-full"
           title={placeholderHint(placeholder ?? t("common.select"), value)}
           aria-invalid={error || invalid ? true : undefined}
+          disabled={disabled}
         >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
         </SelectTrigger>
@@ -247,12 +254,14 @@ export function RecordFormField({
   value,
   overrideOptions,
   error,
+  readOnly,
   onChange,
 }: {
   field: FormFieldDef;
   value: string | boolean | undefined;
   overrideOptions?: FieldSelectOption[];
   error?: string;
+  readOnly?: boolean;
   onChange: (field: FormFieldDef, value: string | boolean) => void;
 }) {
   const { t, locale } = useI18n();
@@ -263,30 +272,18 @@ export function RecordFormField({
     : placeholderForField(field.key, t, field.kind);
 
   if (overrideOptions) {
-    const selectItems = overrideOptions.map((opt) => ({ value: opt.value, label: opt.label }));
     return (
-      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
-        <Select
-          value={String(value ?? "")}
-          items={selectItems}
-          onValueChange={(v) => onChange(field, v ?? "")}
-        >
-          <SelectTrigger
-            id={id}
-            className="w-full max-w-full"
-            title={placeholderHint(t("common.select"), value)}
-          >
-            <SelectValue placeholder={t("common.select")} />
-          </SelectTrigger>
-          <SelectContent>
-            {overrideOptions.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormFieldShell>
+      <FormSelectField
+        id={id}
+        label={label}
+        required={field.required}
+        error={error}
+        layout={field.layout}
+        value={String(value ?? "")}
+        disabled={readOnly}
+        onValueChange={(next) => onChange(field, next)}
+        options={overrideOptions}
+      />
     );
   }
 
@@ -296,58 +293,54 @@ export function RecordFormField({
         <FormBooleanSwitch
           id={id}
           checked={Boolean(value)}
-          onCheckedChange={(checked) => onChange(field, checked)}
+          onCheckedChange={(checked) => {
+            if (readOnly) return;
+            onChange(field, checked);
+          }}
         />
       </FormFieldShell>
     );
   }
 
   if (field.kind === "select" && field.options) {
-    const selectItems = field.options.map((opt) => ({
-      value: opt.value,
-      label: t(opt.labelKey),
-    }));
     return (
-      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
-        <Select
-          value={String(value ?? "")}
-          items={selectItems}
-          onValueChange={(v) => onChange(field, v ?? "")}
-        >
-          <SelectTrigger
-            id={id}
-            className="w-full max-w-full"
-            title={placeholderHint(t("common.select"), value)}
-          >
-            <SelectValue placeholder={t("common.select")} />
-          </SelectTrigger>
-          <SelectContent>
-            {field.options.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormFieldShell>
+      <FormSelectField
+        id={id}
+        label={label}
+        required={field.required}
+        error={error}
+        layout={field.layout}
+        value={String(value ?? "")}
+        disabled={readOnly}
+        onValueChange={(next) => onChange(field, next)}
+        options={field.options.map((opt) => ({ value: opt.value, label: t(opt.labelKey) }))}
+      />
     );
   }
 
+  const readOnlyInputClass = readOnly ? "cursor-not-allowed bg-muted/60 text-muted-foreground" : undefined;
+
   if (field.layout === "multiline" || field.layout === "multilineWide") {
+    const isDescription = field.key === "description";
+    const isWide = field.layout === "multilineWide";
+    const textareaClass = isWide
+      ? "min-h-[3.5rem] max-h-32 py-2"
+      : isDescription
+        ? "min-h-[5rem] max-h-28 py-2.5"
+        : "min-h-[4.5rem]";
+    const textareaRows = isWide ? 2 : isDescription ? 3 : 3;
     return (
       <FormFieldShell id={id} label={label} error={error} layout={field.layout}>
         <Textarea
           id={id}
           value={String(value ?? "")}
+          readOnly={readOnly}
+          disabled={readOnly}
           onChange={(e) => onChange(field, e.target.value)}
-          className={cn(
-            "resize-y",
-            dialogFieldControlClass,
-            field.layout === "multilineWide" ? "min-h-[3.5rem] max-h-32 py-2" : "min-h-[4.5rem]",
-          )}
+          className={cn("resize-y", dialogFieldControlClass, readOnlyInputClass, textareaClass)}
           placeholder={placeholder ?? t("placeholder.note")}
           title={placeholderHint(placeholder ?? t("placeholder.note"), value)}
-          rows={field.layout === "multilineWide" ? 2 : 3}
+          rows={textareaRows}
           aria-invalid={error ? true : undefined}
         />
       </FormFieldShell>
@@ -362,7 +355,8 @@ export function RecordFormField({
           value={String(value ?? "")}
           onChange={(next) => onChange(field, next)}
           placeholder={placeholder}
-          className={dialogFieldControlClass}
+          className={cn(dialogFieldControlClass, readOnlyInputClass)}
+          disabled={readOnly}
           aria-invalid={error ? true : undefined}
         />
       </FormFieldShell>
@@ -375,10 +369,12 @@ export function RecordFormField({
         id={id}
         type={field.kind === "number" ? "number" : "text"}
         value={String(value ?? "")}
+        readOnly={readOnly}
+        disabled={readOnly}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}
         title={placeholderHint(placeholder, value)}
-        className={dialogFieldControlClass}
+        className={cn(dialogFieldControlClass, readOnlyInputClass)}
         aria-invalid={error ? true : undefined}
         min={field.key === "sortOrder" && field.kind === "number" ? 1 : undefined}
       />

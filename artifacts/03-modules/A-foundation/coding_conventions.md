@@ -10,7 +10,25 @@ PostgreSQL table names are `snake_case`. Tables are plural (`users`, `role_permi
 
 ## Source tree
 
-This file does not prescribe a source-tree layout. The frontend uses TypeScript. Every variable and every function must be used. No unused variables. No unused functions.
+**Balitex prototype (this repo)** — Vite SPA; specs and HTML previews live under `artifacts/`.
+
+| Path | Role |
+|------|------|
+| `index.html` → `src/main.tsx` → `src/App.tsx` | Bootstrap |
+| `src/router.tsx` | Routes (office shell, mobile shell, login) |
+| `src/pages/` | One default export per route screen |
+| `src/components/layout/` | Office/mobile chrome (`office-shell`, rail, sub-nav, tab bar) |
+| `src/components/shared/` | CRUD tables, dialogs, forms reused across modules |
+| `src/lib/mock/` | In-memory API (`http.ts`, `crud.ts`, `seed.ts`) |
+| `src/lib/auth/` | Static RBAC (`permissions.ts`), nav (`navigation.ts`) |
+| `src/lib/i18n/messages.ts` | UI copy (`en` + `vi`) |
+| `server/dev-api.ts` | Local mock API (port 5001) |
+| `api/v1/[...path].ts` | Vercel serverless mock handler |
+| `artifacts/03-modules/` | Module specs, design system, `M*/ui-preview/` |
+
+**Production NestJS API** (target stack) will use its own tree in **balitex-api**; this file does not prescribe that layout yet.
+
+The frontend uses TypeScript. Every variable and every function must be used. No unused variables. No unused functions.
 
 ## Errors, logs, tests
 

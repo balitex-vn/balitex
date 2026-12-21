@@ -102,13 +102,11 @@ artifacts:
   main_layout: "artifacts/03-modules/C-main-layout/main-layout.md"
   main_layout_html: "artifacts/03-modules/C-main-layout/main-layout.html"
   choice_proposal: "artifacts/03-modules/M04-employee/choice_proposal.md"
-  module_overview_draft: "artifacts/03-modules/M04-employee/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M04-employee/module_overview.md"
   review_report: "artifacts/03-modules/M04-employee/review_report.md"
   upstream_change_request: "artifacts/03-modules/M04-employee/upstream_change_request.md"
   features:
     - id: employee-profile
-      draft: "artifacts/03-modules/M04-employee/features/employee-profile/feature_draft.md"
       final: "artifacts/03-modules/M04-employee/features/employee-profile/feature.md"
 
 stale:

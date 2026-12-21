@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("đăng nhập admin và xem tài khoản hệ thống", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel(/tên đăng nhập|username/i).fill("admin");
-  await page.getByLabel(/mật khẩu|password/i).fill("admin123");
+  await page.locator("#login-password").fill("password");
   await page.getByRole("button", { name: /đăng nhập|sign in/i }).click();
   await expect(page).toHaveURL(/dashboard/);
   await page.goto("/users");

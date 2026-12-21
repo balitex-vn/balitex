@@ -8,10 +8,11 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "concurrently -k -n api,vite -c blue,green \"tsx server/dev-api.ts\" \"vite\"",
+    "dev": "concurrently -k -n api,vite -c blue,green \"tsx watch server/dev-api.ts\" \"vite\"",
     "build": "tsc --noEmit && vite build",
     "start": "concurrently -k -n api,vite -c blue,green \"tsx server/dev-api.ts\" \"vite preview\"",
     "lint": "eslint",
+    "check:enum-i18n": "tsx scripts/check-enum-message-keys.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

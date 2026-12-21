@@ -1,0 +1,17 @@
+---
+description: Source of truth when syncing artifacts/03-modules with src (poteto / docs)
+alwaysApply: true
+---
+
+# Artifact sync policy
+
+When the user asks to sync **artifacts** with **implementation**, or when **code and artifact disagree**:
+
+1. **Stop and surface the gap** — name file paths, what code does vs what `feature.md` / `ui-preview` / `design-system.md` say.
+2. **Ask or run interrogate** (poteto-mode) before large edits. Do not silently pick design-doc over running code, or code over written spec.
+3. **After the user picks a direction**, apply **one** source of truth in the same change set:
+   - **Code wins** → update `artifacts/03-modules/**`, `APP_UI_MAP.md`, relevant `ui-preview/*.html`, and `design-system.md` if the pattern changed.
+   - **Design wins** → change `src/` to match; still run the checklist in `design-system.mdc` (theme, previews, changelog).
+4. **UI component changes** always follow `.cursor/rules/design-system.mdc` (theme hash, inlined previews, changelog).
+
+Wizard vs single-scroll forms, schema shape (mock JSON vs target PostgreSQL), and removed routes are **always** explicit decisions — never assumed from an older artifact paragraph.

@@ -18,7 +18,7 @@
 <div class="conclusion-header">Việc của nhóm này</div>
 <div class="conclusion-body">
 <p class="conclusion-lead">Nhóm <strong>Hồ sơ lõi</strong> duy trì bảng <code>employees</code> theo mẫu Balitex Database v4 (sheet <code>1_HoSo_NhanSu</code>): định danh, liên hệ, CCCD, đơn vị tổ chức, chức danh/chức vụ, quản lý, mốc lao động, ảnh chụp lương-phụ cấp-BHXH, ngân hàng/thuế, và <strong>tải lên tài liệu đính kèm</strong> (bản scan CCCD, file HĐLĐ). Mã nhân viên đề xuất <code>BL-{4-digit}</code> immutable.</p>
-<p class="conclusion-lead">Tham số chấm công (mã máy, ca, định mức phép) thuộc M05/M06 — không trên <code>employees</code> ở feature này. Hợp đồng lịch sử dạng bảng, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn; UI hiển thị tab/read-only placeholder hoặc ẩn đến khi có feature.</p>
+<p class="conclusion-lead">Mục tiêu backend: tham số chấm công/phép tách M05/M06 khỏi bảng <code>employees</code> lõi. <strong>Prototype</strong> vẫn giữ <code>timekeeperId</code>, <code>shiftId</code>, <code>annualLeaveQuota</code> trên JSON nhân viên để demo. Hợp đồng lịch sử dạng bảng, người phụ thuộc, chứng chỉ, cấp phát tài sản thuộc feature hoãn.</p>
 </div>
 </div>
 
@@ -28,7 +28,7 @@
 
 Đúng nhóm mục 4.1.4 **Hồ sơ lõi** (cá nhân · liên hệ · CCCD) mở rộng theo tài liệu khách hàng.
 
-- [Tổng quan phân hệ](../../module_overview_draft.md)
+- [Tổng quan phân hệ](../../module_overview.md)
 - [Tổng quan kỹ thuật §4.1.4](../../../../02-technical-overview/technical_overview.md#s41-4)
 - [Inputs sheet 1](../../inputs/ho_so_nhan_su_balitex_database_v4.md)
 
@@ -121,7 +121,7 @@ flowchart TB
 
 </div>
 
-**UI (sau đăng nhập):** route **`/hr`** — danh sách nhân viên (`CrudDataTable`: tìm kiếm global, bộ lọc facet trên cột, chọn hiển thị cột; mặc định ẩn `resigned` / `isActive=false` qua `rowFilter`). **Thêm** / **Sửa hồ sơ** mở **dialog** trên cùng màn (không wizard full-page); form gồm sáu nhóm field cuộn một lần (**Định danh → Liên hệ → Vị trí → Lao động → Lương &amp; BHXH → Tài liệu**), một nút **Lưu** (POST/PUT mock). **Xem chi tiết**: click hàng hoặc sau lưu → dialog cố định, **tab** cùng sáu nhóm (đọc-only; nút **Sửa hồ sơ** khi có `employees.manage`). Cột thao tác: menu **⋮** (luôn hiện khi có quyền quản lý). Tài liệu đính kèm: upload trong form, toast khi lưu. URL cũ `/hr/new`, `/hr/{id}`, `/hr/{id}/edit` chỉ chuyển về `/hr` và mở dialog. Preview HTML: `ui-preview/employee-profile/`; map app ↔ artifact: [`APP_UI_MAP.md`](../../APP_UI_MAP.md). Dữ liệu mẫu: BL-0001…BL-0003 từ inputs. **Nghỉ việc / lưu trữ** trong prototype: đổi trạng thái **Nghỉ việc** trong form (không dialog lưu trữ riêng). Che lương theo vai trò: spec §6; app prototype hiện hiển thị đủ tab lương.
+**UI (sau đăng nhập):** route **`/hr`** — danh sách nhân viên (`CrudDataTable`: tìm kiếm global, bộ lọc facet trên cột, chọn hiển thị cột; phân trang server). **Thêm** / **Sửa hồ sơ** mở **dialog** trên cùng màn; form = **wizard 5 tab** trong dialog (`profile` → `placement` → `employment` → `payroll` → `attachments`: hồ sơ/định danh+liên hệ, vị trí, lao động, lương &amp; BHXH, tài liệu). Footer: **Quay lại** / **Tiếp** theo tab; **Lưu** luôn hiện (POST/PATCH `balitex-api`). Chuyển tab / **Tiếp** không chặn field bắt buộc; **Lưu** ở mọi bước — nếu thiếu required thì mở đúng tab, toast theo nhóm và focus field đầu tiên (thứ tự wizard). **Xem chi tiết**: click hàng hoặc sau lưu → dialog cố định, **tab** cùng nhóm (đọc-only; nút **Sửa hồ sơ** khi có `employees.manage`). Cột thao tác: menu **⋮** (luôn hiện khi có quyền quản lý). Tài liệu đính kèm: upload trong form (presigned R2), toast khi lưu. URL cũ `/hr/new`, `/hr/{id}`, `/hr/{id}/edit` chỉ chuyển về `/hr` và mở dialog. Preview HTML: `ui-preview/employee-profile/`; map app ↔ artifact: [`APP_UI_MAP.md`](../../APP_UI_MAP.md). Dữ liệu mẫu: BL-0001…BL-0003 từ inputs. **Nghỉ việc / lưu trữ** trong prototype: đổi trạng thái **Nghỉ việc** trong form (không dialog lưu trữ riêng). Che lương theo vai trò: spec §6; app prototype hiện hiển thị đủ tab lương.
 
 <a id="s3"></a>
 
@@ -166,6 +166,14 @@ Giá trị map từ metadata M02 (segment/unitType/name), không lưu trên `emp
 <a id="s4"></a>
 
 ## Mục 4 — Dữ liệu vật lý
+
+<div class="callout callout-warning">
+<div class="callout-title">Hai lớp tài liệu</div>
+<ul>
+<li><strong>Mục tiêu PostgreSQL</strong> (bảng dưới): <code>snake_case</code>, <code>uuid</code>, volume upload — cho backend Nest chưa triển khai.</li>
+<li><strong>Prototype hiện trạng</strong>: JSON <code>camelCase</code> qua mock API (<code>employees</code>, <code>employee-documents</code>); field list và collection → <a href="../../PROTOTYPE_SCHEMA.md"><code>PROTOTYPE_SCHEMA.md</code></a>, type <code>Employee</code> trong <code>src/lib/hr/types.ts</code>.</li>
+</ul>
+</div>
 
 ```mermaid
 erDiagram
@@ -270,15 +278,15 @@ erDiagram
 <table class="schema-table">
 <thead><tr><th>Cột inputs (sheet 1)</th><th>Mô tả</th><th>Ghi chú</th></tr></thead>
 <tbody>
-<tr><td><code>timekeeperId</code></td><td>Mã máy / thẻ chấm công</td><td>M05 chấm công — không trên hồ sơ lõi</td></tr>
-<tr><td><code>shift_policy</code></td><td>Chính sách ca</td><td>M05/M06</td></tr>
-<tr><td><code>annual_leave_quota</code>, <code>carry_over_leave</code></td><td>Định mức / phép tồn</td><td>M06 nghỉ phép</td></tr>
+<tr><td><code>timekeeper_id</code></td><td>Mã máy / thẻ chấm công</td><td>M05 khi backend chốt — app có <code>timekeeperId</code>, <code>shiftId</code> trên <code>employees</code></td></tr>
+<tr><td><code>shift_policy</code></td><td>Chính sách ca</td><td>M05/M06 — app dùng <code>shiftId</code> tham chiếu <code>shifts</code></td></tr>
+<tr><td><code>annual_leave_quota</code>, <code>carry_over_leave</code></td><td>Định mức / phép tồn</td><td>M06 khi backend chốt — app: <code>annualLeaveQuota</code>, <code>carryOverLeave</code> trên row nhân viên</td></tr>
 </tbody>
 </table>
 
 ### Bảng `employee_documents`
 
-Metadata file đính kèm. Một nhân viên có nhiều dòng cùng `documentType` (ví dụ CCCD mặt trước và mặt sau). File nhị phân trên volume Docker (`uploads/employees/{employeeId}/`). Lịch sử HĐLĐ bảng `employment_contracts` vẫn feature `employment`; tab **Tài liệu** cho scan CCCD và bản HĐLĐ đính kèm.
+Metadata file đính kèm. Một nhân viên có nhiều dòng cùng `documentType` (ví dụ CCCD mặt trước và mặt sau). **App:** upload presigned qua `balitex-api` / R2; metadata `employee-documents`. Lịch sử HĐLĐ bảng `employment_contracts` vẫn feature `employment`; tab **Tài liệu** cho scan CCCD, bằng cấp và bản HĐLĐ đính kèm.
 
 <table class="schema-table">
 <thead><tr><th>Cột</th><th>Kiểu</th><th>Khóa</th><th>Rỗng</th><th>Mô tả</th><th>Ghi chú kỹ thuật</th></tr></thead>

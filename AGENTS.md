@@ -9,7 +9,7 @@ Product specs and UI previews live in `artifacts/` in this repository. See `arti
 - **Stack**: React 19, Vite 7, React Router 7, Tailwind CSS 4, TypeScript.
 - **Entry**: `index.html` → `src/main.tsx` → `src/App.tsx` → `src/router.tsx`.
 - **Pages**: `src/pages/*` (office + mobile + login).
-- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port 5000). Path-based proxy (`vite.config.ts` & `api/v1/[...path].ts`) forwards M01/M02/M04 resources (`sessions`, `me`, `system-users`, `org-units`, `job-grades`, `job-titles`, `positions`, `shifts`, `employees`, `contract-types`, `education-levels`, `files`) to `API_PROXY_TARGET` (`balitex-api`), while `dashboard` and «Sắp có» resources stay on the mock API.
+- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port **5173** by default — set `VITE_PORT`; on macOS avoid 5000, AirPlay returns 403). Path-based proxy (`vite.config.ts` & `api/v1/[...path].ts`) forwards M01/M02/M04 resources (`sessions`, `me`, `system-users`, `org-units`, `job-grades`, `job-titles`, `positions`, `shifts`, `employees`, `contract-types`, `education-levels`, `files`) to `API_PROXY_TARGET` (`balitex-api`); `dashboard` and «Sắp có» resources stay on the mock API.
 - **Types**: `src/types/{api,auth,org,employees}.ts` match `balitex-api` contracts; R2 upload helper in `src/lib/files/upload.ts`.
 - **Mock data**: `src/lib/mock/*`, handler in `src/lib/mock/http.ts` (kept for `/dashboard` and deferred screens).
 - **Do not** add Next.js (`next`, `src/app` App Router, `NEXT_PUBLIC_*`).
@@ -24,15 +24,15 @@ Product specs and UI previews live in `artifacts/` in this repository. See `arti
 
 ## Domain (13 phân hệ M01–M13)
 
-Nguồn chính: `docs/business-overview.md`, `docs/technical-overview.md`, lộ trình `docs/implementation-roadmap.md`.
+Nguồn chính: `artifacts/01-business-discovery/business_overview.md`, `artifacts/02-technical-overview/technical_overview.md`, living UI map `artifacts/03-modules/APP_UI_MAP.md`, mock data shape `artifacts/03-modules/PROTOTYPE_SCHEMA.md` (sync với `src/lib/mock/*`, `hr/types.ts`).
 
 | Khối | Mã | Ghi chú prototype |
 |------|-----|-------------------|
-| Nền tảng | M01–M03 | Login/RBAC/org có một phần; **M03 workflow chưa có** |
-| Con người | M04–M06 | HR, chấm công, phép ~50%; **M06 chưa có** |
+| Nền tảng | M01–M03 | Login/users (`/login`, `/users`), org catalog (`/catalog`); **M03 workflow chưa có** |
+| Con người | M04–M06 | HR dialog CRUD (`/hr`); scaffold `/attendance`, `/leave`, `/career`, `/performance` + mobile clock/leave (**sub-nav Sắp có**); **M06 payroll chưa có route** |
 | SX–KD | M07–M10 | Chưa scaffold |
 | Tài chính | M11–M12 | Chưa có |
-| Lãnh đạo | M13 | Dashboard tối thiểu |
+| Lãnh đạo | M13 | Inbox `/dashboard` (mock), chưa báo cáo đầy đủ |
 
 Ưu tiên code giai đoạn 1: **M03** → chốt kỳ **M05** → **M06**, rồi **M07**.
 
@@ -66,10 +66,10 @@ Sau khi cập nhật `cursor-agents`, chạy lại link (Git Bash hoặc PowerSh
 ## Technical overview
 
 - **Điều kiện**: business discovery `status: completed` (đạt — `artifacts/01-business-discovery/job.yaml`).
-- **Output**: `artifacts/02-technical-overview/` → `technical_overview.md` (đồng bộ `docs/technical-overview.md` khi user chốt).
+- **Output**: `artifacts/02-technical-overview/technical_overview.md` (SSoT; không có bản `docs/` riêng trong repo).
 - **Template**: `cursor-agents/templates/technical-overview-template.md`.
 
-## Module design (chưa chạy — sẵn sàng sau technical overview)
+## Module design (đã có M01 · M02 · M04; thêm module qua orchestrator)
 
 - **Điều kiện**: technical overview `status: completed` (đạt — `artifacts/02-technical-overview/job.yaml`).
 - **Output**: `artifacts/03-modules/` — `platform_decisions.md`, `coding_conventions.md`, `index.yaml`, per-module `Mxx-…/module_overview.md` + `features/<id>/feature.md`.
