@@ -48,6 +48,7 @@ export const hiddenTableFields = new Set([
   "timekeeperId",
   "annualLeaveQuota",
   "carryOverLeave",
+  "documentCount",
   "isActive",
   "managerName",
   "headcountQuota",

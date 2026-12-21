@@ -232,6 +232,48 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: "POST", body });
 }
 
+async function requestForm<T>(path: string, form: FormData): Promise<T> {
+  const headers: Record<string, string> = {};
+  const tokens = getTokens();
+  if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+
+  const isSessionRoute = path.startsWith("sessions");
+  let res = await fetch(joinPath(path), {
+    method: "POST",
+    headers,
+    body: form,
+    cache: "no-store",
+  });
+
+  if (res.status === 401 && !isSessionRoute) {
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
+    }
+    const refreshed = await refreshPromise;
+    if (refreshed) {
+      const nextTokens = getTokens();
+      if (nextTokens?.accessToken) headers.Authorization = `Bearer ${nextTokens.accessToken}`;
+      res = await fetch(joinPath(path), {
+        method: "POST",
+        headers,
+        body: form,
+        cache: "no-store",
+      });
+    } else {
+      clearTokens();
+      redirectToLogin();
+    }
+  }
+
+  return parseResponse<T>(res);
+}
+
+export async function apiPostForm<T>(path: string, form: FormData): Promise<T> {
+  return requestForm<T>(path, form);
+}
+
 export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: "PATCH", body });
 }

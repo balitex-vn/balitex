@@ -1,4 +1,11 @@
-import { apiDelete, apiPost, apiPut } from "@/services/api";
+import {
+  apiDelete,
+  apiGet,
+  apiPost,
+  apiPostForm,
+  apiPut,
+  ApiClientError,
+} from "@/services/api";
 import type {
   AllowedUploadContentType,
   CreateEmployeeDocumentRequest,
@@ -24,6 +31,12 @@ export type UploadedFileMeta = {
   byteSize: number;
 };
 
+export function uploadErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof ApiClientError) return err.message;
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
 function inferContentType(file: File): string {
   if (file.type) return file.type.toLowerCase();
   const lower = file.name.toLowerCase();
@@ -31,6 +44,33 @@ function inferContentType(file: File): string {
   if (lower.endsWith(".png")) return "image/png";
   if (lower.endsWith(".pdf")) return "application/pdf";
   return "";
+}
+
+function fileUploadMode(): "api" | "presign" {
+  const mode = import.meta.env.VITE_FILE_UPLOAD_MODE;
+  if (mode === "api" || mode === "presign") return mode;
+  return import.meta.env.DEV ? "api" : "presign";
+}
+
+async function uploadEmployeeFileViaApi(params: {
+  employeeId: string;
+  purpose: PresignUploadPurpose;
+  file: File;
+  contentType: AllowedUploadContentType;
+}): Promise<UploadedFileMeta> {
+  const form = new FormData();
+  form.append("file", params.file);
+  form.append("employeeId", params.employeeId);
+  form.append("purpose", params.purpose);
+  form.append("filename", params.file.name);
+  form.append("contentType", params.contentType);
+  const result = await apiPostForm<UploadedFileMeta>("files/upload", form);
+  return {
+    storageKey: result.storageKey,
+    fileName: result.fileName ?? params.file.name,
+    contentType: params.contentType,
+    byteSize: result.byteSize ?? params.file.size,
+  };
 }
 
 export function validateUploadFile(file: File, purpose: PresignUploadPurpose): string | null {
@@ -57,6 +97,9 @@ export async function uploadEmployeeFile(params: {
   if (validationError) throw new Error(validationError);
 
   const contentType = inferContentType(file) as AllowedUploadContentType;
+  if (fileUploadMode() === "api") {
+    return uploadEmployeeFileViaApi({ employeeId, purpose, file, contentType });
+  }
   const presign = await apiPost<PresignUploadResponse>("files/presign-upload", {
     purpose,
     employeeId,
@@ -130,9 +173,12 @@ export async function uploadAndSetEmployeeAvatar(
     purpose: "employee_avatar",
     file,
   });
-  return apiPut<Employee>(`employees/${encodeURIComponent(employeeId)}/avatar`, {
-    storageKey: uploaded.storageKey,
-  });
+  const updated = await apiPut<Employee | null>(
+    `employees/${encodeURIComponent(employeeId)}/avatar`,
+    { storageKey: uploaded.storageKey },
+  );
+  if (updated?.id) return updated;
+  return apiGet<Employee>(`employees/${encodeURIComponent(employeeId)}`);
 }
 
 export async function clearEmployeeAvatar(employeeId: string): Promise<void> {
