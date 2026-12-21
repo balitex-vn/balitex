@@ -25,7 +25,7 @@ const CONTRACT_CATEGORIES = ["probation", "official"] as const;
 const ORG_UNIT_SORTABLE = ["code", "name", "type", "segment", "sortOrder", "active", "createdAt", "updatedAt"] as const;
 const JOB_GRADE_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
 const JOB_TITLE_SORTABLE = ["name", "active", "createdAt", "updatedAt"] as const;
-const CONTRACT_TYPE_SORTABLE = ["code", "name", "type", "active", "createdAt", "updatedAt"] as const;
+const CONTRACT_TYPE_SORTABLE = ["code", "name", "category", "status"] as const;
 const EDUCATION_LEVEL_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
 const SHIFT_SORTABLE = ["code", "name", "startTime", "endTime", "active", "createdAt", "updatedAt"] as const;
 
@@ -311,8 +311,13 @@ function CatalogPageInner() {
               entityLabel={t("entity.contractType")}
               serverPagination
               sortableColumns={CONTRACT_TYPE_SORTABLE}
+              crudMode="view"
               fieldOverrides={{
-                type: contractCategoryOptions,
+                category: contractCategoryOptions,
+                status: [
+                  { value: "active", label: enumLabel(t, "record", "active") },
+                  { value: "inactive", label: enumLabel(t, "record", "inactive") },
+                ],
               }}
             />
           </TabsContent>

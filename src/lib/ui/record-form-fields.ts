@@ -84,10 +84,10 @@ function isShiftForm(formKeys?: ReadonlySet<string>) {
   );
 }
 
-/** Catalog contract types: code + name + category `type` + active (not org-unit `type`). */
+/** Catalog labor contract kinds (read-only list): code + name + category + status. */
 function isContractTypeForm(formKeys?: ReadonlySet<string>) {
   return Boolean(
-    formKeys?.has("type") &&
+    formKeys?.has("category") &&
       formKeys?.has("code") &&
       formKeys?.has("name") &&
       formKeys?.has("status") &&
@@ -291,7 +291,7 @@ export function layoutForFieldKey(
   }
   if (
     isContractTypeForm(formKeys) &&
-    (key === "code" || key === "name" || key === "type" || key === "status")
+    (key === "code" || key === "name" || key === "category" || key === "status")
   ) {
     return "half";
   }

@@ -30,7 +30,12 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import { orgPlacementLabels } from "@/lib/hr/employee-profile";
 import { useEmployee } from "@/hooks/use-employee";
 import { useEmployeeDocuments } from "@/hooks/use-employee-documents";
-import type { ContractType, Employee, EmployeeDocumentType } from "@/types/employees";
+import type {
+  ContractType,
+  Employee,
+  EmployeeDocumentType,
+  LaborContractType,
+} from "@/types/employees";
 import type { OrgUnit } from "@/lib/org/types";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
@@ -91,7 +96,7 @@ export function EmployeeDetailDialog({
   const [uploadingTab, setUploadingTab] = useState<string | null>(null);
   const [diplomaTitle, setDiplomaTitle] = useState("");
   const [diplomaFile, setDiplomaFile] = useState<File | null>(null);
-  const [contractTypeId, setContractTypeId] = useState("");
+  const [contractType, setContractType] = useState("");
   const [contractFile, setContractFile] = useState<File | null>(null);
   const [docType, setDocType] = useState<"national_id_scan" | "other">("national_id_scan");
   const [docTitle, setDocTitle] = useState("");
@@ -105,7 +110,7 @@ export function EmployeeDetailDialog({
     tabKey: string;
     documentType: EmployeeDocumentType;
     title?: string | null;
-    contractTypeId?: string | null;
+    contractType?: LaborContractType | null;
     file: File | null;
     onDone: () => void;
   }) {
@@ -129,7 +134,7 @@ export function EmployeeDetailDialog({
         employeeId: employee.id,
         documentType: params.documentType,
         title: params.title?.trim() || null,
-        contractTypeId: params.contractTypeId || null,
+        contractType: params.contractType || null,
         file: params.file,
       });
       notifyApiResourceChanged(`employees/${employee.id}/documents`);
@@ -615,13 +620,13 @@ export function EmployeeDetailDialog({
                   {canManage ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
                       <select
-                        value={contractTypeId}
-                        onChange={(e) => setContractTypeId(e.target.value)}
+                        value={contractType}
+                        onChange={(e) => setContractType(e.target.value)}
                         className="h-8 min-w-[11rem] flex-1 rounded-md border border-input bg-background px-2 text-xs"
                       >
                         <option value="">— {t("entity.contractType")} —</option>
                         {contractTypes.map((ct) => (
-                          <option key={ct.id} value={ct.id}>
+                          <option key={ct.code} value={ct.code}>
                             {ct.name}
                           </option>
                         ))}
@@ -638,15 +643,15 @@ export function EmployeeDetailDialog({
                         className="h-8 text-xs"
                         disabled={uploadingTab === "contracts" || !contractFile}
                         onClick={() => {
-                          const ctName = contractTypes.find((c) => c.id === contractTypeId)?.name ?? null;
+                          const ctName = contractTypes.find((c) => c.code === contractType)?.name ?? null;
                           void handleUploadDoc({
                             tabKey: "contracts",
                             documentType: "labor_contract",
                             title: ctName || contractFile?.name || null,
-                            contractTypeId: contractTypeId || null,
+                            contractType: (contractType || null) as LaborContractType | null,
                             file: contractFile,
                             onDone: () => {
-                              setContractTypeId("");
+                              setContractType("");
                               setContractFile(null);
                             },
                           });

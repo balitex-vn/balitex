@@ -277,20 +277,18 @@ export function createSeedData() {
   ];
 
   const contractTypes: ContractType[] = [
-    { id: "ct-probation", code: "CT-01", name: "Hợp đồng thử việc", type: "probation", status: "active" },
-    { id: "ct-under12", code: "CT-02", name: "Hợp đồng dưới 12 tháng", type: "official", status: "active" },
+    { code: "probation", name: "Hợp đồng thử việc", category: "probation", status: "active" },
+    { code: "under_12", name: "Hợp đồng dưới 12 tháng", category: "official", status: "active" },
     {
-      id: "ct-fixed12to36",
-      code: "CT-03",
+      code: "fixed_12_to_36",
       name: "Hợp đồng 12 - 36 tháng",
-      type: "official",
+      category: "official",
       status: "active",
     },
     {
-      id: "ct-indefinite",
-      code: "CT-04",
+      code: "indefinite",
       name: "Hợp đồng không xác định thời hạn",
-      type: "official",
+      category: "official",
       status: "active",
     },
   ];

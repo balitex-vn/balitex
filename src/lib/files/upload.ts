@@ -134,7 +134,7 @@ export async function uploadAndCreateEmployeeDocument(params: {
   employeeId: string;
   documentType: EmployeeDocumentType;
   title?: string | null;
-  contractTypeId?: string | null;
+  contractType?: CreateEmployeeDocumentRequest["contractType"];
   file: File;
 }): Promise<EmployeeDocument> {
   const uploaded = await uploadEmployeeFile({
@@ -145,9 +145,29 @@ export async function uploadAndCreateEmployeeDocument(params: {
   const body: CreateEmployeeDocumentRequest = {
     documentType: params.documentType,
     title: params.title ?? null,
-    contractTypeId: params.contractTypeId ?? null,
+    contractType: params.contractType ?? null,
     storageKey: uploaded.storageKey,
     fileName: uploaded.fileName,
+  };
+  return apiPost<EmployeeDocument>(
+    `employees/${encodeURIComponent(params.employeeId)}/documents`,
+    body,
+  );
+}
+
+export async function createEmployeeDocumentMetadata(params: {
+  employeeId: string;
+  documentType: EmployeeDocumentType;
+  title?: string | null;
+  contractType: NonNullable<CreateEmployeeDocumentRequest["contractType"]>;
+  fileName?: string;
+}): Promise<EmployeeDocument> {
+  const body: CreateEmployeeDocumentRequest = {
+    documentType: params.documentType,
+    title: params.title ?? null,
+    contractType: params.contractType,
+    storageKey: null,
+    fileName: params.fileName,
   };
   return apiPost<EmployeeDocument>(
     `employees/${encodeURIComponent(params.employeeId)}/documents`,

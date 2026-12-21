@@ -142,12 +142,14 @@ export type EmployeeListQuery = ListQuery & {
 
 export type EmployeeDocumentType = "national_id_scan" | "labor_contract" | "diploma" | "other";
 
+export type LaborContractType = "probation" | "under_12" | "fixed_12_to_36" | "indefinite";
+
 export type EmployeeDocument = {
   id: Uuid;
   employeeId: Uuid;
   documentType: EmployeeDocumentType;
   title: string | null;
-  contractTypeId: Uuid | null;
+  contractType: LaborContractType | null;
   contractTypeName: string | null;
   fileName: string;
   contentType: string | null;
@@ -178,37 +180,33 @@ export type PresignUploadResponse = {
 export type CreateEmployeeDocumentRequest = {
   documentType: EmployeeDocumentType;
   title?: string | null;
-  contractTypeId?: Uuid | null;
-  storageKey: string;
-  fileName: string;
+  contractType?: LaborContractType | null;
+  /** Omit or null = metadata-only labor contract (no file yet). */
+  storageKey?: string | null;
+  fileName?: string;
 };
 
 export type SetAvatarRequest = { storageKey: string };
 
 export type ContractCategory = "probation" | "official";
 
+/** Read-only catalog row from `GET /contract-types` (fixed enum, not DB CRUD). */
 export type ContractType = {
-  id: Uuid;
-  code: string;
+  code: LaborContractType;
   name: string;
-  type: ContractCategory;
-  active: boolean;
-  createdAt?: IsoDateTime;
-  updatedAt?: IsoDateTime;
+  category: ContractCategory;
+  status: string;
 };
-
-export type CreateContractTypeRequest = { code: string; name: string; type: ContractCategory };
-export type UpdateContractTypeRequest = Partial<CreateContractTypeRequest> & { active?: boolean };
 
 export type EducationLevel = {
   id: Uuid;
   code: string;
   name: string;
   rankOrder: number;
-  active: boolean;
+  status: string;
   createdAt?: IsoDateTime;
   updatedAt?: IsoDateTime;
 };
 
 export type CreateEducationLevelRequest = { code: string; name: string; rankOrder: number };
-export type UpdateEducationLevelRequest = Partial<CreateEducationLevelRequest> & { active?: boolean };
+export type UpdateEducationLevelRequest = Partial<CreateEducationLevelRequest> & { status?: string };

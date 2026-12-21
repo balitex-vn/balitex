@@ -98,7 +98,7 @@ const catalogColumnLabels: Record<CatalogTableContext, Partial<Record<string, Me
   contractType: {
     code: "field.contractTypeCode",
     name: "field.contractTypeName",
-    type: "field.contractCategory",
+    category: "field.contractCategory",
   },
   educationLevel: {
     code: "field.educationLevelCode",
@@ -141,7 +141,7 @@ function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | n
     return "jobTitle";
   }
   if (
-    keys.has("type") &&
+    keys.has("category") &&
     keys.has("code") &&
     keys.has("name") &&
     keys.has("status") &&

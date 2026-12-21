@@ -20,7 +20,7 @@ export const crudFormHiddenFields: Record<string, readonly string[]> = {
 export const crudFormReadOnlyFields: Record<string, readonly string[]> = {
   positions: ["code"],
   "job-grades": ["code"],
-  "contract-types": ["code"],
+  "contract-types": ["code", "name", "category", "status"],
   "education-levels": ["code"],
   shifts: ["code"],
 };
@@ -78,9 +78,9 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     status: "active",
   },
   "contract-types": {
-    code: "",
+    code: "probation",
     name: "",
-    type: "official",
+    category: "probation",
     status: "active",
   },
   "education-levels": {

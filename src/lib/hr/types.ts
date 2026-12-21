@@ -77,12 +77,14 @@ export type Employee = {
 
 export type EmployeeDocumentType = "national_id_scan" | "labor_contract" | "diploma" | "other";
 
+export type LaborContractType = "probation" | "under_12" | "fixed_12_to_36" | "indefinite";
+
 export type EmployeeDocument = {
   id: string;
   employeeId: string;
   documentType: EmployeeDocumentType;
   title: string | null;
-  contractTypeId?: string | null;
+  contractType?: LaborContractType | null;
   contractTypeName?: string | null;
   fileName: string;
   downloadUrl?: string | null;
@@ -112,11 +114,10 @@ export type JobTitle = {
 export type ContractCategory = "probation" | "official";
 
 export type ContractType = {
-  id: string;
-  code: string;
+  code: LaborContractType;
   name: string;
   /** Sheet Column C: thử việc | chính thức */
-  type: ContractCategory;
+  category: ContractCategory;
   status: string;
 };
 

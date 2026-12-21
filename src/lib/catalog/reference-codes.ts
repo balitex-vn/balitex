@@ -1,12 +1,19 @@
 /** Display / business codes for catalog rows (English, stable). See seed + CRUD auto-assign. */
 
-/** Business order for contract-type dropdowns (probation → short fixed → …). */
-export const CONTRACT_TYPE_CODE_ORDER = ["CT-01", "CT-02", "CT-03", "CT-04"] as const;
+/** Business order for labor-contract enum codes (probation → short fixed → …). */
+export const LABOR_CONTRACT_TYPE_ORDER = [
+  "probation",
+  "under_12",
+  "fixed_12_to_36",
+  "indefinite",
+] as const;
+
+/** @deprecated Use `LABOR_CONTRACT_TYPE_ORDER` — kept for callers comparing legacy CT-xx mock codes. */
+export const CONTRACT_TYPE_CODE_ORDER = LABOR_CONTRACT_TYPE_ORDER;
 
 const SEQUENTIAL_PREFIX: Record<string, string> = {
   "job-grades": "JG",
   positions: "CD",
-  "contract-types": "CT",
   "education-levels": "EDU",
   shifts: "SH",
 };
@@ -58,15 +65,17 @@ export function resolveCatalogCodeInput(apiPath: string, raw: string): string | 
   return trimmed;
 }
 
-export function compareContractTypeCodes(a: string, b: string): number {
-  const order = CONTRACT_TYPE_CODE_ORDER as readonly string[];
-  const ai = order.indexOf(a as (typeof CONTRACT_TYPE_CODE_ORDER)[number]);
-  const bi = order.indexOf(b as (typeof CONTRACT_TYPE_CODE_ORDER)[number]);
+export function compareLaborContractTypeCodes(a: string, b: string): number {
+  const order = LABOR_CONTRACT_TYPE_ORDER as readonly string[];
+  const ai = order.indexOf(a as (typeof LABOR_CONTRACT_TYPE_ORDER)[number]);
+  const bi = order.indexOf(b as (typeof LABOR_CONTRACT_TYPE_ORDER)[number]);
   const aRank = ai === -1 ? order.length : ai;
   const bRank = bi === -1 ? order.length : bi;
   if (aRank !== bRank) return aRank - bRank;
   return a.localeCompare(b);
 }
+
+export const compareContractTypeCodes = compareLaborContractTypeCodes;
 
 /** Table sort: `JG-02` before `JG-10`; falls back to localeCompare for non-sequential codes. */
 export function compareCatalogCodes(a: string, b: string): number {

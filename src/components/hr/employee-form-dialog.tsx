@@ -38,6 +38,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { isCatalogRecordActive } from "@/lib/catalog/record-status";
 import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
 import { translateApiError } from "@/lib/i18n/api-errors";
@@ -52,6 +53,7 @@ import {
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
 import {
+  createEmployeeDocumentMetadata,
   uploadAndCreateEmployeeDocument,
   uploadAndSetEmployeeAvatar,
   uploadErrorMessage,
@@ -62,6 +64,7 @@ import type {
   EducationLevel,
   Employee,
   EmployeeDocument,
+  LaborContractType,
 } from "@/types/employees";
 import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
@@ -93,7 +96,7 @@ function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
   );
 }
 
-type PendingUploadDoc = PendingEmployeeDocument & { contractTypeId?: string | null; file?: File };
+type PendingUploadDoc = PendingEmployeeDocument & { contractType?: LaborContractType | null; file?: File };
 type DiplomaFormRow = {
   rowId: string;
   title: string;
@@ -102,7 +105,15 @@ type DiplomaFormRow = {
   /** Files already saved on the server (edit mode) â€” display only. */
   existingFileNames: string[];
 };
-type ContractFormRow = { rowId: string; contractTypeId: string; fileNames: string[]; files: File[] };
+type ContractFormRow = {
+  rowId: string;
+  contractType: string;
+  fileNames: string[];
+  files: File[];
+  existingFileNames: string[];
+  /** Labor contract row already stored without a file (edit / reload). */
+  persistedMetadata?: boolean;
+};
 type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File };
 
 const WIZARD_DOC_ACCEPT = "image/*,.pdf";
@@ -150,7 +161,43 @@ function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeD
 }
 
 function emptyContractRow(): ContractFormRow {
-  return { rowId: createFormRowId(), contractTypeId: "", fileNames: [], files: [] };
+  return { rowId: createFormRowId(), contractType: "", fileNames: [], files: [], existingFileNames: [] };
+}
+
+function isMetadataLaborContractDoc(doc: EmployeeDocument): boolean {
+  return doc.byteSize == null && doc.downloadUrl == null;
+}
+
+function compareLaborContractDocs(a: EmployeeDocument, b: EmployeeDocument): number {
+  const at = Date.parse(a.uploadedAt ?? "");
+  const bt = Date.parse(b.uploadedAt ?? "");
+  const aMs = Number.isFinite(at) ? at : 0;
+  const bMs = Number.isFinite(bt) ? bt : 0;
+  if (aMs !== bMs) return aMs - bMs;
+  return a.id.localeCompare(b.id);
+}
+
+/** Edit mode: rows in creation order (each metadata-only doc = one row; files attach to the preceding same-type row). */
+function contractRowsFromExisting(documents: EmployeeDocument[]): ContractFormRow[] {
+  const rows: ContractFormRow[] = [];
+  const laborDocs = documents
+    .filter((doc) => doc.documentType === "labor_contract")
+    .slice()
+    .sort(compareLaborContractDocs);
+  for (const doc of laborDocs) {
+    const code = doc.contractType ?? "";
+    if (isMetadataLaborContractDoc(doc)) {
+      rows.push({ ...emptyContractRow(), contractType: code, persistedMetadata: true });
+      continue;
+    }
+    const last = rows[rows.length - 1];
+    if (last && last.contractType === code) {
+      last.existingFileNames.push(doc.fileName);
+    } else {
+      rows.push({ ...emptyContractRow(), contractType: code, existingFileNames: [doc.fileName] });
+    }
+  }
+  return rows.length ? rows : [emptyContractRow()];
 }
 
 export function EmployeeFormDialog({
@@ -284,6 +331,7 @@ function EmployeeFormDialogInner({
     isEdit && editingEmployee ? diplomaRowsFromExisting(editingEmployee, []) : [emptyDiplomaRow()],
   );
   const diplomaRowsTouchedRef = useRef(false);
+  const contractRowsTouchedRef = useRef(false);
   const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
@@ -319,17 +367,17 @@ function EmployeeFormDialogInner({
   const contractTypeOptions = useMemo(
     () =>
       contractTypes
-        .filter((ct) => ct.active !== false)
+        .filter((ct) => isCatalogRecordActive(ct.status))
         .slice()
         .sort((a, b) => compareContractTypeCodes(a.code, b.code))
-        .map((ct) => ({ value: ct.id, label: ct.name })),
+        .map((ct) => ({ value: ct.code, label: ct.name })),
     [contractTypes],
   );
 
   const diplomaNameOptions = useMemo(
     () =>
       educationLevels
-        .filter((level) => level.active !== false)
+        .filter((level) => isCatalogRecordActive(level.status))
         .slice()
         .sort((a, b) => b.rankOrder - a.rankOrder)
         .map((level) => level.name),
@@ -403,8 +451,13 @@ function EmployeeFormDialogInner({
     let cancelled = false;
     apiListAll<EmployeeDocument>(`employees/${encodeURIComponent(editingId)}/documents`)
       .then((documents) => {
-        if (cancelled || diplomaRowsTouchedRef.current) return;
-        setDiplomaRows(diplomaRowsFromExisting(editingEmployee, documents));
+        if (cancelled) return;
+        if (!diplomaRowsTouchedRef.current) {
+          setDiplomaRows(diplomaRowsFromExisting(editingEmployee, documents));
+        }
+        if (!contractRowsTouchedRef.current) {
+          setContractRows(contractRowsFromExisting(documents));
+        }
       })
       .catch(() => {
         /* keep rows built from linked education levels */
@@ -574,6 +627,13 @@ function EmployeeFormDialogInner({
     const docsForSave = docsToPersist().filter((doc): doc is PendingUploadDoc & { file: File } =>
       Boolean(doc.file),
     );
+    const contractMetadataRows = contractRows.filter((row) => {
+      const code = row.contractType.trim();
+      if (!code || row.persistedMetadata || row.files.length > 0 || row.existingFileNames.length > 0) {
+        return false;
+      }
+      return true;
+    });
     try {
       let saved: Employee;
       if (isEdit && editingEmployee) {
@@ -589,6 +649,21 @@ function EmployeeFormDialogInner({
       }
 
       const uploadErrors: string[] = [];
+      for (const row of contractMetadataRows) {
+        const typeTitle = contractTypeName(row.contractType);
+        try {
+          await createEmployeeDocumentMetadata({
+            employeeId: saved.id,
+            documentType: "labor_contract",
+            title: typeTitle || null,
+            contractType: row.contractType as LaborContractType,
+          });
+        } catch (err) {
+          uploadErrors.push(
+            `${typeTitle || row.contractType}: ${uploadErrorMessage(err, "L?u lo?i h?p ??ng th?t b?i")}`,
+          );
+        }
+      }
       if (avatarFile) {
         try {
           saved = await uploadAndSetEmployeeAvatar(saved.id, avatarFile);
@@ -602,7 +677,7 @@ function EmployeeFormDialogInner({
             employeeId: saved.id,
             documentType: doc.documentType,
             title: doc.title || null,
-            contractTypeId: doc.contractTypeId ?? null,
+            contractType: doc.contractType ?? null,
             file: doc.file,
           });
         } catch (err) {
@@ -615,7 +690,12 @@ function EmployeeFormDialogInner({
       notifyApiResourceChanged("employees");
       notifyApiResourceChanged(`employees/${saved.id}/documents`);
       if (uploadErrors.length) {
-        toast.error(`?ã l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
+        const savedContracts = contractMetadataRows.length > 0;
+        toast.error(
+          savedContracts
+            ? `?ã l?u h? s? và lo?i h?p ??ng; l?i ph?n còn l?i: ${uploadErrors[0]}`
+            : `?ã l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`,
+        );
       } else {
         toast.success(
           isEdit
@@ -684,8 +764,8 @@ function EmployeeFormDialogInner({
     setPendingDocs((prev) => prev.filter((doc) => doc.id !== id));
   }
 
-  function contractTypeName(id: string) {
-    return contractTypes.find((ct) => ct.id === id)?.name ?? "";
+  function contractTypeName(code: string) {
+    return contractTypes.find((ct) => ct.code === code)?.name ?? "";
   }
 
   function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingUploadDoc[] {
@@ -702,12 +782,12 @@ function EmployeeFormDialogInner({
 
   function contractRowsToDocs(rows: ContractFormRow[]): PendingUploadDoc[] {
     return rows.flatMap((row) => {
-      const typeTitle = row.contractTypeId ? contractTypeName(row.contractTypeId) : "";
+      const typeTitle = row.contractType ? contractTypeName(row.contractType) : "";
       return row.files.map((file, index) => ({
         documentType: "labor_contract" as const,
         title: typeTitle || row.fileNames[index] || file.name,
         fileName: row.fileNames[index] || file.name,
-        contractTypeId: row.contractTypeId || null,
+        contractType: (row.contractType || null) as LaborContractType | null,
         file,
       }));
     });
@@ -786,6 +866,7 @@ function EmployeeFormDialogInner({
   }
 
   function insertContractRowAfter(rowId: string) {
+    contractRowsTouchedRef.current = true;
     setContractRows((rows) => {
       const index = rows.findIndex((row) => row.rowId === rowId);
       const next = emptyContractRow();
@@ -795,6 +876,7 @@ function EmployeeFormDialogInner({
   }
 
   function removeContractRow(rowId: string) {
+    contractRowsTouchedRef.current = true;
     setContractRows((rows) => {
       const next = rows.filter((row) => row.rowId !== rowId);
       return next.length ? next : [emptyContractRow()];
@@ -803,8 +885,9 @@ function EmployeeFormDialogInner({
 
   function patchContractRow(
     rowId: string,
-    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileNames" | "files">>,
+    patch: Partial<Pick<ContractFormRow, "contractType" | "fileNames" | "files">>,
   ) {
+    contractRowsTouchedRef.current = true;
     setContractRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
@@ -819,6 +902,7 @@ function EmployeeFormDialogInner({
       }
     }
     const names = picked.map((file) => file.name);
+    contractRowsTouchedRef.current = true;
     setContractRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
@@ -829,6 +913,7 @@ function EmployeeFormDialogInner({
   }
 
   function removeContractFile(rowId: string, index: number) {
+    contractRowsTouchedRef.current = true;
     setContractRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
@@ -1632,10 +1717,10 @@ function EmployeeFormDialogInner({
                         }
                       >
                         <FormSelectField
-                          id={`contractTypeId-${row.rowId}`}
+                          id={`contractType-${row.rowId}`}
                           label={t("entity.contractType")}
-                          value={row.contractTypeId}
-                          onValueChange={(value) => patchContractRow(row.rowId, { contractTypeId: value })}
+                          value={row.contractType}
+                          onValueChange={(value) => patchContractRow(row.rowId, { contractType: value })}
                           options={[noneOption, ...contractTypeOptions]}
                           className="min-w-0"
                         />
@@ -1647,6 +1732,7 @@ function EmployeeFormDialogInner({
                         fileNames={row.fileNames}
                         onAdd={(files) => appendContractFiles(row.rowId, files)}
                         onRemove={(index) => removeContractFile(row.rowId, index)}
+                        existingFileNames={row.existingFileNames}
                         className="mt-3"
                       />
                     </article>
