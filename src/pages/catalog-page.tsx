@@ -113,7 +113,7 @@ function CatalogPageInner() {
   const orgUnitDepartmentOptions = useMemo(
     () =>
       units
-        .filter((u) => u.active !== false)
+        .filter((u) => u.status !== "inactive")
         .map((u) => ({ label: u.name, value: u.name })),
     [units],
   );

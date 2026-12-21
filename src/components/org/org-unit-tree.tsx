@@ -125,7 +125,7 @@ function TreeRow({
             "flex w-full min-w-0 items-start gap-1.5 rounded-lg py-2 text-left",
             treeLabelClass,
             selected ? "font-medium text-primary" : "font-normal text-foreground",
-            node.active === false && "opacity-50",
+            node.status === "inactive" && "opacity-50",
             "pr-2",
             showActions && "max-md:pr-[4.5rem]",
             showActions &&
@@ -253,7 +253,7 @@ export function OrgUnitTree({
     });
   }, [units]);
 
-  const tree = useMemo(() => buildOrgTree(units.filter((u) => u.active !== false)), [units]);
+  const tree = useMemo(() => buildOrgTree(units.filter((u) => u.status !== "inactive")), [units]);
 
   function toggle(id: string) {
     setExpanded((prev) => {

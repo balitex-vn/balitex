@@ -26,6 +26,10 @@ function statusBadge(value: string, t: Translator): ReactNode | null {
     const variant = value === "active" ? "success" : "outline";
     return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "account", value)}</Badge>;
   }
+  if (hasMessage(`enum.record.${value}`)) {
+    const variant = value === "active" ? "success" : "outline";
+    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "record", value)}</Badge>;
+  }
   return null;
 }
 
@@ -64,6 +68,14 @@ export function formatCellValue(
   }
 
   if ((key === "status" || key === "accountStatus") && typeof value === "string") {
+    if (key === "status" && hasMessage(`enum.record.${value}`)) {
+      const variant = value === "active" ? "success" : "outline";
+      return (
+        <Badge variant={variant} className={tableBadgeClass}>
+          {enumLabel(t, "record", value)}
+        </Badge>
+      );
+    }
     const badge = statusBadge(value, t);
     if (badge) return badge;
   }
@@ -89,14 +101,6 @@ export function formatCellValue(
   if (key === "recommendation" && typeof value === "string" && hasMessage(`enum.recommendation.${value}`)) {
     const variant = value === "promote" ? "success" : value === "bonus" ? "warning" : "secondary";
     return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "recommendation", value)}</Badge>;
-  }
-
-  if (key === "active" && typeof value === "boolean") {
-    return (
-      <Badge variant={value ? "success" : "outline"} className={tableBadgeClass}>
-        {value ? t("common.inUse") : t("common.stopped")}
-      </Badge>
-    );
   }
 
   const group = enumGroups[key];

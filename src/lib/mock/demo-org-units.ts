@@ -23,7 +23,7 @@ function pushFactory(
     parentName: parent.name,
     type: "factory",
     sortOrder: factory.order,
-    active: true,
+    status: "active",
   });
   for (const s of FACTORY_SUPPORT) {
     units.push({
@@ -35,7 +35,7 @@ function pushFactory(
       type: "department",
       segment: "production_support",
       sortOrder: s.order,
-      active: true,
+      status: "active",
     });
   }
   for (let i = 1; i <= lineCount; i++) {
@@ -48,7 +48,7 @@ function pushFactory(
       type: "team",
       segment: "production_direct",
       sortOrder: 10 + i,
-      active: true,
+      status: "active",
     });
   }
 }
@@ -68,7 +68,7 @@ function pushDept(
     type: "department",
     segment,
     sortOrder: dept.order,
-    active: true,
+    status: "active",
   });
 }
 
@@ -86,7 +86,7 @@ function pushDivision(
     type: "division",
     segment: div.segment,
     sortOrder: div.order,
-    active: true,
+    status: "active",
   });
 }
 
@@ -101,7 +101,7 @@ export function buildDemoOrgUnits(): OrgUnit[] {
       parentId: "",
       parentName: "",
       type: "group",
-      active: true,
+      status: "active",
       sortOrder: 0,
     },
   ];
@@ -122,7 +122,7 @@ export function buildDemoOrgUnits(): OrgUnit[] {
       parentName: "Balitex Group",
       type: "company",
       sortOrder: c.order,
-      active: true,
+      status: "active",
     });
   }
 

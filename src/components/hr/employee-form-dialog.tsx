@@ -277,7 +277,7 @@ function EmployeeFormDialogInner({
   const contractTypeOptions = useMemo(
     () =>
       contractTypes
-        .filter((ct) => ct.active !== false)
+        .filter((ct) => ct.status !== "inactive")
         .slice()
         .sort((a, b) => compareContractTypeCodes(a.code, b.code))
         .map((ct) => ({ value: ct.id, label: ct.name })),
@@ -287,7 +287,7 @@ function EmployeeFormDialogInner({
   const diplomaNameOptions = useMemo(
     () =>
       educationLevels
-        .filter((level) => level.active !== false)
+        .filter((level) => level.status !== "inactive")
         .slice()
         .sort((a, b) => b.rankOrder - a.rankOrder)
         .map((level) => level.name),
@@ -297,7 +297,7 @@ function EmployeeFormDialogInner({
   const gradeOptions = useMemo(
     () =>
       jobGrades
-        .filter((g) => g.active !== false)
+        .filter((g) => g.status !== "inactive")
         .slice()
         .sort((a, b) => a.rankOrder - b.rankOrder)
         .map((g) => ({
@@ -312,7 +312,7 @@ function EmployeeFormDialogInner({
     return [
       noneOption,
       ...jobTitles
-        .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
+        .filter((title) => title.status !== "inactive" && title.jobGradeId === draft.jobGradeId)
         .map((title) => ({ value: title.id, label: title.name })),
     ];
   }, [draft.jobGradeId, jobTitles, noneOption]);
@@ -320,7 +320,7 @@ function EmployeeFormDialogInner({
   const positionOptions = useMemo(
     () =>
       positions
-        .filter((p) => p.active !== false)
+        .filter((p) => p.status !== "inactive")
         .filter((p) => !draft.orgUnitId || p.orgUnitId === draft.orgUnitId)
         .filter((p) => !draft.jobGradeId || p.jobGradeId === draft.jobGradeId)
         .map((p) => ({ value: p.id, label: p.name })),
@@ -330,7 +330,7 @@ function EmployeeFormDialogInner({
   const shiftOptions = useMemo(
     () =>
       shifts
-        .filter((s) => s.active !== false || s.id === draft.shiftId)
+        .filter((s) => s.status !== "inactive" || s.id === draft.shiftId)
         .map((s) => ({
           value: s.id,
           label: `${s.name} (${s.startTime}–${s.endTime})`,
@@ -1026,7 +1026,7 @@ function EmployeeFormDialogInner({
                         title && draft.orgUnitId
                           ? positions.find(
                               (p) =>
-                                p.active !== false &&
+                                p.status !== "inactive" &&
                                 p.orgUnitId === draft.orgUnitId &&
                                 p.jobGradeId === draft.jobGradeId &&
                                 p.name === title.name,

@@ -87,7 +87,7 @@ export type JobGrade = {
   /** Sheet column «Bản chất vai trò». */
   description: string;
   rankOrder: number;
-  active: boolean;
+  status: string;
 };
 
 /** Job title under a job grade (not org-scoped; see Position for headcount). */
@@ -97,7 +97,7 @@ export type JobTitle = {
   name: string;
   /** Optional free-text; empty in seed from sheet «Chức danh tương ứng». */
   description: string;
-  active: boolean;
+  status: string;
 };
 
 export type ContractCategory = "probation" | "official";
@@ -108,7 +108,7 @@ export type ContractType = {
   name: string;
   /** Sheet Column C: thử việc | chính thức */
   type: ContractCategory;
-  active: boolean;
+  status: string;
 };
 
 export type EducationLevel = {
@@ -116,5 +116,5 @@ export type EducationLevel = {
   code: string;
   name: string;
   rankOrder: number;
-  active: boolean;
+  status: string;
 };

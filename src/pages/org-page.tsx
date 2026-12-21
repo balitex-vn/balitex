@@ -16,13 +16,13 @@ type OrgTab = "units" | "positions" | "shifts";
 export default function OrgPage() {
   const { t } = useI18n();
   const [tab, setTab] = useState<OrgTab>("units");
-  const { data: orgUnits } = useApiResource<{ name: string; active?: boolean }[]>("org-units");
+  const { data: orgUnits } = useApiResource<{ name: string; status?: string }[]>("org-units");
   const { data: jobGrades } = useApiResource<JobGrade[]>("job-grades");
 
   const orgUnitOptions = useMemo(
     () =>
       (orgUnits ?? [])
-        .filter((row) => row.active !== false)
+        .filter((row) => row.status !== "inactive")
         .map((row) => ({ label: row.name, value: row.name })),
     [orgUnits],
   );

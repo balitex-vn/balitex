@@ -34,7 +34,7 @@ export type FormFieldDef = {
 function isPositionForm(formKeys?: ReadonlySet<string>) {
   return Boolean(
     formKeys?.has("department") &&
-      formKeys?.has("active") &&
+      formKeys?.has("status") &&
       formKeys?.has("code") &&
       !formKeys?.has("hireDate") &&
       !formKeys?.has("position"),
@@ -51,7 +51,7 @@ function isJobGradeForm(formKeys?: ReadonlySet<string>) {
     formKeys?.has("code") &&
       formKeys?.has("name") &&
       formKeys?.has("description") &&
-      formKeys?.has("active") &&
+      formKeys?.has("status") &&
       !formKeys?.has("startTime") &&
       !formKeys?.has("parentId") &&
       !formKeys?.has("department") &&
@@ -67,7 +67,7 @@ function isJobTitleForm(formKeys?: ReadonlySet<string>) {
     formKeys?.has("jobGradeId") &&
       formKeys?.has("name") &&
       formKeys?.has("description") &&
-      formKeys?.has("active") &&
+      formKeys?.has("status") &&
       !formKeys?.has("code") &&
       !formKeys?.has("department") &&
       !formKeys?.has("parentId") &&
@@ -79,7 +79,7 @@ function isShiftForm(formKeys?: ReadonlySet<string>) {
   return Boolean(
     formKeys?.has("startTime") &&
       formKeys?.has("endTime") &&
-      formKeys?.has("active") &&
+      formKeys?.has("status") &&
       !formKeys?.has("punchedAt"),
   );
 }
@@ -90,7 +90,7 @@ function isContractTypeForm(formKeys?: ReadonlySet<string>) {
     formKeys?.has("type") &&
       formKeys?.has("code") &&
       formKeys?.has("name") &&
-      formKeys?.has("active") &&
+      formKeys?.has("status") &&
       !formKeys?.has("parentId") &&
       !formKeys?.has("parentName") &&
       !formKeys?.has("segment") &&
@@ -162,7 +162,6 @@ const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   days: "third",
   accountStatus: "half",
   createdAt: "third",
-  active: "third",
 };
 
 const fieldSectionByKey: Record<string, FormFieldSection> = {
@@ -205,7 +204,6 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   createdAt: "meta",
   note: "meta",
   description: "profile",
-  active: "meta",
   paid: "meta",
 };
 
@@ -233,7 +231,7 @@ export function layoutForFieldKey(
   if (
     formKeys?.has("parentName") &&
     formKeys?.has("type") &&
-    formKeys?.has("active") &&
+    formKeys?.has("status") &&
     (key === "parentName" || key === "type")
   ) {
     return "half";
@@ -246,13 +244,13 @@ export function layoutForFieldKey(
   ) {
     return key === "parentId" ? "wide" : "half";
   }
-  if (formKeys?.has("parentName") && formKeys?.has("type") && formKeys?.has("active") && key === "active") {
+  if (formKeys?.has("parentName") && formKeys?.has("type") && formKeys?.has("status") && key === "status") {
     return "third";
   }
   if (
     formKeys?.has("startTime") &&
     formKeys?.has("endTime") &&
-    formKeys?.has("active") &&
+    formKeys?.has("status") &&
     !formKeys?.has("punchedAt") &&
     (key === "startTime" || key === "endTime")
   ) {
@@ -261,15 +259,15 @@ export function layoutForFieldKey(
   if (
     formKeys?.has("startTime") &&
     formKeys?.has("endTime") &&
-    formKeys?.has("active") &&
+    formKeys?.has("status") &&
     !formKeys?.has("punchedAt") &&
-    key === "active"
+    key === "status"
   ) {
     return "third";
   }
   if (
     formKeys?.has("department") &&
-    formKeys?.has("active") &&
+    formKeys?.has("status") &&
     formKeys?.has("code") &&
     !formKeys?.has("hireDate") &&
     !formKeys?.has("position") &&
@@ -277,23 +275,23 @@ export function layoutForFieldKey(
   ) {
     return "half";
   }
-  if (isPositionForm(formKeys) && key === "active") {
+  if (isPositionForm(formKeys) && key === "status") {
     return "thirdLead";
   }
   if (isJobGradeForm(formKeys)) {
     if (key === "code") return "third";
     if (key === "name") return "wide";
-    if (key === "rankOrder" || key === "active") return "half";
+    if (key === "rankOrder" || key === "status") return "half";
     if (key === "description") return "multiline";
   }
-  if (isJobTitleForm(formKeys) && (key === "name" || key === "jobGradeId" || key === "active")) {
+  if (isJobTitleForm(formKeys) && (key === "name" || key === "jobGradeId" || key === "status")) {
     if (key === "name") return "wide";
     if (key === "jobGradeId") return "wide";
     return "third";
   }
   if (
     isContractTypeForm(formKeys) &&
-    (key === "code" || key === "name" || key === "type" || key === "active")
+    (key === "code" || key === "name" || key === "type" || key === "status")
   ) {
     return "half";
   }
@@ -325,7 +323,10 @@ export function layoutForFieldKey(
   return "half";
 }
 
-export function sectionForFieldKey(key: string): FormFieldSection {
+export function sectionForFieldKey(key: string, formKeys?: ReadonlySet<string>): FormFieldSection {
+  if (key === "status" && formKeys && !formKeys.has("hireDate")) {
+    return "meta";
+  }
   return fieldSectionByKey[key] ?? "meta";
 }
 
@@ -359,7 +360,6 @@ const sectionFieldOrder: string[] = [
   "password",
   "startTime",
   "endTime",
-  "active",
   "accountStatus",
   "shiftName",
   "punchedAt",
@@ -389,7 +389,7 @@ export function groupDetailKeysBySection(keys: string[]): { section: FormFieldSe
   const sorted = sortFieldKeys(keys);
   const groups = new Map<FormFieldSection, string[]>();
   for (const key of sorted) {
-    const section = sectionForFieldKey(key);
+    const section = sectionForFieldKey(key, new Set(keys));
     const list = groups.get(section) ?? [];
     list.push(key);
     groups.set(section, list);
@@ -401,9 +401,10 @@ export function groupDetailKeysBySection(keys: string[]): { section: FormFieldSe
 
 export function detailUsesSections(keys: string[]): boolean {
   if (keys.length === 0) return false;
-  const sections = new Set(keys.map(sectionForFieldKey));
+  const formKeys = new Set(keys);
+  const sections = new Set(keys.map((k) => sectionForFieldKey(k, formKeys)));
   if (sections.size <= 1) return false;
-  if (keys.some((k) => sectionForFieldKey(k) === "location")) return true;
+  if (keys.some((k) => sectionForFieldKey(k, formKeys) === "location")) return true;
   return keys.length >= 8;
 }
 
@@ -420,7 +421,7 @@ export function formUsesSections(fields: FormFieldDef[]): boolean {
 export function groupFieldsBySection(fields: FormFieldDef[]): { section: FormFieldSection; fields: FormFieldDef[] }[] {
   const groups = new Map<FormFieldSection, FormFieldDef[]>();
   for (const field of fields) {
-    const section = sectionForFieldKey(field.key);
+    const section = sectionForFieldKey(field.key, new Set(fields.map((f) => f.key)));
     const list = groups.get(section) ?? [];
     list.push(field);
     groups.set(section, list);
@@ -448,6 +449,7 @@ function options(group: string, values: string[]): FormOption[] {
   }));
 }
 
+const catalogRecordStatusOptions = options("record", ["active", "inactive"]);
 const employmentStatusOptions = options("employment", ["active", "probation", "resigned"]);
 const workdayStatusOptions = options("workday", ["present", "absent", "leave", "holiday", "off"]);
 const documentStatusOptions = options("document", ["draft", "submitted", "approved", "rejected", "cancelled"]);
@@ -518,10 +520,13 @@ const numberKeys = new Set([
 
 function optionsFor(key: string, sample: Record<string, unknown>) {
   if (key === "status") {
+    if ("hireDate" in sample) return employmentStatusOptions;
     const value = String(sample.status ?? "");
-    if (value in { active: 1, probation: 1, resigned: 1 }) return employmentStatusOptions;
     if (value in { present: 1, absent: 1, leave: 1, holiday: 1, off: 1 }) return workdayStatusOptions;
-    return documentStatusOptions;
+    if (value in { draft: 1, submitted: 1, approved: 1, rejected: 1, cancelled: 1 }) {
+      return documentStatusOptions;
+    }
+    return catalogRecordStatusOptions;
   }
   if (key === "type") {
     const value = String(sample.type ?? "");
@@ -557,7 +562,7 @@ export function buildFormFields(
   const formKeys = new Set(keys);
   let sortedKeys = sortFieldKeys(keys);
   if (isJobGradeForm(formKeys)) {
-    const order = ["code", "name", "rankOrder", "active", "description"];
+    const order = ["code", "name", "rankOrder", "status", "description"];
     sortedKeys = [...sortedKeys].sort((a, b) => {
       const ai = order.indexOf(a);
       const bi = order.indexOf(b);
@@ -574,7 +579,7 @@ export function buildFormFields(
       const kind = inferKind(key, sample);
       const labelKey =
         catalogFieldLabelKey(key, formKeys) ??
-        (key === "active" && (isPositionForm(formKeys) || isJobTitleForm(formKeys))
+        (key === "status" && (isPositionForm(formKeys) || isJobTitleForm(formKeys))
           ? ("field.status" as MessageKey)
           : undefined);
       const placeholderKey = placeholderKeyForField(key, formKeys);

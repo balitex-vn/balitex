@@ -144,7 +144,7 @@ export function flattenOrgTree(nodes: OrgTreeNode[]): OrgTreeNode[] {
 }
 
 export function orgUnitSelectOptions(units: OrgUnit[], activeOnly = true): { value: string; label: string }[] {
-  const list = activeOnly ? units.filter((u) => u.active !== false) : units;
+  const list = activeOnly ? units.filter((u) => u.status !== "inactive") : units;
   const tree = buildOrgTree(list);
   const flat = flattenOrgTree(tree);
   return flat
@@ -160,7 +160,7 @@ export function orgUnitParentSelectOptions(
   units: OrgUnit[],
   activeOnly = true,
 ): { value: string; label: string }[] {
-  const list = activeOnly ? units.filter((u) => u.active !== false) : units;
+  const list = activeOnly ? units.filter((u) => u.status !== "inactive") : units;
   const tree = buildOrgTree(list);
   const flat = flattenOrgTree(tree);
   return flat

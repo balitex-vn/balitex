@@ -36,7 +36,7 @@ function levelLabel(t: Translator, options: OrgUnit[]): string {
 /** True when `unitId` has no active children (assignment target). */
 export function isOrgUnitLeaf(units: OrgUnit[], unitId: string): boolean {
   if (!unitId) return false;
-  const active = units.filter((u) => u.active !== false);
+  const active = units.filter((u) => u.status !== "inactive");
   return !active.some((u) => u.parentId === unitId);
 }
 
@@ -58,7 +58,7 @@ export function OrgUnitCascadeSelect({
   invalid?: boolean;
 }) {
   const { t } = useI18n();
-  const active = useMemo(() => units.filter((u) => u.active !== false), [units]);
+  const active = useMemo(() => units.filter((u) => u.status !== "inactive"), [units]);
   const byParent = useMemo(() => childrenMap(active), [active]);
   const roots = byParent.get("") ?? [];
 

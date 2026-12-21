@@ -79,7 +79,9 @@ function templateDefaults(
     for (const [key, value] of Object.entries(sample)) {
       if (Array.isArray(value)) base[key] = [];
       else if (value !== null && typeof value === "object") continue;
-      else if (key === "active") base[key] = true;
+      else if (key === "status") {
+        base[key] = "hireDate" in sample ? "probation" : "active";
+      }
       else if (key === "createdAt") base[key] = new Date().toISOString().slice(0, 10);
     }
   }
@@ -458,14 +460,14 @@ export function deleteMockRecord(
 
   if (apiPath === "org-units") {
     const unitId = String(removed.id);
-    const activeChildren = db.orgUnits.filter((u) => u.parentId === unitId && u.active !== false);
+    const activeChildren = db.orgUnits.filter((u) => u.parentId === unitId && u.status !== "inactive");
     if (activeChildren.length) {
       return {
         ok: false,
         error: `api.cannotDeactivateChildUnits:${activeChildren.length}`,
       };
     }
-    const activePositions = db.positions.filter((p) => p.orgUnitId === unitId && p.active !== false);
+    const activePositions = db.positions.filter((p) => p.orgUnitId === unitId && p.status !== "inactive");
     if (activePositions.length) {
       return {
         ok: false,
@@ -473,7 +475,7 @@ export function deleteMockRecord(
       };
     }
     const unit = list[idx] as Record<string, unknown>;
-    unit.active = false;
+    unit.status = "inactive";
     db.auditLogs.unshift({
       id: `log${Date.now()}`,
       at: new Date().toISOString(),

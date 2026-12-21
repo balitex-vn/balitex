@@ -123,7 +123,7 @@ function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | n
     keys.has("name") &&
     keys.has("description") &&
     keys.has("rankOrder") &&
-    keys.has("active") &&
+    keys.has("status") &&
     !keys.has("jobGradeId") &&
     !keys.has("type") &&
     !keys.has("parentId")
@@ -133,7 +133,7 @@ function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | n
   if (
     keys.has("jobGradeId") &&
     keys.has("name") &&
-    keys.has("active") &&
+    keys.has("status") &&
     !keys.has("code") &&
     !keys.has("department")
   ) {
@@ -143,7 +143,7 @@ function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | n
     keys.has("type") &&
     keys.has("code") &&
     keys.has("name") &&
-    keys.has("active") &&
+    keys.has("status") &&
     !keys.has("parentId") &&
     !keys.has("segment") &&
     !keys.has("rankOrder")
@@ -154,19 +154,19 @@ function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | n
     keys.has("code") &&
     keys.has("name") &&
     keys.has("rankOrder") &&
-    keys.has("active") &&
+    keys.has("status") &&
     !keys.has("description") &&
     !keys.has("jobGradeId") &&
     !keys.has("type")
   ) {
     return "educationLevel";
   }
-  if (keys.has("startTime") && keys.has("endTime") && keys.has("code") && keys.has("name") && keys.has("active")) {
+  if (keys.has("startTime") && keys.has("endTime") && keys.has("code") && keys.has("name") && keys.has("status")) {
     return "shift";
   }
   if (
     keys.has("department") &&
-    keys.has("active") &&
+    keys.has("status") &&
     keys.has("code") &&
     !keys.has("hireDate") &&
     !keys.has("position")
@@ -207,7 +207,7 @@ export function columnLabelForField(
 ): string {
   if (sampleRow) {
     const keys = new Set(Object.keys(sampleRow));
-    if (key === "active" && (isPositionTableRow(sampleRow) || isJobTitleTableRow(sampleRow))) {
+    if (key === "status" && (isPositionTableRow(sampleRow) || isJobTitleTableRow(sampleRow))) {
       return t("field.status");
     }
     const catalogKey = catalogFieldLabelKey(key, keys);

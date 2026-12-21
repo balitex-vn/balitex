@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ClipboardList } from "lucide-react";
 
-const highlightStatusKeys = ["status", "accountStatus", "active"] as const;
+const highlightStatusKeys = ["status", "accountStatus"] as const;
 
 function detailDialogSize(record: Record<string, unknown>): AppDialogSize {
   const scalarKeys = Object.keys(record).filter(

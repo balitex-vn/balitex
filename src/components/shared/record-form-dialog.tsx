@@ -30,7 +30,7 @@ function isContractTypeSample(sample: Record<string, unknown>) {
     "type" in sample &&
     "code" in sample &&
     "name" in sample &&
-    "active" in sample &&
+    "status" in sample &&
     !("parentId" in sample) &&
     !("parentName" in sample) &&
     !("segment" in sample) &&

@@ -33,7 +33,7 @@ export type Position = {
   grade: string;
   jobGradeId: string;
   headcountQuota?: number;
-  active: boolean;
+  status: string;
 };
 
 export type Shift = {
@@ -42,7 +42,7 @@ export type Shift = {
   name: string;
   startTime: string;
   endTime: string;
-  active: boolean;
+  status: string;
 };
 
 export type SystemUser = {
@@ -202,7 +202,7 @@ export function createSeedData() {
       description:
         "Ra quyết định chiến lược, chịu trách nhiệm toàn diện hoặc một khối lớn của công ty.",
       rankOrder: 1,
-      active: true,
+      status: "active",
     },
     {
       id: "jg-2",
@@ -211,7 +211,7 @@ export function createSeedData() {
       description:
         "Quản lý một phòng ban hoặc một phân xưởng; biến mục tiêu thành kế hoạch hành động.",
       rankOrder: 2,
-      active: true,
+      status: "active",
     },
     {
       id: "jg-3",
@@ -220,7 +220,7 @@ export function createSeedData() {
       description:
         "Trực tiếp điều phối, giám sát công nhân/nhân viên làm việc hàng ngày tại hiện trường.",
       rankOrder: 3,
-      active: true,
+      status: "active",
     },
     {
       id: "jg-4",
@@ -229,7 +229,7 @@ export function createSeedData() {
       description:
         "Thực thi chuyên môn độc lập, giải quyết nghiệp vụ phức tạp hoặc kiểm soát kỹ thuật.",
       rankOrder: 4,
-      active: true,
+      status: "active",
     },
     {
       id: "jg-5",
@@ -237,7 +237,7 @@ export function createSeedData() {
       name: "Nhân viên",
       description: "Thực thi các nghiệp vụ văn phòng/hỗ trợ theo quy trình có sẵn.",
       rankOrder: 5,
-      active: true,
+      status: "active",
     },
     {
       id: "jg-6",
@@ -246,63 +246,63 @@ export function createSeedData() {
       description:
         "Trực tiếp tạo ra sản phẩm vật chất hoặc làm công việc lao động chân tay tại xưởng.",
       rankOrder: 6,
-      active: true,
+      status: "active",
     },
   ];
 
   const jobTitles: JobTitle[] = [
-    { id: "jt-chairman", jobGradeId: "jg-1", name: "Chủ tịch HĐQT", description: "", active: true },
-    { id: "jt-director", jobGradeId: "jg-1", name: "Giám đốc", description: "", active: true },
-    { id: "jt-deputy-director", jobGradeId: "jg-1", name: "Phó Giám đốc", description: "", active: true },
-    { id: "jt-dept-head", jobGradeId: "jg-2", name: "Trưởng phòng", description: "", active: true },
-    { id: "jt-dept-deputy", jobGradeId: "jg-2", name: "Phó phòng", description: "", active: true },
-    { id: "jt-factory-mgr", jobGradeId: "jg-2", name: "Quản đốc", description: "", active: true },
-    { id: "jt-factory-deputy", jobGradeId: "jg-2", name: "Phó Quản đốc", description: "", active: true },
-    { id: "jt-shift-lead", jobGradeId: "jg-3", name: "Trưởng ca", description: "", active: true },
-    { id: "jt-team-lead", jobGradeId: "jg-3", name: "Tổ trưởng", description: "", active: true },
-    { id: "jt-team-deputy", jobGradeId: "jg-3", name: "Tổ phó", description: "", active: true },
-    { id: "jt-acct-spec", jobGradeId: "jg-4", name: "Chuyên viên Kế toán", description: "", active: true },
-    { id: "jt-hr-spec", jobGradeId: "jg-4", name: "Chuyên viên Nhân sự", description: "", active: true },
-    { id: "jt-technician", jobGradeId: "jg-4", name: "Kỹ thuật viên", description: "", active: true },
-    { id: "jt-kcs-lead", jobGradeId: "jg-4", name: "KCS trưởng", description: "", active: true },
-    { id: "jt-admin-staff", jobGradeId: "jg-5", name: "Nhân viên hành chính", description: "", active: true },
-    { id: "jt-accountant", jobGradeId: "jg-5", name: "Kế toán viên", description: "", active: true },
-    { id: "jt-storekeeper", jobGradeId: "jg-5", name: "Thủ kho", description: "", active: true },
-    { id: "jt-receptionist", jobGradeId: "jg-5", name: "Lễ tân", description: "", active: true },
-    { id: "jt-sewer", jobGradeId: "jg-6", name: "Công nhân may", description: "", active: true },
-    { id: "jt-machine-op", jobGradeId: "jg-6", name: "Công nhân vận hành máy", description: "", active: true },
-    { id: "jt-maintainer", jobGradeId: "jg-6", name: "Thợ bảo trì", description: "", active: true },
-    { id: "jt-general-labor", jobGradeId: "jg-6", name: "Lao động phổ thông", description: "", active: true },
+    { id: "jt-chairman", jobGradeId: "jg-1", name: "Chủ tịch HĐQT", description: "", status: "active" },
+    { id: "jt-director", jobGradeId: "jg-1", name: "Giám đốc", description: "", status: "active" },
+    { id: "jt-deputy-director", jobGradeId: "jg-1", name: "Phó Giám đốc", description: "", status: "active" },
+    { id: "jt-dept-head", jobGradeId: "jg-2", name: "Trưởng phòng", description: "", status: "active" },
+    { id: "jt-dept-deputy", jobGradeId: "jg-2", name: "Phó phòng", description: "", status: "active" },
+    { id: "jt-factory-mgr", jobGradeId: "jg-2", name: "Quản đốc", description: "", status: "active" },
+    { id: "jt-factory-deputy", jobGradeId: "jg-2", name: "Phó Quản đốc", description: "", status: "active" },
+    { id: "jt-shift-lead", jobGradeId: "jg-3", name: "Trưởng ca", description: "", status: "active" },
+    { id: "jt-team-lead", jobGradeId: "jg-3", name: "Tổ trưởng", description: "", status: "active" },
+    { id: "jt-team-deputy", jobGradeId: "jg-3", name: "Tổ phó", description: "", status: "active" },
+    { id: "jt-acct-spec", jobGradeId: "jg-4", name: "Chuyên viên Kế toán", description: "", status: "active" },
+    { id: "jt-hr-spec", jobGradeId: "jg-4", name: "Chuyên viên Nhân sự", description: "", status: "active" },
+    { id: "jt-technician", jobGradeId: "jg-4", name: "Kỹ thuật viên", description: "", status: "active" },
+    { id: "jt-kcs-lead", jobGradeId: "jg-4", name: "KCS trưởng", description: "", status: "active" },
+    { id: "jt-admin-staff", jobGradeId: "jg-5", name: "Nhân viên hành chính", description: "", status: "active" },
+    { id: "jt-accountant", jobGradeId: "jg-5", name: "Kế toán viên", description: "", status: "active" },
+    { id: "jt-storekeeper", jobGradeId: "jg-5", name: "Thủ kho", description: "", status: "active" },
+    { id: "jt-receptionist", jobGradeId: "jg-5", name: "Lễ tân", description: "", status: "active" },
+    { id: "jt-sewer", jobGradeId: "jg-6", name: "Công nhân may", description: "", status: "active" },
+    { id: "jt-machine-op", jobGradeId: "jg-6", name: "Công nhân vận hành máy", description: "", status: "active" },
+    { id: "jt-maintainer", jobGradeId: "jg-6", name: "Thợ bảo trì", description: "", status: "active" },
+    { id: "jt-general-labor", jobGradeId: "jg-6", name: "Lao động phổ thông", description: "", status: "active" },
   ];
 
   const contractTypes: ContractType[] = [
-    { id: "ct-probation", code: "CT-01", name: "Hợp đồng thử việc", type: "probation", active: true },
-    { id: "ct-under12", code: "CT-02", name: "Hợp đồng dưới 12 tháng", type: "official", active: true },
+    { id: "ct-probation", code: "CT-01", name: "Hợp đồng thử việc", type: "probation", status: "active" },
+    { id: "ct-under12", code: "CT-02", name: "Hợp đồng dưới 12 tháng", type: "official", status: "active" },
     {
       id: "ct-fixed12to36",
       code: "CT-03",
       name: "Hợp đồng 12 - 36 tháng",
       type: "official",
-      active: true,
+      status: "active",
     },
     {
       id: "ct-indefinite",
       code: "CT-04",
       name: "Hợp đồng không xác định thời hạn",
       type: "official",
-      active: true,
+      status: "active",
     },
   ];
 
   const educationLevels: EducationLevel[] = [
-    { id: "edu-above", code: "EDU-08", name: "Trên ĐH", rankOrder: 8, active: true },
-    { id: "edu-bachelor", code: "EDU-07", name: "Đại học", rankOrder: 7, active: true },
-    { id: "edu-college", code: "EDU-06", name: "Cao đẳng", rankOrder: 6, active: true },
-    { id: "edu-intermediate", code: "EDU-05", name: "Trung cấp", rankOrder: 5, active: true },
-    { id: "edu-vocational", code: "EDU-04", name: "Trung cấp nghề", rankOrder: 4, active: true },
-    { id: "edu-high", code: "EDU-03", name: "THPT", rankOrder: 3, active: true },
-    { id: "edu-lower", code: "EDU-02", name: "THCS", rankOrder: 2, active: true },
-    { id: "edu-primary", code: "EDU-01", name: "Tiểu học", rankOrder: 1, active: true },
+    { id: "edu-above", code: "EDU-08", name: "Trên ĐH", rankOrder: 8, status: "active" },
+    { id: "edu-bachelor", code: "EDU-07", name: "Đại học", rankOrder: 7, status: "active" },
+    { id: "edu-college", code: "EDU-06", name: "Cao đẳng", rankOrder: 6, status: "active" },
+    { id: "edu-intermediate", code: "EDU-05", name: "Trung cấp", rankOrder: 5, status: "active" },
+    { id: "edu-vocational", code: "EDU-04", name: "Trung cấp nghề", rankOrder: 4, status: "active" },
+    { id: "edu-high", code: "EDU-03", name: "THPT", rankOrder: 3, status: "active" },
+    { id: "edu-lower", code: "EDU-02", name: "THCS", rankOrder: 2, status: "active" },
+    { id: "edu-primary", code: "EDU-01", name: "Tiểu học", rankOrder: 1, status: "active" },
   ];
 
   const positions: Position[] = [
@@ -315,7 +315,7 @@ export function createSeedData() {
       grade: "JG-01",
       jobGradeId: "jg-1",
       headcountQuota: 1,
-      active: true,
+      status: "active",
     },
     {
       id: "p-hr",
@@ -326,7 +326,7 @@ export function createSeedData() {
       grade: "JG-04",
       jobGradeId: "jg-4",
       headcountQuota: 3,
-      active: true,
+      status: "active",
     },
     {
       id: "p-qd",
@@ -337,7 +337,7 @@ export function createSeedData() {
       grade: "JG-02",
       jobGradeId: "jg-2",
       headcountQuota: 2,
-      active: true,
+      status: "active",
     },
     {
       id: "p-tt",
@@ -348,7 +348,7 @@ export function createSeedData() {
       grade: "JG-03",
       jobGradeId: "jg-3",
       headcountQuota: 4,
-      active: true,
+      status: "active",
     },
     {
       id: "p-cn",
@@ -359,12 +359,12 @@ export function createSeedData() {
       grade: "JG-06",
       jobGradeId: "jg-6",
       headcountQuota: 48,
-      active: true,
+      status: "active",
     },
   ];
 
   const shifts: Shift[] = [
-    { id: "sh-hc", code: "SH-01", name: "Hành chính", startTime: "07:00", endTime: "16:30", active: true },
+    { id: "sh-hc", code: "SH-01", name: "Hành chính", startTime: "07:00", endTime: "16:30", status: "active" },
   ];
 
   const orgName = Object.fromEntries(orgUnits.map((u) => [u.id, u.name]));
