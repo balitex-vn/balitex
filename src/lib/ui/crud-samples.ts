@@ -8,7 +8,7 @@ export const crudFormHiddenFields: Record<string, readonly string[]> = {
     "lastLoginAt",
   ],
   employees: ["department", "positionId", "code", "jobGradeId"],
-  positions: ["orgUnitId"],
+  positions: ["orgUnitId", "grade"],
   "org-units": ["parentName", "managerName"],
   "job-grades": [],
   "contract-types": [],

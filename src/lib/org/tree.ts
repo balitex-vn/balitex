@@ -110,23 +110,23 @@ export function validateOrgUnit(
 ): string | null {
   const otherRoot = units.find((u) => !u.parentId && u.id !== draft.id);
   if (!draft.parentId) {
-    if (draft.type !== "group") return "Only a group unit can be the organization root";
-    if (otherRoot) return "Only one root organization unit is allowed";
+    if (draft.type !== "group") return "api.orgOnlyGroupRoot";
+    if (otherRoot) return "api.orgSingleRoot";
     return null;
   }
-  if (draft.type === "group") return "Group root cannot have a parent";
-  if (draft.parentId === draft.id) return "Parent cannot be the unit itself";
+  if (draft.type === "group") return "api.orgGroupNoParent";
+  if (draft.parentId === draft.id) return "api.orgSelfParent";
 
   const descendants = getDescendantIds(units, draft.id);
-  if (descendants.has(draft.parentId)) return "Parent cannot be a descendant";
+  if (descendants.has(draft.parentId)) return "api.orgDescendantParent";
 
   const parent = units.find((u) => u.id === draft.parentId);
-  if (!parent) return "Parent unit not found";
-  if (parent.type === "team") return "A team cannot have child units";
+  if (!parent) return "api.orgParentNotFound";
+  if (parent.type === "team") return "api.orgTeamNoChildren";
 
   const allowed = PARENT_TYPES[draft.type];
   if (allowed && !allowed.includes(parent.type)) {
-    return `Invalid parent type for ${draft.type}`;
+    return "api.orgInvalidParentType";
   }
   return null;
 }

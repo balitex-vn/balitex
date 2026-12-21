@@ -1,5 +1,10 @@
 import { hiddenTableFields } from "@/lib/ui/field-labels";
 
+/** Audit timestamps — hidden on list tables; detail dialogs may still show them. */
+const hiddenListTimestampFields = new Set(["createdAt", "updatedAt"]);
+
+const defaultListHidden = new Set([...hiddenTableFields, ...hiddenListTimestampFields]);
+
 const preferredOrder = [
   "username",
   "code",
@@ -40,7 +45,7 @@ const preferredOrder = [
  * Derive visible scalar columns from every row (not only rows[0]),
  * so a sparse first record cannot hide columns that exist later.
  */
-export function pickTableColumns(rows: Record<string, unknown>[], hidden: Set<string> = hiddenTableFields) {
+export function pickTableColumns(rows: Record<string, unknown>[], hidden: Set<string> = defaultListHidden) {
   if (!rows.length) return [];
   const keySet = new Set<string>();
   for (const row of rows) {

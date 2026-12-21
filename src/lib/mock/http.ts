@@ -90,7 +90,7 @@ export function handleMockApi(
 
   if (method === "PATCH") {
     if (path.length < 2) {
-      return { status: 400, body: { error: "Thiếu id bản ghi" } };
+      return { status: 400, body: { error: "api.missingRecordId" } };
     }
     const [collection, id] = path;
     if (!crudCollections[collection]) {
@@ -105,7 +105,7 @@ export function handleMockApi(
 
   if (method === "DELETE") {
     if (path.length < 2) {
-      return { status: 400, body: { error: "Thiếu id bản ghi" } };
+      return { status: 400, body: { error: "api.missingRecordId" } };
     }
     const [collection, id] = path;
     if (!crudCollections[collection]) {

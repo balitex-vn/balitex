@@ -37,7 +37,7 @@ import { compareCatalogCodes } from "@/lib/catalog/reference-codes";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
 import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
-import { labelForField } from "@/lib/ui/field-labels";
+import { columnLabelForField } from "@/lib/ui/field-labels";
 import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { cn } from "@/lib/utils";
 
@@ -161,16 +161,22 @@ export function DataTable({
     () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
     [columnKeys, rows, showFilters, t, locale],
   );
+  const labelSampleRow = rows[0];
   const columnLabels = useMemo(
-    () => Object.fromEntries(columnKeys.map((key) => [key, labelForField(key, t, locale)])),
-    [columnKeys, t, locale],
+    () =>
+      Object.fromEntries(
+        columnKeys.map((key) => [key, columnLabelForField(key, labelSampleRow, t, locale)]),
+      ),
+    [columnKeys, labelSampleRow, t, locale],
   );
 
   const columns = useMemo<LegacyColumnDef<Record<string, unknown>>[]>(() => {
     const dataColumns: LegacyColumnDef<Record<string, unknown>>[] = columnKeys.map((key) => ({
       id: key,
       accessorFn: (row) => row[key],
-      header: ({ column }) => <DataTableColumnHeader column={column} title={labelForField(key, t, locale)} />,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title={columnLabelForField(key, labelSampleRow, t, locale)} />
+      ),
       cell: ({ row }) =>
         key === "address" ? (
           <TruncatedCell value={row.original[key]} />
@@ -220,7 +226,7 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, onRecordOpen, t, locale, valueLabels]);
+  }, [columnKeys, crud, labelSampleRow, onRecordOpen, t, locale, valueLabels]);
 
   const table = useLegacyTable({
     data: rows,

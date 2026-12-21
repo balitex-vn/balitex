@@ -142,8 +142,20 @@ export function CrudDataTable({
     return omitFormFieldsResolver?.({ mode: formMode, initial: formInitial ?? null }) ?? [];
   }, [formInitial, formMode, omitFormFieldsResolver]);
 
-  /** Static overrides for table/detail cells (resolver is form-mode-specific). */
-  const tableValueLabels = useMemo(() => valueLabelsFromOverrides(fieldOverrides), [fieldOverrides]);
+  /** FK/select labels for table/detail (static overrides + resolver options when present). */
+  const tableValueLabels = useMemo(() => {
+    const merged: CellValueLabels = {};
+    const fromStatic = valueLabelsFromOverrides(fieldOverrides);
+    if (fromStatic) Object.assign(merged, fromStatic);
+    if (fieldOverridesResolver) {
+      const sample = rows[0] ?? null;
+      const fromResolver = valueLabelsFromOverrides(
+        fieldOverridesResolver({ mode: "edit", initial: sample }),
+      );
+      if (fromResolver) Object.assign(merged, fromResolver);
+    }
+    return Object.keys(merged).length ? merged : undefined;
+  }, [fieldOverrides, fieldOverridesResolver, rows]);
 
   useLayoutEffect(() => {
     const signal = openCreateSignal ?? 0;

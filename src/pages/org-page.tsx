@@ -6,6 +6,8 @@ import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Briefcase, Building2, Clock } from "lucide-react";
 import { useApiResource } from "@/hooks/use-api-resource";
+import type { JobGrade } from "@/lib/hr/types";
+import { jobGradeSelectOptions } from "@/lib/catalog/job-grade-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +17,7 @@ export default function OrgPage() {
   const { t } = useI18n();
   const [tab, setTab] = useState<OrgTab>("units");
   const { data: orgUnits } = useApiResource<{ name: string; active?: boolean }[]>("org-units");
+  const { data: jobGrades } = useApiResource<JobGrade[]>("job-grades");
 
   const orgUnitOptions = useMemo(
     () =>
@@ -25,8 +28,13 @@ export default function OrgPage() {
   );
 
   const parentUnitOptions = useMemo(
-    () => [{ label: "—", value: "" }, ...orgUnitOptions],
-    [orgUnitOptions],
+    () => [{ label: t("common.none"), value: "" }, ...orgUnitOptions],
+    [orgUnitOptions, t],
+  );
+
+  const jobGradeOptions = useMemo(
+    () => jobGradeSelectOptions(jobGrades ?? [], t),
+    [jobGrades, t],
   );
 
   return (
@@ -76,7 +84,7 @@ export default function OrgPage() {
             <CrudDataTable
               apiPath="positions"
               entityLabel={t("entity.position")}
-              fieldOverrides={{ department: orgUnitOptions }}
+              fieldOverrides={{ department: orgUnitOptions, jobGradeId: jobGradeOptions }}
             />
           </TabsContent>
           <TabsContent

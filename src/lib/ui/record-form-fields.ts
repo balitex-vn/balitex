@@ -1,5 +1,5 @@
 import type { MessageKey } from "@/lib/i18n";
-import { hiddenFormFields, readOnlyFormFields } from "@/lib/ui/field-labels";
+import { catalogFieldLabelKey, hiddenFormFields, readOnlyFormFields } from "@/lib/ui/field-labels";
 import { roles } from "@/lib/auth/permissions";
 
 const skipFormFields = new Set([...hiddenFormFields, ...readOnlyFormFields]);
@@ -108,6 +108,25 @@ function namePlaceholderKey(formKeys: ReadonlySet<string>): MessageKey | undefin
   return undefined;
 }
 
+function placeholderKeyForField(key: string, formKeys: ReadonlySet<string>): MessageKey | undefined {
+  if (key === "name") return namePlaceholderKey(formKeys);
+  if (key === "jobGradeId" && (isJobTitleForm(formKeys) || isPositionForm(formKeys))) {
+    return "placeholder.jobGradeId";
+  }
+  if (
+    key === "rankOrder" &&
+    (isJobGradeForm(formKeys) ||
+      (formKeys.has("code") && formKeys.has("rankOrder") && !formKeys.has("jobGradeId")))
+  ) {
+    return "placeholder.rankOrder";
+  }
+  if (key === "description" && (isJobGradeForm(formKeys) || isJobTitleForm(formKeys))) {
+    return "placeholder.description";
+  }
+  if (key === "headcountQuota" && isPositionForm(formKeys)) return "placeholder.headcountQuota";
+  return undefined;
+}
+
 const fieldLayoutByKey: Record<string, FormFieldLayout> = {
   code: "third",
   username: "half",
@@ -168,6 +187,8 @@ const fieldSectionByKey: Record<string, FormFieldSection> = {
   segment: "profile",
   sortOrder: "meta",
   grade: "profile",
+  jobGradeId: "work",
+  rankOrder: "meta",
   type: "profile",
   reason: "work",
   recommendation: "work",
@@ -552,8 +573,11 @@ export function buildFormFields(
     .map((key) => {
       const kind = inferKind(key, sample);
       const labelKey =
-        key === "active" && isPositionForm(formKeys) ? ("field.status" as MessageKey) : undefined;
-      const placeholderKey = key === "name" ? namePlaceholderKey(formKeys) : undefined;
+        catalogFieldLabelKey(key, formKeys) ??
+        (key === "active" && (isPositionForm(formKeys) || isJobTitleForm(formKeys))
+          ? ("field.status" as MessageKey)
+          : undefined);
+      const placeholderKey = placeholderKeyForField(key, formKeys);
       return {
         key,
         kind,

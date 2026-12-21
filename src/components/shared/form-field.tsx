@@ -283,6 +283,7 @@ export function RecordFormField({
         disabled={readOnly}
         onValueChange={(next) => onChange(field, next)}
         options={overrideOptions}
+        placeholder={placeholder}
       />
     );
   }

@@ -57,10 +57,10 @@ export const useSystemUsersStore = create<SystemUsersState>()(
       resetPrototype: () => set({ users: seedUsers() }),
       createUser: (body, employees) => {
         const username = normalizeUsername(String(body.username ?? ""));
-        if (!username) return { error: "Username is required" };
+        if (!username) return { error: "api.usernameRequired" };
         const list = get().users;
         if (list.some((row) => row.username.toLowerCase() === username)) {
-          return { error: "Username already exists" };
+          return { error: "api.usernameExists" };
         }
         const id = String(body.id ?? `su${Date.now()}`);
         let record: SystemUser = {
@@ -81,12 +81,12 @@ export const useSystemUsersStore = create<SystemUsersState>()(
       updateUser: (id, body, employees) => {
         const list = get().users;
         const idx = list.findIndex((row) => row.id === id);
-        if (idx === -1) return { error: "Không tìm thấy bản ghi" };
+        if (idx === -1) return { error: "api.recordNotFound" };
         const prev = list[idx];
         const username = normalizeUsername(String(body.username ?? prev.username));
-        if (!username) return { error: "Username is required" };
+        if (!username) return { error: "api.usernameRequired" };
         if (list.some((row, rowIdx) => rowIdx !== idx && row.username.toLowerCase() === username)) {
-          return { error: "Username already exists" };
+          return { error: "api.usernameExists" };
         }
         let record: SystemUser = {
           ...prev,

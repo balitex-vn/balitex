@@ -4,6 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import type { Employee } from "@/lib/mock/seed";
 import { useSystemUsersStore } from "@/stores/system-users-store";
 import { toast } from "sonner";
+import { translateApiError } from "@/lib/i18n/api-errors";
+import { tGlobal } from "@/lib/i18n/translate-global";
 
 type EmployeeLink = Pick<Employee, "id" | "name" | "orgUnitId" | "department">;
 
@@ -24,10 +26,10 @@ export function useSystemUsersResource(employees: EmployeeLink[] | undefined) {
       try {
         const result = createUser(body, employeeList);
         if ("error" in result) {
-          toast.error(result.error);
+          toast.error(translateApiError(result.error));
           throw new Error(result.error);
         }
-        toast.success(`Đã tạo ${result.username}`);
+        toast.success(tGlobal("toast.createSuccess", { label: result.username }));
         return result as Record<string, unknown>;
       } finally {
         setMutating(false);
@@ -42,10 +44,10 @@ export function useSystemUsersResource(employees: EmployeeLink[] | undefined) {
       try {
         const result = updateUser(id, body, employeeList);
         if ("error" in result) {
-          toast.error(result.error);
+          toast.error(translateApiError(result.error));
           throw new Error(result.error);
         }
-        toast.success(`Đã cập nhật ${result.username}`);
+        toast.success(tGlobal("toast.updateSuccess", { label: result.username }));
         return result as Record<string, unknown>;
       } finally {
         setMutating(false);
@@ -59,7 +61,7 @@ export function useSystemUsersResource(employees: EmployeeLink[] | undefined) {
       setMutating(true);
       try {
         deleteUser(id);
-        toast.success("Đã xóa bản ghi");
+        toast.success(tGlobal("toast.deleteSuccess"));
       } finally {
         setMutating(false);
       }

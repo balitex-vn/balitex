@@ -17,6 +17,7 @@ import type { OrgUnit, OrgUnitType } from "@/lib/org/types";
 import type { FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Award, Briefcase, Clock, FileText, GitBranch, GraduationCap, Layers, Menu } from "lucide-react";
+import { jobGradeSelectOptions } from "@/lib/catalog/job-grade-options";
 import { cn } from "@/lib/utils";
 
 const CONTRACT_CATEGORIES: ContractCategory[] = ["probation", "official"];
@@ -81,7 +82,7 @@ function CatalogPageInner() {
         }));
       })();
       const managerOptions: FieldSelectOption[] = [
-        { label: "—", value: "" },
+        { label: t("common.none"), value: "" },
         ...(employees ?? [])
           .filter((e) => e.isActive)
           .map((e) => ({ label: `${e.code} — ${e.name}`, value: e.id })),
@@ -96,14 +97,8 @@ function CatalogPageInner() {
   );
 
   const jobGradeOptions = useMemo(
-    () =>
-      jobGradesCrud.rows
-        .filter((row) => row.active !== false)
-        .map((row) => ({
-          label: String(row.name ?? ""),
-          value: String(row.id ?? ""),
-        })),
-    [jobGradesCrud.rows],
+    () => jobGradeSelectOptions(jobGradesCrud.rows, t),
+    [jobGradesCrud.rows, t],
   );
 
   const contractCategoryOptions = useMemo(
@@ -300,8 +295,9 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="job-titles"
               entityLabel={t("entity.jobTitle")}
+              omitColumns={["description"]}
               fieldOverrides={{
-                jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: "—", value: "" }],
+                jobGradeId: jobGradeOptions,
               }}
             />
           </TabsContent>
@@ -321,7 +317,7 @@ function CatalogPageInner() {
               rowFilter={filterPositionsByUnit}
               fieldOverrides={{
                 department: orgUnitDepartmentOptions,
-                jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: "—", value: "" }],
+                jobGradeId: jobGradeOptions,
               }}
             />
           </TabsContent>

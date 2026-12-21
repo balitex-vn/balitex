@@ -209,7 +209,7 @@ function validateEmployeeNationalId(
   const normalized = nationalId.trim();
   if (!normalized) return null;
   const dup = db.employees.find((emp) => emp.nationalId === normalized && emp.id !== exceptId);
-  if (dup) return "National ID already used by another employee profile";
+  if (dup) return "api.nationalIdDuplicate";
   return null;
 }
 
@@ -284,7 +284,7 @@ export function createMockRecord(
   body: Record<string, unknown>,
 ): { ok: true; record: Record<string, unknown> } | { ok: false; error: string } {
   const list = getCollection(db, apiPath);
-  if (!list) return { ok: false, error: "Không hỗ trợ thao tác trên tài nguyên này" };
+  if (!list) return { ok: false, error: "api.unsupportedResource" };
 
   const sample = list[0] as Record<string, unknown> | undefined;
   const defaults = templateDefaults(apiPath, sample);
@@ -302,7 +302,7 @@ export function createMockRecord(
       linkOrg(db, record);
       finalizeOrgUnit(db, record);
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : "Invalid org unit" };
+      return { ok: false, error: err instanceof Error ? err.message : "api.invalidOrgUnit" };
     }
   } else if (apiPath === "employees") {
     linkOrg(db, record);
@@ -321,9 +321,9 @@ export function createMockRecord(
     if (record.grade === undefined || record.grade === null) record.grade = "";
   } else if (apiPath === "job-titles") {
     const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
-    if (!jobGradeId) return { ok: false, error: "jobGradeId is required" };
+    if (!jobGradeId) return { ok: false, error: "api.jobGradeRequired" };
     if (!db.jobGrades.some((g) => g.id === jobGradeId)) {
-      return { ok: false, error: "Unknown job grade" };
+      return { ok: false, error: "api.unknownJobGrade" };
     }
     record.jobGradeId = jobGradeId;
     if (record.description === undefined || record.description === null) record.description = "";
@@ -331,9 +331,9 @@ export function createMockRecord(
 
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
-    if (!username) return { ok: false, error: "Username is required" };
+    if (!username) return { ok: false, error: "api.usernameRequired" };
     const taken = list.some((row) => String(row.username).toLowerCase() === username.toLowerCase());
-    if (taken) return { ok: false, error: "Username already exists" };
+    if (taken) return { ok: false, error: "api.usernameExists" };
     if (!record.name || String(record.name).trim() === "") record.name = username;
     if (!record.password || String(record.password).trim() === "") record.password = DEMO_SYSTEM_PASSWORD;
     const email = String(record.email ?? "").trim();
@@ -352,7 +352,7 @@ export function createMockRecord(
   }
 
   if (!record.name && sample && "name" in sample && apiPath !== "system-users") {
-    record.name = `Bản ghi mới ${list.length + 1}`;
+    record.name = `New record ${list.length + 1}`;
   }
 
   list.unshift(record);
@@ -360,8 +360,8 @@ export function createMockRecord(
   db.auditLogs.unshift({
     id: `log${Date.now()}`,
     at: new Date().toISOString(),
-    user: "Người dùng demo",
-    action: "Tạo mới",
+    user: "audit.demoUser",
+    action: "recordCreated",
     entity: auditEntity(record, id),
   });
 
@@ -375,10 +375,10 @@ export function updateMockRecord(
   body: Record<string, unknown>,
 ): { ok: true; record: Record<string, unknown> } | { ok: false; error: string } {
   const list = getCollection(db, apiPath);
-  if (!list) return { ok: false, error: "Không hỗ trợ thao tác trên tài nguyên này" };
+  if (!list) return { ok: false, error: "api.unsupportedResource" };
 
   const idx = list.findIndex((row) => row.id === id);
-  if (idx === -1) return { ok: false, error: "Không tìm thấy bản ghi" };
+  if (idx === -1) return { ok: false, error: "api.recordNotFound" };
 
   const prev = list[idx];
   const rest = { ...body };
@@ -390,7 +390,7 @@ export function updateMockRecord(
       linkOrg(db, record);
       finalizeOrgUnit(db, record);
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : "Invalid org unit" };
+      return { ok: false, error: err instanceof Error ? err.message : "api.invalidOrgUnit" };
     }
     const nextName = String(record.name ?? "");
     if (prevName && nextName && prevName !== nextName) {
@@ -410,18 +410,18 @@ export function updateMockRecord(
     if (record.grade === undefined || record.grade === null) record.grade = "";
   } else if (apiPath === "job-titles") {
     const jobGradeId = typeof record.jobGradeId === "string" ? record.jobGradeId.trim() : "";
-    if (!jobGradeId) return { ok: false, error: "jobGradeId is required" };
+    if (!jobGradeId) return { ok: false, error: "api.jobGradeRequired" };
     if (!db.jobGrades.some((g) => g.id === jobGradeId)) {
-      return { ok: false, error: "Unknown job grade" };
+      return { ok: false, error: "api.unknownJobGrade" };
     }
     record.jobGradeId = jobGradeId;
     if (record.description === undefined || record.description === null) record.description = "";
   }
   if (apiPath === "system-users") {
     const username = String(record.username ?? "").trim();
-    if (!username) return { ok: false, error: "Username is required" };
+    if (!username) return { ok: false, error: "api.usernameRequired" };
     const taken = list.some((row, rowIdx) => rowIdx !== idx && String(row.username).toLowerCase() === username.toLowerCase());
-    if (taken) return { ok: false, error: "Username already exists" };
+    if (taken) return { ok: false, error: "api.usernameExists" };
     if (!record.password || String(record.password).trim() === "") record.password = String(prev.password ?? DEMO_SYSTEM_PASSWORD);
     linkSystemUser(db, record);
   } else if (apiPath !== "employees") linkEmployee(db, record);
@@ -435,8 +435,8 @@ export function updateMockRecord(
   db.auditLogs.unshift({
     id: `log${Date.now()}`,
     at: new Date().toISOString(),
-    user: "Người dùng demo",
-    action: "Cập nhật",
+    user: "audit.demoUser",
+    action: "recordUpdated",
     entity: auditEntity(record, id),
   });
 
@@ -449,10 +449,10 @@ export function deleteMockRecord(
   id: string,
 ): { ok: true } | { ok: false; error: string } {
   const list = getCollection(db, apiPath);
-  if (!list) return { ok: false, error: "Không hỗ trợ thao tác trên tài nguyên này" };
+  if (!list) return { ok: false, error: "api.unsupportedResource" };
 
   const idx = list.findIndex((row) => row.id === id);
-  if (idx === -1) return { ok: false, error: "Không tìm thấy bản ghi" };
+  if (idx === -1) return { ok: false, error: "api.recordNotFound" };
 
   const removed = list[idx];
 
@@ -462,14 +462,14 @@ export function deleteMockRecord(
     if (activeChildren.length) {
       return {
         ok: false,
-        error: `Cannot deactivate: ${activeChildren.length} child units are still active`,
+        error: `api.cannotDeactivateChildUnits:${activeChildren.length}`,
       };
     }
     const activePositions = db.positions.filter((p) => p.orgUnitId === unitId && p.active !== false);
     if (activePositions.length) {
       return {
         ok: false,
-        error: `Cannot deactivate: ${activePositions.length} active positions remain under this unit`,
+        error: `api.cannotDeactivatePositions:${activePositions.length}`,
       };
     }
     const unit = list[idx] as Record<string, unknown>;
@@ -477,8 +477,8 @@ export function deleteMockRecord(
     db.auditLogs.unshift({
       id: `log${Date.now()}`,
       at: new Date().toISOString(),
-      user: "Người dùng demo",
-      action: "Cập nhật",
+      user: "audit.demoUser",
+      action: "recordUpdated",
       entity: auditEntity(unit, id),
     });
     return { ok: true };
@@ -487,10 +487,10 @@ export function deleteMockRecord(
   if (apiPath === "job-grades") {
     const gradeId = String(removed.id);
     if (db.positions.some((p) => p.jobGradeId === gradeId)) {
-      return { ok: false, error: "Cannot delete: positions reference this job grade" };
+      return { ok: false, error: "api.cannotDeleteJobGradePositions" };
     }
     if (db.jobTitles.some((t) => t.jobGradeId === gradeId)) {
-      return { ok: false, error: "Cannot delete: job titles reference this job grade" };
+      return { ok: false, error: "api.cannotDeleteJobGradeTitles" };
     }
   }
 
@@ -499,8 +499,8 @@ export function deleteMockRecord(
     db.auditLogs.unshift({
       id: `log${Date.now()}`,
       at: new Date().toISOString(),
-      user: "Người dùng demo",
-      action: "Xóa",
+      user: "audit.demoUser",
+      action: "recordDeleted",
       entity: auditEntity(removed, id),
     });
     return { ok: true };
@@ -511,8 +511,8 @@ export function deleteMockRecord(
   db.auditLogs.unshift({
     id: `log${Date.now()}`,
     at: new Date().toISOString(),
-    user: "Người dùng demo",
-    action: "Xóa",
+    user: "audit.demoUser",
+    action: "recordDeleted",
     entity: auditEntity(removed, id),
   });
 

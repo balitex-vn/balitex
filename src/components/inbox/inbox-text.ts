@@ -1,4 +1,4 @@
-import { enumLabel, type Translator } from "@/lib/i18n";
+import { enumLabel, personOrMessageLabel, type Translator } from "@/lib/i18n";
 import { relativeDayKind, shortDate, unitLabel, weekday, type InboxItem, type TodaySource } from "@/lib/inbox/today";
 import type { LeaveRequest } from "@/lib/mock/seed";
 
@@ -66,7 +66,7 @@ export function inboxItemText(item: InboxItem, source: TodaySource, t: Translato
       const log = item.log;
       const time = log.at.length > 10 ? log.at.slice(11, 16) : "";
       return {
-        lead: log.user,
+        lead: personOrMessageLabel(t, log.user),
         rest: `${enumLabel(t, "action", log.action).toLocaleLowerCase(locale === "en" ? "en-US" : "vi-VN")}`,
         meta: [log.entity, time].filter(Boolean).join(" · "),
       };

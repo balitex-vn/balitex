@@ -29,3 +29,8 @@ export function enumLabel(t: Translator, group: string, value: string) {
   const key = `enum.${group}.${value}`;
   return hasMessage(key) ? t(key) : value;
 }
+
+/** Stored audit rows may use a message key (e.g. demo user) or a display name. */
+export function personOrMessageLabel(t: Translator, value: string) {
+  return hasMessage(value) ? t(value as MessageKey) : value;
+}

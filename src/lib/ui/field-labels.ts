@@ -76,6 +76,146 @@ export function labelForField(key: string, t: Translator, locale: Locale = defau
   return spaced.replace(/^./, (s) => s.toUpperCase());
 }
 
+type CatalogTableContext =
+  | "jobGrade"
+  | "jobTitle"
+  | "contractType"
+  | "educationLevel"
+  | "shift"
+  | "position"
+  | "orgUnit";
+
+const catalogColumnLabels: Record<CatalogTableContext, Partial<Record<string, MessageKey>>> = {
+  jobGrade: {
+    code: "field.jobGradeCode",
+    name: "field.jobGradeName",
+  },
+  jobTitle: {
+    name: "field.jobTitleName",
+    jobGradeId: "field.jobGradeId",
+  },
+  contractType: {
+    code: "field.contractTypeCode",
+    name: "field.contractTypeName",
+    type: "field.contractCategory",
+  },
+  educationLevel: {
+    code: "field.educationLevelCode",
+    name: "field.educationLevelName",
+  },
+  shift: {
+    code: "field.shiftCode",
+    name: "field.shiftCatalogName",
+  },
+  position: {
+    code: "field.positionCode",
+    name: "field.positionRecordName",
+  },
+  orgUnit: {
+    code: "field.orgUnitCode",
+    name: "field.orgUnitName",
+  },
+};
+
+function catalogTableContext(keys: ReadonlySet<string>): CatalogTableContext | null {
+  if (
+    keys.has("code") &&
+    keys.has("name") &&
+    keys.has("description") &&
+    keys.has("rankOrder") &&
+    keys.has("active") &&
+    !keys.has("jobGradeId") &&
+    !keys.has("type") &&
+    !keys.has("parentId")
+  ) {
+    return "jobGrade";
+  }
+  if (
+    keys.has("jobGradeId") &&
+    keys.has("name") &&
+    keys.has("active") &&
+    !keys.has("code") &&
+    !keys.has("department")
+  ) {
+    return "jobTitle";
+  }
+  if (
+    keys.has("type") &&
+    keys.has("code") &&
+    keys.has("name") &&
+    keys.has("active") &&
+    !keys.has("parentId") &&
+    !keys.has("segment") &&
+    !keys.has("rankOrder")
+  ) {
+    return "contractType";
+  }
+  if (
+    keys.has("code") &&
+    keys.has("name") &&
+    keys.has("rankOrder") &&
+    keys.has("active") &&
+    !keys.has("description") &&
+    !keys.has("jobGradeId") &&
+    !keys.has("type")
+  ) {
+    return "educationLevel";
+  }
+  if (keys.has("startTime") && keys.has("endTime") && keys.has("code") && keys.has("name") && keys.has("active")) {
+    return "shift";
+  }
+  if (
+    keys.has("department") &&
+    keys.has("active") &&
+    keys.has("code") &&
+    !keys.has("hireDate") &&
+    !keys.has("position")
+  ) {
+    return "position";
+  }
+  if (keys.has("parentId") && keys.has("type") && keys.has("code") && keys.has("name") && !keys.has("hireDate")) {
+    return "orgUnit";
+  }
+  return null;
+}
+
+/** Entity-specific column titles for catalog master-data tables and matching forms. */
+export function catalogFieldLabelKey(
+  fieldKey: string,
+  keys: ReadonlySet<string>,
+): MessageKey | undefined {
+  const ctx = catalogTableContext(keys);
+  if (!ctx) return undefined;
+  const messageKey = catalogColumnLabels[ctx][fieldKey];
+  return messageKey && hasMessage(messageKey) ? messageKey : undefined;
+}
+
+function isPositionTableRow(sample: Record<string, unknown>) {
+  return catalogTableContext(new Set(Object.keys(sample))) === "position";
+}
+
+function isJobTitleTableRow(sample: Record<string, unknown>) {
+  return catalogTableContext(new Set(Object.keys(sample))) === "jobTitle";
+}
+
+/** List/detail column titles (mirrors form labels such as position `active` → status). */
+export function columnLabelForField(
+  key: string,
+  sampleRow: Record<string, unknown> | undefined,
+  t: Translator,
+  locale: Locale = defaultLocale,
+): string {
+  if (sampleRow) {
+    const keys = new Set(Object.keys(sampleRow));
+    if (key === "active" && (isPositionTableRow(sampleRow) || isJobTitleTableRow(sampleRow))) {
+      return t("field.status");
+    }
+    const catalogKey = catalogFieldLabelKey(key, keys);
+    if (catalogKey) return t(catalogKey);
+  }
+  return labelForField(key, t, locale);
+}
+
 type PlaceholderFieldKind = "text" | "number" | "date" | "boolean" | "select";
 
 export function placeholderForField(

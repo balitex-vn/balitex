@@ -40,6 +40,7 @@ import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/compo
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
+import { translateApiError } from "@/lib/i18n/api-errors";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import {
@@ -258,6 +259,7 @@ function EmployeeFormDialogInner({
 
   const docFrontTitle = t("hr.wizard.docFront");
   const docBackTitle = t("hr.wizard.docBack");
+  const noneOption = useMemo(() => ({ value: "", label: t("common.none") }), [t]);
 
   const idFrontFileName = useMemo(
     () => pendingDocs.find((doc) => doc.title === docFrontTitle)?.fileName ?? "",
@@ -306,14 +308,14 @@ function EmployeeFormDialogInner({
   );
 
   const jobTitleOptions = useMemo(() => {
-    if (!draft.jobGradeId) return [{ value: "", label: "—" }];
+    if (!draft.jobGradeId) return [noneOption];
     return [
-      { value: "", label: "—" },
+      noneOption,
       ...jobTitles
         .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
         .map((title) => ({ value: title.id, label: title.name })),
     ];
-  }, [draft.jobGradeId, jobTitles]);
+  }, [draft.jobGradeId, jobTitles, noneOption]);
 
   const positionOptions = useMemo(
     () =>
@@ -528,7 +530,7 @@ function EmployeeFormDialogInner({
       onOpenChange(false);
       onSaved?.(created);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("hr.saveError"));
+      toast.error(e instanceof Error ? translateApiError(e.message) : t("hr.saveError"));
     } finally {
       setSaving(false);
     }
@@ -1009,7 +1011,7 @@ function EmployeeFormDialogInner({
                         managementTitle: "",
                       })
                     }
-                    options={gradeOptions.length ? gradeOptions : [{ value: "", label: "—" }]}
+                    options={gradeOptions.length ? gradeOptions : [noneOption]}
                     layout="half"
                   />
                   <FormSelectField
@@ -1046,7 +1048,7 @@ function EmployeeFormDialogInner({
                     value={draft.positionId}
                     invalid={fieldInvalid("positionId")}
                     onValueChange={(v) => patch({ positionId: v })}
-                    options={positionOptions.length ? positionOptions : [{ value: "", label: "—" }]}
+                    options={positionOptions.length ? positionOptions : [noneOption]}
                     layout="half"
                   />
                   <FormFieldShell id="managementTitle" label={t("field.managementTitle")} layout="half">
@@ -1161,7 +1163,7 @@ function EmployeeFormDialogInner({
                     label={t("field.managerEmployeeId")}
                     value={draft.managerEmployeeId}
                     onValueChange={(v) => patch({ managerEmployeeId: v })}
-                    options={[{ value: "", label: "—" }, ...managerOptions]}
+                    options={[noneOption, ...managerOptions]}
                     layout="half"
                   />
                   <FormSelectField
@@ -1169,7 +1171,7 @@ function EmployeeFormDialogInner({
                     label={t("field.dottedManagerEmployeeId")}
                     value={draft.dottedManagerEmployeeId}
                     onValueChange={(v) => patch({ dottedManagerEmployeeId: v })}
-                    options={[{ value: "", label: "—" }, ...dottedManagerOptions]}
+                    options={[noneOption, ...dottedManagerOptions]}
                     layout="half"
                   />
                   <FormFieldShell id="timekeeperId" label={t("field.timekeeperId")} layout="half">
@@ -1186,7 +1188,7 @@ function EmployeeFormDialogInner({
                     value={draft.shiftId}
                     invalid={fieldInvalid("shiftId")}
                     onValueChange={(v) => patch({ shiftId: v })}
-                    options={[{ value: "", label: "—" }, ...shiftOptions]}
+                    options={[noneOption, ...shiftOptions]}
                     layout="half"
                   />
                 </DialogFieldGrid>
@@ -1494,7 +1496,7 @@ function EmployeeFormDialogInner({
                           label={t("entity.contractType")}
                           value={row.contractTypeId}
                           onValueChange={(value) => patchContractRow(row.rowId, { contractTypeId: value })}
-                          options={[{ value: "", label: "—" }, ...contractTypeOptions]}
+                          options={[noneOption, ...contractTypeOptions]}
                           className="min-w-0"
                         />
                       </WizardAttachmentRowHeader>

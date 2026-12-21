@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createApi, deleteApi, fetchApi, updateApi } from "@/services/api";
 import { toast } from "sonner";
 import { notifyApiResourceChanged, subscribeApiResource } from "@/hooks/api-resource-events";
+import { translateApiError } from "@/lib/i18n/api-errors";
+import { tGlobal } from "@/lib/i18n/translate-global";
 
 export type CrudResourceHandlers = {
   rows: Record<string, unknown>[];
@@ -36,7 +38,9 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
         if (!cancelled) setRows(data);
       })
       .catch((e) => {
-        if (!cancelled) toast.error(e instanceof Error ? e.message : "Không tải được dữ liệu");
+        if (!cancelled) {
+          toast.error(e instanceof Error ? translateApiError(e.message) : tGlobal("toast.loadFailed"));
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -56,7 +60,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       const data = await fetchApi<Record<string, unknown>[]>(path);
       setRows(data);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Không tải được dữ liệu");
+      toast.error(e instanceof Error ? translateApiError(e.message) : tGlobal("toast.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -73,10 +77,14 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       const created = await createApi<Record<string, unknown>>(path, body);
       await reload();
       notifyApiResourceChanged(path);
-      toast.success(`Đã tạo ${String(created.code ?? "bản ghi mới")}`);
+      toast.success(
+        tGlobal("toast.createSuccess", {
+          label: String(created.code ?? tGlobal("toast.newRecord")),
+        }),
+      );
       return created;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Tạo thất bại");
+      toast.error(e instanceof Error ? translateApiError(e.message) : tGlobal("toast.createFailed"));
       throw e;
     } finally {
       setMutating(false);
@@ -89,10 +97,10 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       const updated = await updateApi<Record<string, unknown>>(path, id, body);
       await reload();
       notifyApiResourceChanged(path);
-      toast.success(`Đã cập nhật ${String(updated.code ?? id)}`);
+      toast.success(tGlobal("toast.updateSuccess", { label: String(updated.code ?? id) }));
       return updated;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Cập nhật thất bại");
+      toast.error(e instanceof Error ? translateApiError(e.message) : tGlobal("toast.updateFailed"));
       throw e;
     } finally {
       setMutating(false);
@@ -105,9 +113,9 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
       await deleteApi(path, id);
       await reload();
       notifyApiResourceChanged(path);
-      toast.success("Đã xóa bản ghi");
+      toast.success(tGlobal("toast.deleteSuccess"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Xóa thất bại");
+      toast.error(e instanceof Error ? translateApiError(e.message) : tGlobal("toast.deleteFailed"));
       throw e;
     } finally {
       setMutating(false);

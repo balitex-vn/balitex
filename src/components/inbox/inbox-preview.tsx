@@ -7,7 +7,7 @@ import { InitialsAvatar } from "@/components/layout/user-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { enumLabel } from "@/lib/i18n";
+import { enumLabel, personOrMessageLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import {
   lineImpact,
@@ -341,14 +341,15 @@ export function InboxPreview({
             tags={<Badge variant="secondary">{t("inbox.p.activity")}</Badge>}
             title={
               <>
-                {log.user} {enumLabel(t, "action", log.action).toLocaleLowerCase(locale === "en" ? "en-US" : "vi-VN")}
+                {personOrMessageLabel(t, log.user)}{" "}
+                {enumLabel(t, "action", log.action).toLocaleLowerCase(locale === "en" ? "en-US" : "vi-VN")}
               </>
             }
           />
           <PreviewCard>
             <Kv
               rows={[
-                [t("inbox.p.by"), log.user],
+                [t("inbox.p.by"), personOrMessageLabel(t, log.user)],
                 [t("inbox.p.entity"), <span key="e" className="font-mono text-xs">{log.entity}</span>],
                 [t("inbox.p.at"), `${longDate(log.at)} · ${log.at.slice(11, 16)}`],
               ]}

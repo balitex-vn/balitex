@@ -133,7 +133,7 @@ export function AppTopbar({
       >
         <PanelLeft className="size-4" strokeWidth={1.75} />
       </Button>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground">
+      <nav aria-label={t("shell.breadcrumb")} className="flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground">
         {crumb.block ? (
           <>
             <span className="truncate">{crumb.block}</span>

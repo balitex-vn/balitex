@@ -18,7 +18,7 @@ import {
 import { useI18n } from "@/lib/i18n/use-i18n";
 import type { MessageKey } from "@/lib/i18n";
 import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
-import { hiddenTableFields, labelForField } from "@/lib/ui/field-labels";
+import { columnLabelForField, hiddenTableFields } from "@/lib/ui/field-labels";
 import { pickTableColumns } from "@/lib/ui/pick-table-columns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -51,24 +51,13 @@ function recordShowCodeChip(record: Record<string, unknown>): string | null {
   return String(record.code);
 }
 
-function isPositionRecord(keys: Set<string>) {
-  return Boolean(
-    keys.has("department") &&
-      keys.has("active") &&
-      keys.has("code") &&
-      !keys.has("hireDate") &&
-      !keys.has("position"),
-  );
-}
-
 function labelForDetailKey(
   key: string,
-  recordKeys: Set<string>,
+  record: Record<string, unknown>,
   t: ReturnType<typeof useI18n>["t"],
   locale: ReturnType<typeof useI18n>["locale"],
 ): string {
-  if (key === "active" && isPositionRecord(recordKeys)) return t("field.status");
-  return labelForField(key, t, locale);
+  return columnLabelForField(key, record, t, locale);
 }
 
 function fieldLayoutForDetail(key: string, recordKeys: Set<string>) {
@@ -82,13 +71,11 @@ function DetailHighlightBar({
   record,
   codeChip,
   statusKeys,
-  recordKeys,
   valueLabels,
 }: {
   record: Record<string, unknown>;
   codeChip: string | null;
   statusKeys: readonly string[];
-  recordKeys: Set<string>;
   valueLabels?: CellValueLabels;
 }) {
   const { t, locale } = useI18n();
@@ -110,7 +97,7 @@ function DetailHighlightBar({
         <div key={key} className="flex items-center gap-1.5">
           {statusKeys.length > 1 || codeChip ? (
             <span className="text-[11px] font-medium text-muted-foreground">
-              {labelForDetailKey(key, recordKeys, t, locale)}:
+              {labelForDetailKey(key, record, t, locale)}:
             </span>
           ) : null}
           <span className="inline-flex">{formatCellValue(key, record[key], t, locale, valueLabels)}</span>
@@ -142,7 +129,7 @@ function DetailFieldPanel({
         return (
           <DialogDetailField
             key={key}
-            label={labelForDetailKey(key, recordKeys, t, locale)}
+            label={labelForDetailKey(key, record, t, locale)}
             value={formatCellValue(key, value, t, locale, valueLabels)}
             layout={layout}
             variant="rows"
@@ -165,7 +152,7 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
             <TableRow className="border-border/55 bg-muted/25 hover:bg-muted/25">
               {keys.map((k) => (
                 <TableHead key={k} className="h-9 text-[11px] font-semibold tracking-wide text-muted-foreground">
-                  {labelForField(k, t, locale)}
+                  {columnLabelForField(k, items[0], t, locale)}
                 </TableHead>
               ))}
             </TableRow>
@@ -239,7 +226,6 @@ export function RecordDetailDialog({
                 record={record}
                 codeChip={codeChip}
                 statusKeys={statusKeys}
-                recordKeys={recordKeys}
                 valueLabels={valueLabels}
               />
               {useSections && sections ? (
