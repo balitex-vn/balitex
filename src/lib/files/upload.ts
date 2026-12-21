@@ -6,6 +6,14 @@ import {
   apiPut,
   ApiClientError,
 } from "@/services/api";
+import {
+  addPrototypeDocument,
+  applyPrototypeEmployeeOverlay,
+  clearPrototypeAvatar,
+  isPrototypeDocumentId,
+  removePrototypeDocument,
+  savePrototypeAvatar,
+} from "@/lib/files/prototype-storage";
 import type {
   AllowedUploadContentType,
   CreateEmployeeDocumentRequest,
@@ -46,10 +54,17 @@ function inferContentType(file: File): string {
   return "";
 }
 
-function fileUploadMode(): "api" | "presign" {
+export type FileUploadMode = "api" | "presign" | "metadata";
+
+function fileUploadMode(): FileUploadMode {
   const mode = import.meta.env.VITE_FILE_UPLOAD_MODE;
-  if (mode === "api" || mode === "presign") return mode;
-  return import.meta.env.DEV ? "api" : "presign";
+  if (mode === "api" || mode === "presign" || mode === "metadata") return mode;
+  return import.meta.env.DEV ? "metadata" : "presign";
+}
+
+/** Prototype storage: file names + in-browser preview; no R2 upload. */
+export function isMetadataFileUploadMode(): boolean {
+  return fileUploadMode() === "metadata";
 }
 
 async function uploadEmployeeFileViaApi(params: {
@@ -137,6 +152,15 @@ export async function uploadAndCreateEmployeeDocument(params: {
   contractType?: CreateEmployeeDocumentRequest["contractType"];
   file: File;
 }): Promise<EmployeeDocument> {
+  if (isMetadataFileUploadMode()) {
+    return addPrototypeDocument({
+      employeeId: params.employeeId,
+      documentType: params.documentType,
+      title: params.title ?? null,
+      contractType: params.contractType ?? null,
+      fileName: params.file.name,
+    });
+  }
   const uploaded = await uploadEmployeeFile({
     employeeId: params.employeeId,
     purpose: "employee_document",
@@ -179,15 +203,38 @@ export async function deleteEmployeeDocument(
   employeeId: string,
   documentId: string,
 ): Promise<void> {
+  if (isPrototypeDocumentId(documentId)) {
+    removePrototypeDocument(employeeId, documentId);
+    return;
+  }
   await apiDelete(
     `employees/${encodeURIComponent(employeeId)}/documents/${encodeURIComponent(documentId)}`,
   );
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onerror = () => reject(new Error("Đọc file thất bại"));
+    reader.readAsDataURL(file);
+  });
 }
 
 export async function uploadAndSetEmployeeAvatar(
   employeeId: string,
   file: File,
 ): Promise<Employee> {
+  if (isMetadataFileUploadMode()) {
+    const dataUrl = await readFileAsDataUrl(file);
+    savePrototypeAvatar(employeeId, file.name, dataUrl);
+    const base = await apiGet<Employee>(`employees/${encodeURIComponent(employeeId)}`);
+    return applyPrototypeEmployeeOverlay({
+      ...base,
+      avatarFileName: file.name,
+      avatarDataUrl: dataUrl,
+    });
+  }
   const uploaded = await uploadEmployeeFile({
     employeeId,
     purpose: "employee_avatar",
@@ -201,6 +248,24 @@ export async function uploadAndSetEmployeeAvatar(
   return apiGet<Employee>(`employees/${encodeURIComponent(employeeId)}`);
 }
 
+export async function persistEmployeeAvatarFromDraft(
+  employeeId: string,
+  avatarFileName: string,
+  avatarDataUrl: string,
+): Promise<Employee> {
+  savePrototypeAvatar(employeeId, avatarFileName, avatarDataUrl);
+  const base = await apiGet<Employee>(`employees/${encodeURIComponent(employeeId)}`);
+  return applyPrototypeEmployeeOverlay({
+    ...base,
+    avatarFileName,
+    avatarDataUrl,
+  });
+}
+
 export async function clearEmployeeAvatar(employeeId: string): Promise<void> {
+  if (isMetadataFileUploadMode()) {
+    clearPrototypeAvatar(employeeId);
+    return;
+  }
   await apiDelete(`employees/${encodeURIComponent(employeeId)}/avatar`);
 }

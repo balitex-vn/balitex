@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { subscribeApiResource } from "@/hooks/api-resource-events";
+import { mergePrototypeDocuments } from "@/lib/files/prototype-storage";
 import type { EmployeeDocument } from "@/types/employees";
 import { apiListAll } from "@/services/api";
 
@@ -23,7 +24,7 @@ export function useEmployeeDocuments(employeeId: string | null, enabled = true) 
     let cancelled = false;
     apiListAll<EmployeeDocument>(`employees/${encodeURIComponent(activeId)}/documents`)
       .then((rows) => {
-        if (!cancelled) setDocuments(rows);
+        if (!cancelled) setDocuments(mergePrototypeDocuments(activeId, rows));
       })
       .catch(() => {
         if (!cancelled) setDocuments([]);

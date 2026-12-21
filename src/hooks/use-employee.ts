@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { subscribeApiResource } from "@/hooks/api-resource-events";
+import { applyPrototypeEmployeeOverlay } from "@/lib/files/prototype-storage";
 import type { Employee } from "@/types/employees";
 import { apiGet } from "@/services/api";
 
@@ -26,7 +27,7 @@ export function useEmployee(employeeId: string | null, enabled = true) {
     apiGet<Employee>(`employees/${encodeURIComponent(activeId)}`)
       .then((data) => {
         if (!cancelled) {
-          setEmployee(data);
+          setEmployee(applyPrototypeEmployeeOverlay(data));
           setError(null);
         }
       })

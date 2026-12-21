@@ -54,11 +54,14 @@ import {
 } from "@/lib/hr/employee-profile";
 import {
   createEmployeeDocumentMetadata,
+  isMetadataFileUploadMode,
+  persistEmployeeAvatarFromDraft,
   uploadAndCreateEmployeeDocument,
   uploadAndSetEmployeeAvatar,
   uploadErrorMessage,
   validateUploadFile,
 } from "@/lib/files/upload";
+import { mergePrototypeDocuments } from "@/lib/files/prototype-storage";
 import type {
   ContractType,
   EducationLevel,
@@ -200,6 +203,66 @@ function contractRowsFromExisting(documents: EmployeeDocument[]): ContractFormRo
   return rows.length ? rows : [emptyContractRow()];
 }
 
+function stagedDocsFromExisting(
+  documents: EmployeeDocument[],
+  docFrontTitle: string,
+  docBackTitle: string,
+): StagedEmployeeDocument[] {
+  const staged: StagedEmployeeDocument[] = [];
+  for (const doc of documents) {
+    if (doc.documentType === "national_id_scan") {
+      const title = (doc.title ?? "").trim();
+      if (title === docFrontTitle || title === docBackTitle) {
+        staged.push({
+          id: doc.id,
+          documentType: "national_id_scan",
+          title,
+          fileName: doc.fileName,
+        });
+      }
+      continue;
+    }
+    if (doc.documentType === "other") {
+      staged.push({
+        id: doc.id,
+        documentType: "other",
+        title: (doc.title ?? "").trim() || doc.fileName,
+        fileName: doc.fileName,
+      });
+    }
+  }
+  return staged;
+}
+
+function hydrateWizardDocumentState(
+  editingEmployee: Employee | null,
+  editingId: string,
+  documents: EmployeeDocument[],
+  docFrontTitle: string,
+  docBackTitle: string,
+  flags: {
+    diplomaRowsTouched: boolean;
+    contractRowsTouched: boolean;
+    pendingDocsTouched: boolean;
+  },
+  setters: {
+    setDiplomaRows: (rows: DiplomaFormRow[]) => void;
+    setContractRows: (rows: ContractFormRow[]) => void;
+    setPendingDocs: (docs: StagedEmployeeDocument[]) => void;
+  },
+) {
+  const merged = mergePrototypeDocuments(editingId, documents);
+  if (!flags.diplomaRowsTouched) {
+    setters.setDiplomaRows(diplomaRowsFromExisting(editingEmployee, merged));
+  }
+  if (!flags.contractRowsTouched) {
+    setters.setContractRows(contractRowsFromExisting(merged));
+  }
+  if (!flags.pendingDocsTouched) {
+    setters.setPendingDocs(stagedDocsFromExisting(merged, docFrontTitle, docBackTitle));
+  }
+}
+
 export function EmployeeFormDialog({
   open,
   onOpenChange,
@@ -326,13 +389,24 @@ function EmployeeFormDialogInner({
     return emptyEmployeeDraft();
   });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [pendingDocs, setPendingDocs] = useState<StagedEmployeeDocument[]>([]);
-  const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() =>
-    isEdit && editingEmployee ? diplomaRowsFromExisting(editingEmployee, []) : [emptyDiplomaRow()],
-  );
+  const [pendingDocs, setPendingDocs] = useState<StagedEmployeeDocument[]>(() => {
+    if (!isEdit || !editingEmployee) return [];
+    const front = t("hr.wizard.docFront");
+    const back = t("hr.wizard.docBack");
+    return stagedDocsFromExisting(mergePrototypeDocuments(editingEmployee.id, []), front, back);
+  });
+  const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() => {
+    if (!isEdit || !editingEmployee) return [emptyDiplomaRow()];
+    const proto = mergePrototypeDocuments(editingEmployee.id, []);
+    return diplomaRowsFromExisting(editingEmployee, proto);
+  });
   const diplomaRowsTouchedRef = useRef(false);
   const contractRowsTouchedRef = useRef(false);
-  const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
+  const pendingDocsTouchedRef = useRef(false);
+  const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => {
+    if (!isEdit || !editingEmployee) return [emptyContractRow()];
+    return contractRowsFromExisting(mergePrototypeDocuments(editingEmployee.id, []));
+  });
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WizardTabId>("profile");
@@ -448,25 +522,44 @@ function EmployeeFormDialogInner({
 
   useEffect(() => {
     if (!isEdit || !editingId) return;
+    hydrateWizardDocumentState(
+      editingEmployee,
+      editingId,
+      [],
+      docFrontTitle,
+      docBackTitle,
+      {
+        diplomaRowsTouched: diplomaRowsTouchedRef.current,
+        contractRowsTouched: contractRowsTouchedRef.current,
+        pendingDocsTouched: pendingDocsTouchedRef.current,
+      },
+      { setDiplomaRows, setContractRows, setPendingDocs },
+    );
     let cancelled = false;
     apiListAll<EmployeeDocument>(`employees/${encodeURIComponent(editingId)}/documents`)
       .then((documents) => {
         if (cancelled) return;
-        if (!diplomaRowsTouchedRef.current) {
-          setDiplomaRows(diplomaRowsFromExisting(editingEmployee, documents));
-        }
-        if (!contractRowsTouchedRef.current) {
-          setContractRows(contractRowsFromExisting(documents));
-        }
+        hydrateWizardDocumentState(
+          editingEmployee,
+          editingId,
+          documents,
+          docFrontTitle,
+          docBackTitle,
+          {
+            diplomaRowsTouched: diplomaRowsTouchedRef.current,
+            contractRowsTouched: contractRowsTouchedRef.current,
+            pendingDocsTouched: pendingDocsTouchedRef.current,
+          },
+          { setDiplomaRows, setContractRows, setPendingDocs },
+        );
       })
       .catch(() => {
-        /* keep rows built from linked education levels */
+        /* keep prototype + education-level rows */
       });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEdit, editingId]);
+  }, [isEdit, editingId, editingEmployee, docFrontTitle, docBackTitle]);
 
   /** educationLevelIds = catalog levels whose name matches a diploma row title. */
   function educationLevelIdsFromDiplomaRows(): string[] {
@@ -664,7 +757,19 @@ function EmployeeFormDialogInner({
           );
         }
       }
-      if (avatarFile) {
+      if (isMetadataFileUploadMode()) {
+        if (draft.avatarFileName.trim() || draft.avatarDataUrl.trim()) {
+          try {
+            saved = await persistEmployeeAvatarFromDraft(
+              saved.id,
+              draft.avatarFileName,
+              draft.avatarDataUrl,
+            );
+          } catch (err) {
+            uploadErrors.push(uploadErrorMessage(err, "L?u ?nh ??i di?n th?t b?i"));
+          }
+        }
+      } else if (avatarFile) {
         try {
           saved = await uploadAndSetEmployeeAvatar(saved.id, avatarFile);
         } catch (err) {
@@ -719,6 +824,7 @@ function EmployeeFormDialogInner({
       toast.error(err);
       return;
     }
+    pendingDocsTouchedRef.current = true;
     setPendingDocs((prev) => {
       const rest = prev.filter((doc) => doc.title !== title);
       return [
@@ -735,6 +841,7 @@ function EmployeeFormDialogInner({
   }
 
   function clearIdScan(title: string) {
+    pendingDocsTouchedRef.current = true;
     setPendingDocs((prev) => prev.filter((doc) => doc.title !== title));
   }
 
@@ -748,6 +855,7 @@ function EmployeeFormDialogInner({
         return;
       }
     }
+    pendingDocsTouchedRef.current = true;
     setPendingDocs((prev) => [
       ...prev,
       ...picked.map((file) => ({
@@ -761,6 +869,7 @@ function EmployeeFormDialogInner({
   }
 
   function removeStagedDoc(id: string) {
+    pendingDocsTouchedRef.current = true;
     setPendingDocs((prev) => prev.filter((doc) => doc.id !== id));
   }
 
@@ -1911,6 +2020,13 @@ function WizardMultiFilePickArea({
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
+  const savedCount = existingFileNames.length;
+  const stagedCount = fileNames.length;
+  const hasAnyFiles = savedCount + stagedCount > 0;
+  const pickSummary =
+    savedCount + stagedCount === 1
+      ? existingFileNames[0] ?? fileNames[0]
+      : t("hr.wizard.attachmentsFileCount", { count: savedCount + stagedCount });
 
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
@@ -1926,12 +2042,27 @@ function WizardMultiFilePickArea({
       <button
         id={`${id}-pick`}
         type="button"
-        className="flex w-full flex-col items-center gap-1 rounded-md border border-dashed border-border bg-sunk px-3 py-3.5 text-center transition-colors hover:border-cham/40 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className={cn(
+          "flex w-full flex-col items-center gap-1 rounded-md border px-3 py-3.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          hasAnyFiles
+            ? "border-border bg-card shadow-e1 hover:border-cham/35"
+            : "border-dashed border-border bg-sunk hover:border-cham/40 hover:bg-card",
+        )}
         onClick={() => inputRef.current?.click()}
       >
-        <Upload className="size-4 text-muted-foreground" aria-hidden />
-        <span className="text-xs font-medium text-foreground">{t("hr.wizard.attachmentsPick")}</span>
-        <span className="text-[11px] leading-snug text-muted-foreground">{t("hr.wizard.attachmentsPickHint")}</span>
+        {hasAnyFiles ? (
+          <>
+            <File className="size-4 text-cham" aria-hidden />
+            <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{pickSummary}</span>
+            <span className="text-[11px] leading-snug text-muted-foreground">{t("hr.wizard.attachmentsPickMore")}</span>
+          </>
+        ) : (
+          <>
+            <Upload className="size-4 text-muted-foreground" aria-hidden />
+            <span className="text-xs font-medium text-foreground">{t("hr.wizard.attachmentsPick")}</span>
+            <span className="text-[11px] leading-snug text-muted-foreground">{t("hr.wizard.attachmentsPickHint")}</span>
+          </>
+        )}
       </button>
       <input
         ref={inputRef}
