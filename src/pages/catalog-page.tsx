@@ -7,20 +7,28 @@ import { OrgSelectionProvider, useOrgSelection } from "@/components/org/org-sele
 import { OrgUnitTree } from "@/components/org/org-unit-tree";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { useApiResource } from "@/hooks/use-api-resource";
 import { useCrudResource } from "@/hooks/use-crud-resource";
-import type { ContractCategory, Employee } from "@/lib/hr/types";
+import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
+import { useOptions } from "@/hooks/use-options";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { getDescendantIds, getOrgRootUnit, hasOrgRoot, orgUnitParentSelectOptions } from "@/lib/org/tree";
-import type { OrgUnit, OrgUnitType } from "@/lib/org/types";
+import { getOrgRootUnit, hasOrgRoot, orgUnitParentSelectOptions, orgUnitSelectOptions } from "@/lib/org/tree";
+import type { OrgUnitType } from "@/types/org";
+import type { OrgUnit } from "@/lib/org/types";
 import type { FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Award, Briefcase, Clock, FileText, GitBranch, GraduationCap, Layers, Menu } from "lucide-react";
-import { jobGradeSelectOptions } from "@/lib/catalog/job-grade-options";
 import { cn } from "@/lib/utils";
 
-const CONTRACT_CATEGORIES: ContractCategory[] = ["probation", "official"];
+const CONTRACT_CATEGORIES = ["probation", "official"] as const;
+
+const ORG_UNIT_SORTABLE = ["code", "name", "type", "segment", "sortOrder", "active", "createdAt", "updatedAt"] as const;
+const JOB_GRADE_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
+const JOB_TITLE_SORTABLE = ["name", "active", "createdAt", "updatedAt"] as const;
+const POSITION_SORTABLE = ["code", "name", "headcountQuota", "sortOrder", "active", "createdAt", "updatedAt"] as const;
+const CONTRACT_TYPE_SORTABLE = ["code", "name", "type", "active", "createdAt", "updatedAt"] as const;
+const EDUCATION_LEVEL_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
+const SHIFT_SORTABLE = ["code", "name", "startTime", "endTime", "active", "createdAt", "updatedAt"] as const;
 
 type CatalogTab =
   | "structure"
@@ -38,12 +46,23 @@ function CatalogPageInner() {
   const [openEditSignal, setOpenEditSignal] = useState(0);
   const [openDeleteSignal, setOpenDeleteSignal] = useState(0);
   const [treeActionRow, setTreeActionRow] = useState<Record<string, unknown> | null>(null);
-  const orgUnitsCrud = useCrudResource("org-units");
-  const jobGradesCrud = useCrudResource("job-grades");
-  const { data: employees } = useApiResource<Employee[]>("employees");
-  const units = useMemo(() => orgUnitsCrud.rows as unknown as OrgUnit[], [orgUnitsCrud.rows]);
+  const { tree, flat: units, loading: treeLoading } = useOrgUnitTree();
   const { selectedUnitId, setSelectedUnitId } = useOrgSelection();
-  /** Single state keeps create defaults aligned with the open signal (avoids stale parentId). */
+
+  const orgUnitsQuery = useMemo(
+    () => (selectedUnitId ? { parentId: selectedUnitId, includeDescendants: true } : {}),
+    [selectedUnitId],
+  );
+  const orgUnitsCrud = useCrudResource("org-units", { server: true, query: orgUnitsQuery });
+
+  const positionsQuery = useMemo(
+    () => (selectedUnitId ? { orgUnitId: selectedUnitId } : {}),
+    [selectedUnitId],
+  );
+
+  const { items: jobGradeRows } = useOptions("job-grades", { activeOnly: true });
+  const { items: employees } = useOptions("employees", { activeOnly: true });
+
   const [treeCreateOpen, setTreeCreateOpen] = useState<{ signal: number; defaults: Record<string, unknown> }>({
     signal: 0,
     defaults: {},
@@ -60,7 +79,7 @@ function CatalogPageInner() {
       mode: "create" | "edit";
       initial: Record<string, unknown> | null;
     }): { overrides: Record<string, FieldSelectOption[]>; omit: string[] } => {
-      const parentIdOptions = orgUnitParentSelectOptions(units);
+      const parentIdOptions = orgUnitParentSelectOptions(units as unknown as OrgUnit[]);
       const editableTypes: OrgUnitType[] = ["company", "division", "factory", "department", "team"];
       const isRootGroupEdit =
         mode === "edit" &&
@@ -83,9 +102,9 @@ function CatalogPageInner() {
       })();
       const managerOptions: FieldSelectOption[] = [
         { label: t("common.none"), value: "" },
-        ...(employees ?? [])
-          .filter((e) => e.isActive)
-          .map((e) => ({ label: `${e.code} — ${e.name}`, value: e.id })),
+        ...employees
+          .filter((e) => e.isActive !== false && e.status !== "resigned")
+          .map((e) => ({ label: `${e.code} — ${e.name}`, value: String(e.id) })),
       ];
       const omit = isRootGroupEdit ? ["parentId"] : [];
       return {
@@ -97,8 +116,17 @@ function CatalogPageInner() {
   );
 
   const jobGradeOptions = useMemo(
-    () => jobGradeSelectOptions(jobGradesCrud.rows, t),
-    [jobGradesCrud.rows, t],
+    () =>
+      jobGradeRows.map((row) => ({
+        label: String(row.name ?? ""),
+        value: String(row.id ?? ""),
+      })),
+    [jobGradeRows],
+  );
+
+  const orgUnitOptions = useMemo(
+    () => orgUnitSelectOptions(units as unknown as OrgUnit[]),
+    [units],
   );
 
   const contractCategoryOptions = useMemo(
@@ -110,32 +138,11 @@ function CatalogPageInner() {
     [t],
   );
 
-  const orgUnitDepartmentOptions = useMemo(
-    () =>
-      units
-        .filter((u) => u.status !== "inactive")
-        .map((u) => ({ label: u.name, value: u.name })),
-    [units],
-  );
-
-  const filterBySelectedUnit = useCallback(
-    (row: Record<string, unknown>) => {
-      if (!selectedUnitId) return true;
-      const rowId = String(row.id ?? "");
-      return getDescendantIds(units, selectedUnitId).has(rowId);
-    },
-    [selectedUnitId, units],
-  );
-
-  const filterPositionsByUnit = useCallback(
-    (row: Record<string, unknown>) => {
-      if (!selectedUnitId) return true;
-      const orgUnitId = typeof row.orgUnitId === "string" ? row.orgUnitId : "";
-      if (!orgUnitId) return false;
-      return getDescendantIds(units, selectedUnitId).has(orgUnitId);
-    },
-    [selectedUnitId, units],
-  );
+  function findUnitRow(id: string) {
+    const fromTree = units.find((u) => u.id === id);
+    if (fromTree) return fromTree as unknown as Record<string, unknown>;
+    return orgUnitsCrud.rows.find((r) => r.id === id) ?? null;
+  }
 
   function openTreeEdit(row: Record<string, unknown>) {
     setTreeActionRow(row);
@@ -149,7 +156,7 @@ function CatalogPageInner() {
 
   const treePanel = (
     <OrgUnitTree
-      units={units}
+      tree={tree}
       selectedId={selectedUnitId}
       onSelect={setSelectedUnitId}
       onAddChild={(parentId) => {
@@ -160,14 +167,14 @@ function CatalogPageInner() {
         }));
       }}
       onEdit={(id) => {
-        const row = orgUnitsCrud.rows.find((r) => r.id === id);
+        const row = findUnitRow(id);
         if (row) openTreeEdit(row);
       }}
       onDelete={(id) => {
-        const row = orgUnitsCrud.rows.find((r) => r.id === id);
+        const row = findUnitRow(id);
         if (row) openTreeDelete(row);
       }}
-      className={cn("min-h-[280px]", !isMobile && "h-full min-h-0")}
+      className={cn("min-h-[280px]", !isMobile && "h-full min-h-0", treeLoading && "opacity-60")}
     />
   );
 
@@ -243,8 +250,9 @@ function CatalogPageInner() {
                 className="min-h-[360px] min-w-0 flex-1"
                 apiPath="org-units"
                 entityLabel={t("entity.unit")}
+                serverPagination
+                sortableColumns={ORG_UNIT_SORTABLE}
                 resource={orgUnitsCrud}
-                rowFilter={filterBySelectedUnit}
                 defaultCreateValues={treeCreateOpen.defaults}
                 openCreateSignal={treeCreateOpen.signal}
                 openEditSignal={openEditSignal}
@@ -279,7 +287,8 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="job-grades"
               entityLabel={t("entity.jobGrade")}
-              resource={jobGradesCrud}
+              serverPagination
+              sortableColumns={JOB_GRADE_SORTABLE}
             />
           </TabsContent>
 
@@ -296,6 +305,8 @@ function CatalogPageInner() {
               apiPath="job-titles"
               entityLabel={t("entity.jobTitle")}
               omitColumns={["description"]}
+              serverPagination
+              sortableColumns={JOB_TITLE_SORTABLE}
               fieldOverrides={{
                 jobGradeId: jobGradeOptions,
               }}
@@ -314,11 +325,17 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="positions"
               entityLabel={t("entity.position")}
-              rowFilter={filterPositionsByUnit}
+              serverPagination
+              sortableColumns={POSITION_SORTABLE}
+              serverQuery={positionsQuery}
+              omitColumns={["orgUnitId", "jobGradeId", "grade", "jobGradeCode"]}
               fieldOverrides={{
-                department: orgUnitDepartmentOptions,
-                jobGradeId: jobGradeOptions,
+                orgUnitId: orgUnitOptions.length ? orgUnitOptions : [{ label: t("common.none"), value: "" }],
+                jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: t("common.none"), value: "" }],
               }}
+              defaultCreateValues={
+                selectedUnitId ? { orgUnitId: selectedUnitId } : undefined
+              }
             />
           </TabsContent>
 
@@ -334,6 +351,8 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="contract-types"
               entityLabel={t("entity.contractType")}
+              serverPagination
+              sortableColumns={CONTRACT_TYPE_SORTABLE}
               fieldOverrides={{
                 type: contractCategoryOptions,
               }}
@@ -352,6 +371,8 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="education-levels"
               entityLabel={t("entity.educationLevel")}
+              serverPagination
+              sortableColumns={EDUCATION_LEVEL_SORTABLE}
               omitColumns={["rankOrder"]}
             />
           </TabsContent>
@@ -365,7 +386,7 @@ function CatalogPageInner() {
               tab !== "shifts" && "hidden",
             )}
           >
-            <CrudDataTable apiPath="shifts" entityLabel={t("entity.shift")} />
+            <CrudDataTable apiPath="shifts" entityLabel={t("entity.shift")} serverPagination sortableColumns={SHIFT_SORTABLE} />
           </TabsContent>
         </div>
       </Tabs>

@@ -5,8 +5,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import { useLocaleStore } from "@/stores/locale-store";
 import { useUiStore } from "@/stores/ui-store";
-import { AuthBootstrap } from "@/components/auth-bootstrap";
-
 function DocumentLocale() {
   const locale = useLocaleStore((s) => s.locale);
   const theme = useUiStore((s) => s.theme);
@@ -23,7 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <TooltipProvider delay={0}>
       <DocumentLocale />
-      <AuthBootstrap>{children}</AuthBootstrap>
+      {children}
       <Toaster richColors position="top-right" />
     </TooltipProvider>
   );

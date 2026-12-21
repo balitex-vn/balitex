@@ -282,7 +282,7 @@ th, td { padding: 3px 6px !important; }
 <div class="conclusion-panel">
 <div class="conclusion-header">Việc của nhóm này</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">Nhóm Cây đơn vị tạo và bảo trì cây tổ chức Balitex: một công ty gốc, các cấp nhà máy/chi nhánh, phòng ban/xưởng và tổ/chuyền. Mọi thuộc tính cấu trúc nằm trên một dòng <code>org_units</code>; PATCH cập nhật tại chỗ; ngưng dùng qua <code>is_active = false</code>. API trả danh sách phẳng hoặc cây lồng nhau từ trạng thái hiện tại. Gán trưởng đơn vị và phát sự kiện khi đơn vị đổi.</p>
+<p class="conclusion-lead">Nhóm Cây đơn vị tạo và bảo trì cây tổ chức Balitex: một công ty gốc, các cấp nhà máy/chi nhánh, phòng ban/xưởng và tổ/chuyền. Mọi thuộc tính cấu trúc nằm trên một dòng <code>org_units</code>; PATCH cập nhật tại chỗ; ngưng dùng qua <code>isActive = false</code>. API trả danh sách phẳng hoặc cây lồng nhau từ trạng thái hiện tại. Gán trưởng đơn vị và phát sự kiện khi đơn vị đổi.</p>
 <p class="conclusion-lead">Nhóm không quản lý chức danh, cấp bậc hay hồ sơ nhân sự. Không tái hiện cây tại ngày trong quá khứ trong M02.</p>
 </div>
 </div>
@@ -300,12 +300,12 @@ Nền tảng: `P-runtime`, `P-database`, `P-api`, `P-auth`, `P-frontend`, `P-fro
 
 | Node trong nhóm | Việc |
 |-----------------|------|
-| Cây đơn vị | CRUD <code>org_units</code>; dựng cây từ <code>parent_org_unit_id</code> |
-| Trưởng đơn vị | Gán hoặc bỏ gán <code>manager_employee_id</code> |
+| Cây đơn vị | CRUD <code>org_units</code>; dựng cây từ <code>parentOrgUnitId</code> |
+| Trưởng đơn vị | Gán hoặc bỏ gán <code>managerEmployeeId</code> |
 
 Quy tắc toàn vẹn cây bám logic trong `src/lib/org/tree.ts` (`validateOrgUnit`): đúng một gốc công ty, công ty không có cha, mỗi nút không phải công ty phải có cha, không chu trình, tổ/chuyền không có con, không đặt cha là hậu duệ.
 
-Phản hồi JSON dùng snake_case; client map sang `OrgUnit` (`parentId`, `active`, …) như frontend hiện tại.
+Phản hồi JSON dùng camelCase và giữ tên field như frontend hiện tại (`parentId`, `active`, …); client không cần map lại kiểu chữ hay tên field.
 
 <a id="s2"></a>
 
@@ -319,7 +319,7 @@ Phản hồi JSON dùng snake_case; client map sang `OrgUnit` (`parentId`, `acti
 flowchart TB
     REQ["POST /org-units"]
     VAL["validateOrgUnit rules; unique code"]
-    INS["Insert org_units row is_active true"]
+    INS["Insert org_units row isActive true"]
     EVT["Publish org_unit.changed change_type create"]
     OK["Return unit in data envelope"]
 
@@ -338,7 +338,7 @@ flowchart TB
 flowchart TB
     REQ["PATCH /org-units/id"]
     VAL["Validate tree if parent or type changes"]
-    UPD["Update org_units; set updated_at"]
+    UPD["Update org_units; set updatedAt"]
     EVT["Publish org_unit.changed with derived change_type"]
     OK["Return unit"]
 
@@ -355,9 +355,9 @@ flowchart TB
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 220, 'useMaxWidth': true}}}%%
 flowchart TB
-    REQ["DELETE /org-units/id or PATCH is_active false"]
+    REQ["DELETE /org-units/id or PATCH isActive false"]
     DEP["Reject if active children or active positions"]
-    SOFT["Set is_active false; updated_at"]
+    SOFT["Set isActive false; updatedAt"]
     EVT["Publish org_unit.changed change_type deactivate"]
     OK["data null or updated unit"]
 
@@ -370,7 +370,7 @@ flowchart TB
 
 Vi phạm quy tắc cây trả `org_001` (HTTP 400, `detail` theo trường). Trùng `code` trả `org_002` (HTTP 409). Soft delete hoặc vô hiệu hóa khi còn con active hoặc chức danh active tham chiếu trả `org_003` (HTTP 409). Không tìm thấy đơn vị trả `common_004`.
 
-Tham số `active_only` (mặc định `true` trên list/tree) lọc `is_active = true`. Admin có quyền `org_units.read` có thể truyền `active_only=false` để xem đơn vị đã ngưng.
+Tham số `activeOnly` (mặc định `true` trên list/tree) lọc `isActive = true`. Admin có quyền `org_units.read` có thể truyền `activeOnly=false` để xem đơn vị đã ngưng.
 
 <a id="s3"></a>
 
@@ -380,12 +380,12 @@ Phản hồi JSON theo [`api_contract.md`](../../../A-foundation/api_contract.md
 
 | Thao tác | Ai gọi | Đầu vào | Đầu ra |
 |----------|--------|---------|--------|
-| `GET /org-units` | Người có quyền `org_units.read` | `page`, `page_size`, `active_only` tùy chọn (mặc định true) | Danh sách phẳng |
-| `GET /org-units/tree` | Người có quyền `org_units.read` | `active_only` tùy chọn | Cây lồng nhau trong `data` |
+| `GET /org-units` | Người có quyền `org_units.read` | `page`, `pageSize`, `activeOnly` tùy chọn (mặc định true) | Danh sách phẳng |
+| `GET /org-units/tree` | Người có quyền `org_units.read` | `activeOnly` tùy chọn | Cây lồng nhau trong `data` |
 | `GET /org-units/{id}` | Người có quyền `org_units.read` | — | Một đơn vị |
-| `POST /org-units` | Người có quyền `org_units.manage` | `code`, `name`, `parent_org_unit_id` (trừ công ty), `unit_type`, `segment`, `sort_order`, `manager_employee_id` tùy chọn | Đơn vị mới |
-| `PATCH /org-units/{id}` | Người có quyền `org_units.manage` | Các trường cấu trúc và/hoặc `manager_employee_id`, `is_active` | Đơn vị sau cập nhật |
-| `DELETE /org-units/{id}` | Người có quyền `org_units.manage` | — | Soft delete: `is_active false`, `data: null` |
+| `POST /org-units` | Người có quyền `org_units.manage` | `code`, `name`, `parentId` (trừ công ty), `type`, `segment`, `sortOrder`, `managerEmployeeId` tùy chọn | Đơn vị mới |
+| `PATCH /org-units/{id}` | Người có quyền `org_units.manage` | Các trường cấu trúc và/hoặc `managerEmployeeId`, `active` | Đơn vị sau cập nhật |
+| `DELETE /org-units/{id}` | Người có quyền `org_units.manage` | — | Soft delete: `active false`, `data: null` |
 
 | Mã | HTTP | Ý nghĩa |
 |----|------|---------|
@@ -395,7 +395,7 @@ Phản hồi JSON theo [`api_contract.md`](../../../A-foundation/api_contract.md
 
 | Sự kiện | Khi nào phát | Ai nhận |
 |---------|--------------|---------|
-| `org_unit.changed` | Sau commit tạo, PATCH (cấu trúc, trưởng, `is_active`), hoặc DELETE soft | `auth-rbac` (cập nhật phạm vi/tên denormalized), subscriber khác. Payload: `org_unit_id`, `change_type` (`create` \| `update` \| `move` \| `rename` \| `deactivate` \| `reactivate` \| `manager_set` \| `delete`), `occurred_at` (ISO datetime) |
+| `org_unit.changed` | Sau commit tạo, PATCH (cấu trúc, trưởng, `isActive`), hoặc DELETE soft | `auth-rbac` (cập nhật phạm vi/tên denormalized), subscriber khác. Payload: `org_unit_id`, `change_type` (`create` \| `update` \| `move` \| `rename` \| `deactivate` \| `reactivate` \| `manager_set` \| `delete`), `occurred_at` (ISO datetime) |
 
 <a id="s4"></a>
 
@@ -411,14 +411,14 @@ erDiagram
         uuid id PK
         text code UK
         text name
-        uuid parent_org_unit_id FK
-        text unit_type
+        uuid parentOrgUnitId FK
+        text unitType
         text segment
-        integer sort_order
-        boolean is_active
-        uuid manager_employee_id
-        timestamptz created_at
-        timestamptz updated_at
+        integer sortOrder
+        boolean isActive
+        uuid managerEmployeeId
+        timestamptz createdAt
+        timestamptz updatedAt
     }
     org_units ||--o{ org_units : parent
 ```
@@ -460,14 +460,14 @@ erDiagram
 <td>Tên hiển thị hiện tại</td>
 </tr>
 <tr>
-<td><code>parent_org_unit_id</code></td>
+<td><code>parentOrgUnitId</code></td>
 <td><code>uuid</code></td>
 <td>FK</td>
 <td>có</td>
-<td>Null chỉ khi <code>unit_type</code> là <code>company</code></td>
+<td>Null chỉ khi <code>unitType</code> là <code>company</code></td>
 </tr>
 <tr>
-<td><code>unit_type</code></td>
+<td><code>unitType</code></td>
 <td><code>text</code></td>
 <td></td>
 <td>không</td>
@@ -481,35 +481,35 @@ erDiagram
 <td><code>office</code>, <code>production_direct</code>, <code>production_support</code></td>
 </tr>
 <tr>
-<td><code>sort_order</code></td>
+<td><code>sortOrder</code></td>
 <td><code>integer</code></td>
 <td></td>
 <td>có</td>
 <td>Thứ tự anh em; mặc định 0</td>
 </tr>
 <tr>
-<td><code>is_active</code></td>
+<td><code>isActive</code></td>
 <td><code>boolean</code></td>
 <td></td>
 <td>không</td>
 <td><code>false</code> = soft delete / ngưng hoạt động</td>
 </tr>
 <tr>
-<td><code>manager_employee_id</code></td>
+<td><code>managerEmployeeId</code></td>
 <td><code>uuid</code></td>
 <td></td>
 <td>có</td>
 <td>Tham chiếu mềm Hồ sơ nhân sự</td>
 </tr>
 <tr>
-<td><code>created_at</code></td>
+<td><code>createdAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>updated_at</code></td>
+<td><code>updatedAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
@@ -537,12 +537,12 @@ erDiagram
 <tr>
 <td><code>org_units</code></td>
 <td><code>org_units_parent_idx</code></td>
-<td><code>parent_org_unit_id</code></td>
+<td><code>parentOrgUnitId</code></td>
 </tr>
 <tr>
 <td><code>org_units</code></td>
 <td><code>org_units_active_idx</code></td>
-<td><code>is_active</code></td>
+<td><code>isActive</code></td>
 </tr>
 </tbody>
 </table>
@@ -553,7 +553,7 @@ erDiagram
 
 | ID | Quyết định | Đã chọn | Phương án loại | Vì sao |
 |----|------------|---------|----------------|--------|
-| F-org-units-manager | Lưu trưởng đơn vị | Cột nullable <code>manager_employee_id</code> trên <code>org_units</code>; đổi trưởng qua PATCH và phát sự kiện <code>manager_set</code> | Bảng <code>unit_manager_assignments</code> riêng | Một trưởng trên đơn vị theo 4.1.2 |
+| F-org-units-manager | Lưu trưởng đơn vị | Cột nullable <code>managerEmployeeId</code> trên <code>org_units</code>; đổi trưởng qua PATCH và phát sự kiện <code>manager_set</code> | Bảng <code>unit_manager_assignments</code> riêng | Một trưởng trên đơn vị theo 4.1.2 |
 
 <a id="s6"></a>
 
@@ -561,4 +561,4 @@ erDiagram
 
 Feature không đánh dấu `security_sensitive`. Mọi route yêu cầu access token theo `P-auth` và mã quyền `org_units.read` hoặc `org_units.manage`. Không lưu dữ liệu mật.
 
-Khi Hồ sơ nhân sự chưa có bản ghi cho `manager_employee_id`, hệ thống vẫn chấp nhận uuid (tham chiếu mềm). Khi subscriber lỗi, dữ liệu gốc vẫn nhất quán; consumer retry `GET /org-units/{id}`.
+Khi Hồ sơ nhân sự chưa có bản ghi cho `managerEmployeeId`, hệ thống vẫn chấp nhận uuid (tham chiếu mềm). Khi subscriber lỗi, dữ liệu gốc vẫn nhất quán; consumer retry `GET /org-units/{id}`.

@@ -1,63 +1,56 @@
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/auth/tokens";
-import type { TokenPair } from "@/types/auth";
-import { ApiClientError, isApiEnvelope, type ApiPage } from "@/types/api";
+import { clearTokens, getTokens, setTokens } from "@/lib/auth/tokens";
+import type { ApiError, ApiList, ApiPage, ApiSuccess, ListQuery } from "@/types/api";
+import type { Me, RefreshRequest, TokenPair } from "@/types/auth";
 
-const BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
+const BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
 
-const SINGLE_RESOURCE_PATHS = new Set(["dashboard", "health"]);
+export class ApiClientError extends Error {
+  status: number;
+  code: string;
+  details: ApiError["details"];
+
+  constructor(status: number, code: string, message: string, details: ApiError["details"] = []) {
+    super(message);
+    this.name = "ApiClientError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+function isEnvelope(body: unknown): body is ApiSuccess<unknown> | ApiError {
+  return typeof body === "object" && body !== null && "error" in body && "data" in body;
+}
+
+function queryString(query?: ListQuery | Record<string, unknown>): string {
+  if (!query) return "";
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null || value === "") continue;
+    params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
+function joinPath(path: string): string {
+  const trimmed = path.replace(/^\/+/, "");
+  return `${BASE}/${trimmed}`;
+}
 
 let refreshPromise: Promise<boolean> | null = null;
 
-function buildUrl(path: string, query?: Record<string, string | number | boolean | undefined>): string {
-  const segment = path.replace(/^\//, "");
-  const url = new URL(`${BASE}/${segment}`, window.location.origin);
-  if (query) {
-    for (const [key, value] of Object.entries(query)) {
-      if (value === undefined || value === "") continue;
-      url.searchParams.set(key, String(value));
-    }
-  }
-  return url.pathname + url.search;
-}
-
-function parseBody<T>(status: number, body: unknown): T {
-  if (isApiEnvelope(body)) {
-    if (body.error) {
-      throw new ApiClientError(body.message || "Request failed", {
-        status,
-        code: body.error,
-        details: body.details ?? [],
-      });
-    }
-    return body.data as T;
-  }
-  if (status >= 400) {
-    const message =
-      body && typeof body === "object" && "error" in body
-        ? String((body as { error?: unknown }).error)
-        : `API error: ${status}`;
-    throw new ApiClientError(message, { status, code: null });
-  }
-  return body as T;
-}
-
 async function refreshAccessToken(): Promise<boolean> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return false;
-  const res = await fetch(buildUrl("sessions/refresh"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
-    cache: "no-store",
-  });
-  const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) {
-    clearTokens();
-    return false;
-  }
+  const tokens = getTokens();
+  if (!tokens?.refreshToken) return false;
   try {
-    const tokens = parseBody<TokenPair>(res.status, body);
-    setTokens(tokens);
+    const pair = await request<TokenPair>("sessions/refresh", {
+      method: "POST",
+      body: { refreshToken: tokens.refreshToken } satisfies RefreshRequest,
+      auth: false,
+      retryOn401: false,
+    });
+    setTokens(pair);
     return true;
   } catch {
     clearTokens();
@@ -65,130 +58,219 @@ async function refreshAccessToken(): Promise<boolean> {
   }
 }
 
-function scheduleRefresh(): Promise<boolean> {
-  if (!refreshPromise) {
-    refreshPromise = refreshAccessToken().finally(() => {
-      refreshPromise = null;
-    });
-  }
-  return refreshPromise;
-}
-
-function redirectToLogin(): void {
-  clearTokens();
-  if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-    window.location.assign("/login");
-  }
+function redirectToLogin() {
+  if (typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (path.startsWith("/login")) return;
+  window.location.assign("/login");
 }
 
 type RequestOptions = {
   method?: string;
   body?: unknown;
-  query?: Record<string, string | number | boolean | undefined>;
   auth?: boolean;
-  retried?: boolean;
+  retryOn401?: boolean;
 };
 
-async function requestRaw(path: string, options: RequestOptions = {}): Promise<{ status: number; body: unknown }> {
-  const { method = "GET", body, query, auth = true, retried = false } = options;
-  const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (auth) {
-    const token = getAccessToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
+function throwApiError(res: Response, body: unknown): never {
+  if (isEnvelope(body) && body.error) {
+    throw new ApiClientError(res.status, body.error, body.message, body.details ?? []);
+  }
+  throw new ApiClientError(res.status, "common_001", `API error: ${res.status}`);
+}
+
+async function parseResponse<T>(res: Response): Promise<T> {
+  const body: unknown = await res.json().catch(() => null);
+
+  if (res.ok) {
+    if (isEnvelope(body)) {
+      if (body.error) {
+        throw new ApiClientError(res.status, body.error, body.message, body.details ?? []);
+      }
+      return body.data as T;
+    }
+    return body as T;
   }
 
-  const res = await fetch(buildUrl(path, query), {
+  throwApiError(res, body);
+}
+
+async function parseListBody<T>(res: Response): Promise<{ data: T[]; page: ApiPage }> {
+  const body: unknown = await res.json().catch(() => null);
+  if (!res.ok) throwApiError(res, body);
+
+  if (Array.isArray(body)) {
+    const total = body.length;
+    return { data: body as T[], page: { number: 1, size: total, total } };
+  }
+
+  if (isEnvelope(body) && !body.error) {
+    const list = body as ApiList<T>;
+    const data = Array.isArray(list.data) ? list.data : [];
+    const page = list.page ?? { number: 1, size: data.length, total: data.length };
+    return { data, page };
+  }
+
+  throw new ApiClientError(res.status, "common_001", "Unexpected list response");
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, auth = true, retryOn401 = true } = options;
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  if (auth) {
+    const tokens = getTokens();
+    if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+  }
+
+  const isSessionRoute = path.startsWith("sessions");
+  let res = await fetch(joinPath(path), {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
 
-  const isSessionRoute = path.startsWith("sessions");
-  if (res.status === 401 && auth && !isSessionRoute && !retried) {
-    const ok = await scheduleRefresh();
-    if (ok) return requestRaw(path, { ...options, retried: true });
-    redirectToLogin();
+  if (res.status === 401 && auth && retryOn401 && !isSessionRoute) {
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
+    }
+    const refreshed = await refreshPromise;
+    if (refreshed) {
+      const tokens = getTokens();
+      if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+      res = await fetch(joinPath(path), {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        cache: "no-store",
+      });
+    } else {
+      clearTokens();
+      redirectToLogin();
+    }
   }
 
-  const parsed: unknown = await res.json().catch(() => null);
-  return { status: res.status, body: parsed };
+  return parseResponse<T>(res);
 }
 
-export async function apiGet<T>(path: string, query?: Record<string, string | number | boolean | undefined>): Promise<T> {
-  const { status, body } = await requestRaw(path, { query });
-  return parseBody<T>(status, body);
+export async function apiGet<T>(path: string, query?: ListQuery | Record<string, unknown>): Promise<T> {
+  return request<T>(`${path}${queryString(query)}`);
+}
+
+async function requestList<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<{ data: T[]; page: ApiPage }> {
+  const { method = "GET", body, auth = true, retryOn401 = true } = options;
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  if (auth) {
+    const tokens = getTokens();
+    if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+  }
+
+  const isSessionRoute = path.startsWith("sessions");
+  let res = await fetch(joinPath(path), {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+
+  if (res.status === 401 && auth && retryOn401 && !isSessionRoute) {
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
+    }
+    const refreshed = await refreshPromise;
+    if (refreshed) {
+      const tokens = getTokens();
+      if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
+      res = await fetch(joinPath(path), {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        cache: "no-store",
+      });
+    } else {
+      clearTokens();
+      redirectToLogin();
+    }
+  }
+
+  return parseListBody<T>(res);
 }
 
 export async function apiList<T>(
   path: string,
-  query?: Record<string, string | number | boolean | undefined>,
+  query?: ListQuery | Record<string, unknown>,
 ): Promise<{ data: T[]; page: ApiPage }> {
-  const { status, body } = await requestRaw(path, { query });
-  if (isApiEnvelope(body) && body.error === null && body.page) {
-    return { data: (body.data as T[]) ?? [], page: body.page };
-  }
-  const data = parseBody<T[]>(status, body);
-  const items = Array.isArray(data) ? data : [];
-  return { data: items, page: { number: 1, size: items.length, total: items.length } };
+  return requestList<T>(`${path}${queryString(query)}`);
 }
 
-export async function apiListAll<T>(
-  path: string,
-  query?: Record<string, string | number | boolean | undefined>,
-): Promise<T[]> {
-  const first = await apiList<T>(path, { ...query, page: 1, pageSize: 100 });
-  const out = [...first.data];
-  const total = first.page.total;
-  let page = 2;
-  while (out.length < total) {
-    const next = await apiList<T>(path, { ...query, page, pageSize: 100 });
-    out.push(...next.data);
-    if (next.data.length === 0) break;
+export async function apiListAll<T>(path: string, query?: Record<string, unknown>): Promise<T[]> {
+  const pageSize = 100;
+  let page = 1;
+  const items: T[] = [];
+  let total = 0;
+  do {
+    const result = await apiList<T>(path, { ...query, page, pageSize });
+    items.push(...result.data);
+    total = result.page.total;
     page += 1;
-  }
-  return out;
+  } while (items.length < total);
+  return items;
 }
 
-export async function apiPost<T>(path: string, body: unknown, auth = true): Promise<T> {
-  const { status, body: resBody } = await requestRaw(path, { method: "POST", body, auth });
-  return parseBody<T>(status, resBody);
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: "POST", body });
 }
 
 export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
-  const { status, body: resBody } = await requestRaw(path, { method: "PATCH", body });
-  return parseBody<T>(status, resBody);
+  return request<T>(path, { method: "PATCH", body });
 }
 
-export async function apiDelete(path: string, body?: unknown, auth = true): Promise<void> {
-  const { status, body: resBody } = await requestRaw(path, { method: "DELETE", body, auth });
-  parseBody<null>(status, resBody);
+export async function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: "PUT", body });
 }
 
+export async function apiDelete(path: string, body?: unknown): Promise<void> {
+  await request<null>(path, { method: "DELETE", body });
+}
+
+const SINGLE_RESOURCE_PATHS = new Set(["dashboard", "health"]);
+
+/** @deprecated use apiGet / apiListAll */
 export async function fetchApi<T>(path: string): Promise<T> {
   const normalized = path.replace(/^\//, "");
   if (SINGLE_RESOURCE_PATHS.has(normalized)) {
     return apiGet<T>(normalized);
   }
-  const items = await apiListAll<unknown>(normalized);
-  return items as T;
+  return apiListAll<unknown>(normalized) as Promise<T>;
 }
 
-export async function postApi<T>(path: string, body: unknown): Promise<T> {
-  return apiPost<T>(path.replace(/^\//, ""), body);
-}
+/** @deprecated use apiPost */
+export const createApi = apiPost;
 
-export const createApi = postApi;
+/** @deprecated use apiPost */
+export const postApi = apiPost;
 
+/** @deprecated use apiPatch */
 export async function updateApi<T>(path: string, id: string, body: unknown): Promise<T> {
-  const base = path.replace(/^\//, "");
-  return apiPatch<T>(`${base}/${encodeURIComponent(id)}`, body);
+  return apiPatch<T>(`${path}/${encodeURIComponent(id)}`, body);
 }
 
+/** @deprecated use apiDelete */
 export async function deleteApi(path: string, id: string): Promise<void> {
-  const base = path.replace(/^\//, "");
-  await apiDelete(`${base}/${encodeURIComponent(id)}`);
+  await apiDelete(`${path}/${encodeURIComponent(id)}`);
 }
 
-export { ApiClientError };
+export async function fetchMe(): Promise<Me> {
+  return apiGet<Me>("me");
+}

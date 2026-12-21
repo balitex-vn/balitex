@@ -100,6 +100,19 @@ const globalSearchNameColumns = new Set(["name", "employeeName"]);
 /** Text search is code + name only (status/org have their own facet filters). */
 const globalSearchColumns = new Set(["code", "name", "employeeName"]);
 
+export type DataTableServerState = {
+  total: number;
+  pageIndex: number;
+  pageSize: number;
+  search: string;
+  sort?: string;
+  sortableColumns?: readonly string[];
+  onPageIndexChange: (pageIndex: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  onSearchChange: (value: string) => void;
+  onSortChange?: (sort: string | undefined) => void;
+};
+
 export function DataTable({
   rows,
   loading,
@@ -115,6 +128,7 @@ export function DataTable({
   valueLabels,
   omitColumns,
   defaultSortColumnId,
+  server,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -135,6 +149,8 @@ export function DataTable({
   valueLabels?: CellValueLabels;
   /** Extra keys hidden from the table (still available in forms/detail). */
   omitColumns?: readonly string[];
+  /** Server-driven pagination and text search (`q` on API). */
+  server?: DataTableServerState;
 }) {
   const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
@@ -148,8 +164,27 @@ export function DataTable({
     Object.fromEntries(defaultHiddenColumns.map((id) => [id, false])),
   );
   const [globalFilter, setGlobalFilter] = useState("");
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize,
+  });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
+
+  const effectiveSorting = useMemo<SortingState>(() => {
+    if (!server) return sorting;
+    const raw = server.sort?.trim();
+    if (!raw) return [];
+    if (raw.startsWith("-")) return [{ id: raw.slice(1), desc: true }];
+    if (raw.startsWith("+")) return [{ id: raw.slice(1), desc: false }];
+    return [{ id: raw, desc: false }];
+  }, [server, sorting]);
+
+  const effectivePagination = useMemo<PaginationState>(
+    () => (server ? { pageIndex: server.pageIndex, pageSize: server.pageSize } : pagination),
+    [server, pagination],
+  );
+
+  const effectiveGlobalFilter = server ? server.search : globalFilter;
 
   const columnKeys = useMemo(() => {
     const keys = pickTableColumns(rows);
@@ -170,9 +205,12 @@ export function DataTable({
     [columnKeys, labelSampleRow, t, locale],
   );
 
+  const serverSortableColumns = server?.sortableColumns;
   const columns = useMemo<LegacyColumnDef<Record<string, unknown>>[]>(() => {
+    const sortableSet = serverSortableColumns ? new Set(serverSortableColumns) : null;
     const dataColumns: LegacyColumnDef<Record<string, unknown>>[] = columnKeys.map((key) => ({
       id: key,
+      enableSorting: sortableSet ? sortableSet.has(key) : true,
       accessorFn: (row) => row[key],
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={columnLabelForField(key, labelSampleRow, t, locale)} />
@@ -226,23 +264,52 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, labelSampleRow, onRecordOpen, t, locale, valueLabels]);
+  }, [columnKeys, crud, onRecordOpen, serverSortableColumns, t, locale, valueLabels]);
 
   const table = useLegacyTable({
     data: rows,
     columns,
-    state: { sorting, columnFilters, columnVisibility, globalFilter, pagination },
-    onSortingChange: setSorting,
+    state: {
+      sorting: effectiveSorting,
+      columnFilters,
+      columnVisibility,
+      globalFilter: effectiveGlobalFilter,
+      pagination: effectivePagination,
+    },
+    onSortingChange: server
+      ? (updater) => {
+          const next = typeof updater === "function" ? updater(effectiveSorting) : updater;
+          const first = next[0];
+          server.onSortChange?.(first ? (first.desc ? `-${first.id}` : first.id) : undefined);
+        }
+      : setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onGlobalFilterChange: setGlobalFilter,
-    onPaginationChange: setPagination,
+    onGlobalFilterChange: server
+      ? (value) => {
+          server.onSearchChange(String(value ?? ""));
+        }
+      : setGlobalFilter,
+    onPaginationChange: (updater) => {
+      if (server) {
+        const next = typeof updater === "function" ? updater(effectivePagination) : updater;
+        if (next.pageIndex !== effectivePagination.pageIndex) server.onPageIndexChange(next.pageIndex);
+        if (next.pageSize !== effectivePagination.pageSize) server.onPageSizeChange(next.pageSize);
+        return;
+      }
+      setPagination(updater);
+    },
+    manualPagination: Boolean(server),
+    manualFiltering: Boolean(server),
+    manualSorting: Boolean(server),
+    pageCount: server ? Math.max(1, Math.ceil(server.total / Math.max(server.pageSize, 1))) : undefined,
+    rowCount: server?.total,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
+    getFilteredRowModel: server ? undefined : getFilteredRowModel(),
+    getPaginationRowModel: server ? undefined : getPaginationRowModel(),
+    getSortedRowModel: server ? undefined : getSortedRowModel(),
+    getFacetedRowModel: server ? undefined : getFacetedRowModel(),
+    getFacetedUniqueValues: server ? undefined : getFacetedUniqueValues(),
     globalFilterFn: (row, columnId, filterValue) => {
       const query = foldVi(String(filterValue ?? "").trim());
       if (!query) return true;

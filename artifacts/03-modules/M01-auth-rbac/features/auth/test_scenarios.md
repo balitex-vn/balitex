@@ -304,7 +304,7 @@ th, td { padding: 3px 6px !important; }
 | Mục 1, node Phiên và token | Main flow | AUTH-MF-02, AUTH-MF-03, AUTH-MF-04 |
 | Mục 2, refresh và thu hồi | Minor flow | AUTH-MN-04, AUTH-MN-05 |
 | Mục 3, từng thao tác | Main flow | AUTH-MF-01 … AUTH-MF-06 |
-| Mục 4, `username`, `password_hash` | Edge case | AUTH-EC-01, AUTH-EC-04 |
+| Mục 4, `username`, `passwordHash` | Edge case | AUTH-EC-01, AUTH-EC-04 |
 | Mục 5, `F-auth-access-ttl`, `F-auth-refresh`, `F-auth-lockout` | Main flow / Minor flow | AUTH-MF-02, AUTH-MF-03, AUTH-MN-02 |
 | Mục 6, ranh giới tin cậy; `M-permission-check` | Edge case / Main flow | AUTH-EC-02 … AUTH-EC-05, AUTH-MF-01 |
 
@@ -322,14 +322,14 @@ th, td { padding: 3px 6px !important; }
 
 **Bước**
 
-1. Gọi `POST /users` với `username`, mật khẩu ban đầu, `employee_id` tùy chọn.
+1. Gọi `POST /users` với `username`, mật khẩu ban đầu, `employeeId` tùy chọn.
 2. Đọc phản hồi và bảng `users`.
 
 **Kết quả đúng**
 
 - API thành công; trả tài khoản mới.
-- Phản hồi không chứa `password_hash`.
-- `account_status` là `active`; `failed_attempt_count` là 0.
+- Phản hồi không chứa `passwordHash`.
+- `accountStatus` là `active`; `failedAttemptCount` là 0.
 
 **Dữ liệu tối thiểu**
 
@@ -356,12 +356,12 @@ th, td { padding: 3px 6px !important; }
 
 - Trả access token và refresh token.
 - Access token hết hạn theo `F-auth-access-ttl` (15 phút); JWT chỉ mang mã tài khoản; quyền đọc trên yêu cầu theo `M-permission-check` (tra cứu DB).
-- `failed_attempt_count` về 0.
-- Có dòng `refresh_tokens` mới (lưu `token_hash`, không lưu token gốc).
+- `failedAttemptCount` về 0.
+- Có dòng `refresh_tokens` mới (lưu `tokenHash`, không lưu token gốc).
 
 **Dữ liệu tối thiểu**
 
-- `users.failed_attempt_count = 0` sau lần gọi.
+- `users.failedAttemptCount = 0` sau lần gọi.
 
 </div>
 
@@ -383,11 +383,11 @@ th, td { padding: 3px 6px !important; }
 **Kết quả đúng**
 
 - Trả access token mới và refresh token mới theo `F-auth-refresh` (xoay mỗi lần dùng, TTL 8 giờ).
-- Refresh vừa dùng có `revoked_at` và `replaced_by_id` trỏ tới dòng mới.
+- Refresh vừa dùng có `revokedAt` và `replacedById` trỏ tới dòng mới.
 
 **Dữ liệu tối thiểu**
 
-- Hai dòng `refresh_tokens` cùng `user_id`: một đã thu hồi, một đang hiệu lực.
+- Hai dòng `refresh_tokens` cùng `userId`: một đã thu hồi, một đang hiệu lực.
 
 </div>
 
@@ -407,11 +407,11 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- Phiên bị thu hồi: `revoked_at` được ghi trên dòng refresh tương ứng; không phát token mới.
+- Phiên bị thu hồi: `revokedAt` được ghi trên dòng refresh tương ứng; không phát token mới.
 
 **Dữ liệu tối thiểu**
 
-- `refresh_tokens.revoked_at` không null cho token đã gửi.
+- `refresh_tokens.revokedAt` không null cho token đã gửi.
 
 </div>
 
@@ -432,13 +432,13 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- Thành công; `password_changed_at` được cập nhật.
-- Mọi `refresh_tokens` của tài khoản có `revoked_at`.
+- Thành công; `passwordChangedAt` được cập nhật.
+- Mọi `refresh_tokens` của tài khoản có `revokedAt`.
 - Sự kiện `session.revoked` (nhóm Giám sát hoãn — không kiểm hợp đồng nhận).
 
 **Dữ liệu tối thiểu**
 
-- Không còn dòng `refresh_tokens` hiệu lực (`revoked_at` null) cho `user_id` đích.
+- Không còn dòng `refresh_tokens` hiệu lực (`revokedAt` null) cho `userId` đích.
 
 </div>
 
@@ -454,16 +454,16 @@ th, td { padding: 3px 6px !important; }
 
 **Bước**
 
-1. Gọi `POST /users/{id}/lock` với `account_status`: `locked`.
-2. Gọi lại với `account_status`: `active`.
+1. Gọi `POST /users/{id}/lock` với `accountStatus`: `locked`.
+2. Gọi lại với `accountStatus`: `active`.
 
 **Kết quả đúng**
 
-- `users.account_status` khớp giá trị gửi; `locked_at` có khi `locked`, trống hoặc không áp dụng khi `active`.
+- `users.accountStatus` khớp giá trị gửi; `lockedAt` có khi `locked`, trống hoặc không áp dụng khi `active`.
 
 **Dữ liệu tối thiểu**
 
-- `users.account_status` và `locked_at` phản ánh lần gọi cuối.
+- `users.accountStatus` và `lockedAt` phản ánh lần gọi cuối.
 
 </div>
 
@@ -486,7 +486,7 @@ th, td { padding: 3px 6px !important; }
 **Kết quả đúng**
 
 - Mã lỗi `auth.invalid_credentials`.
-- `failed_attempt_count` tăng 1; không phát token.
+- `failedAttemptCount` tăng 1; không phát token.
 
 </div>
 
@@ -498,7 +498,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 THRESH, LOCKACC; quyết định `F-auth-lockout` |
 | Vai | Người dùng cuối |
-| Điều kiện trước | `failed_attempt_count` là 4 trước lần thử |
+| Điều kiện trước | `failedAttemptCount` là 4 trước lần thử |
 
 **Bước**
 
@@ -506,7 +506,7 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- `account_status` thành `locked`; có `locked_at`.
+- `accountStatus` thành `locked`; có `lockedAt`.
 - Từ chối đăng nhập; sự kiện `account.locked` (nhóm Giám sát hoãn — không kiểm hợp đồng nhận).
 
 </div>
@@ -519,7 +519,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 LOCK → DENY |
 | Vai | Người dùng cuối |
-| Điều kiện trước | `account_status` là `locked` |
+| Điều kiện trước | `accountStatus` là `locked` |
 
 **Bước**
 
@@ -539,7 +539,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Minor flow |
 | Neo | feature.md mục 2, mục 6 |
 | Vai | Người giữ refresh token |
-| Điều kiện trước | `expires_at` đã qua |
+| Điều kiện trước | `expiresAt` đã qua |
 
 **Bước**
 
@@ -623,7 +623,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Edge case |
 | Neo | feature.md mục 6 |
 | Vai | Người giữ refresh token |
-| Điều kiện trước | `revoked_at` đã có (sau đăng xuất hoặc đổi mật khẩu) |
+| Điều kiện trước | `revokedAt` đã có (sau đăng xuất hoặc đổi mật khẩu) |
 
 **Bước**
 
@@ -636,12 +636,12 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">AUTH-EC-04</span> Không lộ password_hash</h2>
+<h2 class="report-item-title"><span class="item-badge">AUTH-EC-04</span> Không lộ passwordHash</h2>
 
 | | |
 |---|---|
 | Lớp | Edge case |
-| Neo | feature.md mục 4 cột `password_hash`, mục 6 |
+| Neo | feature.md mục 4 cột `passwordHash`, mục 6 |
 | Vai | QA đọc API |
 | Điều kiện trước | Có user trong DB |
 
@@ -651,7 +651,7 @@ th, td { padding: 3px 6px !important; }
 
 **Kết quả đúng**
 
-- Không có trường `password_hash` trong phản hồi JSON.
+- Không có trường `passwordHash` trong phản hồi JSON.
 
 </div>
 

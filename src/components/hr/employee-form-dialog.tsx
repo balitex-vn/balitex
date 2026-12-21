@@ -51,18 +51,20 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
+import {
+  uploadAndCreateEmployeeDocument,
+  uploadAndSetEmployeeAvatar,
+  validateUploadFile,
+} from "@/lib/files/upload";
 import type {
   ContractType,
   EducationLevel,
   Employee,
-  EmployeeDocument,
-  JobGrade,
-  JobTitle,
-} from "@/lib/hr/types";
-import type { Position, Shift } from "@/lib/mock/seed";
+} from "@/types/employees";
+import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
 import type { OrgUnit } from "@/lib/org/types";
-import { createApi, updateApi } from "@/services/api";
+import { apiPatch, apiPost } from "@/services/api";
 import { cn } from "@/lib/utils";
 
 const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachments"] as const;
@@ -89,15 +91,16 @@ function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
   );
 }
 
-type DiplomaFormRow = { rowId: string; title: string; fileNames: string[] };
-type ContractFormRow = { rowId: string; contractTypeId: string; fileNames: string[] };
-type StagedEmployeeDocument = PendingEmployeeDocument & { id: string };
+type PendingUploadDoc = PendingEmployeeDocument & { contractTypeId?: string | null; file?: File };
+type DiplomaFormRow = { rowId: string; title: string; fileNames: string[]; files: File[] };
+type ContractFormRow = { rowId: string; contractTypeId: string; fileNames: string[]; files: File[] };
+type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File };
 
 const WIZARD_DOC_ACCEPT = "image/*,.pdf";
 
-function fileNamesFromInput(files: FileList | null | undefined): string[] {
+function filesFromInput(files: FileList | null | undefined): File[] {
   if (!files?.length) return [];
-  return Array.from(files).map((file) => file.name);
+  return Array.from(files);
 }
 
 function createFormRowId() {
@@ -105,11 +108,11 @@ function createFormRowId() {
 }
 
 function emptyDiplomaRow(): DiplomaFormRow {
-  return { rowId: createFormRowId(), title: "", fileNames: [] };
+  return { rowId: createFormRowId(), title: "", fileNames: [], files: [] };
 }
 
 function emptyContractRow(): ContractFormRow {
-  return { rowId: createFormRowId(), contractTypeId: "", fileNames: [] };
+  return { rowId: createFormRowId(), contractTypeId: "", fileNames: [], files: [] };
 }
 
 export function EmployeeFormDialog({
@@ -237,9 +240,12 @@ function EmployeeFormDialogInner({
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<EmployeeCreateDraft>(() => {
-    if (isEdit && editingEmployee) return employeeToDraft(editingEmployee);
+    if (isEdit && editingEmployee) {
+      return employeeToDraft(editingEmployee as Parameters<typeof employeeToDraft>[0]);
+    }
     return emptyEmployeeDraft();
   });
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [pendingDocs, setPendingDocs] = useState<StagedEmployeeDocument[]>([]);
   const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() => [emptyDiplomaRow()]);
   const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
@@ -277,7 +283,7 @@ function EmployeeFormDialogInner({
   const contractTypeOptions = useMemo(
     () =>
       contractTypes
-        .filter((ct) => ct.status !== "inactive")
+        .filter((ct) => ct.active !== false)
         .slice()
         .sort((a, b) => compareContractTypeCodes(a.code, b.code))
         .map((ct) => ({ value: ct.id, label: ct.name })),
@@ -287,7 +293,7 @@ function EmployeeFormDialogInner({
   const diplomaNameOptions = useMemo(
     () =>
       educationLevels
-        .filter((level) => level.status !== "inactive")
+        .filter((level) => level.active !== false)
         .slice()
         .sort((a, b) => b.rankOrder - a.rankOrder)
         .map((level) => level.name),
@@ -297,7 +303,7 @@ function EmployeeFormDialogInner({
   const gradeOptions = useMemo(
     () =>
       jobGrades
-        .filter((g) => g.status !== "inactive")
+        .filter((g) => g.active !== false)
         .slice()
         .sort((a, b) => a.rankOrder - b.rankOrder)
         .map((g) => ({
@@ -312,7 +318,7 @@ function EmployeeFormDialogInner({
     return [
       noneOption,
       ...jobTitles
-        .filter((title) => title.status !== "inactive" && title.jobGradeId === draft.jobGradeId)
+        .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
         .map((title) => ({ value: title.id, label: title.name })),
     ];
   }, [draft.jobGradeId, jobTitles, noneOption]);
@@ -320,7 +326,7 @@ function EmployeeFormDialogInner({
   const positionOptions = useMemo(
     () =>
       positions
-        .filter((p) => p.status !== "inactive")
+        .filter((p) => p.active !== false)
         .filter((p) => !draft.orgUnitId || p.orgUnitId === draft.orgUnitId)
         .filter((p) => !draft.jobGradeId || p.jobGradeId === draft.jobGradeId)
         .map((p) => ({ value: p.id, label: p.name })),
@@ -330,7 +336,7 @@ function EmployeeFormDialogInner({
   const shiftOptions = useMemo(
     () =>
       shifts
-        .filter((s) => s.status !== "inactive" || s.id === draft.shiftId)
+        .filter((s) => s.active !== false || s.id === draft.shiftId)
         .map((s) => ({
           value: s.id,
           label: `${s.name} (${s.startTime}â€“${s.endTime})`,
@@ -496,39 +502,57 @@ function EmployeeFormDialogInner({
     if (redirectToFirstInvalid()) return;
     setInvalidFieldId(null);
     setSaving(true);
-    const docsForSave = docsToPersist();
+    const docsForSave = docsToPersist().filter((doc): doc is PendingUploadDoc & { file: File } =>
+      Boolean(doc.file),
+    );
     try {
+      let saved: Employee;
       if (isEdit && editingEmployee) {
-        const updated = await updateApi<Employee>(
-          "employees",
-          editingEmployee.id,
+        saved = await apiPatch<Employee>(
+          `employees/${encodeURIComponent(editingEmployee.id)}`,
           draftToPersistBody(draft),
         );
-        for (const doc of docsForSave) {
-          await createApi<EmployeeDocument>("employee-documents", {
-            employeeId: updated.id,
-            ...doc,
-          });
+      } else {
+        saved = await apiPost<Employee>("employees", draftToCreateBody(draft));
+      }
+
+      const uploadErrors: string[] = [];
+      if (avatarFile) {
+        try {
+          saved = await uploadAndSetEmployeeAvatar(saved.id, avatarFile);
+        } catch (err) {
+          uploadErrors.push(err instanceof Error ? err.message : "T?i ?nh ??i di?n th?t b?i");
         }
-        notifyApiResourceChanged("employees");
-        notifyApiResourceChanged("employee-documents");
-        toast.success(t("hr.wizard.updated", { code: updated.code }));
-        onOpenChange(false);
-        onSaved?.(updated);
-        return;
       }
-      const created = await createApi<Employee>("employees", draftToCreateBody(draft));
       for (const doc of docsForSave) {
-        await createApi<EmployeeDocument>("employee-documents", {
-          employeeId: created.id,
-          ...doc,
-        });
+        try {
+          await uploadAndCreateEmployeeDocument({
+            employeeId: saved.id,
+            documentType: doc.documentType,
+            title: doc.title || null,
+            contractTypeId: doc.contractTypeId ?? null,
+            file: doc.file,
+          });
+        } catch (err) {
+          uploadErrors.push(
+            `${doc.fileName}: ${err instanceof Error ? err.message : "T?i file th?t b?i"}`,
+          );
+        }
       }
+
       notifyApiResourceChanged("employees");
-      notifyApiResourceChanged("employee-documents");
-      toast.success(t("hr.wizard.created", { code: created.code }));
+      notifyApiResourceChanged(`employees/${saved.id}/documents`);
+      if (uploadErrors.length) {
+        toast.error(`?ã l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
+      } else {
+        toast.success(
+          isEdit
+            ? t("hr.wizard.updated", { code: saved.code })
+            : t("hr.wizard.created", { code: saved.code }),
+        );
+      }
       onOpenChange(false);
-      onSaved?.(created);
+      onSaved?.(saved);
     } catch (e) {
       toast.error(e instanceof Error ? translateApiError(e.message) : t("hr.saveError"));
     } finally {
@@ -538,6 +562,11 @@ function EmployeeFormDialogInner({
 
   function stageIdScan(title: string, file?: File | null) {
     if (!file) return;
+    const err = validateUploadFile(file, "employee_document");
+    if (err) {
+      toast.error(err);
+      return;
+    }
     setPendingDocs((prev) => {
       const rest = prev.filter((doc) => doc.title !== title);
       return [
@@ -547,6 +576,7 @@ function EmployeeFormDialogInner({
           documentType: "national_id_scan" as const,
           title,
           fileName: file.name,
+          file,
         },
       ];
     });
@@ -557,15 +587,23 @@ function EmployeeFormDialogInner({
   }
 
   function stageOtherFiles(files: FileList | null | undefined) {
-    const names = fileNamesFromInput(files);
-    if (!names.length) return;
+    const picked = filesFromInput(files);
+    if (!picked.length) return;
+    for (const file of picked) {
+      const err = validateUploadFile(file, "employee_document");
+      if (err) {
+        toast.error(err);
+        return;
+      }
+    }
     setPendingDocs((prev) => [
       ...prev,
-      ...names.map((fileName) => ({
+      ...picked.map((file) => ({
         id: createFormRowId(),
         documentType: "other" as const,
-        title: fileName,
-        fileName,
+        title: file.name,
+        fileName: file.name,
+        file,
       })),
     ]);
   }
@@ -578,33 +616,37 @@ function EmployeeFormDialogInner({
     return contractTypes.find((ct) => ct.id === id)?.name ?? "";
   }
 
-  function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingEmployeeDocument[] {
+  function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingUploadDoc[] {
     return rows.flatMap((row) => {
       const label = row.title.trim();
-      return row.fileNames.map((fileName) => ({
+      return row.files.map((file, index) => ({
         documentType: "diploma" as const,
-        title: label || fileName,
-        fileName,
+        title: label || row.fileNames[index] || file.name,
+        fileName: row.fileNames[index] || file.name,
+        file,
       }));
     });
   }
 
-  function contractRowsToDocs(rows: ContractFormRow[]): PendingEmployeeDocument[] {
+  function contractRowsToDocs(rows: ContractFormRow[]): PendingUploadDoc[] {
     return rows.flatMap((row) => {
       const typeTitle = row.contractTypeId ? contractTypeName(row.contractTypeId) : "";
-      return row.fileNames.map((fileName) => ({
+      return row.files.map((file, index) => ({
         documentType: "labor_contract" as const,
-        title: typeTitle || fileName,
-        fileName,
+        title: typeTitle || row.fileNames[index] || file.name,
+        fileName: row.fileNames[index] || file.name,
+        contractTypeId: row.contractTypeId || null,
+        file,
       }));
     });
   }
 
-  function docsToPersist(): PendingEmployeeDocument[] {
-    const staged = pendingDocs.map(({ documentType, title, fileName }) => ({
+  function docsToPersist(): PendingUploadDoc[] {
+    const staged = pendingDocs.map(({ documentType, title, fileName, file }) => ({
       documentType,
       title,
       fileName,
+      file,
     }));
     return [...staged, ...diplomaRowsToDocs(diplomaRows), ...contractRowsToDocs(contractRows)];
   }
@@ -625,16 +667,29 @@ function EmployeeFormDialogInner({
     });
   }
 
-  function patchDiplomaRow(rowId: string, patch: Partial<Pick<DiplomaFormRow, "title" | "fileNames">>) {
+  function patchDiplomaRow(
+    rowId: string,
+    patch: Partial<Pick<DiplomaFormRow, "title" | "fileNames" | "files">>,
+  ) {
     setDiplomaRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
   function appendDiplomaFiles(rowId: string, files: FileList | null | undefined) {
-    const names = fileNamesFromInput(files);
-    if (!names.length) return;
+    const picked = filesFromInput(files);
+    if (!picked.length) return;
+    for (const file of picked) {
+      const err = validateUploadFile(file, "employee_document");
+      if (err) {
+        toast.error(err);
+        return;
+      }
+    }
+    const names = picked.map((file) => file.name);
     setDiplomaRows((rows) =>
       rows.map((row) =>
-        row.rowId === rowId ? { ...row, fileNames: [...row.fileNames, ...names] } : row,
+        row.rowId === rowId
+          ? { ...row, fileNames: [...row.fileNames, ...names], files: [...row.files, ...picked] }
+          : row,
       ),
     );
   }
@@ -643,7 +698,11 @@ function EmployeeFormDialogInner({
     setDiplomaRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
-          ? { ...row, fileNames: row.fileNames.filter((_, i) => i !== index) }
+          ? {
+              ...row,
+              fileNames: row.fileNames.filter((_, i) => i !== index),
+              files: row.files.filter((_, i) => i !== index),
+            }
           : row,
       ),
     );
@@ -667,17 +726,27 @@ function EmployeeFormDialogInner({
 
   function patchContractRow(
     rowId: string,
-    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileNames">>,
+    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileNames" | "files">>,
   ) {
     setContractRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
   function appendContractFiles(rowId: string, files: FileList | null | undefined) {
-    const names = fileNamesFromInput(files);
-    if (!names.length) return;
+    const picked = filesFromInput(files);
+    if (!picked.length) return;
+    for (const file of picked) {
+      const err = validateUploadFile(file, "employee_document");
+      if (err) {
+        toast.error(err);
+        return;
+      }
+    }
+    const names = picked.map((file) => file.name);
     setContractRows((rows) =>
       rows.map((row) =>
-        row.rowId === rowId ? { ...row, fileNames: [...row.fileNames, ...names] } : row,
+        row.rowId === rowId
+          ? { ...row, fileNames: [...row.fileNames, ...names], files: [...row.files, ...picked] }
+          : row,
       ),
     );
   }
@@ -686,7 +755,11 @@ function EmployeeFormDialogInner({
     setContractRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
-          ? { ...row, fileNames: row.fileNames.filter((_, i) => i !== index) }
+          ? {
+              ...row,
+              fileNames: row.fileNames.filter((_, i) => i !== index),
+              files: row.files.filter((_, i) => i !== index),
+            }
           : row,
       ),
     );
@@ -796,11 +869,17 @@ function EmployeeFormDialogInner({
                       size="span"
                       name={draft.name}
                       preferredName={draft.preferredName}
-                      dataUrl={draft.avatarDataUrl}
+                      dataUrl={draft.avatarDataUrl || editingEmployee?.avatarUrl || ""}
                       label={t("field.avatarFileName")}
-                      onPicked={(fileName, dataUrl) =>
-                        patch({ avatarFileName: fileName, avatarDataUrl: dataUrl })
-                      }
+                      onPicked={(file, dataUrl) => {
+                        const err = validateUploadFile(file, "employee_avatar");
+                        if (err) {
+                          toast.error(err);
+                          return;
+                        }
+                        setAvatarFile(file);
+                        patch({ avatarFileName: file.name, avatarDataUrl: dataUrl });
+                      }}
                     />
                     <DialogFieldGrid className="sm:col-start-2">
                       <FormFieldShell id="name" label={t("field.name")} required layout="half">
@@ -1026,7 +1105,7 @@ function EmployeeFormDialogInner({
                         title && draft.orgUnitId
                           ? positions.find(
                               (p) =>
-                                p.status !== "inactive" &&
+                                p.active !== false &&
                                 p.orgUnitId === draft.orgUnitId &&
                                 p.jobGradeId === draft.jobGradeId &&
                                 p.name === title.name,
@@ -1831,7 +1910,7 @@ function EmployeeAvatarField({
   preferredName: string;
   dataUrl: string;
   label: string;
-  onPicked: (fileName: string, dataUrl: string) => void;
+  onPicked: (file: File, dataUrl: string) => void;
   className?: string;
   size?: "compact" | "portrait" | "span";
 }) {
@@ -1901,7 +1980,7 @@ function EmployeeAvatarField({
           const reader = new FileReader();
           reader.onload = () => {
             const nextUrl = typeof reader.result === "string" ? reader.result : "";
-            onPicked(file.name, nextUrl);
+            onPicked(file, nextUrl);
           };
           reader.readAsDataURL(file);
           e.target.value = "";

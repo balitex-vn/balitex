@@ -1,34 +1,37 @@
 export type ApiPage = { number: number; size: number; total: number };
 
-export type ApiFieldError = { field: string; code: string };
+export type ApiSuccess<T> = { error: null; data: T; message: "success" };
+export type ApiList<T> = ApiSuccess<T[]> & { page: ApiPage };
 
-export type ApiEnvelope<T> = {
-  error: string | null;
-  data: T;
+export type ApiFieldError = { field: string; code: string };
+export type ApiError = {
+  error: ErrorCode;
+  data: null;
   message: string;
-  page?: ApiPage;
-  details?: ApiFieldError[];
+  details: ApiFieldError[];
 };
 
-export class ApiClientError extends Error {
-  readonly status: number;
-  readonly code: string | null;
-  readonly details: ApiFieldError[];
+export type ErrorCode =
+  | "common_001"
+  | "common_002"
+  | "common_003"
+  | "common_004"
+  | "common_005"
+  | "auth_001"
+  | "auth_002"
+  | "auth_003"
+  | `org_${string}`
+  | `pos_${string}`
+  | `emp_${string}`;
 
-  constructor(
-    message: string,
-    options: { status: number; code?: string | null; details?: ApiFieldError[] },
-  ) {
-    super(message);
-    this.name = "ApiClientError";
-    this.status = options.status;
-    this.code = options.code ?? null;
-    this.details = options.details ?? [];
-  }
-}
+export type ListQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  sort?: string;
+};
 
-export function isApiEnvelope(body: unknown): body is ApiEnvelope<unknown> {
-  if (body === null || typeof body !== "object") return false;
-  const o = body as Record<string, unknown>;
-  return "error" in o && "data" in o && "message" in o;
-}
+export type Role = "admin" | "director" | "hr" | "manager" | "employee";
+export type IsoDate = string;
+export type IsoDateTime = string;
+export type Uuid = string;

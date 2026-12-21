@@ -2,6 +2,7 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { TodayInboxProvider } from "@/components/inbox/today-inbox";
 import { AppRail } from "@/components/layout/app-rail";
 import { AppSubnav } from "@/components/layout/app-subnav";
@@ -11,8 +12,7 @@ import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authenticate, PROTOTYPE_LOGIN_USERNAME, PROTOTYPE_PASSWORD } from "@/lib/auth/login";
-import { isRealApiAuth } from "@/lib/auth/real-api";
+import { login } from "@/lib/auth/login";
 import { blockForPath, filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
@@ -36,7 +36,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const authReady = useAuthStore((s) => s.hasHydrated);
+  const authReady = useAuthStore((s) => s.authReady);
   const subnavCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const { t } = useI18n();
   const [commandOpen, setCommandOpen] = useState(false);
@@ -82,7 +82,13 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
     if (commandOpen) setCommandOpen(false);
   }
 
-  if (!authReady || !user) return <div className="hidden">{children}</div>;
+  if (!authReady || !user) {
+    return (
+      <div className="flex min-h-svh items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+      </div>
+    );
+  }
 
   const block = blockForPath(pathname) ?? "today";
   const fullBleed = FULL_BLEED.has(pathname);
@@ -114,12 +120,21 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function isLocalHost() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+const prefillLocalLogin = import.meta.env.DEV || isLocalHost();
+
 export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [username, setUsername] = useState(() => (isRealApiAuth() ? "admin" : PROTOTYPE_LOGIN_USERNAME));
-  const [password, setPassword] = useState(() => (isRealApiAuth() ? "balitex" : PROTOTYPE_PASSWORD));
+  const [username, setUsername] = useState(prefillLocalLogin ? "admin" : "");
+  const [password, setPassword] = useState(prefillLocalLogin ? "password" : "");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -128,15 +143,15 @@ export function LoginForm() {
     setError(false);
     setSubmitting(true);
 
-    const account = await authenticate(username, password);
-    if (!account) {
+    try {
+      const account = await login(username, password);
+      setUser(account);
+      navigate("/dashboard");
+    } catch {
       setError(true);
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    setUser(account);
-    navigate("/hr", { replace: true });
   };
 
   return (
@@ -155,16 +170,28 @@ export function LoginForm() {
       </div>
       <div className="grid gap-2">
         <Label htmlFor="login-password">{t("login.password")}</Label>
-        <Input
-          id="login-password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder={t("login.passwordPlaceholder")}
-          className="h-11 rounded-xl"
-        />
+        <div className="relative">
+          <Input
+            id="login-password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={t("login.passwordPlaceholder")}
+            className="h-11 rounded-xl pr-11"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+            aria-pressed={showPassword}
+            aria-controls="login-password"
+            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+          >
+            {showPassword ? <EyeOff className="size-[18px]" strokeWidth={1.75} /> : <Eye className="size-[18px]" strokeWidth={1.75} />}
+          </button>
+        </div>
       </div>
       {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
       <Button type="submit" className="mt-1 h-11 w-full rounded-xl bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>

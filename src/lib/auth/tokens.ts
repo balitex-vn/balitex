@@ -2,41 +2,28 @@ import type { TokenPair } from "@/types/auth";
 
 const STORAGE_KEY = "balitex-auth-tokens";
 
-type StoredTokens = {
-  accessToken: string;
-  refreshToken: string;
-};
+export type StoredTokens = Pick<TokenPair, "accessToken" | "refreshToken">;
 
-export function getAccessToken(): string | null {
+export function getTokens(): StoredTokens | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredTokens;
-    return parsed.accessToken ?? null;
+    if (!parsed.accessToken || !parsed.refreshToken) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
-export function getRefreshToken(): string | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredTokens;
-    return parsed.refreshToken ?? null;
-  } catch {
-    return null;
-  }
+export function setTokens(tokens: TokenPair | StoredTokens) {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }),
+  );
 }
 
-export function setTokens(tokens: TokenPair): void {
-  const payload: StoredTokens = {
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-}
-
-export function clearTokens(): void {
+export function clearTokens() {
   localStorage.removeItem(STORAGE_KEY);
 }

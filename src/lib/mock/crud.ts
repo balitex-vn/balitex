@@ -5,7 +5,7 @@ import {
 } from "../catalog/reference-codes.js";
 import { inferSegment, validateOrgUnit } from "../org/tree.js";
 import type { OrgUnit } from "../org/types.js";
-import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+const DEMO_SYSTEM_PASSWORD = "balitex";
 import type { MockDatabase } from "./seed.js";
 
 /** API path segment → field on in-memory mock DB (array collections only). */

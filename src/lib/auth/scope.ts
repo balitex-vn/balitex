@@ -1,14 +1,14 @@
-import type { AuthUser } from "@/stores/auth-store";
+import type { Me } from "@/types/auth";
 import { getDescendantIds } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
 
 /** Giám đốc và nhân sự xem toàn công ty. Quản lý chỉ thấy đơn vị của mình. */
 export function matchesScope(
-  user: AuthUser | null,
+  user: Me | null,
   row: Record<string, unknown>,
   orgUnits?: OrgUnit[],
 ) {
-  if (!user || user.role === "director" || user.role === "hr") return true;
+  if (!user || user.role === "admin" || user.role === "director" || user.role === "hr") return true;
   if (user.role === "manager" && user.orgUnitId) {
     const rowUnitId = typeof row.orgUnitId === "string" ? row.orgUnitId : "";
     if (!rowUnitId) return false;

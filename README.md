@@ -1,53 +1,33 @@
-# Balitex — Prototype nhân sự
+# Balitex — HR Frontend
 
-React 19 + Vite 7 + TypeScript + Tailwind + hybrid API (`/api/v1/*`): **balitex-api** (NestJS) cho M01/M02/M04, mock in-memory cho dashboard và các màn «Sắp có».
+React 19 + Vite 7 + TypeScript + Tailwind CSS 4 + hybrid API (`/api/v1/*`): **balitex-api** cho M01/M02/M04, mock in-memory cho dashboard và các màn «Sắp có».
 
 ## Chạy local
+
+1. Chạy backend `balitex-api` (mặc định `http://localhost:3000`; nếu đổi cổng thì cập nhật `API_PROXY_TARGET` trong `.env`).
+2. Chạy frontend:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Mở http://localhost:5173 — đăng nhập demo bằng cách chọn người dùng mẫu. (Trên macOS không dùng cổng 5000 — trùng AirPlay, dễ gặp HTTP 403.)
+Mở `http://localhost:5173` (hoặc cổng trong `VITE_PORT`). Đăng nhập tài khoản seed mặc định: `admin` / `password`. Trên macOS không dùng cổng 5000 — trùng AirPlay, dễ gặp HTTP 403.
 
-`pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`).
+`pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`, cổng `5001`). Khi đặt `API_PROXY_TARGET`, Vite proxy các resource M01/M02/M04 tới **balitex-api**; phần còn lại vẫn qua mock.
 
-### API thật (balitex-api)
+## Phân luồng API (proxy theo path)
 
-1. Chạy PostgreSQL + API trong repo sibling `../balitex-api` (`docker compose up -d postgres`, `pnpm start:dev`).
-2. Sao chép biến môi trường từ `.env.example` vào `.env.local` (hoặc `.env`) trong repo frontend:
+Cả Vite dev (`vite.config.ts`) và Vercel (`api/v1/[...path].ts`) đều định tuyến theo resource:
 
-```bash
-API_PROXY_TARGET=http://localhost:4000
-VITE_REAL_API=true
-```
+- **Backend thật (`API_PROXY_TARGET`)**: `sessions`, `me`, `system-users`, `org-units`, `job-grades`, `job-titles`, `positions`, `shifts`, `employees`, `employee-documents`, `contract-types`, `education-levels`, `files`, `health`.
+  - Màn hình đang bật: `/login`, `/users` (M01), `/catalog` (M02), `/hr` (M04 — hồ sơ, tài liệu, bằng cấp, hợp đồng, ảnh đại diện qua R2 presigned URL).
+- **Mock API (`server/dev-api.ts` / `src/lib/mock/*`)**: `dashboard`, `workdays`, `leave-*`, `punches`, `assignments`, `reviews`, `audit-logs` (dùng cho `/dashboard` và các màn hình «Sắp có»).
 
-3. `pnpm dev` — Vite proxy các route đã có ở BE (`sessions`, `employees`, `org-units`, …) tới `API_PROXY_TARGET`; phần còn lại vẫn qua mock.
-
-Đăng nhập seed: `admin` / `balitex` (cùng mật khẩu demo mock).
-
-## Phạm vi màn hình
-
-- Hồ sơ nhân sự, đối soát CCCD mẫu
-- Chấm công (máy, import mẫu, điện thoại, nhập tay)
-- Ngày công và phép
-- Lộ trình điều chuyển
-- Đánh giá, xếp hạng
-- Tổ chức: phòng ban, chức danh, ca
-- Điện thoại: tự chấm công và xin phép
-
-## Cấu trúc
-
-- `src/pages/*` — màn hình (văn phòng + mobile + login)
-- `src/router.tsx` — định tuyến React Router
-- `server/dev-api.ts` — mock HTTP API trong dev
-- `src/lib/mock/*` — dữ liệu mẫu in-memory
-
-## Kiểm thử E2E
+## Kiểm tra
 
 ```bash
-pnpm test:e2e
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```
-
-Frontend gọi API qua `src/services/api.ts` (proxy `/api/v1` khi dev).

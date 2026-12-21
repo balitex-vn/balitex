@@ -407,12 +407,14 @@ export const en = {
   "login.username": "Username",
   "login.usernamePlaceholder": "admin",
   "login.password": "Password",
-  "login.passwordPlaceholder": "balitex",
+  "login.passwordPlaceholder": "password",
+  "login.showPassword": "Show password",
+  "login.hidePassword": "Hide password",
   "login.submit": "Sign in",
   "login.submitting": "Signing in…",
   "form.required": "This field is required.",
   "login.error": "Incorrect username or password.",
-  "login.hint": "Demo account: admin / balitex (prefilled).",
+  "login.hint": "Demo account: admin / password (prefilled).",
 
   "dashboard.eyebrow": "People",
   "dashboard.title": "People overview",
@@ -754,7 +756,7 @@ export const vi: Record<MessageKey, string> = {
   "nav.mobileClock": "Chấm công",
   "nav.mobileLeave": "Phép của tôi",
 
-  "role.admin": "Quản trị viên",
+  "role.admin": "Quản trị hệ thống",
   "role.director": "Ban giám đốc",
   "role.hr": "Nhân sự",
   "role.manager": "Quản lý",
@@ -1140,12 +1142,14 @@ export const vi: Record<MessageKey, string> = {
   "login.username": "Tên đăng nhập",
   "login.usernamePlaceholder": "admin",
   "login.password": "Mật khẩu",
-  "login.passwordPlaceholder": "balitex",
+  "login.passwordPlaceholder": "password",
+  "login.showPassword": "Hiện mật khẩu",
+  "login.hidePassword": "Ẩn mật khẩu",
   "login.submit": "Đăng nhập",
   "login.submitting": "Đang đăng nhập…",
   "form.required": "Vui lòng nhập trường này.",
   "login.error": "Sai tên đăng nhập hoặc mật khẩu.",
-  "login.hint": "Tài khoản demo: admin / balitex (đã điền sẵn).",
+  "login.hint": "Tài khoản demo: admin / password (đã điền sẵn).",
 
   "dashboard.eyebrow": "Nhân sự",
   "dashboard.title": "Tổng quan nhân sự",
@@ -1331,7 +1335,7 @@ export const vi: Record<MessageKey, string> = {
   "approval.approvedAt": "Đã duyệt · {date}",
   "approval.rejectedNote": "Từ chối · {note}",
 
-  "upload.saved": "Đã lưu tệp (demo)",
+  "upload.saved": "Đã lưu file (demo)",
   "upload.attach": "Đính kèm tài liệu (demo)",
 
   // Concept 1 "Xưởng" — rail, sub-nav and the "Cần xử lý" inbox

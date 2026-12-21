@@ -18,6 +18,8 @@ Status: accepted
 
 Shared JSON contract between backend and frontend. Follows the locked P-api bullet.
 
+JSON keys in requests, responses, and query parameters are camelCase. Field names follow the names the current frontend uses (for example pageSize). Database column names are camelCase, using the designed column names with only the casing changed (for example joinedOn, fullName, accountStatus); table names stay snake_case. PostgreSQL folds unquoted identifiers to lowercase, so camelCase columns must be created and queried as quoted identifiers ("joinedOn").
+
 ## Success
 
 Every JSON response uses `error`, `data`, and `message`. HTTP status is 200 or 201. `error` is `null`. `data` is one resource object, an array of resources for a list, or `null` when there is nothing to return. `message` is the string `success`. The body does not include `request_id`.
@@ -64,7 +66,7 @@ A feature may add a code only in that feature's design, using this pattern. Logi
 
 ## Pagination
 
-A list route accepts `page` (1-based) and `page_size` (default 20, maximum 100). The success body keeps `error`, `data`, and `message`, and adds `page`. The body does not include `request_id`.
+A list route accepts `page` (1-based) and `pageSize` (default 20, maximum 100). The success body keeps `error`, `data`, and `message`, and adds `page`. The body does not include `request_id`.
 
 ```json
 {

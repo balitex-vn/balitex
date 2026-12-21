@@ -1,12 +1,34 @@
 "use client";
 
-import { PageHeader } from "@/components/shared/page-header";
+import { useCallback, useMemo, useState } from "react";
+import { KeyRound } from "lucide-react";
+import { toast } from "sonner";
+import type { DataTableRowAction } from "@/components/data-table";
+import { AppDialog } from "@/components/shared/app-dialog";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
-import { can } from "@/lib/auth/permissions";
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useOptions } from "@/hooks/use-options";
+import { can, roles } from "@/lib/auth/permissions";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { ApiClientError, apiPost } from "@/services/api";
 import { useAuthStore } from "@/stores/auth-store";
-import { useApiResource } from "@/hooks/use-api-resource";
-import { isRealApiAuth } from "@/lib/auth/real-api";
+
+const SYSTEM_USER_SORTABLE_COLUMNS = [
+  "username",
+  "name",
+  "email",
+  "role",
+  "accountStatus",
+  "lastLoginAt",
+  "createdAt",
+  "updatedAt",
+] as const;
+
+type PasswordTarget = { id: string; username: string; name: string };
 
 export default function UsersPage() {
   const { t } = useI18n();
@@ -14,16 +36,99 @@ export default function UsersPage() {
   const canManage = Boolean(user && can(user.role, "users.manage"));
   const canView = Boolean(user && can(user.role, "users.view"));
 
-  const { data: employees } = useApiResource<
-    { id: string; name: string; status: string; orgUnitId: string; department: string }[]
-  >("employees");
-  const employeeOptions = (employees ?? [])
-    .filter((row) => row.status !== "resigned")
-    .map((row) => ({ label: row.name, value: isRealApiAuth() ? row.id : row.name }));
+  const [passwordTarget, setPasswordTarget] = useState<PasswordTarget | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
 
-  const fieldOverrides: Record<string, { label: string; value: string }[]> = isRealApiAuth()
-    ? { employeeId: employeeOptions }
-    : { employeeName: employeeOptions };
+  const { items: employees } = useOptions("employees");
+  const employeeOptions = useMemo(
+    () =>
+      employees
+        .filter((row) => row.status !== "resigned")
+        .map((row) => ({ label: String(row.name ?? row.code ?? row.id), value: String(row.id) })),
+    [employees],
+  );
+
+  const fieldOverrides = useMemo(
+    () => ({
+      employeeId: employeeOptions,
+      role: roles.map((role) => ({ label: t(`role.${role}`), value: role })),
+      accountStatus: [
+        { label: t("enum.account.active"), value: "active" },
+        { label: t("enum.account.locked"), value: "locked" },
+      ],
+    }),
+    [employeeOptions, t],
+  );
+
+  const openPasswordDialog = useCallback((row: Record<string, unknown>) => {
+    setPasswordTarget({
+      id: String(row.id ?? ""),
+      username: String(row.username ?? ""),
+      name: String(row.name ?? ""),
+    });
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  }, []);
+
+  const getExtraRowActions = useCallback(
+    (row: Record<string, unknown>): DataTableRowAction[] => {
+      const id = String(row.id ?? "");
+      if (!id) return [];
+      const isSelf = user?.id === id;
+      if (!canManage && !isSelf) return [];
+      return [
+        {
+          key: "changePassword",
+          label: "Đổi mật khẩu",
+          icon: KeyRound,
+          onClick: () => openPasswordDialog(row),
+        },
+      ];
+    },
+    [canManage, openPasswordDialog, user?.id],
+  );
+
+  const isSelfTarget = Boolean(passwordTarget && user?.id === passwordTarget.id);
+
+  async function handlePasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!passwordTarget) return;
+    if (isSelfTarget && !currentPassword) {
+      toast.error("Nhập mật khẩu hiện tại");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error("Mật khẩu tối thiểu 8 ký tự");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Mật khẩu xác nhận không khớp");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await apiPost(`system-users/${encodeURIComponent(passwordTarget.id)}/password`, {
+        ...(isSelfTarget ? { currentPassword } : {}),
+        newPassword,
+      });
+      toast.success("Đã đổi mật khẩu");
+      setPasswordTarget(null);
+    } catch (err) {
+      const msg =
+        err instanceof ApiClientError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Đổi mật khẩu thất bại";
+      toast.error(msg);
+    } finally {
+      setSavingPassword(false);
+    }
+  }
 
   if (!canView) {
     return (
@@ -38,11 +143,88 @@ export default function UsersPage() {
       <PageHeader title={t("users.title")} />
       <CrudDataTable
         apiPath="system-users"
+        serverPagination
+        sortableColumns={SYSTEM_USER_SORTABLE_COLUMNS}
         entityLabel={t("entity.systemUser")}
         fieldOverrides={fieldOverrides}
+        omitColumns={["password", "passwordHash", "passwordSalt", "failedAttemptCount", "lockedAt", "passwordChangedAt"]}
+        omitFormFieldsResolver={({ mode }) => (mode === "edit" ? ["password"] : [])}
         crudMode={canManage ? "full" : "view"}
+        alwaysRowMenu
+        getExtraRowActions={getExtraRowActions}
         emptyMessage={t("users.empty")}
       />
+
+      <AppDialog
+        open={Boolean(passwordTarget)}
+        onOpenChange={(open) => {
+          if (!open && !savingPassword) setPasswordTarget(null);
+        }}
+        size="sm"
+      >
+        <DialogHeader>
+          <DialogTitle>Đổi mật khẩu</DialogTitle>
+          {passwordTarget ? (
+            <DialogDescription>
+              Tài khoản: {passwordTarget.username}
+              {passwordTarget.name ? ` (${passwordTarget.name})` : ""}
+            </DialogDescription>
+          ) : null}
+        </DialogHeader>
+        <form onSubmit={handlePasswordSubmit} className="space-y-3 pt-2">
+          {isSelfTarget ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="currentPassword">Mật khẩu hiện tại</Label>
+              <Input
+                id="currentPassword"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+          ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor="newPassword">Mật khẩu mới</Label>
+            <Input
+              id="newPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Tối thiểu 8 ký tự"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              minLength={8}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              minLength={8}
+              required
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={savingPassword}
+              onClick={() => setPasswordTarget(null)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" disabled={savingPassword}>
+              {savingPassword ? t("common.saving") : "Cập nhật"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </AppDialog>
     </div>
   );
 }
