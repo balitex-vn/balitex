@@ -54,6 +54,7 @@ import {
 import {
   uploadAndCreateEmployeeDocument,
   uploadAndSetEmployeeAvatar,
+  uploadErrorMessage,
   validateUploadFile,
 } from "@/lib/files/upload";
 import type {
@@ -592,7 +593,7 @@ function EmployeeFormDialogInner({
         try {
           saved = await uploadAndSetEmployeeAvatar(saved.id, avatarFile);
         } catch (err) {
-          uploadErrors.push(err instanceof Error ? err.message : "T?i ?nh ??i di?n th?t b?i");
+          uploadErrors.push(uploadErrorMessage(err, "T?i ?nh ??i di?n th?t b?i"));
         }
       }
       for (const doc of docsForSave) {
@@ -606,7 +607,7 @@ function EmployeeFormDialogInner({
           });
         } catch (err) {
           uploadErrors.push(
-            `${doc.fileName}: ${err instanceof Error ? err.message : "T?i file th?t b?i"}`,
+            `${doc.fileName}: ${uploadErrorMessage(err, "T?i file th?t b?i")}`,
           );
         }
       }
@@ -614,7 +615,7 @@ function EmployeeFormDialogInner({
       notifyApiResourceChanged("employees");
       notifyApiResourceChanged(`employees/${saved.id}/documents`);
       if (uploadErrors.length) {
-        toast.error(`?ï¿½ l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
+        toast.error(`?ã l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
       } else {
         toast.success(
           isEdit

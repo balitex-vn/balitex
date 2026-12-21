@@ -20,6 +20,7 @@ import {
   deleteEmployeeDocument,
   uploadAndCreateEmployeeDocument,
   uploadAndSetEmployeeAvatar,
+  uploadErrorMessage,
   validateUploadFile,
 } from "@/lib/files/upload";
 import { useAuthStore } from "@/stores/auth-store";
@@ -137,7 +138,7 @@ export function EmployeeDetailDialog({
       params.onDone();
       toast.success("Đã tải file lên");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Tải file thất bại");
+      toast.error(uploadErrorMessage(e, "Tải file thất bại"));
     } finally {
       setUploadingTab(null);
     }
@@ -153,7 +154,7 @@ export function EmployeeDetailDialog({
       await reloadDocuments();
       toast.success("Đã xóa file");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Xóa file thất bại");
+      toast.error(uploadErrorMessage(e, "Xóa file thất bại"));
     } finally {
       setBusyDocId(null);
     }
@@ -861,7 +862,7 @@ function EmployeeAvatarPreview({
       await onChanged();
       toast.success("Đã cập nhật ảnh");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Tải ảnh thất bại");
+      toast.error(uploadErrorMessage(e, "Tải ảnh thất bại"));
     } finally {
       setBusy(false);
     }
@@ -874,7 +875,7 @@ function EmployeeAvatarPreview({
       await onChanged();
       toast.success("Đã xóa ảnh");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Xóa ảnh thất bại");
+      toast.error(uploadErrorMessage(e, "Xóa ảnh thất bại"));
     } finally {
       setBusy(false);
     }
