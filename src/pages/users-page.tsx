@@ -6,7 +6,7 @@ import { can } from "@/lib/auth/permissions";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { useAuthStore } from "@/stores/auth-store";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useSystemUsersResource } from "@/hooks/use-system-users-resource";
+import { isRealApiAuth } from "@/lib/auth/real-api";
 
 export default function UsersPage() {
   const { t } = useI18n();
@@ -17,14 +17,13 @@ export default function UsersPage() {
   const { data: employees } = useApiResource<
     { id: string; name: string; status: string; orgUnitId: string; department: string }[]
   >("employees");
-  const systemUsers = useSystemUsersResource(employees ?? undefined);
   const employeeOptions = (employees ?? [])
     .filter((row) => row.status !== "resigned")
-    .map((row) => ({ label: row.name, value: row.name }));
+    .map((row) => ({ label: row.name, value: isRealApiAuth() ? row.id : row.name }));
 
-  const fieldOverrides = {
-    employeeName: employeeOptions,
-  };
+  const fieldOverrides: Record<string, { label: string; value: string }[]> = isRealApiAuth()
+    ? { employeeId: employeeOptions }
+    : { employeeName: employeeOptions };
 
   if (!canView) {
     return (
@@ -39,7 +38,6 @@ export default function UsersPage() {
       <PageHeader title={t("users.title")} />
       <CrudDataTable
         apiPath="system-users"
-        resource={systemUsers}
         entityLabel={t("entity.systemUser")}
         fieldOverrides={fieldOverrides}
         crudMode={canManage ? "full" : "view"}

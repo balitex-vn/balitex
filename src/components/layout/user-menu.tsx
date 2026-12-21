@@ -18,6 +18,8 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import type { Role } from "@/lib/schemas/common";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { cn } from "@/lib/utils";
+import { logoutSession } from "@/lib/auth/login";
+import { isRealApiAuth } from "@/lib/auth/real-api";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -111,6 +113,7 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
             onClick={() => {
+              if (isRealApiAuth()) void logoutSession();
               setUser(null);
               navigate("/login");
             }}

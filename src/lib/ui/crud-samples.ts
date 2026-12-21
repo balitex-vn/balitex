@@ -1,5 +1,14 @@
 /** Fields omitted from create/edit dialogs per API resource (table may still show them). */
 export const crudFormHiddenFields: Record<string, readonly string[]> = {
+  "system-users": [
+    "employeeName",
+    "employeeCode",
+    "orgUnitId",
+    "orgUnitName",
+    "lastLoginAt",
+    "createdAt",
+    "updatedAt",
+  ],
   employees: ["department", "positionId", "code", "jobGradeId"],
   positions: ["orgUnitId"],
   "org-units": ["parentName", "managerName"],
@@ -27,6 +36,7 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     role: "hr",
     accountStatus: "active",
     employeeName: "",
+    employeeId: "",
     password: "",
   },
   employees: {

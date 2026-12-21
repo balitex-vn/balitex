@@ -9,7 +9,7 @@ Product specs and UI previews live in `artifacts/` in this repository. See `arti
 - **Stack**: React 19, Vite 7, React Router 7, Tailwind CSS 4, TypeScript.
 - **Entry**: `index.html` → `src/main.tsx` → `src/App.tsx` → `src/router.tsx`.
 - **Pages**: `src/pages/*` (office + mobile + login).
-- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port **5173** by default — avoid 5000 on macOS where AirPlay returns 403; set `VITE_PORT`; proxies `/api` to the mock server).
+- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port **5173** by default — avoid 5000 on macOS where AirPlay returns 403; set `VITE_PORT`). With `API_PROXY_TARGET`, Vite proxies implemented routes to **balitex-api** and leaves `dashboard` / scaffold modules on the mock server; set `VITE_REAL_API=true` for JWT login (`src/services/api.ts` envelope + refresh).
 - **Mock data**: `src/lib/mock/*`, handler in `src/lib/mock/http.ts`.
 - **Do not** add Next.js (`next`, `src/app` App Router, `NEXT_PUBLIC_*`).
 

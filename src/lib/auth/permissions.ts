@@ -17,6 +17,22 @@ export type Permission =
   | "users.manage";
 
 const rolePermissions: Record<Role, Permission[]> = {
+  admin: [
+    "dashboard.view",
+    "employees.view",
+    "employees.manage",
+    "attendance.manage",
+    "attendance.self",
+    "leave.manage",
+    "leave.request",
+    "career.view",
+    "career.manage",
+    "performance.view",
+    "performance.manage",
+    "org.manage",
+    "users.view",
+    "users.manage",
+  ],
   director: [
     "dashboard.view",
     "employees.view",
@@ -64,4 +80,4 @@ export function can(role: Role, permission: Permission) {
   return rolePermissions[role]?.includes(permission) ?? false;
 }
 
-export const roles: Role[] = ["director", "hr", "manager", "employee"];
+export const roles: Role[] = ["admin", "director", "hr", "manager", "employee"];

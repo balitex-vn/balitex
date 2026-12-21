@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authenticate, PROTOTYPE_LOGIN_USERNAME, PROTOTYPE_PASSWORD } from "@/lib/auth/login";
+import { isRealApiAuth } from "@/lib/auth/real-api";
 import { blockForPath, filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
@@ -117,8 +118,8 @@ export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [username, setUsername] = useState(PROTOTYPE_LOGIN_USERNAME);
-  const [password, setPassword] = useState(PROTOTYPE_PASSWORD);
+  const [username, setUsername] = useState(() => (isRealApiAuth() ? "admin" : PROTOTYPE_LOGIN_USERNAME));
+  const [password, setPassword] = useState(() => (isRealApiAuth() ? "balitex" : PROTOTYPE_PASSWORD));
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 

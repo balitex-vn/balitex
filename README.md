@@ -1,6 +1,6 @@
 # Balitex — Prototype nhân sự
 
-React 19 + Vite 7 + TypeScript + Tailwind + mock API (`/api/v1/*`).
+React 19 + Vite 7 + TypeScript + Tailwind + hybrid API (`/api/v1/*`): **balitex-api** (NestJS) cho M01/M02/M04, mock in-memory cho dashboard và các màn «Sắp có».
 
 ## Chạy local
 
@@ -12,6 +12,20 @@ pnpm dev
 Mở http://localhost:5173 — đăng nhập demo bằng cách chọn người dùng mẫu. (Trên macOS không dùng cổng 5000 — trùng AirPlay, dễ gặp HTTP 403.)
 
 `pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`).
+
+### API thật (balitex-api)
+
+1. Chạy PostgreSQL + API trong repo sibling `../balitex-api` (`docker compose up -d postgres`, `pnpm start:dev`).
+2. Sao chép biến môi trường từ `.env.example` vào `.env.local` (hoặc `.env`) trong repo frontend:
+
+```bash
+API_PROXY_TARGET=http://localhost:4000
+VITE_REAL_API=true
+```
+
+3. `pnpm dev` — Vite proxy các route đã có ở BE (`sessions`, `employees`, `org-units`, …) tới `API_PROXY_TARGET`; phần còn lại vẫn qua mock.
+
+Đăng nhập seed: `admin` / `balitex` (cùng mật khẩu demo mock).
 
 ## Phạm vi màn hình
 

@@ -71,7 +71,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     setMutating(true);
     try {
       const created = await createApi<Record<string, unknown>>(path, body);
-      setRows((prev) => [...prev, created]);
+      await reload();
       notifyApiResourceChanged(path);
       toast.success(`Đã tạo ${String(created.code ?? "bản ghi mới")}`);
       return created;
@@ -87,7 +87,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     setMutating(true);
     try {
       const updated = await updateApi<Record<string, unknown>>(path, id, body);
-      setRows((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      await reload();
       notifyApiResourceChanged(path);
       toast.success(`Đã cập nhật ${String(updated.code ?? id)}`);
       return updated;
@@ -103,7 +103,7 @@ export function useCrudResource(path: string, options?: { enabled?: boolean }) {
     setMutating(true);
     try {
       await deleteApi(path, id);
-      setRows((prev) => prev.filter((r) => r.id !== id));
+      await reload();
       notifyApiResourceChanged(path);
       toast.success("Đã xóa bản ghi");
     } catch (e) {

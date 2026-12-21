@@ -21,6 +21,7 @@ export const en = {
   "nav.mobileClock": "Clock",
   "nav.mobileLeave": "My leave",
 
+  "role.admin": "Administrator",
   "role.director": "Director",
   "role.hr": "HR",
   "role.manager": "Manager",
@@ -693,6 +694,7 @@ export const vi: Record<MessageKey, string> = {
   "nav.mobileClock": "Chấm công",
   "nav.mobileLeave": "Phép của tôi",
 
+  "role.admin": "Quản trị viên",
   "role.director": "Ban giám đốc",
   "role.hr": "Nhân sự",
   "role.manager": "Quản lý",
