@@ -11,6 +11,7 @@ import {
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
@@ -371,7 +372,7 @@ export function EmployeeDetailDialog({
               >
                 <DialogDetailGrid variant="cards">
                   <DialogDetailField label={t("field.department")} layout="wide" value={employee.department} />
-                  <DialogDetailField label={t("field.position")} value={employee.position} />
+                  <DialogDetailField label={t("field.jobTitleId")} value={employee.jobTitleName || "—"} />
                   <DialogDetailField label={t("field.workLocation")} value={employee.workLocation} />
                   <DialogDetailField label={t("field.managementTitle")} value={employee.managementTitle || "—"} />
                   {placement ? (
@@ -496,6 +497,18 @@ export function EmployeeDetailDialog({
                 className={detailTabPanelClass(tab, "diplomas")}
               >
                 <div className="space-y-3">
+                  {employee.educationLevels?.length ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 text-xs font-medium text-muted-foreground">
+                        {t("catalog.educationLevels")}
+                      </span>
+                      {employee.educationLevels.map((level) => (
+                        <Badge key={level.id} variant="secondary">
+                          {level.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
                   {canManage ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
                       <Input

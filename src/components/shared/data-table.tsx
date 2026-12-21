@@ -25,7 +25,10 @@ import {
   DataTableRowActions,
   type DataTableRowAction,
   DataTableToolbar,
-  facetFiltersFromRows,
+  facetFiltersFromValueSets,
+  facetValueSetsFromRows,
+  type FacetValueSet,
+  mergeFacetValueSets,
   includesSelectedValues,
 } from "@/components/data-table";
 import { RecordDetailDialog } from "@/components/shared/record-detail-dialog";
@@ -73,6 +76,35 @@ const columnClassName: Record<string, string> = {
 
 /** Optional columns — start hidden; toggle via View Options (not CSS breakpoints). */
 const defaultHiddenColumns = ["gender", "phone"] as const;
+
+type TableSchemaMemory = {
+  keys: string[];
+  facets: FacetValueSet[];
+  /** Last non-empty first row, used for context-dependent column labels when a search returns 0 rows. */
+  sample?: Record<string, unknown>;
+};
+
+const emptySchemaMemory: TableSchemaMemory = { keys: [], facets: [] };
+
+function sameStrings(a: readonly string[], b: readonly string[]) {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function sameFacetSets(a: FacetValueSet[], b: FacetValueSet[]) {
+  return (
+    a.length === b.length &&
+    a.every((set, index) => set.columnId === b[index].columnId && sameStrings(set.values, b[index].values))
+  );
+}
+
+/** Union remembered + discovered keys, ordered like `pickTableColumns`. */
+function mergeColumnKeys(remembered: string[], discovered: string[], omitColumns?: readonly string[]) {
+  const union = [...new Set([...remembered, ...discovered])];
+  const ordered = pickTableColumns([Object.fromEntries(union.map((key) => [key, ""]))], new Set<string>());
+  if (!omitColumns?.length) return ordered;
+  const omit = new Set(omitColumns);
+  return ordered.filter((key) => !omit.has(key));
+}
 
 function columnChrome(key: string) {
   return columnClassName[key] ?? "";
@@ -186,17 +218,52 @@ export function DataTable({
 
   const effectiveGlobalFilter = server ? server.search : globalFilter;
 
-  const columnKeys = useMemo(() => {
+  const discoveredKeys = useMemo(() => {
     const keys = pickTableColumns(rows);
     if (!omitColumns?.length) return keys;
     const omit = new Set(omitColumns);
     return keys.filter((key) => !omit.has(key));
   }, [rows, omitColumns]);
-  const filters = useMemo(
-    () => (showFilters ? facetFiltersFromRows(rows, columnKeys, t, locale) : []),
-    [columnKeys, rows, showFilters, t, locale],
+  const discoveredFacets = useMemo(
+    () => (showFilters ? facetValueSetsFromRows(rows, discoveredKeys) : []),
+    [discoveredKeys, rows, showFilters],
   );
-  const labelSampleRow = rows[0];
+
+  // Remember columns and facet filters discovered from fuller result sets, so a search that
+  // narrows `rows` to 0–1 rows never makes filter buttons or headers disappear.
+  // State is adjusted during render (React-recommended pattern) instead of in an effect.
+  const [schemaMemory, setSchemaMemory] = useState<TableSchemaMemory>(emptySchemaMemory);
+  let schema = schemaMemory;
+  if (discoveredKeys.length) {
+    const sameDataset =
+      !schemaMemory.keys.length || discoveredKeys.some((key) => schemaMemory.keys.includes(key));
+    const mergedKeys = mergeColumnKeys(schemaMemory.keys, discoveredKeys, omitColumns);
+    schema = sameDataset
+      ? {
+          keys: mergedKeys,
+          facets: mergeFacetValueSets(schemaMemory.facets, discoveredFacets, mergedKeys),
+          sample: rows[0] ?? schemaMemory.sample,
+        }
+      : { keys: discoveredKeys, facets: discoveredFacets, sample: rows[0] };
+  } else if (schemaMemory.keys.length && omitColumns?.length) {
+    const omit = new Set(omitColumns);
+    schema = { ...schemaMemory, keys: schemaMemory.keys.filter((key) => !omit.has(key)) };
+  }
+  if (
+    schema !== schemaMemory &&
+    (!sameStrings(schema.keys, schemaMemory.keys) ||
+      !sameFacetSets(schema.facets, schemaMemory.facets) ||
+      schema.sample !== schemaMemory.sample)
+  ) {
+    setSchemaMemory(schema);
+  }
+
+  const columnKeys = discoveredKeys.length ? schema.keys : rows.length ? discoveredKeys : schema.keys;
+  const labelSampleRow = rows[0] ?? schema.sample;
+  const filters = useMemo(
+    () => (showFilters ? facetFiltersFromValueSets(schema.facets, labelSampleRow, t, locale) : []),
+    [schema.facets, labelSampleRow, showFilters, t, locale],
+  );
   const columnLabels = useMemo(
     () =>
       Object.fromEntries(
@@ -264,7 +331,7 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, onRecordOpen, serverSortableColumns, t, locale, valueLabels]);
+  }, [columnKeys, crud, labelSampleRow, onRecordOpen, serverSortableColumns, t, locale, valueLabels]);
 
   const table = useLegacyTable({
     data: rows,
@@ -333,7 +400,11 @@ export function DataTable({
     );
   }
 
-  if (!rows.length) {
+  const hasActiveQuery =
+    Boolean(String(effectiveGlobalFilter ?? "").trim()) || columnFilters.length > 0;
+
+  // Truly empty dataset: keep the simple empty state. Empty *search result*: keep toolbar + headers.
+  if (!rows.length && !(hasActiveQuery && columnKeys.length)) {
     return (
       <div className={cn("space-y-3", className)}>
         {toolbarActions || (crud && (crud.mode !== "view" || crud.showAddInView)) ? (
@@ -395,7 +466,8 @@ export function DataTable({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/40 px-2.5", columnChrome(header.column.id), header.column.id === "actions" && "bg-muted/40 shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
+                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/40 px-2.5", columnChrome(header.column.id), header.column.id === "actions" &&
+                      "bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]! shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}

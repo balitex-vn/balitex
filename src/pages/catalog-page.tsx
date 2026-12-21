@@ -12,12 +12,12 @@ import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
 import { useOptions } from "@/hooks/use-options";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { getOrgRootUnit, hasOrgRoot, orgUnitParentSelectOptions, orgUnitSelectOptions } from "@/lib/org/tree";
+import { getOrgRootUnit, hasOrgRoot, orgUnitParentSelectOptions } from "@/lib/org/tree";
 import type { OrgUnitType } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import type { FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Award, Briefcase, Clock, FileText, GitBranch, GraduationCap, Layers, Menu } from "lucide-react";
+import { Award, Clock, FileText, GitBranch, GraduationCap, Layers, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const CONTRACT_CATEGORIES = ["probation", "official"] as const;
@@ -25,7 +25,6 @@ const CONTRACT_CATEGORIES = ["probation", "official"] as const;
 const ORG_UNIT_SORTABLE = ["code", "name", "type", "segment", "sortOrder", "active", "createdAt", "updatedAt"] as const;
 const JOB_GRADE_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
 const JOB_TITLE_SORTABLE = ["name", "active", "createdAt", "updatedAt"] as const;
-const POSITION_SORTABLE = ["code", "name", "headcountQuota", "sortOrder", "active", "createdAt", "updatedAt"] as const;
 const CONTRACT_TYPE_SORTABLE = ["code", "name", "type", "active", "createdAt", "updatedAt"] as const;
 const EDUCATION_LEVEL_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
 const SHIFT_SORTABLE = ["code", "name", "startTime", "endTime", "active", "createdAt", "updatedAt"] as const;
@@ -34,7 +33,6 @@ type CatalogTab =
   | "structure"
   | "grades"
   | "jobTitles"
-  | "positions"
   | "contracts"
   | "education"
   | "shifts";
@@ -54,11 +52,6 @@ function CatalogPageInner() {
     [selectedUnitId],
   );
   const orgUnitsCrud = useCrudResource("org-units", { server: true, query: orgUnitsQuery });
-
-  const positionsQuery = useMemo(
-    () => (selectedUnitId ? { orgUnitId: selectedUnitId } : {}),
-    [selectedUnitId],
-  );
 
   const { items: jobGradeRows } = useOptions("job-grades", { activeOnly: true });
   const { items: employees } = useOptions("employees", { activeOnly: true });
@@ -122,11 +115,6 @@ function CatalogPageInner() {
         value: String(row.id ?? ""),
       })),
     [jobGradeRows],
-  );
-
-  const orgUnitOptions = useMemo(
-    () => orgUnitSelectOptions(units as unknown as OrgUnit[]),
-    [units],
   );
 
   const contractCategoryOptions = useMemo(
@@ -200,10 +188,6 @@ function CatalogPageInner() {
           <TabsTrigger value="jobTitles" className={tabTriggerClass}>
             <Award />
             <span className="truncate">{t("catalog.jobTitles")}</span>
-          </TabsTrigger>
-          <TabsTrigger value="positions" className={tabTriggerClass}>
-            <Briefcase />
-            <span className="truncate">{t("org.positions")}</span>
           </TabsTrigger>
           <TabsTrigger value="contracts" className={tabTriggerClass}>
             <FileText />
@@ -310,32 +294,6 @@ function CatalogPageInner() {
               fieldOverrides={{
                 jobGradeId: jobGradeOptions,
               }}
-            />
-          </TabsContent>
-
-          <TabsContent
-            keepMounted
-            animated={false}
-            value="positions"
-            className={cn(
-              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
-              tab !== "positions" && "hidden",
-            )}
-          >
-            <CrudDataTable
-              apiPath="positions"
-              entityLabel={t("entity.position")}
-              serverPagination
-              sortableColumns={POSITION_SORTABLE}
-              serverQuery={positionsQuery}
-              omitColumns={["orgUnitId", "jobGradeId", "grade", "jobGradeCode"]}
-              fieldOverrides={{
-                orgUnitId: orgUnitOptions.length ? orgUnitOptions : [{ label: t("common.none"), value: "" }],
-                jobGradeId: jobGradeOptions.length ? jobGradeOptions : [{ label: t("common.none"), value: "" }],
-              }}
-              defaultCreateValues={
-                selectedUnitId ? { orgUnitId: selectedUnitId } : undefined
-              }
             />
           </TabsContent>
 

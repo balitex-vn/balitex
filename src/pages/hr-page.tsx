@@ -14,7 +14,7 @@ import { useOptions } from "@/hooks/use-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { can } from "@/lib/auth/permissions";
 import type { ContractType, EducationLevel, Employee } from "@/types/employees";
-import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
+import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -87,7 +87,6 @@ export default function HrPage() {
   const { flat: orgFlat, loading: loadingOrg } = useOrgUnitTree();
   const orgUnits = useMemo(() => orgFlat as unknown as OrgUnit[], [orgFlat]);
 
-  const { items: positionRows, loading: loadingPositions } = useOptions("positions", { activeOnly: true });
   const { items: jobGradeRows, loading: loadingGrades } = useOptions("job-grades", { activeOnly: true });
   const { items: jobTitleRows, loading: loadingTitles } = useOptions("job-titles", { activeOnly: true });
   const { items: shiftRows, loading: loadingShifts } = useOptions("shifts", { activeOnly: true });
@@ -99,7 +98,6 @@ export default function HrPage() {
   });
   const { items: employeeRows, loading: loadingEmployees } = useOptions("employees");
 
-  const positions = useMemo(() => mapOptions<Position>(positionRows), [positionRows]);
   const jobGrades = useMemo(() => mapOptions<JobGrade>(jobGradeRows), [jobGradeRows]);
   const jobTitles = useMemo(() => mapOptions<JobTitle>(jobTitleRows), [jobTitleRows]);
   const shifts = useMemo(() => mapOptions<Shift>(shiftRows), [shiftRows]);
@@ -154,7 +152,6 @@ export default function HrPage() {
 
   const catalogsLoading =
     loadingOrg ||
-    loadingPositions ||
     loadingGrades ||
     loadingTitles ||
     loadingShifts ||
@@ -188,7 +185,6 @@ export default function HrPage() {
           editingEmployee={formMode === "edit" ? (editingEmployee ?? null) : null}
           catalogsLoading={catalogsLoading || (formMode === "edit" && loadingEditEmployee)}
           orgUnits={orgUnits}
-          positions={positions}
           jobGrades={jobGrades}
           jobTitles={jobTitles}
           shifts={shifts}

@@ -36,8 +36,8 @@ export type Employee = {
   department: string;
   orgUnitCode?: string;
   orgPlacementLabels?: OrgPlacementLabels;
-  positionId: Uuid | null;
-  position: string | null;
+  educationLevelIds?: Uuid[];
+  educationLevels?: Array<{ id: Uuid; code: string; name: string; rankOrder: number }>;
   jobTitleId: Uuid | null;
   jobTitleName: string | null;
   managementTitle: string | null;
@@ -88,8 +88,6 @@ export type EmployeeListItem = Pick<
   | "gender"
   | "orgUnitId"
   | "department"
-  | "positionId"
-  | "position"
   | "jobTitleName"
   | "status"
   | "employmentType"
@@ -114,7 +112,7 @@ type EmployeeWritable = Omit<
   | "lineManagerName"
   | "dottedLineManagerName"
   | "department"
-  | "position"
+  | "educationLevels"
   | "shiftName"
   | "orgUnitCode"
 >;

@@ -60,11 +60,12 @@ import type {
   ContractType,
   EducationLevel,
   Employee,
+  EmployeeDocument,
 } from "@/types/employees";
-import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
+import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
 import type { OrgUnit } from "@/lib/org/types";
-import { apiPatch, apiPost } from "@/services/api";
+import { apiListAll, apiPatch, apiPost } from "@/services/api";
 import { cn } from "@/lib/utils";
 
 const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachments"] as const;
@@ -92,7 +93,14 @@ function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
 }
 
 type PendingUploadDoc = PendingEmployeeDocument & { contractTypeId?: string | null; file?: File };
-type DiplomaFormRow = { rowId: string; title: string; fileNames: string[]; files: File[] };
+type DiplomaFormRow = {
+  rowId: string;
+  title: string;
+  fileNames: string[];
+  files: File[];
+  /** Files already saved on the server (edit mode) — display only. */
+  existingFileNames: string[];
+};
 type ContractFormRow = { rowId: string; contractTypeId: string; fileNames: string[]; files: File[] };
 type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File };
 
@@ -108,7 +116,36 @@ function createFormRowId() {
 }
 
 function emptyDiplomaRow(): DiplomaFormRow {
-  return { rowId: createFormRowId(), title: "", fileNames: [], files: [] };
+  return { rowId: createFormRowId(), title: "", fileNames: [], files: [], existingFileNames: [] };
+}
+
+function normalizeDiplomaTitle(value: string | null | undefined) {
+  return (value ?? "").trim().toLowerCase();
+}
+
+/** Edit mode: one row per linked education level, merged with already uploaded diploma documents (grouped by title). */
+function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeDocument[]): DiplomaFormRow[] {
+  const rows: DiplomaFormRow[] = [];
+  const byTitle = new Map<string, DiplomaFormRow>();
+  const addRow = (title: string) => {
+    const key = normalizeDiplomaTitle(title);
+    let row = byTitle.get(key);
+    if (!row) {
+      row = { ...emptyDiplomaRow(), title: title.trim() };
+      byTitle.set(key, row);
+      rows.push(row);
+    }
+    return row;
+  };
+  for (const level of employee?.educationLevels ?? []) {
+    if (level.name.trim()) addRow(level.name);
+  }
+  for (const doc of documents) {
+    if (doc.documentType !== "diploma") continue;
+    const title = (doc.title ?? "").trim() || doc.fileName;
+    addRow(title).existingFileNames.push(doc.fileName);
+  }
+  return rows.length ? rows : [emptyDiplomaRow()];
 }
 
 function emptyContractRow(): ContractFormRow {
@@ -122,7 +159,6 @@ export function EmployeeFormDialog({
   editingEmployee,
   catalogsLoading = false,
   orgUnits,
-  positions,
   jobGrades,
   jobTitles,
   shifts,
@@ -137,7 +173,6 @@ export function EmployeeFormDialog({
   editingEmployee?: Employee | null;
   catalogsLoading?: boolean;
   orgUnits: OrgUnit[];
-  positions: Position[];
   jobGrades: JobGrade[];
   jobTitles: JobTitle[];
   shifts: Shift[];
@@ -180,7 +215,6 @@ export function EmployeeFormDialog({
           editingEmployee={editingEmployee ?? null}
           editingId={editingId}
           orgUnits={orgUnits}
-          positions={positions}
           jobGrades={jobGrades}
           jobTitles={jobTitles}
           shifts={shifts}
@@ -214,7 +248,6 @@ function EmployeeFormDialogInner({
   editingEmployee,
   editingId,
   orgUnits,
-  positions,
   jobGrades,
   jobTitles,
   shifts,
@@ -228,7 +261,6 @@ function EmployeeFormDialogInner({
   editingEmployee: Employee | null;
   editingId: string;
   orgUnits: OrgUnit[];
-  positions: Position[];
   jobGrades: JobGrade[];
   jobTitles: JobTitle[];
   shifts: Shift[];
@@ -247,7 +279,10 @@ function EmployeeFormDialogInner({
   });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [pendingDocs, setPendingDocs] = useState<StagedEmployeeDocument[]>([]);
-  const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() => [emptyDiplomaRow()]);
+  const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() =>
+    isEdit && editingEmployee ? diplomaRowsFromExisting(editingEmployee, []) : [emptyDiplomaRow()],
+  );
+  const diplomaRowsTouchedRef = useRef(false);
   const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
@@ -323,16 +358,6 @@ function EmployeeFormDialogInner({
     ];
   }, [draft.jobGradeId, jobTitles, noneOption]);
 
-  const positionOptions = useMemo(
-    () =>
-      positions
-        .filter((p) => p.active !== false)
-        .filter((p) => !draft.orgUnitId || p.orgUnitId === draft.orgUnitId)
-        .filter((p) => !draft.jobGradeId || p.jobGradeId === draft.jobGradeId)
-        .map((p) => ({ value: p.id, label: p.name })),
-    [draft.jobGradeId, draft.orgUnitId, positions],
-  );
-
   const shiftOptions = useMemo(
     () =>
       shifts
@@ -372,6 +397,50 @@ function EmployeeFormDialogInner({
     [draft.dottedManagerEmployeeId, draft.managerEmployeeId, editingId, employees],
   );
 
+  useEffect(() => {
+    if (!isEdit || !editingId) return;
+    let cancelled = false;
+    apiListAll<EmployeeDocument>(`employees/${encodeURIComponent(editingId)}/documents`)
+      .then((documents) => {
+        if (cancelled || diplomaRowsTouchedRef.current) return;
+        setDiplomaRows(diplomaRowsFromExisting(editingEmployee, documents));
+      })
+      .catch(() => {
+        /* keep rows built from linked education levels */
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEdit, editingId]);
+
+  /** educationLevelIds = catalog levels whose name matches a diploma row title. */
+  function educationLevelIdsFromDiplomaRows(): string[] {
+    const catalog = [...educationLevels, ...(editingEmployee?.educationLevels ?? [])];
+    const ids = new Set<string>();
+    for (const row of diplomaRows) {
+      const key = normalizeDiplomaTitle(row.title);
+      if (!key) continue;
+      // Exact catalog name, or a custom title that starts with a catalog name (e.g. "Cao đẳng may công nghiệp" -> "Cao đẳng").
+      let level = catalog.find((item) => normalizeDiplomaTitle(item.name) === key);
+      if (!level) {
+        for (const item of catalog) {
+          const name = normalizeDiplomaTitle(item.name);
+          if (!name || !key.startsWith(name)) continue;
+          const next = key.charAt(name.length);
+          if (/[\p{L}\p{N}]/u.test(next)) continue;
+          if (!level || name.length > normalizeDiplomaTitle(level.name).length) level = item;
+        }
+      }
+      if (level) ids.add(level.id);
+    }
+    const ordered: string[] = [];
+    for (const item of catalog.slice().sort((a, b) => a.rankOrder - b.rankOrder)) {
+      if (ids.has(item.id) && !ordered.includes(item.id)) ordered.push(item.id);
+    }
+    return ordered;
+  }
+
   function patch(values: Partial<EmployeeCreateDraft>) {
     setDraft((prev) => ({ ...prev, ...values }));
     if (invalidFieldId && invalidFieldId in values) {
@@ -397,7 +466,6 @@ function EmployeeFormDialogInner({
       if (!draft.orgUnitId || !isOrgUnitLeaf(orgUnits, draft.orgUnitId)) return "orgUnitId";
       if (!draft.jobGradeId) return "jobGradeId";
       if (!draft.jobTitleId) return "jobTitleId";
-      if (!draft.positionId) return "positionId";
       if (!draft.workLocation.trim()) return "workLocation";
     }
     if (block === "labor") {
@@ -510,10 +578,13 @@ function EmployeeFormDialogInner({
       if (isEdit && editingEmployee) {
         saved = await apiPatch<Employee>(
           `employees/${encodeURIComponent(editingEmployee.id)}`,
-          draftToPersistBody(draft),
+          { ...draftToPersistBody(draft), educationLevelIds: educationLevelIdsFromDiplomaRows() },
         );
       } else {
-        saved = await apiPost<Employee>("employees", draftToCreateBody(draft));
+        saved = await apiPost<Employee>("employees", {
+          ...draftToCreateBody(draft),
+          educationLevelIds: educationLevelIdsFromDiplomaRows(),
+        });
       }
 
       const uploadErrors: string[] = [];
@@ -543,7 +614,7 @@ function EmployeeFormDialogInner({
       notifyApiResourceChanged("employees");
       notifyApiResourceChanged(`employees/${saved.id}/documents`);
       if (uploadErrors.length) {
-        toast.error(`?� l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
+        toast.error(`?� l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`);
       } else {
         toast.success(
           isEdit
@@ -652,6 +723,7 @@ function EmployeeFormDialogInner({
   }
 
   function insertDiplomaRowAfter(rowId: string) {
+    diplomaRowsTouchedRef.current = true;
     setDiplomaRows((rows) => {
       const index = rows.findIndex((row) => row.rowId === rowId);
       const next = emptyDiplomaRow();
@@ -661,6 +733,7 @@ function EmployeeFormDialogInner({
   }
 
   function removeDiplomaRow(rowId: string) {
+    diplomaRowsTouchedRef.current = true;
     setDiplomaRows((rows) => {
       const next = rows.filter((row) => row.rowId !== rowId);
       return next.length ? next : [emptyDiplomaRow()];
@@ -671,6 +744,7 @@ function EmployeeFormDialogInner({
     rowId: string,
     patch: Partial<Pick<DiplomaFormRow, "title" | "fileNames" | "files">>,
   ) {
+    diplomaRowsTouchedRef.current = true;
     setDiplomaRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
@@ -685,6 +759,7 @@ function EmployeeFormDialogInner({
       }
     }
     const names = picked.map((file) => file.name);
+    diplomaRowsTouchedRef.current = true;
     setDiplomaRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
@@ -695,6 +770,7 @@ function EmployeeFormDialogInner({
   }
 
   function removeDiplomaFile(rowId: string, index: number) {
+    diplomaRowsTouchedRef.current = true;
     setDiplomaRows((rows) =>
       rows.map((row) =>
         row.rowId === rowId
@@ -956,9 +1032,11 @@ function EmployeeFormDialogInner({
                   <FormFieldShell id="nationalId" label={t("field.nationalId")} required layout="half">
                     <Input
                       id="nationalId"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={draft.nationalId}
                       aria-invalid={fieldInvalid("nationalId") || undefined}
-                      onChange={(e) => patch({ nationalId: e.target.value })}
+                      onChange={(e) => patch({ nationalId: e.target.value.replace(/\D/g, "") })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="nationalIdIssuedOn" label={t("field.nationalIdIssuedOn")} layout="half">
@@ -987,9 +1065,12 @@ function EmployeeFormDialogInner({
                   <FormFieldShell id="phone" label={t("field.phone")} required layout="third">
                     <Input
                       id="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={draft.phone}
                       aria-invalid={fieldInvalid("phone") || undefined}
-                      onChange={(e) => patch({ phone: e.target.value })}
+                      onChange={(e) => patch({ phone: e.target.value.replace(/\D/g, "") })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="personalEmail" label={t("field.personalEmail")} layout="third">
@@ -1065,7 +1146,7 @@ function EmployeeFormDialogInner({
                     value={draft.orgUnitId}
                     required
                     invalid={fieldInvalid("orgUnitId")}
-                    onValueChange={(v) => patch({ orgUnitId: v, positionId: "" })}
+                    onValueChange={(v) => patch({ orgUnitId: v })}
                   />
                 </DialogFieldGrid>
               </ProfileBusinessBlock>
@@ -1086,7 +1167,6 @@ function EmployeeFormDialogInner({
                       patch({
                         jobGradeId: v,
                         jobTitleId: "",
-                        positionId: "",
                         managementTitle: "",
                       })
                     }
@@ -1101,33 +1181,12 @@ function EmployeeFormDialogInner({
                     invalid={fieldInvalid("jobTitleId")}
                     onValueChange={(v) => {
                       const title = jobTitles.find((item) => item.id === v);
-                      const matchedPosition =
-                        title && draft.orgUnitId
-                          ? positions.find(
-                              (p) =>
-                                p.active !== false &&
-                                p.orgUnitId === draft.orgUnitId &&
-                                p.jobGradeId === draft.jobGradeId &&
-                                p.name === title.name,
-                            )
-                          : undefined;
                       patch({
                         jobTitleId: v,
                         managementTitle: title?.name ?? "",
-                        positionId: matchedPosition?.id ?? "",
                       });
                     }}
                     options={jobTitleOptions}
-                    layout="half"
-                  />
-                  <FormSelectField
-                    id="positionId"
-                    label={t("org.positions")}
-                    required
-                    value={draft.positionId}
-                    invalid={fieldInvalid("positionId")}
-                    onValueChange={(v) => patch({ positionId: v })}
-                    options={positionOptions.length ? positionOptions : [noneOption]}
                     layout="half"
                   />
                   <FormFieldShell id="managementTitle" label={t("field.managementTitle")} layout="half">
@@ -1526,6 +1585,7 @@ function EmployeeFormDialogInner({
                         fileNames={row.fileNames}
                         onAdd={(files) => appendDiplomaFiles(row.rowId, files)}
                         onRemove={(index) => removeDiplomaFile(row.rowId, index)}
+                        existingFileNames={row.existingFileNames}
                         className="mt-3"
                       />
                     </article>
@@ -1749,6 +1809,7 @@ function WizardMultiFilePickArea({
   fileNames,
   onAdd,
   onRemove,
+  existingFileNames = [],
   className,
 }: {
   id: string;
@@ -1758,6 +1819,7 @@ function WizardMultiFilePickArea({
   fileNames: string[];
   onAdd: (files: FileList | null | undefined) => void;
   onRemove: (index: number) => void;
+  existingFileNames?: string[];
   className?: string;
 }) {
   const { t } = useI18n();
@@ -1797,6 +1859,19 @@ function WizardMultiFilePickArea({
           e.target.value = "";
         }}
       />
+      {existingFileNames.length ? (
+        <ul className="flex flex-wrap gap-1.5" role="list">
+          {existingFileNames.map((name, index) => (
+            <li
+              key={`existing-${name}-${index}`}
+              className="inline-flex max-w-full items-center gap-1 rounded-md border border-border/70 bg-background/60 px-2 py-1 text-xs text-muted-foreground"
+            >
+              <File className="size-3 shrink-0" aria-hidden />
+              <span className="max-w-[12rem] truncate sm:max-w-[16rem]">{name}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <WizardSelectedFiles fileNames={fileNames} onRemove={onRemove} />
     </div>
   );

@@ -9,7 +9,6 @@ const BACKEND_RESOURCES = new Set([
   "org-units",
   "job-grades",
   "job-titles",
-  "positions",
   "shifts",
   "employees",
   "employee-documents",

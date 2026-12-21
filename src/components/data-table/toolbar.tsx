@@ -30,8 +30,11 @@ export function DataTableToolbar<TData extends RowData>({
   className?: string;
 }) {
   const { t } = useI18n();
-  const isFiltered = table.getState().columnFilters.length > 0 || Boolean(table.getState().globalFilter);
-  if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered) return null;
+  const searchValue = (table.getState().globalFilter as string) ?? "";
+  // Only facet filters show the external "Reset" button; search is cleared via the inline × in the input,
+  // so typing never adds a button that wraps the toolbar onto a second line.
+  const isFiltered = table.getState().columnFilters.length > 0;
+  if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered && !searchValue) return null;
 
   return (
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5", className)}>
@@ -41,10 +44,21 @@ export function DataTableToolbar<TData extends RowData>({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder ?? t("common.searchTable")}
-              value={(table.getState().globalFilter as string) ?? ""}
+              value={searchValue}
               onChange={(event) => table.setGlobalFilter(event.target.value)}
-              className="h-8 w-full rounded-[min(var(--radius-md),12px)] px-2.5 py-0 pl-8 text-xs shadow-none placeholder:text-xs"
+              className="h-8 w-full rounded-[min(var(--radius-md),12px)] px-2.5 py-0 pl-8 pr-7 text-xs shadow-none placeholder:text-xs"
             />
+            {searchValue ? (
+              <button
+                type="button"
+                aria-label={t("common.clear")}
+                title={t("common.clear")}
+                className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+                onClick={() => table.setGlobalFilter("")}
+              >
+                <X className="size-3" />
+              </button>
+            ) : null}
           </div>
         ) : null}
         {filters.map((filter) => {

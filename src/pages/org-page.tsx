@@ -4,20 +4,17 @@ import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Briefcase, Building2, Clock } from "lucide-react";
+import { Building2, Clock } from "lucide-react";
 import { useApiResource } from "@/hooks/use-api-resource";
-import type { JobGrade } from "@/lib/hr/types";
-import { jobGradeSelectOptions } from "@/lib/catalog/job-grade-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
-type OrgTab = "units" | "positions" | "shifts";
+type OrgTab = "units" | "shifts";
 
 export default function OrgPage() {
   const { t } = useI18n();
   const [tab, setTab] = useState<OrgTab>("units");
   const { data: orgUnits } = useApiResource<{ name: string; status?: string }[]>("org-units");
-  const { data: jobGrades } = useApiResource<JobGrade[]>("job-grades");
 
   const orgUnitOptions = useMemo(
     () =>
@@ -32,24 +29,16 @@ export default function OrgPage() {
     [orgUnitOptions, t],
   );
 
-  const jobGradeOptions = useMemo(
-    () => jobGradeSelectOptions(jobGrades ?? [], t),
-    [jobGrades, t],
-  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <PageHeader title={t("org.title")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(value) => setTab(value as OrgTab)}>
-        <TabsList variant="segmented" className="grid w-full max-w-xl shrink-0 grid-cols-3">
+        <TabsList variant="segmented" className="grid w-full max-w-xl shrink-0 grid-cols-2">
           <TabsIndicator />
           <TabsTrigger value="units" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
             <Building2 />
             <span className="truncate">{t("org.units")}</span>
-          </TabsTrigger>
-          <TabsTrigger value="positions" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
-            <Briefcase />
-            <span className="truncate">{t("org.positions")}</span>
           </TabsTrigger>
           <TabsTrigger value="shifts" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
             <Clock />
@@ -70,21 +59,6 @@ export default function OrgPage() {
               apiPath="org-units"
               entityLabel={t("entity.unit")}
               fieldOverrides={{ parentName: parentUnitOptions }}
-            />
-          </TabsContent>
-          <TabsContent
-            keepMounted
-            animated={false}
-            value="positions"
-            className={cn(
-              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col data-[hidden]:hidden",
-              tab !== "positions" && "hidden",
-            )}
-          >
-            <CrudDataTable
-              apiPath="positions"
-              entityLabel={t("entity.position")}
-              fieldOverrides={{ department: orgUnitOptions, jobGradeId: jobGradeOptions }}
             />
           </TabsContent>
           <TabsContent

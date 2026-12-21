@@ -27,7 +27,6 @@ export type EmployeeCreateDraft = {
   address: string;
   emergencyContact: string;
   orgUnitId: string;
-  positionId: string;
   jobTitleId: string;
   managementTitle: string;
   jobGradeId: string;
@@ -110,7 +109,6 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     address: "",
     emergencyContact: "",
     orgUnitId: "",
-    positionId: "",
     jobTitleId: "",
     managementTitle: "",
     jobGradeId: "",
@@ -262,7 +260,6 @@ export function draftToPersistBody(draft: EmployeeCreateDraft) {
     address: optionalText(draft.address),
     emergencyContact: optionalText(draft.emergencyContact),
     orgUnitId: draft.orgUnitId,
-    positionId: uuidOrNull(draft.positionId),
     jobTitleId: uuidOrNull(draft.jobTitleId),
     managementTitle: optionalText(draft.managementTitle),
     jobGradeId: uuidOrNull(draft.jobGradeId),
@@ -323,7 +320,6 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     address: employee.address ?? "",
     emergencyContact: employee.emergencyContact ?? "",
     orgUnitId: employee.orgUnitId ?? "",
-    positionId: employee.positionId ?? "",
     jobTitleId: employee.jobTitleId ?? "",
     managementTitle: employee.managementTitle ?? "",
     jobGradeId: employee.jobGradeId ?? "",
