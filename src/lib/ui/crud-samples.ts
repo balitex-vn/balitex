@@ -6,8 +6,6 @@ export const crudFormHiddenFields: Record<string, readonly string[]> = {
     "orgUnitId",
     "orgUnitName",
     "lastLoginAt",
-    "createdAt",
-    "updatedAt",
   ],
   employees: ["department", "positionId", "code", "jobGradeId"],
   positions: ["orgUnitId"],
@@ -116,6 +114,5 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     days: 1,
     status: "submitted",
     note: "",
-    createdAt: "",
   },
 };

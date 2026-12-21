@@ -85,8 +85,6 @@ function initialFormValues(
           sampleVal !== undefined &&
           !(typeof sampleVal === "string" && sampleVal === "");
         next[field.key] = sampleUsable ? String(sampleVal) : field.options[0].value;
-      } else if (field.kind === "date" && field.key === "createdAt") {
-        next[field.key] = new Date().toISOString().slice(0, 10);
       } else if (field.kind === "number" && field.key === "sortOrder") {
         next[field.key] = "1";
       } else {
