@@ -1,40 +1,18 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { Role } from "@/lib/schemas/common";
-
-export type AuthUser = {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  employeeId?: string;
-  orgUnitId?: string;
-  orgUnitName?: string;
-};
+import type { Me } from "@/types/auth";
 
 type AuthState = {
-  user: AuthUser | null;
-  hasHydrated: boolean;
-  setUser: (user: AuthUser | null) => void;
+  user: Me | null;
+  authReady: boolean;
+  setUser: (user: Me | null) => void;
+  setAuthReady: (ready: boolean) => void;
 };
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      hasHydrated: false,
-      setUser: (user) => set({ user }),
-    }),
-    {
-      name: "balitex-hr-auth",
-      partialize: (state) => ({ user: state.user }),
-      onRehydrateStorage: () => () => {
-        queueMicrotask(() => {
-          useAuthStore.setState({ hasHydrated: true });
-        });
-      },
-    },
-  ),
-);
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  authReady: false,
+  setUser: (user) => set({ user }),
+  setAuthReady: (authReady) => set({ authReady }),
+}));

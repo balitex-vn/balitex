@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { buildOrgTree, type OrgTreeNode } from "@/lib/org/tree";
+import { buildOrgTree } from "@/lib/org/tree";
+import type { OrgUnitTreeNode } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,7 @@ function TreeRow({
   onAddChild,
   onDelete,
 }: {
-  node: OrgTreeNode;
+  node: OrgUnitTreeNode;
   depth: number;
   selectedId: string | null;
   expanded: Set<string>;
@@ -219,6 +220,7 @@ function TreeRow({
 
 export function OrgUnitTree({
   units,
+  tree: treeFromApi,
   selectedId,
   onSelect,
   onAddChild,
@@ -226,7 +228,10 @@ export function OrgUnitTree({
   onDelete,
   className,
 }: {
-  units: OrgUnit[];
+  /** Flat list — used when `tree` is not provided (mock / legacy). */
+  units?: OrgUnit[];
+  /** Pre-built tree from `GET /org-units/tree`. */
+  tree?: OrgUnitTreeNode[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onAddChild?: (parentId: string) => void;
@@ -235,25 +240,40 @@ export function OrgUnitTree({
   className?: string;
 }) {
   const { t } = useI18n();
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(units.map((u) => u.id)));
+  const flatUnits = units ?? [];
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(flatUnits.map((u) => u.id)));
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing: expand newly added units; refactor is out of Phase 1 scope
     setExpanded((prev) => {
       const next = new Set(prev);
       let changed = false;
-      for (const u of units) {
-        if (!prev.has(u.id)) {
-          next.add(u.id);
-          if (u.parentId) next.add(u.parentId);
+      const mark = (id: string, parentId: string | null) => {
+        if (!prev.has(id)) {
+          next.add(id);
+          if (parentId) next.add(parentId);
           changed = true;
         }
+      };
+      if (flatUnits.length) {
+        for (const u of flatUnits) mark(u.id, u.parentId);
+      } else {
+        const visit = (nodes: OrgUnitTreeNode[]) => {
+          for (const n of nodes) {
+            mark(n.id, n.parentId);
+            visit(n.children);
+          }
+        };
+        visit(treeFromApi ?? []);
       }
       return changed ? next : prev;
     });
-  }, [units]);
+  }, [flatUnits, treeFromApi]);
 
-  const tree = useMemo(() => buildOrgTree(units.filter((u) => u.active !== false)), [units]);
+  const tree = useMemo(() => {
+    if (treeFromApi?.length) return treeFromApi;
+    return buildOrgTree(flatUnits.filter((u) => u.active !== false)) as unknown as OrgUnitTreeNode[];
+  }, [flatUnits, treeFromApi]);
 
   function toggle(id: string) {
     setExpanded((prev) => {

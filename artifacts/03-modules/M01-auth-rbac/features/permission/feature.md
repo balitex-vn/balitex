@@ -331,7 +331,7 @@ flowchart TB
 
 </div>
 
-Gán vào tài khoản không tồn tại trả `permission.user_not_found`. Mã quyền hoặc vai trò không có trong danh mục trả `permission.not_found`. Phạm vi `self` mà tài khoản không có `users.employee_id` trả `permission.scope_incomplete`. Yêu cầu không khớp mã quyền hoặc nằm ngoài phạm vi trả `permission.denied`.
+Gán vào tài khoản không tồn tại trả `permission.user_not_found`. Mã quyền hoặc vai trò không có trong danh mục trả `permission.not_found`. Phạm vi `self` mà tài khoản không có `users.employeeId` trả `permission.scope_incomplete`. Yêu cầu không khớp mã quyền hoặc nằm ngoài phạm vi trả `permission.denied`.
 
 Đổi vai trò hoặc phạm vi ghi vào bảng ngay. Access token đã phát không bị viết lại. Thời điểm claim có hiệu lực theo `M-permission-check`.
 
@@ -344,9 +344,9 @@ Gán vào tài khoản không tồn tại trả `permission.user_not_found`. Mã
 | `POST /permissions` | Người có `roles.manage` | `code`, `description` | Dòng danh mục |
 | `GET /permissions` | Người có `roles.manage` | Không | Danh sách mã quyền |
 | `POST /roles` | Người có `roles.manage` | `code`, `name` | Vai trò |
-| `PUT /roles/{id}/permissions` | Người có `roles.manage` | Danh sách `permission_id` | Vai trò và các quyền của vai trò |
-| `PUT /users/{id}/roles` | Người có `roles.manage` | Danh sách `role_id` | Các vai trò hiện gắn cho tài khoản |
-| `PUT /users/{id}/data-scopes` | Người có `roles.manage` | Các dòng `scope_type`, `org_unit_id` | Phạm vi hiện gắn cho tài khoản |
+| `PUT /roles/{id}/permissions` | Người có `roles.manage` | Danh sách `permissionId` | Vai trò và các quyền của vai trò |
+| `PUT /users/{id}/roles` | Người có `roles.manage` | Danh sách `roleId` | Các vai trò hiện gắn cho tài khoản |
+| `PUT /users/{id}/data-scopes` | Người có `roles.manage` | Các dòng `scopeType`, `orgUnitId` | Phạm vi hiện gắn cho tài khoản |
 
 `roles.manage` cũng cho phép người gọi sửa chính mình. Không có thao tác riêng để một tài khoản tự nâng quyền.
 
@@ -376,18 +376,18 @@ erDiagram
         text name
     }
     role_permissions {
-        uuid role_id PK,FK
-        uuid permission_id PK,FK
+        uuid roleId PK,FK
+        uuid permissionId PK,FK
     }
     user_roles {
-        uuid user_id PK,FK
-        uuid role_id PK,FK
+        uuid userId PK,FK
+        uuid roleId PK,FK
     }
     user_data_scopes {
         uuid id PK
-        uuid user_id FK
-        text scope_type
-        uuid org_unit_id
+        uuid userId FK
+        text scopeType
+        uuid orgUnitId
     }
     roles ||--o{ role_permissions : includes
     permissions ||--o{ role_permissions : belongs_to
@@ -488,14 +488,14 @@ erDiagram
 </thead>
 <tbody>
 <tr>
-<td><code>role_id</code></td>
+<td><code>roleId</code></td>
 <td><code>uuid</code></td>
 <td>PK, FK → <code>roles.id</code></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>permission_id</code></td>
+<td><code>permissionId</code></td>
 <td><code>uuid</code></td>
 <td>PK, FK → <code>permissions.id</code></td>
 <td>không</td>
@@ -518,14 +518,14 @@ erDiagram
 </thead>
 <tbody>
 <tr>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td><code>uuid</code></td>
 <td>PK, FK → <code>users.id</code></td>
 <td>không</td>
 <td>Tài khoản do Xác thực sở hữu</td>
 </tr>
 <tr>
-<td><code>role_id</code></td>
+<td><code>roleId</code></td>
 <td><code>uuid</code></td>
 <td>PK, FK → <code>roles.id</code></td>
 <td>không</td>
@@ -555,25 +555,25 @@ erDiagram
 <td></td>
 </tr>
 <tr>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td><code>uuid</code></td>
 <td>FK → <code>users.id</code></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>scope_type</code></td>
+<td><code>scopeType</code></td>
 <td><code>text</code></td>
 <td></td>
 <td>không</td>
 <td><code>company</code>, <code>factory</code>, <code>department</code>, hoặc <code>self</code></td>
 </tr>
 <tr>
-<td><code>org_unit_id</code></td>
+<td><code>orgUnitId</code></td>
 <td><code>uuid</code></td>
 <td></td>
 <td>có</td>
-<td>Mã đơn vị do Cơ cấu tổ chức cấp. Bắt buộc khi <code>scope_type</code> không phải <code>self</code>. Trống khi <code>scope_type</code> là <code>self</code>. Không phải khóa ngoại trong phân hệ này</td>
+<td>Mã đơn vị do Cơ cấu tổ chức cấp. Bắt buộc khi <code>scopeType</code> không phải <code>self</code>. Trống khi <code>scopeType</code> là <code>self</code>. Không phải khóa ngoại trong phân hệ này</td>
 </tr>
 </tbody>
 </table>
@@ -605,19 +605,19 @@ erDiagram
 <tr>
 <td><code>role_permissions</code></td>
 <td>khóa chính</td>
-<td><code>role_id</code>, <code>permission_id</code></td>
+<td><code>roleId</code>, <code>permissionId</code></td>
 <td>Một quyền không gắn hai lần vào cùng vai trò</td>
 </tr>
 <tr>
 <td><code>user_roles</code></td>
 <td>khóa chính</td>
-<td><code>user_id</code>, <code>role_id</code></td>
+<td><code>userId</code>, <code>roleId</code></td>
 <td>Một vai trò không gắn hai lần vào cùng tài khoản</td>
 </tr>
 <tr>
 <td><code>user_data_scopes</code></td>
 <td><code>user_data_scopes_user_id_idx</code></td>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td>Đọc phạm vi của một tài khoản</td>
 </tr>
 </tbody>
@@ -637,13 +637,13 @@ Khóa ngoại sang feature khác:
 <tbody>
 <tr>
 <td><code>user_roles</code></td>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td><code>users</code></td>
 <td><code>auth</code></td>
 </tr>
 <tr>
 <td><code>user_data_scopes</code></td>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td><code>users</code></td>
 <td><code>auth</code></td>
 </tr>
@@ -661,6 +661,6 @@ Không có quyết định riêng. Cách đọc vai trò và phạm vi trên m�
 
 Ranh giới tin cậy của một yêu cầu là `M-permission-check`. Bảng vai trò và phạm vi là nguồn khi phát access token. Yêu cầu đã mang access token không tra lại các bảng này để quyết định cho phép.
 
-Từ chối khi thiếu mã quyền, khi phạm vi không khớp, hoặc khi phạm vi `self` mà tài khoản không có mã hồ sơ. Phạm vi `self` đối chiếu `users.employee_id` do Xác thực sở hữu. Phạm vi `company`, `factory` và `department` đối chiếu `org_unit_id` đã gán. Mã đơn vị không được kiểm vào cây tổ chức trong lần này.
+Từ chối khi thiếu mã quyền, khi phạm vi không khớp, hoặc khi phạm vi `self` mà tài khoản không có mã hồ sơ. Phạm vi `self` đối chiếu `users.employeeId` do Xác thực sở hữu. Phạm vi `company`, `factory` và `department` đối chiếu `orgUnitId` đã gán. Mã đơn vị không được kiểm vào cây tổ chức trong lần này.
 
 Danh tính và mật khẩu thuộc feature Xác thực. Nhóm này không nhận mật khẩu và không phát token.

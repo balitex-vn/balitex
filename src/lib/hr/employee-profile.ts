@@ -230,13 +230,68 @@ export function draftToCreateBody(draft: EmployeeCreateDraft) {
   return draftToPersistBody(draft);
 }
 
+function uuidOrNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function optionalText(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** Writable employee fields for POST/PATCH (no join-only or prototype-only fields). */
 export function draftToPersistBody(draft: EmployeeCreateDraft) {
   const socialInsuranceSalary =
     draft.socialInsuranceSalary > 0 ? draft.socialInsuranceSalary : draft.baseSalaryGross;
   return {
-    ...draft,
+    name: draft.name.trim(),
+    preferredName: optionalText(draft.preferredName),
+    gender: draft.gender,
+    birthDate: draft.birthDate,
+    birthPlace: optionalText(draft.birthPlace),
+    nationality: optionalText(draft.nationality),
+    ethnicity: optionalText(draft.ethnicity),
+    nationalId: draft.nationalId.trim(),
+    nationalIdIssuedOn: draft.nationalIdIssuedOn || null,
+    nationalIdIssuedAt: optionalText(draft.nationalIdIssuedAt),
+    phone: draft.phone.trim(),
+    workEmail: optionalText(draft.workEmail),
+    personalEmail: optionalText(draft.personalEmail),
+    permanentAddress: optionalText(draft.permanentAddress),
+    address: optionalText(draft.address),
+    emergencyContact: optionalText(draft.emergencyContact),
+    orgUnitId: draft.orgUnitId,
+    positionId: uuidOrNull(draft.positionId),
+    jobTitleId: uuidOrNull(draft.jobTitleId),
+    managementTitle: optionalText(draft.managementTitle),
+    jobGradeId: uuidOrNull(draft.jobGradeId),
+    workLocation: optionalText(draft.workLocation),
+    employmentType: draft.employmentType,
+    status: draft.status,
+    hireDate: draft.hireDate,
+    probationEndDate: draft.probationEndDate || null,
+    officialDate: draft.officialDate || null,
+    lastWorkingDate: draft.lastWorkingDate || null,
+    terminationReason: optionalText(draft.terminationReason),
+    managerEmployeeId: uuidOrNull(draft.managerEmployeeId),
+    dottedManagerEmployeeId: uuidOrNull(draft.dottedManagerEmployeeId),
+    salaryType: draft.salaryType,
+    baseSalaryGross: draft.baseSalaryGross,
     socialInsuranceSalary,
-    bankAccount: formatBankAccountDisplay(draft.bankName, draft.bankAccountNo, draft.bankBranch),
+    allowanceLunch: draft.allowanceLunch,
+    allowanceTransport: draft.allowanceTransport,
+    allowancePhone: draft.allowancePhone,
+    allowanceOther: draft.allowanceOther,
+    socialInsuranceMode: draft.socialInsuranceMode,
+    bankAccountNo: draft.bankAccountNo.trim(),
+    bankName: draft.bankName.trim(),
+    bankBranch: optionalText(draft.bankBranch),
+    personalTaxCode: optionalText(draft.personalTaxCode),
+    socialInsuranceNumber: optionalText(draft.socialInsuranceNumber),
+    hospitalRegCode: optionalText(draft.hospitalRegCode),
+    timekeeperId: optionalText(draft.timekeeperId),
+    shiftId: uuidOrNull(draft.shiftId),
     isActive: draft.status !== "resigned",
   };
 }
@@ -280,8 +335,8 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     officialDate: employee.officialDate ?? "",
     lastWorkingDate: employee.lastWorkingDate ?? "",
     terminationReason: employee.terminationReason ?? "",
-    managerEmployeeId: employee.managerEmployeeId ?? "",
-    dottedManagerEmployeeId: employee.dottedManagerEmployeeId ?? "",
+    managerEmployeeId: employee.managerEmployeeId || "",
+    dottedManagerEmployeeId: employee.dottedManagerEmployeeId || "",
     salaryType: employee.salaryType ?? "daily",
     baseSalaryGross: employee.baseSalaryGross ?? 0,
     socialInsuranceSalary: employee.socialInsuranceSalary ?? 0,
@@ -301,7 +356,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     annualLeaveQuota: employee.annualLeaveQuota ?? 12,
     carryOverLeave: employee.carryOverLeave ?? 0,
     avatarFileName: employee.avatarFileName ?? "",
-    avatarDataUrl: employee.avatarDataUrl ?? "",
+    avatarDataUrl: employee.avatarDataUrl ?? employee.avatarUrl ?? "",
   };
 }
 

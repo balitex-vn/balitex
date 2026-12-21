@@ -1,11 +1,38 @@
-import type { OrgSegment, OrgUnit, OrgUnitType } from "./types.js";
+import type { OrgUnit as ApiOrgUnit, OrgUnitTreeNode } from "@/types/org";
+import type { OrgSegment, OrgUnit, OrgUnitType } from "@/lib/org/types";
 
 export type OrgTreeNode = OrgUnit & { children: OrgTreeNode[] };
+
+function parentKey(parentId: OrgUnit["parentId"]): string {
+  return parentId ? parentId : "__root__";
+}
+
+export function flattenOrgTreeToUnits(nodes: OrgUnitTreeNode[]): ApiOrgUnit[] {
+  const out: ApiOrgUnit[] = [];
+  function walk(list: OrgUnitTreeNode[]) {
+    for (const node of list) {
+      const { children, ...unit } = node;
+      out.push(unit);
+      walk(children);
+    }
+  }
+  walk(nodes);
+  return out;
+}
+
+export function filterActiveOrgTree(nodes: OrgUnitTreeNode[]): OrgUnitTreeNode[] {
+  return nodes
+    .filter((n) => n.active !== false)
+    .map((n) => ({
+      ...n,
+      children: filterActiveOrgTree(n.children),
+    }));
+}
 
 export function buildOrgTree(units: OrgUnit[]): OrgTreeNode[] {
   const byParent = new Map<string, OrgUnit[]>();
   for (const unit of units) {
-    const key = unit.parentId || "__root__";
+    const key = parentKey(unit.parentId);
     const list = byParent.get(key) ?? [];
     list.push(unit);
     byParent.set(key, list);
@@ -31,7 +58,7 @@ export function getUnitPath(units: OrgUnit[], unitId: string): OrgUnit[] {
   let current = byId.get(unitId);
   while (current) {
     path.unshift(current);
-    current = current.parentId ? byId.get(current.parentId) : undefined;
+    current = current.parentId != null && current.parentId !== "" ? byId.get(current.parentId) : undefined;
   }
   return path;
 }
@@ -88,7 +115,7 @@ export function isOfficeWorkUnit(units: OrgUnit[], unitId: string): boolean {
 }
 
 export function getOrgRootUnit(units: OrgUnit[]): OrgUnit | undefined {
-  return units.find((u) => !u.parentId);
+  return units.find((u) => u.parentId == null || u.parentId === "");
 }
 
 export function hasOrgRoot(units: OrgUnit[]): boolean {

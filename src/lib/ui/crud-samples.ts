@@ -1,7 +1,7 @@
 /** Fields omitted from create/edit dialogs per API resource (table may still show them). */
 export const crudFormHiddenFields: Record<string, readonly string[]> = {
   employees: ["department", "positionId", "code", "jobGradeId"],
-  positions: ["orgUnitId"],
+  positions: ["department", "jobGradeCode", "jobGradeName"],
   "org-units": ["parentName", "managerName"],
   "job-grades": [],
 };
@@ -14,7 +14,7 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     email: "",
     role: "hr",
     accountStatus: "active",
-    employeeName: "",
+    employeeId: "",
     password: "",
   },
   employees: {
@@ -31,7 +31,7 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
   "org-units": {
     code: "",
     name: "",
-    parentId: "ou-co-btx",
+    parentId: "",
     type: "department",
     segment: "office",
     sortOrder: 1,
@@ -40,9 +40,8 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
   positions: {
     code: "",
     name: "",
-    department: "Chuyền 1",
-    grade: "",
-    jobGradeId: "jg-6",
+    orgUnitId: "",
+    jobGradeId: "",
     headcountQuota: 0,
     active: true,
   },
@@ -54,7 +53,7 @@ export const crudFormSamples: Record<string, Record<string, unknown>> = {
     active: true,
   },
   "job-titles": {
-    jobGradeId: "jg-6",
+    jobGradeId: "",
     name: "",
     description: "",
     active: true,

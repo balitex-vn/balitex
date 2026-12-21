@@ -120,13 +120,17 @@ function DatePicker({
   const [yearMenuOpen, setYearMenuOpen] = React.useState(false)
   const [cursor, setCursor] = React.useState(() => startOfMonth(selected ?? today))
 
-  React.useEffect(() => {
-    if (!open) {
-      setYearMenuOpen(false)
-      return
-    }
-    setCursor(startOfMonth(selected ?? today))
-  }, [open, selected, today])
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      setOpen(nextOpen)
+      if (!nextOpen) {
+        setYearMenuOpen(false)
+      } else {
+        setCursor(startOfMonth(selected ?? today))
+      }
+    },
+    [selected, today],
+  )
 
   const years = React.useMemo(() => {
     const list: number[] = []
@@ -146,7 +150,7 @@ function DatePicker({
   const emptyLabel = placeholder ?? t("common.pickDate")
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={false}>
+    <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
       <PopoverTrigger
         id={id}
         disabled={disabled}

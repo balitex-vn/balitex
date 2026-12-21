@@ -12,13 +12,14 @@ import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { cn } from "@/lib/utils";
+import { logoutSession } from "@/lib/auth/session";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function MobileShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const authReady = useAuthStore((s) => s.hasHydrated);
+  const authReady = useAuthStore((s) => s.authReady);
   const setUser = useAuthStore((s) => s.setUser);
   const { t } = useI18n();
 
@@ -56,8 +57,10 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               variant="ghost"
               size="icon"
               onClick={() => {
-                setUser(null);
-                navigate("/login");
+                void logoutSession().finally(() => {
+                  setUser(null);
+                  navigate("/login");
+                });
               }}
               aria-label={t("common.signOut")}
             >

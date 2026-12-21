@@ -320,12 +320,12 @@ flowchart TB
     ISSUE["Issue access token per M-permission-check and issue refresh token"]
     COUNT["Increase failed-attempt count"]
     THRESH{"F-auth-lockout threshold reached?"}
-    LOCKACC["Set account_status to locked"]
+    LOCKACC["Set accountStatus to locked"]
     DENY["Reject sign-in"]
     USE["Refresh: send refresh token"]
     ROTATE["Revoke the refresh token just used and issue a new pair per F-auth-refresh"]
     OUT["Sign out: send the current refresh token"]
-    REVOKED["Set revoked_at and issue no new token"]
+    REVOKED["Set revokedAt and issue no new token"]
 
     START --> LOCK
     LOCK -->|yes| DENY
@@ -352,9 +352,9 @@ flowchart TB
 | `POST /sessions` | Người dùng | `username`, `password` | Access token và refresh token, hoặc một mã lỗi |
 | `POST /sessions/refresh` | Người giữ refresh token | Refresh token | Access token mới và refresh token mới, hoặc một mã lỗi |
 | `DELETE /sessions` | Người đã đăng nhập | Refresh token hiện tại | Phiên bị thu hồi |
-| `POST /users` | Người được phép quản lý tài khoản | `username`, mật khẩu ban đầu, `employee_id` có thể trống | Tài khoản mới, không có `password_hash` |
+| `POST /users` | Người được phép quản lý tài khoản | `username`, mật khẩu ban đầu, `employeeId` có thể trống | Tài khoản mới, không có `passwordHash` |
 | `POST /users/{id}/password` | Chính chủ, hoặc người được phép quản lý tài khoản | Mật khẩu mới. Chính chủ gửi thêm mật khẩu hiện tại | Thành công. Mọi refresh token của tài khoản bị thu hồi |
-| `POST /users/{id}/lock` | Người được phép quản lý tài khoản | `account_status`: `active` hoặc `locked` | Tài khoản ở trạng thái đã gửi |
+| `POST /users/{id}/lock` | Người được phép quản lý tài khoản | `accountStatus`: `active` hoặc `locked` | Tài khoản ở trạng thái đã gửi |
 
 Kiểm tra người gọi được phép quản lý tài khoản theo `M-permission-check`, với mã quyền `users.manage`. Mã quyền đó thuộc feature Phân quyền.
 
@@ -376,23 +376,23 @@ erDiagram
     users {
         uuid id PK
         text username
-        text password_hash
-        text account_status
-        uuid employee_id
-        int failed_attempt_count
-        timestamptz locked_at
-        timestamptz password_changed_at
-        timestamptz created_at
-        timestamptz updated_at
+        text passwordHash
+        text accountStatus
+        uuid employeeId
+        int failedAttemptCount
+        timestamptz lockedAt
+        timestamptz passwordChangedAt
+        timestamptz createdAt
+        timestamptz updatedAt
     }
     refresh_tokens {
         uuid id PK
-        uuid user_id FK
-        text token_hash
-        timestamptz expires_at
-        timestamptz revoked_at
-        uuid replaced_by_id FK
-        timestamptz created_at
+        uuid userId FK
+        text tokenHash
+        timestamptz expiresAt
+        timestamptz revokedAt
+        uuid replacedById FK
+        timestamptz createdAt
     }
     users ||--o{ refresh_tokens : issues
 ```
@@ -427,56 +427,56 @@ erDiagram
 <td>So khớp không phân biệt hoa thường</td>
 </tr>
 <tr>
-<td><code>password_hash</code></td>
+<td><code>passwordHash</code></td>
 <td><code>text</code></td>
 <td></td>
 <td>không</td>
 <td>Không trả ra ngoài API</td>
 </tr>
 <tr>
-<td><code>account_status</code></td>
+<td><code>accountStatus</code></td>
 <td><code>text</code></td>
 <td></td>
 <td>không</td>
 <td><code>active</code> hoặc <code>locked</code></td>
 </tr>
 <tr>
-<td><code>employee_id</code></td>
+<td><code>employeeId</code></td>
 <td><code>uuid</code></td>
 <td></td>
 <td>có</td>
 <td>Mã hồ sơ bên Hồ sơ nhân sự. Không phải khóa ngoại trong phân hệ này</td>
 </tr>
 <tr>
-<td><code>failed_attempt_count</code></td>
+<td><code>failedAttemptCount</code></td>
 <td><code>integer</code></td>
 <td></td>
 <td>không</td>
 <td>Về 0 khi đăng nhập đúng</td>
 </tr>
 <tr>
-<td><code>locked_at</code></td>
+<td><code>lockedAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>có</td>
-<td>Có giá trị khi <code>account_status</code> là <code>locked</code></td>
+<td>Có giá trị khi <code>accountStatus</code> là <code>locked</code></td>
 </tr>
 <tr>
-<td><code>password_changed_at</code></td>
+<td><code>passwordChangedAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>có</td>
 <td></td>
 </tr>
 <tr>
-<td><code>created_at</code></td>
+<td><code>createdAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>updated_at</code></td>
+<td><code>updatedAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
@@ -506,42 +506,42 @@ erDiagram
 <td></td>
 </tr>
 <tr>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td><code>uuid</code></td>
 <td>FK → <code>users.id</code></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>token_hash</code></td>
+<td><code>tokenHash</code></td>
 <td><code>text</code></td>
 <td></td>
 <td>không</td>
 <td>Chỉ lưu băm. Access token không có dòng trong bảng này</td>
 </tr>
 <tr>
-<td><code>expires_at</code></td>
+<td><code>expiresAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
 <td></td>
 </tr>
 <tr>
-<td><code>revoked_at</code></td>
+<td><code>revokedAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>có</td>
 <td>Có giá trị khi đã thu hồi hoặc đã được thay</td>
 </tr>
 <tr>
-<td><code>replaced_by_id</code></td>
+<td><code>replacedById</code></td>
 <td><code>uuid</code></td>
 <td>FK → <code>refresh_tokens.id</code></td>
 <td>có</td>
 <td>Dòng thay thế sau lần làm mới</td>
 </tr>
 <tr>
-<td><code>created_at</code></td>
+<td><code>createdAt</code></td>
 <td><code>timestamptz</code></td>
 <td></td>
 <td>không</td>
@@ -571,25 +571,25 @@ erDiagram
 <tr>
 <td><code>users</code></td>
 <td><code>users_employee_id_idx</code></td>
-<td><code>employee_id</code></td>
+<td><code>employeeId</code></td>
 <td>Tìm tài khoản theo hồ sơ</td>
 </tr>
 <tr>
 <td><code>refresh_tokens</code></td>
 <td><code>refresh_tokens_token_hash_uidx</code></td>
-<td><code>token_hash</code></td>
+<td><code>tokenHash</code></td>
 <td>Tìm đúng một refresh token</td>
 </tr>
 <tr>
 <td><code>refresh_tokens</code></td>
 <td><code>refresh_tokens_user_id_idx</code></td>
-<td><code>user_id</code></td>
+<td><code>userId</code></td>
 <td>Thu hồi theo tài khoản</td>
 </tr>
 </tbody>
 </table>
 
-Khóa ngoại sang feature khác: không có. `employee_id` là mã bên ngoài, không trỏ tới bảng của phân hệ này.
+Khóa ngoại sang feature khác: không có. `employeeId` là mã bên ngoài, không trỏ tới bảng của phân hệ này.
 
 <table class="schema-table">
 <thead>

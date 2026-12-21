@@ -21,6 +21,7 @@ export const en = {
   "nav.mobileClock": "Clock",
   "nav.mobileLeave": "My leave",
 
+  "role.admin": "Administrator",
   "role.director": "Director",
   "role.hr": "HR",
   "role.manager": "Manager",
@@ -675,6 +676,7 @@ export const vi: Record<MessageKey, string> = {
   "nav.mobileClock": "Chấm công",
   "nav.mobileLeave": "Phép của tôi",
 
+  "role.admin": "Quản trị hệ thống",
   "role.director": "Ban giám đốc",
   "role.hr": "Nhân sự",
   "role.manager": "Quản lý",
@@ -1174,7 +1176,7 @@ export const vi: Record<MessageKey, string> = {
   "approval.approvedAt": "Đã duyệt · {date}",
   "approval.rejectedNote": "Từ chối · {note}",
 
-  "upload.saved": "Đã lưu tệp (demo)",
+  "upload.saved": "Đã lưu file (demo)",
   "upload.attach": "Đính kèm tài liệu (demo)",
 
   // Concept 1 "Xưởng" — rail, sub-nav and the "Cần xử lý" inbox

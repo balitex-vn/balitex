@@ -51,10 +51,16 @@ export function CrudDataTable({
   alwaysRowMenu,
   getExtraRowActions,
   omitColumns,
+  serverPagination,
+  serverQuery,
+  sortableColumns,
 }: {
   apiPath: string;
   entityLabel?: string;
   pageSize?: number;
+  serverPagination?: boolean;
+  serverQuery?: Record<string, unknown>;
+  sortableColumns?: readonly string[];
   searchable?: boolean;
   emptyMessage?: string;
   className?: string;
@@ -95,8 +101,13 @@ export function CrudDataTable({
 }) {
   const { t } = useI18n();
   const label = entityLabel ?? t("entity.record");
-  const fetched = useCrudResource(apiPath, { enabled: !resource });
-  const { rows, loading, mutating, create, update, remove } = resource ?? fetched;
+  const fetched = useCrudResource(apiPath, {
+    enabled: !resource,
+    server: serverPagination,
+    query: serverPagination ? serverQuery : undefined,
+  });
+  const { rows, loading, mutating, create, update, remove, page, setPageIndex, setPageSize, setSearch, search, sort, setSort } =
+    resource ?? fetched;
   const visible = rowFilter ? rows.filter(rowFilter) : rows;
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
@@ -194,7 +205,7 @@ export function CrudDataTable({
       <DataTable
         rows={visible}
         loading={loading}
-        pageSize={pageSize}
+        pageSize={page?.size ?? pageSize}
         searchable={searchable}
         emptyMessage={emptyMessage}
         className="min-h-0 flex-1"
@@ -202,6 +213,25 @@ export function CrudDataTable({
         onRecordOpen={onRecordOpen}
         valueLabels={tableValueLabels}
         omitColumns={omitColumns}
+        server={
+          serverPagination && page && setPageIndex && setPageSize && setSearch && search !== undefined
+            ? {
+                total: page.total,
+                pageIndex: page.number - 1,
+                pageSize: page.size,
+                search,
+                sort,
+                sortableColumns,
+                onPageIndexChange: setPageIndex,
+                onPageSizeChange: setPageSize,
+                onSearchChange: (value) => {
+                  setSearch(value);
+                  setPageIndex(0);
+                },
+                onSortChange: setSort,
+              }
+            : undefined
+        }
         crud={{
           entityLabel: label,
           mutating,

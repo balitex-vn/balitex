@@ -11,7 +11,7 @@ import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authenticate, PROTOTYPE_LOGIN_USERNAME, PROTOTYPE_PASSWORD } from "@/lib/auth/login";
+import { login } from "@/lib/auth/login";
 import { blockForPath, filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const authReady = useAuthStore((s) => s.hasHydrated);
+  const authReady = useAuthStore((s) => s.authReady);
   const subnavCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const { t } = useI18n();
   const [commandOpen, setCommandOpen] = useState(false);
@@ -81,7 +81,13 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
     if (commandOpen) setCommandOpen(false);
   }
 
-  if (!authReady || !user) return <div className="hidden">{children}</div>;
+  if (!authReady || !user) {
+    return (
+      <div className="flex min-h-svh items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+      </div>
+    );
+  }
 
   const block = blockForPath(pathname) ?? "today";
   const fullBleed = FULL_BLEED.has(pathname);
@@ -117,8 +123,8 @@ export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [username, setUsername] = useState(PROTOTYPE_LOGIN_USERNAME);
-  const [password, setPassword] = useState(PROTOTYPE_PASSWORD);
+  const [username, setUsername] = useState(import.meta.env.DEV ? "admin" : "");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -127,15 +133,15 @@ export function LoginForm() {
     setError(false);
     setSubmitting(true);
 
-    const account = await authenticate(username, password);
-    if (!account) {
+    try {
+      const account = await login(username, password);
+      setUser(account);
+      navigate("/dashboard");
+    } catch {
       setError(true);
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    setUser(account);
-    navigate("/dashboard");
   };
 
   return (

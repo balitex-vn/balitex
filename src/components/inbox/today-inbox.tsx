@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from "reac
 import { subscribeApiResource } from "@/hooks/api-resource-events";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCrudResource } from "@/hooks/use-crud-resource";
+import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
 import { can } from "@/lib/auth/permissions";
 import { matchesScope } from "@/lib/auth/scope";
 import { buildInbox, daySnapshot, viewCounts, type InboxItem, type TodaySource } from "@/lib/inbox/today";
@@ -33,19 +34,19 @@ export function TodayInboxProvider({ children }: { children: React.ReactNode }) 
   const user = useAuthStore((s) => s.user);
   const enabled = Boolean(user && can(user.role, "dashboard.view"));
 
-  const employees = useApiResource<Employee[]>("employees");
-  const orgUnits = useApiResource<OrgUnit[]>("org-units");
+  const employees = useApiResource<Employee[]>("employees?pageSize=100");
+  const orgTree = useOrgUnitTree();
   const workdays = useApiResource<Workday[]>("workdays");
   const balances = useApiResource<LeaveBalance[]>("leave-balances");
   const dashboard = useApiResource<DashboardPayload>("dashboard");
   const leave = useCrudResource("leave-requests", { enabled });
 
-  const loading = employees.loading || orgUnits.loading || workdays.loading || balances.loading || dashboard.loading || leave.loading;
-  const error = employees.error ?? orgUnits.error ?? workdays.error ?? balances.error ?? dashboard.error;
+  const loading = employees.loading || orgTree.loading || workdays.loading || balances.loading || dashboard.loading || leave.loading;
+  const error = employees.error ?? workdays.error ?? balances.error ?? dashboard.error;
 
   const source = useMemo<TodaySource | null>(() => {
-    if (!enabled || !employees.data || !orgUnits.data || !workdays.data || !balances.data || !dashboard.data) return null;
-    const units = orgUnits.data;
+    if (!enabled || !employees.data || !workdays.data || !balances.data || !dashboard.data) return null;
+    const units = orgTree.flat as unknown as OrgUnit[];
     const scoped = <T extends object>(rows: T[]) => rows.filter((row) => matchesScope(user, row as Record<string, unknown>, units));
     return {
       asOf: dashboard.data.asOf,
@@ -56,7 +57,7 @@ export function TodayInboxProvider({ children }: { children: React.ReactNode }) 
       leaveBalances: scoped(balances.data),
       activity: dashboard.data.recentActivity ?? [],
     };
-  }, [enabled, user, employees.data, orgUnits.data, workdays.data, balances.data, dashboard.data, leave.rows]);
+  }, [enabled, user, employees.data, orgTree.flat, workdays.data, balances.data, dashboard.data, leave.rows]);
 
   const items = useMemo(() => (source ? buildInbox(source) : []), [source]);
   const counts = useMemo(() => (source ? viewCounts(items) : emptyCounts), [source, items]);

@@ -27,12 +27,17 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
-import type { ContractType, Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
-import type { Position, Shift } from "@/lib/mock/seed";
+import {
+  uploadAndCreateEmployeeDocument,
+  uploadAndSetEmployeeAvatar,
+  validateUploadFile,
+} from "@/lib/files/upload";
+import type { ContractType, Employee, EmployeeDocumentType } from "@/types/employees";
+import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
 import { getUnitPath } from "@/lib/org/tree";
 import type { OrgUnit } from "@/lib/org/types";
-import { createApi, updateApi } from "@/services/api";
+import { apiPatch, apiPost } from "@/services/api";
 
 const SECTIONS = [
   "identity",
@@ -45,8 +50,9 @@ const SECTIONS = [
   "documents",
 ] as const;
 
-type DiplomaFormRow = { rowId: string; title: string; fileName: string };
-type ContractFormRow = { rowId: string; contractTypeId: string; fileName: string };
+type PendingUploadDoc = PendingEmployeeDocument & { contractTypeId?: string | null; file?: File };
+type DiplomaFormRow = { rowId: string; title: string; fileName: string; file?: File };
+type ContractFormRow = { rowId: string; contractTypeId: string; fileName: string; file?: File };
 
 function createFormRowId() {
   return `row-${Math.random().toString(36).slice(2, 11)}`;
@@ -183,10 +189,11 @@ function EmployeeFormDialogInner({
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<EmployeeCreateDraft>(() => {
-    if (isEdit && editingEmployee) return employeeToDraft(editingEmployee);
+    if (isEdit && editingEmployee) return employeeToDraft(editingEmployee as unknown as Parameters<typeof employeeToDraft>[0]);
     return emptyEmployeeDraft();
   });
-  const [pendingDocs, setPendingDocs] = useState<PendingEmployeeDocument[]>([]);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [pendingDocs, setPendingDocs] = useState<PendingUploadDoc[]>([]);
   const [diplomaRows, setDiplomaRows] = useState<DiplomaFormRow[]>(() => [emptyDiplomaRow()]);
   const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => [emptyContractRow()]);
   const [saving, setSaving] = useState(false);
@@ -371,39 +378,55 @@ function EmployeeFormDialogInner({
     }
     setInvalidFieldId(null);
     setSaving(true);
-    const docsForSave = docsToPersist();
+    const docsForSave = docsToPersist().filter((doc): doc is PendingUploadDoc & { file: File } => Boolean(doc.file));
     try {
+      let saved: Employee;
       if (isEdit && editingEmployee) {
-        const updated = await updateApi<Employee>(
-          "employees",
-          editingEmployee.id,
+        saved = await apiPatch<Employee>(
+          `employees/${encodeURIComponent(editingEmployee.id)}`,
           draftToPersistBody(draft),
         );
-        for (const doc of docsForSave) {
-          await createApi<EmployeeDocument>("employee-documents", {
-            employeeId: updated.id,
-            ...doc,
-          });
+      } else {
+        saved = await apiPost<Employee>("employees", draftToCreateBody(draft));
+      }
+
+      const uploadErrors: string[] = [];
+      if (avatarFile) {
+        try {
+          saved = await uploadAndSetEmployeeAvatar(saved.id, avatarFile);
+        } catch (err) {
+          uploadErrors.push(err instanceof Error ? err.message : "Tải ảnh đại diện thất bại");
         }
-        notifyApiResourceChanged("employees");
-        notifyApiResourceChanged("employee-documents");
-        toast.success(t("hr.wizard.updated", { code: updated.code }));
-        onOpenChange(false);
-        onSaved?.(updated);
-        return;
       }
-      const created = await createApi<Employee>("employees", draftToCreateBody(draft));
       for (const doc of docsForSave) {
-        await createApi<EmployeeDocument>("employee-documents", {
-          employeeId: created.id,
-          ...doc,
-        });
+        try {
+          await uploadAndCreateEmployeeDocument({
+            employeeId: saved.id,
+            documentType: doc.documentType,
+            title: doc.title || null,
+            contractTypeId: doc.contractTypeId ?? null,
+            file: doc.file,
+          });
+        } catch (err) {
+          uploadErrors.push(
+            `${doc.fileName}: ${err instanceof Error ? err.message : "Tải file thất bại"}`,
+          );
+        }
       }
+
       notifyApiResourceChanged("employees");
-      notifyApiResourceChanged("employee-documents");
-      toast.success(t("hr.wizard.created", { code: created.code }));
+      notifyApiResourceChanged(`employees/${saved.id}/documents`);
+      if (uploadErrors.length) {
+        toast.error(`Đã lưu hồ sơ, nhưng tải file lỗi: ${uploadErrors[0]}`);
+      } else {
+        toast.success(
+          isEdit
+            ? t("hr.wizard.updated", { code: saved.code })
+            : t("hr.wizard.created", { code: saved.code }),
+        );
+      }
       onOpenChange(false);
-      onSaved?.(created);
+      onSaved?.(saved);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("hr.saveError"));
     } finally {
@@ -411,39 +434,47 @@ function EmployeeFormDialogInner({
     }
   }
 
-  function addFileInput(documentType: PendingEmployeeDocument["documentType"], title: string, file?: File | null) {
+  function addFileInput(documentType: EmployeeDocumentType, title: string, file?: File | null) {
     if (!file) return;
-    setPendingDocs((prev) => [...prev, { documentType, title, fileName: file.name }]);
+    const err = validateUploadFile(file, "employee_document");
+    if (err) {
+      toast.error(err);
+      return;
+    }
+    setPendingDocs((prev) => [...prev, { documentType, title, fileName: file.name, file }]);
   }
 
   function contractTypeName(id: string) {
     return contractTypes.find((ct) => ct.id === id)?.name ?? "";
   }
 
-  function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingEmployeeDocument[] {
+  function diplomaRowsToDocs(rows: DiplomaFormRow[]): PendingUploadDoc[] {
     return rows
-      .filter((row) => row.title.trim() || row.fileName)
+      .filter((row) => row.file)
       .map((row) => ({
         documentType: "diploma" as const,
         title: row.title.trim() || row.fileName,
         fileName: row.fileName,
+        file: row.file,
       }));
   }
 
-  function contractRowsToDocs(rows: ContractFormRow[]): PendingEmployeeDocument[] {
+  function contractRowsToDocs(rows: ContractFormRow[]): PendingUploadDoc[] {
     return rows
-      .filter((row) => row.contractTypeId || row.fileName)
+      .filter((row) => row.file)
       .map((row) => {
         const title = row.contractTypeId ? contractTypeName(row.contractTypeId) : "";
         return {
           documentType: "labor_contract" as const,
           title: title || row.fileName,
+          contractTypeId: row.contractTypeId || null,
           fileName: row.fileName,
+          file: row.file,
         };
       });
   }
 
-  function docsToPersist(): PendingEmployeeDocument[] {
+  function docsToPersist(): PendingUploadDoc[] {
     return [...pendingDocs, ...diplomaRowsToDocs(diplomaRows), ...contractRowsToDocs(contractRows)];
   }
 
@@ -463,7 +494,7 @@ function EmployeeFormDialogInner({
     });
   }
 
-  function patchDiplomaRow(rowId: string, patch: Partial<Pick<DiplomaFormRow, "title" | "fileName">>) {
+  function patchDiplomaRow(rowId: string, patch: Partial<Pick<DiplomaFormRow, "title" | "fileName" | "file">>) {
     setDiplomaRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
 
@@ -485,7 +516,7 @@ function EmployeeFormDialogInner({
 
   function patchContractRow(
     rowId: string,
-    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileName">>,
+    patch: Partial<Pick<ContractFormRow, "contractTypeId" | "fileName" | "file">>,
   ) {
     setContractRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
   }
@@ -533,9 +564,17 @@ function EmployeeFormDialogInner({
           <EmployeeAvatarField
             name={draft.name}
             preferredName={draft.preferredName}
-            dataUrl={draft.avatarDataUrl}
+            dataUrl={draft.avatarDataUrl || editingEmployee?.avatarUrl || ""}
             label={t("field.avatarFileName")}
-            onPicked={(fileName, dataUrl) => patch({ avatarFileName: fileName, avatarDataUrl: dataUrl })}
+            onPicked={(file, dataUrl) => {
+              const err = validateUploadFile(file, "employee_avatar");
+              if (err) {
+                toast.error(err);
+                return;
+              }
+              setAvatarFile(file);
+              patch({ avatarFileName: file.name, avatarDataUrl: dataUrl });
+            }}
           />
 
           <DialogFormSection title={t("hr.wizard.step.identity")}>
@@ -1028,9 +1067,20 @@ function EmployeeFormDialogInner({
                       id={`diplomaFile-${row.rowId}`}
                       type="file"
                       accept="image/*,.pdf"
-                      onChange={(e) =>
-                        patchDiplomaRow(row.rowId, { fileName: e.target.files?.[0]?.name ?? "" })
-                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const err = validateUploadFile(file, "employee_document");
+                          if (err) {
+                            toast.error(err);
+                            e.target.value = "";
+                            return;
+                          }
+                          patchDiplomaRow(row.rowId, { fileName: file.name, file });
+                        } else {
+                          patchDiplomaRow(row.rowId, { fileName: "", file: undefined });
+                        }
+                      }}
                     />
                   </FormFieldShell>
                   <div className={rowActionsSpanClass}>
@@ -1081,9 +1131,20 @@ function EmployeeFormDialogInner({
                       id={`contractFile-${row.rowId}`}
                       type="file"
                       accept=".pdf,image/*"
-                      onChange={(e) =>
-                        patchContractRow(row.rowId, { fileName: e.target.files?.[0]?.name ?? "" })
-                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const err = validateUploadFile(file, "employee_document");
+                          if (err) {
+                            toast.error(err);
+                            e.target.value = "";
+                            return;
+                          }
+                          patchContractRow(row.rowId, { fileName: file.name, file });
+                        } else {
+                          patchContractRow(row.rowId, { fileName: "", file: undefined });
+                        }
+                      }}
                     />
                   </FormFieldShell>
                   <div className={rowActionsSpanClass}>
@@ -1161,7 +1222,7 @@ function EmployeeAvatarField({
   preferredName: string;
   dataUrl: string;
   label: string;
-  onPicked: (fileName: string, dataUrl: string) => void;
+  onPicked: (file: File, dataUrl: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const previewName = name.trim() || preferredName.trim() || "?";
@@ -1190,7 +1251,7 @@ function EmployeeAvatarField({
         ref={inputRef}
         id="avatarFileName"
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png"
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {
@@ -1199,7 +1260,7 @@ function EmployeeAvatarField({
           const reader = new FileReader();
           reader.onload = () => {
             const nextUrl = typeof reader.result === "string" ? reader.result : "";
-            onPicked(file.name, nextUrl);
+            onPicked(file, nextUrl);
           };
           reader.readAsDataURL(file);
           e.target.value = "";

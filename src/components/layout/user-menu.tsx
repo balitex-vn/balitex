@@ -18,6 +18,7 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import type { Role } from "@/lib/schemas/common";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { cn } from "@/lib/utils";
+import { logoutSession } from "@/lib/auth/session";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -97,7 +98,7 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
               <div className="grid min-w-0 flex-1 leading-tight">
                 <span className="truncate text-[13px] font-semibold text-foreground">{user.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {t(roleKey(user.role))} · {user.email}
+                  {t(roleKey(user.role))} · {user.email ?? user.username}
                 </span>
               </div>
             </div>
@@ -111,8 +112,10 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
             onClick={() => {
-              setUser(null);
-              navigate("/login");
+              void logoutSession().finally(() => {
+                setUser(null);
+                navigate("/login");
+              });
             }}
           >
             <LogOut className="size-4" />

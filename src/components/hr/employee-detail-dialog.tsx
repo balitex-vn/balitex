@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Loader2, Pencil, UserRound } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ExternalLink, Loader2, Pencil, Trash2, Upload, UserRound } from "lucide-react";
+import { toast } from "sonner";
 import {
   AppDialog,
   DialogDetailField,
@@ -11,11 +12,23 @@ import {
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import {
+  clearEmployeeAvatar,
+  deleteEmployeeDocument,
+  uploadAndCreateEmployeeDocument,
+  uploadAndSetEmployeeAvatar,
+  validateUploadFile,
+} from "@/lib/files/upload";
+import { useAuthStore } from "@/stores/auth-store";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { orgPlacementLabels } from "@/lib/hr/employee-profile";
-import type { Employee, EmployeeDocument } from "@/lib/hr/types";
+import { useEmployee } from "@/hooks/use-employee";
+import { useEmployeeDocuments } from "@/hooks/use-employee-documents";
+import type { ContractType, Employee, EmployeeDocumentType } from "@/types/employees";
 import type { OrgUnit } from "@/lib/org/types";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
@@ -56,28 +69,94 @@ export function EmployeeDetailDialog({
   open,
   onOpenChange,
   employeeId,
-  loading = false,
-  employees,
-  documents,
   orgUnits,
+  contractTypes = [],
+  canManage = false,
   onEdit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   employeeId: string | null;
-  loading?: boolean;
-  employees: Employee[];
-  documents: EmployeeDocument[];
   orgUnits: OrgUnit[];
+  contractTypes?: ContractType[];
+  canManage?: boolean;
   onEdit?: (id: string) => void;
 }) {
   const { t } = useI18n();
+  const user = useAuthStore((s) => s.user);
   const [tab, setTab] = useState<TabId>("identity");
+  const [busyDocId, setBusyDocId] = useState<string | null>(null);
+  const [uploadingTab, setUploadingTab] = useState<string | null>(null);
+  const [diplomaTitle, setDiplomaTitle] = useState("");
+  const [diplomaFile, setDiplomaFile] = useState<File | null>(null);
+  const [contractTypeId, setContractTypeId] = useState("");
+  const [contractFile, setContractFile] = useState<File | null>(null);
+  const [docType, setDocType] = useState<"national_id_scan" | "other">("national_id_scan");
+  const [docTitle, setDocTitle] = useState("");
+  const [docFile, setDocFile] = useState<File | null>(null);
 
-  const employee = useMemo(
-    () => (employeeId ? employees.find((row) => row.id === employeeId) : undefined),
-    [employeeId, employees],
-  );
+  const { employee, loading, reload: reloadEmployee } = useEmployee(employeeId, open && Boolean(employeeId));
+  const { documents, reload: reloadDocuments } = useEmployeeDocuments(employeeId, open && Boolean(employeeId));
+  const canEditAvatar = Boolean(canManage || (employee && user?.employeeId === employee.id));
+
+  async function handleUploadDoc(params: {
+    tabKey: string;
+    documentType: EmployeeDocumentType;
+    title?: string | null;
+    contractTypeId?: string | null;
+    file: File | null;
+    onDone: () => void;
+  }) {
+    if (!employee) return;
+    if (!params.file) {
+      toast.error("Chọn file trước khi tải lên");
+      return;
+    }
+    const err = validateUploadFile(params.file, "employee_document");
+    if (err) {
+      toast.error(err);
+      return;
+    }
+    if (params.documentType === "other" && !params.title?.trim()) {
+      toast.error("Nhập tiêu đề cho tài liệu khác");
+      return;
+    }
+    setUploadingTab(params.tabKey);
+    try {
+      await uploadAndCreateEmployeeDocument({
+        employeeId: employee.id,
+        documentType: params.documentType,
+        title: params.title?.trim() || null,
+        contractTypeId: params.contractTypeId || null,
+        file: params.file,
+      });
+      notifyApiResourceChanged(`employees/${employee.id}/documents`);
+      notifyApiResourceChanged("employees");
+      await reloadDocuments();
+      params.onDone();
+      toast.success("Đã tải file lên");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Tải file thất bại");
+    } finally {
+      setUploadingTab(null);
+    }
+  }
+
+  async function handleDeleteDoc(documentId: string) {
+    if (!employee) return;
+    setBusyDocId(documentId);
+    try {
+      await deleteEmployeeDocument(employee.id, documentId);
+      notifyApiResourceChanged(`employees/${employee.id}/documents`);
+      notifyApiResourceChanged("employees");
+      await reloadDocuments();
+      toast.success("Đã xóa file");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Xóa file thất bại");
+    } finally {
+      setBusyDocId(null);
+    }
+  }
 
   const employeeDocs = useMemo(
     () =>
@@ -112,10 +191,10 @@ export function EmployeeDetailDialog({
 
   const placement = employee ? orgPlacementLabels(orgUnits, employee.orgUnitId) : null;
 
-  function managerLabel(id: string) {
+  function managerLabel(id: string | null | undefined, joinedName?: string | null) {
+    if (joinedName) return joinedName;
     if (!id) return "—";
-    const mgr = employees.find((row) => row.id === id);
-    return mgr ? `${mgr.code} — ${mgr.name}` : id;
+    return id;
   }
 
   function detailValue(key: keyof Employee, value: unknown) {
@@ -228,7 +307,16 @@ export function EmployeeDetailDialog({
                   <DialogDetailField
                     label={t("field.avatarFileName")}
                     layout="wide"
-                    value={<EmployeeAvatarPreview employee={employee} />}
+                    value={
+                      <EmployeeAvatarPreview
+                        employee={employee}
+                        canEdit={canEditAvatar}
+                        onChanged={async () => {
+                          notifyApiResourceChanged("employees");
+                          await reloadEmployee();
+                        }}
+                      />
+                    }
                   />
                   <DialogDetailField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
                   <DialogDetailField label={t("field.birthDate")} value={detailValue("birthDate", employee.birthDate)} />
@@ -319,22 +407,17 @@ export function EmployeeDetailDialog({
                   />
                   <DialogDetailField
                     label={t("field.managerEmployeeId")}
-                    value={managerLabel(employee.managerEmployeeId)}
+                    value={managerLabel(employee.managerEmployeeId, employee.lineManagerName)}
                   />
                   <DialogDetailField
                     label={t("field.dottedManagerEmployeeId")}
-                    value={managerLabel(employee.dottedManagerEmployeeId)}
+                    value={managerLabel(employee.dottedManagerEmployeeId, employee.dottedLineManagerName)}
                   />
                   <DialogDetailField label={t("field.timekeeperId")} value={employee.timekeeperId || "—"} />
                   <DialogDetailField
                     label={t("field.shiftId")}
                     value={employee.shiftName || "—"}
                   />
-                  <DialogDetailField
-                    label={t("field.annualLeaveQuota")}
-                    value={String(employee.annualLeaveQuota ?? "—")}
-                  />
-                  <DialogDetailField label={t("field.carryOverLeave")} value={String(employee.carryOverLeave ?? "—")} />
                   {employee.status === "resigned" ? (
                     <>
                       <DialogDetailField
@@ -393,7 +476,6 @@ export function EmployeeDetailDialog({
                   <DialogDetailField label={t("field.bankName")} value={employee.bankName || "—"} />
                   <DialogDetailField label={t("field.bankBranch")} value={employee.bankBranch || "—"} />
                   <DialogDetailField label={t("field.bankAccountNo")} value={employee.bankAccountNo || "—"} />
-                  <DialogDetailField label={t("field.bankAccount")} layout="wide" value={employee.bankAccount} />
                   <DialogDetailField label={t("field.personalTaxCode")} value={employee.personalTaxCode || "—"} />
                   <DialogDetailField
                     label={t("field.socialInsuranceNumber")}
@@ -413,28 +495,100 @@ export function EmployeeDetailDialog({
                 value="diplomas"
                 className={detailTabPanelClass(tab, "diplomas")}
               >
-                {employeeDiplomas.length ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[28rem] text-sm">
-                      <thead>
-                        <tr className="border-b text-left text-xs text-muted-foreground">
-                          <th className="pb-2 pr-3">{t("hr.wizard.diplomaName")}</th>
-                          <th className="pb-2">{t("field.fileName")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {employeeDiplomas.map((doc) => (
-                          <tr key={doc.id} className="border-b border-border/50">
-                            <td className="py-2 pr-3">{doc.title}</td>
-                            <td className="py-2 font-mono text-xs">{doc.fileName}</td>
+                <div className="space-y-3">
+                  {canManage ? (
+                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
+                      <Input
+                        value={diplomaTitle}
+                        onChange={(e) => setDiplomaTitle(e.target.value)}
+                        placeholder={t("hr.wizard.diplomaName")}
+                        className="h-8 min-w-[10rem] flex-1 text-xs"
+                      />
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/png,.pdf"
+                        onChange={(e) => setDiplomaFile(e.target.files?.[0] ?? null)}
+                        className="h-8 w-52 text-xs"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-8 text-xs"
+                        disabled={uploadingTab === "diplomas" || !diplomaFile}
+                        onClick={() =>
+                          void handleUploadDoc({
+                            tabKey: "diplomas",
+                            documentType: "diploma",
+                            title: diplomaTitle || diplomaFile?.name || null,
+                            file: diplomaFile,
+                            onDone: () => {
+                              setDiplomaTitle("");
+                              setDiplomaFile(null);
+                            },
+                          })
+                        }
+                      >
+                        {uploadingTab === "diplomas" ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        Tải lên
+                      </Button>
+                    </div>
+                  ) : null}
+                  {employeeDiplomas.length ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[28rem] text-sm">
+                        <thead>
+                          <tr className="border-b text-left text-xs text-muted-foreground">
+                            <th className="pb-2 pr-3">{t("hr.wizard.diplomaName")}</th>
+                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
+                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
-                )}
+                        </thead>
+                        <tbody>
+                          {employeeDiplomas.map((doc) => (
+                            <tr key={doc.id} className="border-b border-border/50">
+                              <td className="py-2 pr-3">{doc.title || "—"}</td>
+                              <td className="py-2 pr-3 font-mono text-xs">
+                                {doc.downloadUrl ? (
+                                  <a
+                                    href={doc.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                                  >
+                                    {doc.fileName}
+                                    <ExternalLink className="size-3" />
+                                  </a>
+                                ) : (
+                                  doc.fileName || "—"
+                                )}
+                              </td>
+                              {canManage ? (
+                                <td className="py-2 text-right">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    disabled={busyDocId === doc.id}
+                                    aria-label="Xóa file"
+                                    onClick={() => void handleDeleteDoc(doc.id)}
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </td>
+                              ) : null}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
+                  )}
+                </div>
               </TabsContent>
 
               <TabsContent
@@ -443,28 +597,108 @@ export function EmployeeDetailDialog({
                 value="contracts"
                 className={detailTabPanelClass(tab, "contracts")}
               >
-                {employeeContracts.length ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[28rem] text-sm">
-                      <thead>
-                        <tr className="border-b text-left text-xs text-muted-foreground">
-                          <th className="pb-2 pr-3">{t("entity.contractType")}</th>
-                          <th className="pb-2">{t("field.fileName")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {employeeContracts.map((doc) => (
-                          <tr key={doc.id} className="border-b border-border/50">
-                            <td className="py-2 pr-3">{doc.title}</td>
-                            <td className="py-2 font-mono text-xs">{doc.fileName || "—"}</td>
-                          </tr>
+                <div className="space-y-3">
+                  {canManage ? (
+                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
+                      <select
+                        value={contractTypeId}
+                        onChange={(e) => setContractTypeId(e.target.value)}
+                        className="h-8 min-w-[11rem] flex-1 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        <option value="">— {t("entity.contractType")} —</option>
+                        {contractTypes.map((ct) => (
+                          <option key={ct.id} value={ct.id}>
+                            {ct.name}
+                          </option>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
-                )}
+                      </select>
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/png,.pdf"
+                        onChange={(e) => setContractFile(e.target.files?.[0] ?? null)}
+                        className="h-8 w-52 text-xs"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-8 text-xs"
+                        disabled={uploadingTab === "contracts" || !contractFile}
+                        onClick={() => {
+                          const ctName = contractTypes.find((c) => c.id === contractTypeId)?.name ?? null;
+                          void handleUploadDoc({
+                            tabKey: "contracts",
+                            documentType: "labor_contract",
+                            title: ctName || contractFile?.name || null,
+                            contractTypeId: contractTypeId || null,
+                            file: contractFile,
+                            onDone: () => {
+                              setContractTypeId("");
+                              setContractFile(null);
+                            },
+                          });
+                        }}
+                      >
+                        {uploadingTab === "contracts" ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        Tải lên
+                      </Button>
+                    </div>
+                  ) : null}
+                  {employeeContracts.length ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[28rem] text-sm">
+                        <thead>
+                          <tr className="border-b text-left text-xs text-muted-foreground">
+                            <th className="pb-2 pr-3">{t("entity.contractType")}</th>
+                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
+                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {employeeContracts.map((doc) => (
+                            <tr key={doc.id} className="border-b border-border/50">
+                              <td className="py-2 pr-3">{doc.contractTypeName || doc.title || "—"}</td>
+                              <td className="py-2 pr-3 font-mono text-xs">
+                                {doc.downloadUrl ? (
+                                  <a
+                                    href={doc.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                                  >
+                                    {doc.fileName}
+                                    <ExternalLink className="size-3" />
+                                  </a>
+                                ) : (
+                                  doc.fileName || "—"
+                                )}
+                              </td>
+                              {canManage ? (
+                                <td className="py-2 text-right">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    disabled={busyDocId === doc.id}
+                                    aria-label="Xóa file"
+                                    onClick={() => void handleDeleteDoc(doc.id)}
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </td>
+                              ) : null}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
+                  )}
+                </div>
               </TabsContent>
 
               <TabsContent
@@ -473,30 +707,110 @@ export function EmployeeDetailDialog({
                 value="documents"
                 className={detailTabPanelClass(tab, "documents")}
               >
-                {employeeDocs.length ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[32rem] text-sm">
-                      <thead>
-                        <tr className="border-b text-left text-xs text-muted-foreground">
-                          <th className="pb-2 pr-3">{t("field.documentType")}</th>
-                          <th className="pb-2 pr-3">{t("field.title")}</th>
-                          <th className="pb-2">{t("field.fileName")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {employeeDocs.map((doc) => (
-                          <tr key={doc.id} className="border-b border-border/50">
-                            <td className="py-2 pr-3">{enumLabel(t, "documentType", doc.documentType)}</td>
-                            <td className="py-2 pr-3">{doc.title}</td>
-                            <td className="py-2 font-mono text-xs">{doc.fileName}</td>
+                <div className="space-y-3">
+                  {canManage ? (
+                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
+                      <select
+                        value={docType}
+                        onChange={(e) => setDocType(e.target.value as "national_id_scan" | "other")}
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        <option value="national_id_scan">{enumLabel(t, "documentType", "national_id_scan")}</option>
+                        <option value="other">{enumLabel(t, "documentType", "other")}</option>
+                      </select>
+                      <Input
+                        value={docTitle}
+                        onChange={(e) => setDocTitle(e.target.value)}
+                        placeholder={t("field.title")}
+                        className="h-8 min-w-[9rem] flex-1 text-xs"
+                      />
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/png,.pdf"
+                        onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                        className="h-8 w-48 text-xs"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-8 text-xs"
+                        disabled={uploadingTab === "documents" || !docFile}
+                        onClick={() =>
+                          void handleUploadDoc({
+                            tabKey: "documents",
+                            documentType: docType,
+                            title: docTitle || null,
+                            file: docFile,
+                            onDone: () => {
+                              setDocTitle("");
+                              setDocFile(null);
+                            },
+                          })
+                        }
+                      >
+                        {uploadingTab === "documents" ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        Tải lên
+                      </Button>
+                    </div>
+                  ) : null}
+                  {employeeDocs.length ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[32rem] text-sm">
+                        <thead>
+                          <tr className="border-b text-left text-xs text-muted-foreground">
+                            <th className="pb-2 pr-3">{t("field.documentType")}</th>
+                            <th className="pb-2 pr-3">{t("field.title")}</th>
+                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
+                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t("hr.detail.noDocuments")}</p>
-                )}
+                        </thead>
+                        <tbody>
+                          {employeeDocs.map((doc) => (
+                            <tr key={doc.id} className="border-b border-border/50">
+                              <td className="py-2 pr-3">{enumLabel(t, "documentType", doc.documentType)}</td>
+                              <td className="py-2 pr-3">{doc.title || "—"}</td>
+                              <td className="py-2 pr-3 font-mono text-xs">
+                                {doc.downloadUrl ? (
+                                  <a
+                                    href={doc.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                                  >
+                                    {doc.fileName}
+                                    <ExternalLink className="size-3" />
+                                  </a>
+                                ) : (
+                                  doc.fileName || "—"
+                                )}
+                              </td>
+                              {canManage ? (
+                                <td className="py-2 text-right">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    disabled={busyDocId === doc.id}
+                                    aria-label="Xóa file"
+                                    onClick={() => void handleDeleteDoc(doc.id)}
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </td>
+                              ) : null}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("hr.detail.noDocuments")}</p>
+                  )}
+                </div>
               </TabsContent>
               </div>
             </Tabs>
@@ -507,14 +821,56 @@ export function EmployeeDetailDialog({
   );
 }
 
-function EmployeeAvatarPreview({ employee }: { employee: Employee }) {
+function EmployeeAvatarPreview({
+  employee,
+  canEdit,
+  onChanged,
+}: {
+  employee: Employee;
+  canEdit: boolean;
+  onChanged: () => Promise<void>;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
   const colors = avatarStyle(employee.name);
+  const src = employee.avatarDataUrl || employee.avatarUrl || undefined;
+
+  async function handlePick(file?: File | null) {
+    if (!file) return;
+    const err = validateUploadFile(file, "employee_avatar");
+    if (err) {
+      toast.error(err);
+      return;
+    }
+    setBusy(true);
+    try {
+      await uploadAndSetEmployeeAvatar(employee.id, file);
+      await onChanged();
+      toast.success("Đã cập nhật ảnh");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Tải ảnh thất bại");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRemove() {
+    setBusy(true);
+    try {
+      await clearEmployeeAvatar(employee.id);
+      await onChanged();
+      toast.success("Đã xóa ảnh");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Xóa ảnh thất bại");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <span className="flex items-center gap-3">
+    <span className="flex flex-wrap items-center gap-3">
       <Avatar className="size-12 shrink-0 after:hidden" style={{ width: 48, height: 48 }}>
-        {employee.avatarDataUrl ? (
-          <AvatarImage src={employee.avatarDataUrl} alt={employee.name} />
-        ) : null}
+        {src ? <AvatarImage src={src} alt={employee.name} /> : null}
         <AvatarFallback
           className="rounded-full text-sm font-semibold"
           style={{ background: colors.bg, color: colors.fg }}
@@ -522,9 +878,48 @@ function EmployeeAvatarPreview({ employee }: { employee: Employee }) {
           {getInitials(employee.name)}
         </AvatarFallback>
       </Avatar>
-      <span className="truncate font-mono text-xs text-muted-foreground">
-        {employee.avatarFileName || "—"}
-      </span>
+      {canEdit ? (
+        <span className="flex items-center gap-1.5">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              void handlePick(file);
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? <Loader2 className="size-3 animate-spin" /> : <Upload className="size-3" />}
+            Đổi ảnh
+          </Button>
+          {src ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-xs text-destructive"
+              disabled={busy}
+              onClick={() => void handleRemove()}
+            >
+              Xóa
+            </Button>
+          ) : null}
+        </span>
+      ) : (
+        <span className="truncate font-mono text-xs text-muted-foreground">
+          {employee.avatarFileName || (employee.avatarUrl ? "Đã có ảnh" : "—")}
+        </span>
+      )}
     </span>
   );
 }

@@ -1,39 +1,33 @@
-# Balitex — Prototype nhân sự
+# Balitex — HR Frontend
 
-React 19 + Vite 7 + TypeScript + Tailwind + mock API (`/api/v1/*`).
+React 19 + Vite 7 + TypeScript + Tailwind CSS 4.
 
 ## Chạy local
+
+1. Chạy backend `balitex-api` (mặc định `http://localhost:3000`; nếu đổi cổng thì cập nhật `API_PROXY_TARGET` trong `.env`).
+2. Chạy frontend:
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Mở http://localhost:5000 — đăng nhập demo bằng cách chọn người dùng mẫu.
+Mở `http://localhost:5000`. Đăng nhập tài khoản seed mặc định: `admin` / `admin123`.
 
-`pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`).
+`pnpm dev` chạy song song Vite (UI) và mock API dev (`server/dev-api.ts`, cổng `5001`).
 
-## Phạm vi màn hình
+## Phân luồng API (proxy theo path)
 
-- Hồ sơ nhân sự, đối soát CCCD mẫu
-- Chấm công (máy, import mẫu, điện thoại, nhập tay)
-- Ngày công và phép
-- Lộ trình điều chuyển
-- Đánh giá, xếp hạng
-- Tổ chức: phòng ban, chức danh, ca
-- Điện thoại: tự chấm công và xin phép
+Cả Vite dev (`vite.config.ts`) và Vercel (`api/v1/[...path].ts`) đều định tuyến theo resource:
 
-## Cấu trúc
+- **Backend thật (`API_PROXY_TARGET`)**: `sessions`, `me`, `system-users`, `org-units`, `job-grades`, `job-titles`, `positions`, `shifts`, `employees`, `employee-documents`, `contract-types`, `education-levels`, `files`, `health`.
+  - Màn hình đang bật: `/login`, `/users` (M01), `/catalog` (M02), `/hr` (M04 — hồ sơ, tài liệu, bằng cấp, hợp đồng, ảnh đại diện qua R2 presigned URL).
+- **Mock API (`server/dev-api.ts` / `src/lib/mock/*`)**: `dashboard`, `workdays`, `leave-*`, `punches`, `assignments`, `reviews`, `audit-logs` (dùng cho `/dashboard` và các màn hình «Sắp có»).
 
-- `src/pages/*` — màn hình (văn phòng + mobile + login)
-- `src/router.tsx` — định tuyến React Router
-- `server/dev-api.ts` — mock HTTP API trong dev
-- `src/lib/mock/*` — dữ liệu mẫu in-memory
-
-## Kiểm thử E2E
+## Kiểm tra
 
 ```bash
-pnpm test:e2e
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```
-
-Frontend gọi API qua `src/services/api.ts` (proxy `/api/v1` khi dev).

@@ -277,7 +277,7 @@ th, td { padding: 3px 6px !important; }
 
 <div class="callout callout-warning">
 <div class="callout-title">Hoãn so với tổng quan nghiệp vụ</div>
-Node <strong>Lịch sử theo ngày hiệu lực</strong> (mục 4.1.2) không nằm trong phạm vi triển khai M02; phân hệ chỉ duy trì cây đơn vị <strong>hiện tại</strong> (<code>is_active</code>, <code>updated_at</code>).
+Node <strong>Lịch sử theo ngày hiệu lực</strong> (mục 4.1.2) không nằm trong phạm vi triển khai M02; phân hệ chỉ duy trì cây đơn vị <strong>hiện tại</strong> (<code>isActive</code>, <code>updatedAt</code>).
 </div>
 
 <p class="report-meta">Prototype route **`/catalog`**: four segmented tabs (structure tree + units table, job grades, positions, shifts). Preview hub: `ui-preview/catalog.html`. Map: `APP_UI_MAP.md`.</p>
@@ -302,7 +302,7 @@ Node <strong>Lịch sử theo ngày hiệu lực</strong> (mục 4.1.2) không n
 <div class="conclusion-panel">
 <div class="conclusion-header">Phân hệ này giữ gì</div>
 <div class="conclusion-body">
-<p class="conclusion-lead">Phân hệ là nguồn duy nhất của cây đơn vị doanh nghiệp (công ty → nhà máy/chi nhánh → phòng ban/xưởng → tổ/chuyền), danh mục cấp bậc, chức danh và định biên theo chức danh. Cây đơn vị là <strong>trạng thái hiện tại</strong> (CRUD trên <code>org_units</code>, soft delete <code>is_active</code>); phát sự kiện khi đơn vị đổi để phân quyền và các phân hệ khác đồng bộ.</p>
+<p class="conclusion-lead">Phân hệ là nguồn duy nhất của cây đơn vị doanh nghiệp (công ty → nhà máy/chi nhánh → phòng ban/xưởng → tổ/chuyền), danh mục cấp bậc, chức danh và định biên theo chức danh. Cây đơn vị là <strong>trạng thái hiện tại</strong> (CRUD trên <code>org_units</code>, soft delete <code>isActive</code>); phát sự kiện khi đơn vị đổi để phân quyền và các phân hệ khác đồng bộ.</p>
 <p class="conclusion-lead">Hồ sơ nhân sự, tài khoản và phê duyệt chỉ tham chiếu mã đơn vị và mã chức danh; không nhân bản cây tổ chức.</p>
 
 <p class="conclusion-lead"><strong>App prototype:</strong> màn <code>/catalog</code> gộp cây đơn vị, cấp bậc, chức danh và ca làm việc (tab). Preview HTML vẫn tách <code>org-units/</code> và <code>positions/</code>. <a href="../APP_UI_MAP.md">APP_UI_MAP.md</a>.</p></div>
@@ -325,7 +325,7 @@ Liên kết nguồn:
 - [Tổng quan kỹ thuật, mục 4.1.2](../../02-technical-overview/technical_overview.md#s41-2)
 - [Quyết định nền tảng](../A-foundation/platform_decisions.md)
 
-Hai nhóm trong Hình 4.1.2: **Cây đơn vị** và node **Trưởng đơn vị** → feature `org-units`; **Chức danh** (cấp bậc, chức danh, định biên) → feature `positions`. Node **Lịch sử theo ngày hiệu lực** **hoãn ngoài M02** (phase sau hoặc module khác); chức danh vẫn tham chiếu `org_unit_id` ổn định.
+Hai nhóm trong Hình 4.1.2: **Cây đơn vị** và node **Trưởng đơn vị** → feature `org-units`; **Chức danh** (cấp bậc, chức danh, định biên) → feature `positions`. Node **Lịch sử theo ngày hiệu lực** **hoãn ngoài M02** (phase sau hoặc module khác); chức danh vẫn tham chiếu `orgUnitId` ổn định.
 
 <a id="s2"></a>
 
@@ -333,7 +333,7 @@ Hai nhóm trong Hình 4.1.2: **Cây đơn vị** và node **Trưởng đơn vị
 
 Phân hệ sở hữu mã đơn vị, cấu trúc cây **hiện tại** (một dòng trên `org_units`), trưởng đơn vị (một người trên đơn vị), danh mục cấp bậc, chức danh gắn đơn vị và chỉ tiêu định biên tùy chọn. Không lưu ảnh chụp cấu trúc theo ngày trong M02.
 
-Phân hệ không sở hữu tài khoản, vai trò, phạm vi dữ liệu, hồ sơ nhân sự hay luồng phê duyệt. `manager_employee_id` và mọi tham chiếu nhân sự là mã uuid bên Hồ sơ nhân sự, không ép khóa ngoại trong M02. Phân hệ Phân quyền gán `org_unit_id` vào phạm vi dữ liệu mà không kiểm tra cây trong M01; M02 cung cấp API đọc cây và sự kiện đổi đơn vị.
+Phân hệ không sở hữu tài khoản, vai trò, phạm vi dữ liệu, hồ sơ nhân sự hay luồng phê duyệt. `managerEmployeeId` và mọi tham chiếu nhân sự là mã uuid bên Hồ sơ nhân sự, không ép khóa ngoại trong M02. Phân hệ Phân quyền gán `orgUnitId` vào phạm vi dữ liệu mà không kiểm tra cây trong M01; M02 cung cấp API đọc cây và sự kiện đổi đơn vị.
 
 Láng giềng theo mục 4 của tổng quan kỹ thuật: `auth-rbac` (tài khoản và quyền vào phân hệ này), `workflow-notify` (nhận cây đơn vị và trưởng đơn vị), `employee` (nhận đơn vị và chức danh — chỉ tham chiếu trong thiết kế này).
 
@@ -365,7 +365,7 @@ flowchart TB
 
 | ID | Quyết định | Đã chọn | Phương án loại | Vì sao |
 |----|------------|---------|----------------|--------|
-| M-org-effective-history | Cách giữ lịch sử cấu trúc khi đổi tên, gộp, tách, di chuyển | Một bảng `org_units`: PATCH cập nhật tại chỗ; ngưng dùng qua `is_active = false`; chỉ `created_at` / `updated_at`; không API as-of | Phiên bản theo `effective_from` và bảng `org_unit_versions` | M02 ưu tiên master data hiện tại và khớp frontend `OrgUnit`; node lịch sử 4.1.2 hoãn trong phân hệ này |
+| M-org-effective-history | Cách giữ lịch sử cấu trúc khi đổi tên, gộp, tách, di chuyển | Một bảng `org_units`: PATCH cập nhật tại chỗ; ngưng dùng qua `isActive = false`; chỉ `createdAt` / `updatedAt`; không API as-of | Phiên bản theo `effective_from` và bảng `org_unit_versions` | M02 ưu tiên master data hiện tại và khớp frontend `OrgUnit`; node lịch sử 4.1.2 hoãn trong phân hệ này |
 | M-org-unit-event | Cách các phân hệ biết đơn vị đã đổi | Phát `org_unit.changed` sau commit (payload: `org_unit_id`, `change_type`, `occurred_at`) | Không phát sự kiện; consumer tự đọc bản ghi mới nhất hoặc poll | Tổng quan kỹ thuật nối organization với auth-rbac; M01 cập nhật tên phạm vi denormalized |
 
 Quyết định chỉ một feature dùng (`F-org-units-manager`, `F-positions-grade`, `F-positions-headcount`) nằm ở file feature tương ứng.
@@ -401,7 +401,7 @@ erDiagram
 <td>ORG_UNIT</td>
 <td><code>org-units</code></td>
 <td>đang làm</td>
-<td>Bảng <code>org_units</code> — cây hiện tại, trưởng đơn vị, <code>is_active</code></td>
+<td>Bảng <code>org_units</code> — cây hiện tại, trưởng đơn vị, <code>isActive</code></td>
 </tr>
 <tr>
 <td>JOB_GRADE</td>

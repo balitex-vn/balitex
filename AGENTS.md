@@ -9,8 +9,9 @@ Product specs and UI previews live in `artifacts/` in this repository. See `arti
 - **Stack**: React 19, Vite 7, React Router 7, Tailwind CSS 4, TypeScript.
 - **Entry**: `index.html` → `src/main.tsx` → `src/App.tsx` → `src/router.tsx`.
 - **Pages**: `src/pages/*` (office + mobile + login).
-- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port 5000; proxies `/api` to the mock server).
-- **Mock data**: `src/lib/mock/*`, handler in `src/lib/mock/http.ts`.
+- **Dev**: `pnpm dev` runs the mock API (`server/dev-api.ts`, port 5001) and Vite (port 5000). Path-based proxy (`vite.config.ts` & `api/v1/[...path].ts`) forwards M01/M02/M04 resources (`sessions`, `me`, `system-users`, `org-units`, `job-grades`, `job-titles`, `positions`, `shifts`, `employees`, `contract-types`, `education-levels`, `files`) to `API_PROXY_TARGET` (`balitex-api`), while `dashboard` and «Sắp có» resources stay on the mock API.
+- **Types**: `src/types/{api,auth,org,employees}.ts` match `balitex-api` contracts; R2 upload helper in `src/lib/files/upload.ts`.
+- **Mock data**: `src/lib/mock/*`, handler in `src/lib/mock/http.ts` (kept for `/dashboard` and deferred screens).
 - **Do not** add Next.js (`next`, `src/app` App Router, `NEXT_PUBLIC_*`).
 
 ## Design system (Concept 1 "Xưởng")

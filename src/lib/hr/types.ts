@@ -40,7 +40,11 @@ export type Employee = {
   lastWorkingDate: string;
   terminationReason: string;
   managerEmployeeId: string;
+  lineManagerName?: string | null;
   dottedManagerEmployeeId: string;
+  dottedLineManagerName?: string | null;
+  jobTitleName?: string | null;
+  jobGradeName?: string | null;
   salaryType: SalaryType;
   baseSalaryGross: number;
   socialInsuranceSalary: number;
@@ -66,6 +70,8 @@ export type Employee = {
   avatarFileName: string;
   /** Prototype: in-browser preview (data URL) after the user picks a file. */
   avatarDataUrl: string;
+  /** Presigned GET from R2 (BE). */
+  avatarUrl?: string | null;
   isActive: boolean;
 };
 
@@ -75,8 +81,11 @@ export type EmployeeDocument = {
   id: string;
   employeeId: string;
   documentType: EmployeeDocumentType;
-  title: string;
+  title: string | null;
+  contractTypeId?: string | null;
+  contractTypeName?: string | null;
   fileName: string;
+  downloadUrl?: string | null;
 };
 
 /** Sheet «Chức danh - Cấp bậc»: six bands (1–6). */

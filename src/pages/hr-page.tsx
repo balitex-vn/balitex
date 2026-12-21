@@ -8,14 +8,27 @@ import { EmployeeDetailDialog } from "@/components/hr/employee-detail-dialog";
 import { EmployeeFormDialog } from "@/components/hr/employee-form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
-import { useApiResource } from "@/hooks/use-api-resource";
+import { useEmployee } from "@/hooks/use-employee";
+import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
+import { useOptions } from "@/hooks/use-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { useScopedRowFilter } from "@/hooks/use-scoped-row-filter";
 import { can } from "@/lib/auth/permissions";
-import type { ContractType, Employee, EmployeeDocument, JobGrade, JobTitle } from "@/lib/hr/types";
-import type { Position, Shift } from "@/lib/mock/seed";
+import type { ContractType, Employee } from "@/types/employees";
+import type { JobGrade, JobTitle, Position, Shift } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
+
+const EMPLOYEE_SORTABLE_COLUMNS = [
+  "code",
+  "name",
+  "gender",
+  "status",
+  "employmentType",
+  "hireDate",
+  "isActive",
+  "createdAt",
+  "updatedAt",
+] as const;
 
 type EmployeeFormNavState =
   | { mode: "create" }
@@ -23,12 +36,15 @@ type EmployeeFormNavState =
 
 type EmployeeDetailNavState = { id: string };
 
+function mapOptions<T>(items: Record<string, unknown>[]): T[] {
+  return items as unknown as T[];
+}
+
 export default function HrPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAuthStore((s) => s.user);
-  const rowFilter = useScopedRowFilter();
   const canManage = user ? can(user.role, "employees.manage") : false;
 
   const [formOpen, setFormOpen] = useState(false);
@@ -36,21 +52,64 @@ export default function HrPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [handledNavKey, setHandledNavKey] = useState<string | null>(null);
 
-  const { data: orgUnits, loading: loadingOrg } = useApiResource<OrgUnit[]>("org-units");
-  const { data: positions, loading: loadingPositions } = useApiResource<Position[]>("positions");
-  const { data: jobGrades, loading: loadingGrades } = useApiResource<JobGrade[]>("job-grades");
-  const { data: jobTitles, loading: loadingTitles } = useApiResource<JobTitle[]>("job-titles");
-  const { data: shifts, loading: loadingShifts } = useApiResource<Shift[]>("shifts");
-  const { data: contractTypes, loading: loadingContractTypes } =
-    useApiResource<ContractType[]>("contract-types");
-  const { data: employees, loading: loadingEmployees } = useApiResource<Employee[]>("employees");
-  const { data: employeeDocuments } = useApiResource<EmployeeDocument[]>("employee-documents");
+  const navState = location.state as {
+    employeeForm?: EmployeeFormNavState;
+    employeeDetail?: EmployeeDetailNavState;
+  } | null;
+  const hasNavPayload = Boolean(navState?.employeeForm || navState?.employeeDetail?.id);
 
-  const editingEmployee = useMemo(
-    () => (editingId ? (employees ?? []).find((row) => row.id === editingId) : null),
-    [editingId, employees],
+  if (hasNavPayload && handledNavKey !== location.key) {
+    setHandledNavKey(location.key);
+    if (navState?.employeeForm) {
+      if (navState.employeeForm.mode === "create") {
+        setFormMode("create");
+        setEditingId(null);
+        setFormOpen(true);
+      } else {
+        setFormMode("edit");
+        setEditingId(navState.employeeForm.id);
+        setFormOpen(true);
+      }
+    }
+    if (navState?.employeeDetail?.id) {
+      setDetailId(navState.employeeDetail.id);
+      setDetailOpen(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!hasNavPayload) return;
+    navigate(location.pathname, { replace: true, state: null });
+  }, [hasNavPayload, location.pathname, navigate]);
+
+  const { flat: orgFlat, loading: loadingOrg } = useOrgUnitTree();
+  const orgUnits = useMemo(() => orgFlat as unknown as OrgUnit[], [orgFlat]);
+
+  const { items: positionRows, loading: loadingPositions } = useOptions("positions", { activeOnly: true });
+  const { items: jobGradeRows, loading: loadingGrades } = useOptions("job-grades", { activeOnly: true });
+  const { items: jobTitleRows, loading: loadingTitles } = useOptions("job-titles", { activeOnly: true });
+  const { items: shiftRows, loading: loadingShifts } = useOptions("shifts", { activeOnly: true });
+  const { items: contractTypeRows, loading: loadingContractTypes } = useOptions("contract-types", {
+    activeOnly: true,
+  });
+  const { items: employeeRows, loading: loadingEmployees } = useOptions("employees");
+
+  const positions = useMemo(() => mapOptions<Position>(positionRows), [positionRows]);
+  const jobGrades = useMemo(() => mapOptions<JobGrade>(jobGradeRows), [jobGradeRows]);
+  const jobTitles = useMemo(() => mapOptions<JobTitle>(jobTitleRows), [jobTitleRows]);
+  const shifts = useMemo(() => mapOptions<Shift>(shiftRows), [shiftRows]);
+  const contractTypes = useMemo(() => mapOptions<ContractType>(contractTypeRows), [contractTypeRows]);
+  const employees = useMemo(() => mapOptions<Employee>(employeeRows), [employeeRows]);
+
+  const { employee: editingEmployee, loading: loadingEditEmployee } = useEmployee(
+    editingId,
+    formOpen && formMode === "edit",
   );
+
+  const effectiveFormOpen =
+    formOpen && !(formMode === "edit" && editingId && !loadingEditEmployee && !editingEmployee);
 
   const openCreateForm = useCallback(() => {
     setFormMode("create");
@@ -69,42 +128,6 @@ export default function HrPage() {
     setDetailOpen(true);
   }, []);
 
-  useEffect(() => {
-    const nav = (location.state as { employeeForm?: EmployeeFormNavState } | null)?.employeeForm;
-    if (!nav) return;
-    if (nav.mode === "create") {
-      openCreateForm();
-    } else {
-      openEditForm(nav.id);
-    }
-    navigate(location.pathname, { replace: true, state: null });
-  }, [location.pathname, location.state, navigate, openCreateForm, openEditForm]);
-
-  useEffect(() => {
-    const nav = (location.state as { employeeDetail?: EmployeeDetailNavState } | null)?.employeeDetail;
-    if (!nav?.id) return;
-    openDetail(nav.id);
-    navigate(location.pathname, { replace: true, state: null });
-  }, [location.pathname, location.state, navigate, openDetail]);
-
-  useEffect(() => {
-    if (!formOpen || formMode !== "edit" || !editingId || loadingEmployees) return;
-    const list = employees ?? [];
-    if (!list.find((row) => row.id === editingId)) {
-      setFormOpen(false);
-      setEditingId(null);
-    }
-  }, [editingId, employees, formMode, formOpen, loadingEmployees]);
-
-  useEffect(() => {
-    if (!detailOpen || !detailId || loadingEmployees) return;
-    const list = employees ?? [];
-    if (!list.find((row) => row.id === detailId)) {
-      setDetailOpen(false);
-      setDetailId(null);
-    }
-  }, [detailId, detailOpen, employees, loadingEmployees]);
-
   const getExtraRowActions = useCallback(
     (row: Record<string, unknown>): DataTableRowAction[] => {
       if (!canManage) return [];
@@ -122,13 +145,6 @@ export default function HrPage() {
     [canManage, openEditForm, t],
   );
 
-  const scopedFilter = useMemo(() => {
-    return (row: Record<string, unknown>) => {
-      if (row.isActive === false || row.status === "resigned") return false;
-      return rowFilter(row);
-    };
-  }, [rowFilter]);
-
   const catalogsLoading =
     loadingOrg ||
     loadingPositions ||
@@ -144,9 +160,10 @@ export default function HrPage() {
       <CrudDataTable
         apiPath="employees"
         entityLabel={t("entity.employee")}
-        rowFilter={scopedFilter}
+        serverPagination
+        sortableColumns={EMPLOYEE_SORTABLE_COLUMNS}
         crudMode="view"
-        omitColumns={["avatarFileName", "avatarDataUrl"]}
+        omitColumns={["avatarFileName", "avatarDataUrl", "avatarUrl", "avatarStorageKey"]}
         onRecordOpen={(row) => openDetail(String(row.id))}
         onCreateClick={canManage ? openCreateForm : undefined}
         alwaysRowMenu
@@ -154,18 +171,21 @@ export default function HrPage() {
       />
       {canManage ? (
         <EmployeeFormDialog
-          open={formOpen}
-          onOpenChange={setFormOpen}
+          open={effectiveFormOpen}
+          onOpenChange={(next) => {
+            setFormOpen(next);
+            if (!next) setEditingId(null);
+          }}
           mode={formMode}
           editingEmployee={formMode === "edit" ? (editingEmployee ?? null) : null}
-          catalogsLoading={catalogsLoading}
-          orgUnits={orgUnits ?? []}
-          positions={positions ?? []}
-          jobGrades={jobGrades ?? []}
-          jobTitles={jobTitles ?? []}
-          shifts={shifts ?? []}
-          contractTypes={contractTypes ?? []}
-          employees={employees ?? []}
+          catalogsLoading={catalogsLoading || (formMode === "edit" && loadingEditEmployee)}
+          orgUnits={orgUnits}
+          positions={positions}
+          jobGrades={jobGrades}
+          jobTitles={jobTitles}
+          shifts={shifts}
+          contractTypes={contractTypes}
+          employees={employees}
           onSaved={(employee) => openDetail(employee.id)}
         />
       ) : null}
@@ -173,10 +193,9 @@ export default function HrPage() {
         open={detailOpen}
         onOpenChange={setDetailOpen}
         employeeId={detailId}
-        loading={loadingEmployees}
-        employees={employees ?? []}
-        documents={employeeDocuments ?? []}
-        orgUnits={orgUnits ?? []}
+        orgUnits={orgUnits}
+        contractTypes={contractTypes}
+        canManage={canManage}
         onEdit={canManage ? openEditForm : undefined}
       />
     </div>

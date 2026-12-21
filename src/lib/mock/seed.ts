@@ -1,4 +1,5 @@
-import { DEMO_SYSTEM_PASSWORD } from "../auth/demo-credentials.js";
+/** Mock-only password placeholder (real auth uses API). */
+const DEMO_SYSTEM_PASSWORD = "balitex";
 import { enrichEmployeeProfile, type EmployeeSeedCore } from "../hr/employee-profile.js";
 import type {
   ContractType,

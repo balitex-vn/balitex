@@ -307,7 +307,7 @@ th, td { padding: 3px 6px !important; }
 | Mục 2, sự kiện gán | Minor flow | PERM-MN-06 |
 | Mục 3, từng thao tác | Main flow | PERM-MF-01 … PERM-MF-09 |
 | Mục 4, `code` unique | Edge case | PERM-EC-01, PERM-EC-02 |
-| Mục 4, `scope_type` / `org_unit_id` | Edge case | PERM-EC-03 … PERM-EC-05 |
+| Mục 4, `scopeType` / `orgUnitId` | Edge case | PERM-EC-03 … PERM-EC-05 |
 | Mục 6, `M-permission-check` | Minor flow / Edge case | PERM-MN-01, PERM-MN-02, PERM-EC-05 |
 
 ## Mục 2 — Main flow
@@ -392,19 +392,19 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Main flow |
 | Neo | feature.md mục 1 Vai trò; mục 3 `PUT /roles/{id}/permissions` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Vai trò và ít nhất một `permission_id` hợp lệ |
+| Điều kiện trước | Vai trò và ít nhất một `permissionId` hợp lệ |
 
 **Bước**
 
-1. Gọi `PUT /roles/{id}/permissions` với danh sách `permission_id`.
+1. Gọi `PUT /roles/{id}/permissions` với danh sách `permissionId`.
 
 **Kết quả đúng**
 
-- Các cặp `(role_id, permission_id)` trong `role_permissions` khớp danh sách gửi.
+- Các cặp `(roleId, permissionId)` trong `role_permissions` khớp danh sách gửi.
 
 **Dữ liệu tối thiểu**
 
-- Một hoặc nhiều dòng `role_permissions` cho `role_id` đích.
+- Một hoặc nhiều dòng `role_permissions` cho `roleId` đích.
 
 </div>
 
@@ -420,7 +420,7 @@ th, td { padding: 3px 6px !important; }
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/roles` với danh sách `role_id`.
+1. Gọi `PUT /users/{id}/roles` với danh sách `roleId`.
 
 **Kết quả đúng**
 
@@ -429,7 +429,7 @@ th, td { padding: 3px 6px !important; }
 
 **Dữ liệu tối thiểu**
 
-- Các dòng `user_roles` cho `user_id` đích.
+- Các dòng `user_roles` cho `userId` đích.
 
 </div>
 
@@ -439,22 +439,22 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `company` |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scopeType` `company` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
+| Điều kiện trước | Tài khoản đích tồn tại; có `orgUnitId` hợp lệ |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `company` và `org_unit_id` tương ứng.
+1. Gọi `PUT /users/{id}/data-scopes` với `scopeType` `company` và `orgUnitId` tương ứng.
 
 **Kết quả đúng**
 
-- `user_data_scopes` có dòng với `scope_type` `company` và `org_unit_id` đã gửi.
+- `user_data_scopes` có dòng với `scopeType` `company` và `orgUnitId` đã gửi.
 - Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
 
 **Dữ liệu tối thiểu**
 
-- Một dòng `user_data_scopes` với `scope_type` `company`.
+- Một dòng `user_data_scopes` với `scopeType` `company`.
 
 </div>
 
@@ -464,22 +464,22 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `factory` |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scopeType` `factory` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
+| Điều kiện trước | Tài khoản đích tồn tại; có `orgUnitId` hợp lệ |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `factory` và `org_unit_id` tương ứng.
+1. Gọi `PUT /users/{id}/data-scopes` với `scopeType` `factory` và `orgUnitId` tương ứng.
 
 **Kết quả đúng**
 
-- `user_data_scopes` có dòng với `scope_type` `factory` và `org_unit_id` đã gửi.
+- `user_data_scopes` có dòng với `scopeType` `factory` và `orgUnitId` đã gửi.
 - Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
 
 **Dữ liệu tối thiểu**
 
-- Một dòng `user_data_scopes` với `scope_type` `factory`.
+- Một dòng `user_data_scopes` với `scopeType` `factory`.
 
 </div>
 
@@ -489,22 +489,22 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `department` |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scopeType` `department` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản đích tồn tại; có `org_unit_id` hợp lệ |
+| Điều kiện trước | Tài khoản đích tồn tại; có `orgUnitId` hợp lệ |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `department` và `org_unit_id` tương ứng.
+1. Gọi `PUT /users/{id}/data-scopes` với `scopeType` `department` và `orgUnitId` tương ứng.
 
 **Kết quả đúng**
 
-- `user_data_scopes` có dòng với `scope_type` `department` và `org_unit_id` đã gửi.
+- `user_data_scopes` có dòng với `scopeType` `department` và `orgUnitId` đã gửi.
 - Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
 
 **Dữ liệu tối thiểu**
 
-- Một dòng `user_data_scopes` với `scope_type` `department`.
+- Một dòng `user_data_scopes` với `scopeType` `department`.
 
 </div>
 
@@ -514,22 +514,22 @@ th, td { padding: 3px 6px !important; }
 | | |
 |---|---|
 | Lớp | Main flow |
-| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scope_type` `self`; mục 6 đối chiếu `users.employee_id` |
+| Neo | feature.md mục 1 Phạm vi dữ liệu; mục 4 `scopeType` `self`; mục 6 đối chiếu `users.employeeId` |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản đích có `users.employee_id` không null |
+| Điều kiện trước | Tài khoản đích có `users.employeeId` không null |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `self` (không gửi `org_unit_id` hoặc để trống).
+1. Gọi `PUT /users/{id}/data-scopes` với `scopeType` `self` (không gửi `orgUnitId` hoặc để trống).
 
 **Kết quả đúng**
 
-- `user_data_scopes` có dòng `scope_type` `self`; `org_unit_id` trống.
+- `user_data_scopes` có dòng `scopeType` `self`; `orgUnitId` trống.
 - Sự kiện `data_scope.changed` (nhóm Giám sát hoãn).
 
 **Dữ liệu tối thiểu**
 
-- Một dòng `user_data_scopes` với `scope_type` `self`, `org_unit_id` null.
+- Một dòng `user_data_scopes` với `scopeType` `self`, `orgUnitId` null.
 
 </div>
 
@@ -583,7 +583,7 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 (đoạn sau hình) |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | `user_id` không có trong `users` |
+| Điều kiện trước | `userId` không có trong `users` |
 
 **Bước**
 
@@ -603,11 +603,11 @@ th, td { padding: 3px 6px !important; }
 | Lớp | Minor flow |
 | Neo | feature.md mục 2 |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | `role_id` hoặc `permission_id` không tồn tại |
+| Điều kiện trước | `roleId` hoặc `permissionId` không tồn tại |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/roles` với `role_id` không tồn tại.
+1. Gọi `PUT /users/{id}/roles` với `roleId` không tồn tại.
 
 **Kết quả đúng**
 
@@ -616,18 +616,18 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MN-05</span> Phạm vi self không có employee_id</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MN-05</span> Phạm vi self không có employeeId</h2>
 
 | | |
 |---|---|
 | Lớp | Minor flow |
 | Neo | feature.md mục 2, mục 6 |
 | Vai | Người có `roles.manage` |
-| Điều kiện trước | Tài khoản đích có `users.employee_id` null |
+| Điều kiện trước | Tài khoản đích có `users.employeeId` null |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với chỉ `scope_type`: `self`.
+1. Gọi `PUT /users/{id}/data-scopes` với chỉ `scopeType`: `self`.
 
 **Kết quả đúng**
 
@@ -636,18 +636,18 @@ th, td { padding: 3px 6px !important; }
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-MN-06</span> Gán phạm vi thiếu org_unit_id</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-MN-06</span> Gán phạm vi thiếu orgUnitId</h2>
 
 | | |
 |---|---|
 | Lớp | Minor flow |
-| Neo | feature.md mục 4 cột `org_unit_id`; mục 6 |
+| Neo | feature.md mục 4 cột `orgUnitId`; mục 6 |
 | Vai | Người có `roles.manage` |
 | Điều kiện trước | Tài khoản đích tồn tại |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` với `scope_type` `department` (hoặc `company` / `factory`) nhưng không gửi `org_unit_id`.
+1. Gọi `PUT /users/{id}/data-scopes` với `scopeType` `department` (hoặc `company` / `factory`) nhưng không gửi `orgUnitId`.
 
 **Kết quả đúng**
 
@@ -707,30 +707,30 @@ th, td { padding: 3px 6px !important; }
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/roles` gửi cùng `role_id` hai lần trong danh sách (nếu API cho phép) hoặc gán hai lần liên tiếp.
+1. Gọi `PUT /users/{id}/roles` gửi cùng `roleId` hai lần trong danh sách (nếu API cho phép) hoặc gán hai lần liên tiếp.
 
 **Kết quả đúng**
 
-- Không có hai dòng trùng `(user_id, role_id)`; một vai trò không gắn hai lần.
+- Không có hai dòng trùng `(userId, roleId)`; một vai trò không gắn hai lần.
 
 </div>
 
 <div class="report-item">
-<h2 class="report-item-title"><span class="item-badge">PERM-EC-04</span> Phạm vi self với org_unit_id</h2>
+<h2 class="report-item-title"><span class="item-badge">PERM-EC-04</span> Phạm vi self với orgUnitId</h2>
 
 | | |
 |---|---|
 | Lớp | Edge case |
-| Neo | feature.md mục 4 cột `org_unit_id` |
+| Neo | feature.md mục 4 cột `orgUnitId` |
 | Vai | Người có `roles.manage` |
 
 **Bước**
 
-1. Gọi `PUT /users/{id}/data-scopes` gán `scope_type` `self` với `org_unit_id` điền giá trị.
+1. Gọi `PUT /users/{id}/data-scopes` gán `scopeType` `self` với `orgUnitId` điền giá trị.
 
 **Kết quả đúng**
 
-- Lưu `org_unit_id` trống khi `scope_type` là `self` (hoặc từ chối nếu triển khai validate theo ghi chú cột).
+- Lưu `orgUnitId` trống khi `scopeType` là `self` (hoặc từ chối nếu triển khai validate theo ghi chú cột).
 
 </div>
 
@@ -758,7 +758,7 @@ th, td { padding: 3px 6px !important; }
 
 | Mã | Neo | Thiếu gì để chốt kết quả đúng |
 |----|-----|-------------------------------|
-| PERM-EC-04 | feature.md mục 4 | Design ghi «trống khi self» nhưng không nêu rõ API từ chối hay im lặng bỏ `org_unit_id`. |
-| PERM-MF-06 … PERM-MF-08 | Giả định `A-org-tree` | Không kiểm `org_unit_id` vào cây tổ chức trong phân hệ này. |
-| PERM-MN-06 | feature.md mục 4 | Design không liệt kê mã lỗi riêng khi thiếu `org_unit_id` cho phạm vi không phải `self`. |
+| PERM-EC-04 | feature.md mục 4 | Design ghi «trống khi self» nhưng không nêu rõ API từ chối hay im lặng bỏ `orgUnitId`. |
+| PERM-MF-06 … PERM-MF-08 | Giả định `A-org-tree` | Không kiểm `orgUnitId` vào cây tổ chức trong phân hệ này. |
+| PERM-MN-06 | feature.md mục 4 | Design không liệt kê mã lỗi riêng khi thiếu `orgUnitId` cho phạm vi không phải `self`. |
 | PERM-EC-05 | feature.md mục 6 vs `M-permission-check` | Mục 6 feature permission nói yêu cầu không tra lại bảng; quyết định phân hệ chọn tra cứu DB mỗi yêu cầu, JWT chỉ mã tài khoản. |
