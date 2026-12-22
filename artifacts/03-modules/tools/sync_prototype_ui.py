@@ -210,75 +210,8 @@ def sync_sign_in_html() -> None:
 
 
 def sync_catalog_html() -> None:
-    src = MODULES / "M04-employee" / "ui-preview" / "employee-profile" / "employees-list.html"
-    dst = MODULES / "M02-organization" / "ui-preview" / "catalog.html"
-    html = read(src)
-    html = re.sub(r"<title>[^<]+</title>", "<title>M02 — Danh mục (/catalog)</title>", html)
-    html = html.replace("M04 employee", "M02 organization")
-    html = html.replace("employee-profile — Hồ sơ lõi", "catalog — Danh mục")
-    html = html.replace("employees-list.html", "catalog.html")
-    start = '<section class="ds-card ds-frame">'
-    end = "    </main>\n  </body>"
-    body = r"""<section class="ds-card ds-frame">
-  <div class="ds-meta ds-meta--inset"><span><strong>Route</strong> <code class="ds-mono text-xs">/catalog</code></span><span><strong>Component</strong> catalog-page.tsx</span></div>
-  <h2 class="ds-heading">Danh mục tổ chức</h2>
-  <p class="ds-subheading">Một trang, bốn tab phân đoạn: <strong>Cơ cấu</strong> (cây + bảng đơn vị) · <strong>Cấp bậc</strong> · <strong>Chức danh</strong> · <strong>Ca làm việc</strong>. Tab Cơ cấu lọc bảng theo nút chọn trên cây.</p>
-  <div class="rounded-lg border border-border overflow-hidden bg-background">
-    <div class="ds-page--app min-h-[32rem]">
-      <header class="ds-topbar ds-topbar--app">
-        <nav class="ds-crumb" aria-label="Breadcrumb"><span>Hệ thống</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Danh mục</b></nav>
-      </header>
-      <main class="ds-shell-content ds-stack ds-gap-2">
-        <p class="text-sm text-muted-foreground max-w-3xl">Dữ liệu gốc cho tổ chức, chức danh và ca. Thiết lập trước khi nhập hồ sơ nhân viên.</p>
-        <div class="ds-segmented-tabs" role="tablist" aria-label="Catalog tabs">
-          <button type="button" class="ds-segmented-tabs__btn ds-segmented-tabs__btn--active" role="tab" aria-selected="true">Cơ cấu</button>
-          <button type="button" class="ds-segmented-tabs__btn" role="tab">Cấp bậc</button>
-          <button type="button" class="ds-segmented-tabs__btn" role="tab">Chức danh</button>
-          <button type="button" class="ds-segmented-tabs__btn" role="tab">Ca làm việc</button>
-        </div>
-        <div class="grid min-h-0 flex-1 gap-2 lg:grid-cols-[minmax(240px,320px)_1fr]">
-          <aside class="ds-org-tree" aria-label="Cây đơn vị">
-            <button type="button" class="ds-org-tree__row ds-org-tree__row--selected"><span class="text-faint">▾</span><span class="font-medium">Balitex</span><span class="ds-mono text-xs text-muted-foreground ml-1">CTY</span></button>
-            <button type="button" class="ds-org-tree__row" style="padding-left:1.25rem"><span class="text-faint">▸</span> Khối văn phòng</button>
-            <button type="button" class="ds-org-tree__row" style="padding-left:2rem">Ban Giám đốc</button>
-            <button type="button" class="ds-org-tree__row" style="padding-left:1.25rem"><span class="text-faint">▾</span> Nhà máy 1</button>
-            <button type="button" class="ds-org-tree__row" style="padding-left:2rem">Chuyền may 01</button>
-            <button type="button" class="ds-org-tree__row" style="padding-left:2rem">Chuyền may 02</button>
-          </aside>
-          <div class="ds-crud-panel min-h-[360px]">
-            <div class="ds-crud-toolbar">
-              <div class="ds-crud-toolbar__filters">
-                <div class="ds-crud-search">
-                  <svg class="ds-crud-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input class="ds-crud-search__input" type="search" placeholder="Tìm theo mã, tên, trạng thái" aria-label="Tìm kiếm" />
-                </div>
-              </div>
-              <div class="ds-crud-toolbar__actions">
-                <button type="button" class="ds-btn ds-btn--primary ds-btn--sm h-8 text-xs"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Thêm</button>
-              </div>
-            </div>
-            <div class="ds-crud-scroll">
-              <table class="ds-crud-table">
-                <thead><tr>
-                  <th class="ds-crud-th">Mã</th><th class="ds-crud-th">Tên</th><th class="ds-crud-th">Loại</th><th class="ds-crud-th">Đang hoạt động</th><th class="ds-crud-th ds-crud-th--actions">Thao tác</th>
-                </tr></thead>
-                <tbody>
-                  <tr class="ds-crud-tr"><td class="ds-crud-td ds-mono text-xs">NM-01-CH01</td><td class="ds-crud-td">Chuyền may 01</td><td class="ds-crud-td">Tổ / chuyền</td><td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--ok">Có</span></td><td class="ds-crud-td ds-crud-td--actions"><button type="button" class="ds-menu-trigger" aria-label="Menu"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></td></tr>
-                  <tr class="ds-crud-tr"><td class="ds-crud-td ds-mono text-xs">NM-01-CH02</td><td class="ds-crud-td">Chuyền may 02</td><td class="ds-crud-td">Tổ / chuyền</td><td class="ds-crud-td"><span class="ds-crud-badge ds-crud-badge--ok">Có</span></td><td class="ds-crud-td ds-crud-td--actions"><button type="button" class="ds-menu-trigger" aria-label="Menu"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <p class="ds-hint">Preview chi tiết từng tab: <a class="text-cham" href="org-units/org-unit-tree.html">org-units</a> · <a class="text-cham" href="positions/job-grades.html">job-grades</a> · <a class="text-cham" href="positions/positions-list.html">positions-list</a>.</p>
-      </main>
-    </div>
-  </div>
-</section>
-"""
-    html = replace_between(html, start, end, body)
-    write(dst, html)
-    print("catalog.html")
+    """M02 catalog.html is maintained directly (no longer cloned from M04 ui-preview)."""
+    print("catalog.html (skip — edit M02 ui-preview in place)")
 
 
 def patch_permission_index() -> None:
@@ -296,21 +229,6 @@ def patch_permission_index() -> None:
         )
     write(p, html)
     print("permission/index.html")
-
-
-def patch_employee_detail_primary() -> None:
-    p = MODULES / "M04-employee" / "ui-preview" / "employee-profile" / "employee-detail.html"
-    html = read(p)
-    old_crumb = "<span>Hồ sơ nhân sự</span>"
-    html = html.replace(old_crumb, "<span>Con người</span>", 3)
-    old_name = "Trần Quốc Bảo"
-    html = html.replace(old_name, "Nguyễn Thị Lan", 1)
-    old_code_line = '<p class="ds-caption">Mã <span class="ds-mono">BL-0001</span> · Tài khoản M01: <span class="ds-mono">bao.tq</span> (mẫu)</p>'
-    new_code_line = '<p class="ds-caption">Mã <span class="ds-mono">BL-0001</span> · Dialog trên <code class="ds-mono text-xs">/hr</code> (không đổi route)</p>'
-    if old_code_line in html:
-        html = html.replace(old_code_line, new_code_line, 1)
-    write(p, html)
-    print("employee-detail.html (partial)")
 
 
 def update_app_ui_map() -> None:
@@ -362,12 +280,8 @@ def main() -> None:
     sync_sign_in_html()
     sync_catalog_html()
     patch_permission_index()
-    patch_employee_detail_primary()
     update_app_ui_map()
     patch_m02_hub()
-    import runpy
-
-    runpy.run_path(str(Path(__file__).with_name("sync_m04_employee_previews.py")), run_name="__main__")
 
 
 if __name__ == "__main__":

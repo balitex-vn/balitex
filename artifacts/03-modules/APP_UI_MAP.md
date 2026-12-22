@@ -40,12 +40,14 @@ Mock collections and field lists: [`PROTOTYPE_SCHEMA.md`](PROTOTYPE_SCHEMA.md).
 
 ## M04 — Employee profile
 
+No `M04-employee/ui-preview/` — UI lives in `src/` (`hr-page.tsx`, `employee-form-dialog.tsx`, `employee-detail-dialog.tsx`).
+
 | App route | Implemented | UI preview | Notes |
 |-----------|-------------|------------|--------|
-| `/hr` | Yes | `employee-profile/employees-list.html` | List on route; create/edit/detail via **dialogs** on same page |
-| Create / edit | `EmployeeFormDialog` on `/hr` | `employee-form.html` | Dialog wizard 5 tabs; **Tiếp** / **Quay lại** + **Lưu** |
-| View detail | `EmployeeDetailDialog` on `/hr` | `employee-detail.html` | Fixed-size dialog, six **tabs**; **Sửa hồ sơ** opens edit dialog |
-| Row actions | Menu ⋮ (`alwaysRowMenu`) | `employees-list.html` | Extra action: Sửa hồ sơ; click row opens detail |
+| `/hr` | Yes | — | List on route; create/edit/detail via **dialogs** on same page |
+| Create / edit | `EmployeeFormDialog` on `/hr` | — | Dialog wizard 5 tabs; **Tiếp** / **Quay lại** + **Lưu** |
+| View detail | `EmployeeDetailDialog` on `/hr` | — | Fixed-size dialog, eight **tabs**; **Sửa hồ sơ** opens edit dialog |
+| Row actions | Menu ⋮ (`alwaysRowMenu`) | — | Extra action: Sửa hồ sơ; click row opens detail |
 | `/hr/new`, `/hr/:id`, `/hr/:id/edit` | Redirect/state → `/hr` + dialog | — | Legacy URLs (`HrEmployeeFormPage` / `HrEmployeeDetailPage`) |
 
 ## M05 / M06 — Time & payroll (prototype only)
@@ -87,6 +89,7 @@ When the app changes a pattern above, update this file, the module `feature.md` 
 
 ## Changelog
 
+- **2026-12-22** — Removed `M04-employee/ui-preview/`; M04 UI source of truth is React prototype in `src/`.
 - **2026-12-18** — Catalog **7 tabs** (`job-titles`, `contract-types`, `education-levels`); add [`PROTOTYPE_SCHEMA.md`](PROTOTYPE_SCHEMA.md) for mock DB ↔ `src` types.
 - **2026-12-18** — Sync with router: M05/M06 scaffold routes (`/attendance`, `/leave`, `/career`, `/performance`, mobile); nav `soon` flags; dashboard inbox; drop stale “no dedicated preview” notes where app gained catalog tab Ca.
 - **2026-12-08** — Full pass: `employees-list`, `users`, `sign-in`, `catalog.html`, permission hub banner; snippets `B-design-system/snippets/ds-crud-components.css`.
