@@ -34,6 +34,7 @@ import { CreatableCombobox } from "@/components/shared/creatable-combobox";
 import { FormFieldShell, FormSelectField, formFieldLabelClass } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { DigitsOnlyInput } from "@/components/ui/digits-only-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -1225,13 +1226,11 @@ function EmployeeFormDialogInner({
               >
                 <DialogFieldGrid>
                   <FormFieldShell id="nationalId" label={t("field.nationalId")} required layout="half">
-                    <Input
+                    <DigitsOnlyInput
                       id="nationalId"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
                       value={draft.nationalId}
                       aria-invalid={fieldInvalid("nationalId") || undefined}
-                      onChange={(e) => patch({ nationalId: e.target.value.replace(/\D/g, "") })}
+                      onValueChange={(nationalId) => patch({ nationalId })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="nationalIdIssuedOn" label={t("field.nationalIdIssuedOn")} layout="half">
@@ -1258,14 +1257,12 @@ function EmployeeFormDialogInner({
               >
                 <DialogFieldGrid>
                   <FormFieldShell id="phone" label={t("field.phone")} required layout="third">
-                    <Input
+                    <DigitsOnlyInput
                       id="phone"
                       type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
                       value={draft.phone}
                       aria-invalid={fieldInvalid("phone") || undefined}
-                      onChange={(e) => patch({ phone: e.target.value.replace(/\D/g, "") })}
+                      onValueChange={(phone) => patch({ phone })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="personalEmail" label={t("field.personalEmail")} layout="third">
@@ -1673,10 +1670,10 @@ function EmployeeFormDialogInner({
                     />
                   </FormFieldShell>
                   <FormFieldShell id="personalTaxCode" label={t("field.personalTaxCode")} layout="half">
-                    <Input
+                    <DigitsOnlyInput
                       id="personalTaxCode"
                       value={draft.personalTaxCode}
-                      onChange={(e) => patch({ personalTaxCode: e.target.value })}
+                      onValueChange={(personalTaxCode) => patch({ personalTaxCode })}
                     />
                   </FormFieldShell>
                 </DialogFieldGrid>
@@ -1704,11 +1701,11 @@ function EmployeeFormDialogInner({
                     />
                   </FormFieldShell>
                   <FormFieldShell id="bankAccountNo" label={t("field.bankAccountNo")} required layout="full">
-                    <Input
+                    <DigitsOnlyInput
                       id="bankAccountNo"
                       value={draft.bankAccountNo}
                       aria-invalid={fieldInvalid("bankAccountNo") || undefined}
-                      onChange={(e) => patch({ bankAccountNo: e.target.value })}
+                      onValueChange={(bankAccountNo) => patch({ bankAccountNo })}
                     />
                   </FormFieldShell>
                 </DialogFieldGrid>
