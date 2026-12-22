@@ -285,7 +285,7 @@ export function OrgUnitTree({
   }
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-1.5 rounded-xl border bg-card p-2.5 shadow-sm", className)}>
+    <div className={cn("flex min-h-0 flex-col gap-1.5 rounded-xl border border-border bg-card p-2.5 shadow-e1", className)}>
       <Button
         variant="ghost"
         size="sm"

@@ -122,7 +122,7 @@ export function AppTopbar({
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
 
   return (
-    <header className={cn("h-[52px] shrink-0 items-center gap-2.5 border-b border-line-subtle px-5", className)}>
+    <header className={cn("h-[52px] shrink-0 items-center gap-2.5 border-b border-border bg-card px-5", className)}>
       <Button
         type="button"
         variant="ghost"

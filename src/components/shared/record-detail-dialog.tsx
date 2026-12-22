@@ -84,12 +84,12 @@ function DetailHighlightBar({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-xl border border-border/50 bg-muted/20 px-3.5 py-2.5",
+        "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-sidebar px-3.5 py-2.5",
         "ring-1 ring-border/25",
       )}
     >
       {codeChip ? (
-        <span className="inline-flex items-center rounded-md border border-border/60 bg-card px-2.5 py-1 font-mono text-xs font-semibold tracking-tight text-foreground shadow-sm">
+        <span className="inline-flex items-center rounded-md border border-border bg-card px-2.5 py-1 font-mono text-xs font-semibold tracking-tight text-foreground shadow-sm">
           {codeChip}
         </span>
       ) : null}
@@ -146,10 +146,10 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
   const keys = pickTableColumns(items, new Set());
   return (
     <DialogFormSection title={t("crud.detailLines")} className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-e1">
         <Table>
           <TableHeader>
-            <TableRow className="border-border/55 bg-muted/25 hover:bg-muted/25">
+            <TableRow className="border-border bg-muted/60 hover:bg-muted/60">
               {keys.map((k) => (
                 <TableHead key={k} className="h-9 text-[11px] font-semibold tracking-wide text-muted-foreground">
                   {columnLabelForField(k, items[0], t, locale)}
@@ -159,7 +159,7 @@ function NestedTable({ items }: { items: Record<string, unknown>[] }) {
           </TableHeader>
           <TableBody>
             {items.map((item, i) => (
-              <TableRow key={i} className="border-border/45">
+              <TableRow key={i} className="border-border">
                 {keys.map((k) => (
                   <TableCell key={k} className="py-2.5 text-sm">
                     {formatCellValue(k, item[k], t, locale)}

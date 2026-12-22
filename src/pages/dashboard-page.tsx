@@ -132,7 +132,7 @@ function Stats({ source, compact }: { source: TodaySource; compact?: boolean }) 
       <div className="flex gap-2 overflow-x-auto px-[18px] pb-3.5 [scrollbar-width:none]">
         {stats.slice(0, 4).map((s) => (
           <div key={s.label} className="flex-none rounded-xl border border-border bg-card px-3 py-2">
-            <b className={cn("block font-serif text-xl leading-tight font-medium", s.tone && s.value ? s.tone : "")}>
+            <b className={cn("block text-xl leading-tight font-semibold tracking-tight tabular-nums", s.tone && s.value ? s.tone : "")}>
               {s.value}
               {s.total !== undefined ? `/${s.total}` : ""}
             </b>
@@ -143,10 +143,10 @@ function Stats({ source, compact }: { source: TodaySource; compact?: boolean }) 
     );
   }
   return (
-    <div className="ml-auto flex shrink-0 overflow-hidden rounded-[10px] border border-border">
+    <div className="ml-auto flex shrink-0 overflow-hidden rounded-lg border border-border">
       {stats.map((s) => (
         <div key={s.label} className="min-w-[84px] border-r border-line-subtle px-3.5 py-2 whitespace-nowrap last:border-0">
-          <b className={cn("block font-serif text-[22px] leading-[1.1] font-medium", s.tone && s.value ? s.tone : "")}>
+          <b className={cn("block text-[22px] leading-[1.1] font-semibold tracking-tight tabular-nums", s.tone && s.value ? s.tone : "")}>
             {s.value}
             {s.total !== undefined ? <span className="text-sm text-muted-foreground">/{s.total}</span> : null}
           </b>
@@ -162,13 +162,13 @@ function Stats({ source, compact }: { source: TodaySource; compact?: boolean }) 
 function ItemIcon({ item, lead, size = 32 }: { item: InboxItem; lead: string; size?: number }) {
   if (item.kind === "absent")
     return (
-      <span className="grid shrink-0 place-items-center rounded-[9px] bg-destructive-soft text-destructive" style={{ width: size, height: size }}>
+      <span className="grid shrink-0 place-items-center rounded-lg bg-destructive-soft text-destructive" style={{ width: size, height: size }}>
         <AlertTriangle className="size-4" />
       </span>
     );
   if (item.kind === "late")
     return (
-      <span className="grid shrink-0 place-items-center rounded-[9px] bg-warning-soft text-warning" style={{ width: size, height: size }}>
+      <span className="grid shrink-0 place-items-center rounded-lg bg-warning-soft text-warning" style={{ width: size, height: size }}>
         <Clock className="size-4" />
       </span>
     );
@@ -256,7 +256,7 @@ function EmptyState() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-16 text-center">
       <Inbox className="size-6 text-faint" strokeWidth={1.5} />
-      <div className="font-serif text-xl font-medium">{t("inbox.empty.title")}</div>
+      <div className="text-xl font-semibold tracking-tight">{t("inbox.empty.title")}</div>
       <p className="max-w-xs text-muted-foreground">{t("inbox.empty.body")}</p>
     </div>
   );
@@ -283,7 +283,7 @@ function CompactCard({
   const text = inboxItemText(item, source, t, locale);
   const pendingLeave = item.kind === "leave" && item.group === "approvals";
   return (
-    <div className="mx-3.5 mb-2.5 rounded-[14px] border border-border bg-card p-3.5 shadow-e1">
+    <div className="mx-3.5 mb-2.5 rounded-xl border border-border bg-card p-3.5 shadow-e1">
       <button type="button" onClick={onOpen} className="flex w-full cursor-pointer items-start gap-2.5 text-left">
         <ItemIcon item={item} lead={text.lead} size={36} />
         <div className="min-w-0 flex-1">
@@ -429,7 +429,7 @@ export default function DashboardPage() {
           <div className="text-[12.5px] text-muted-foreground">
             {weekday(source.asOf, locale, true)}, {shortDate(source.asOf)}
           </div>
-          <h1 className="font-serif text-[32px] leading-[1.1] font-medium tracking-[-0.02em]">
+          <h1 className="text-[28px] leading-[1.15] font-semibold tracking-tight">
             {view === "all" ? t("inbox.view.all") : t(`inbox.view.${view}` as const)} · {view === "all" ? actionableCount : list.length}
           </h1>
           <Summary source={source} items={inbox.items} t={t} />
@@ -464,7 +464,7 @@ export default function DashboardPage() {
       {refreshAction}
       <div className="flex shrink-0 items-end gap-6 border-b border-line-subtle px-7 pt-[22px] pb-[18px]">
         <div className="min-w-0">
-          <h1 className="font-serif text-[30px] leading-[1.1] font-medium tracking-[-0.015em]">{t(greetingKey(greetingHour), { name })}</h1>
+          <h1 className="text-[26px] leading-[1.15] font-semibold tracking-tight">{t(greetingKey(greetingHour), { name })}</h1>
           <Summary source={source} items={inbox.items} t={t} />
         </div>
         <Stats source={source} />

@@ -100,7 +100,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
         <div className="flex h-svh overflow-hidden bg-background">
           <AppRail onOpenSearch={openSearch} className="hidden md:flex" />
           {subnavCollapsed ? null : <AppSubnav block={block} onOpenSearch={openSearch} className="hidden xl:flex" />}
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[78px] md:my-2 md:mr-2 md:rounded-[14px] md:border md:border-border md:bg-card md:pb-0 md:shadow-e1">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[78px] md:my-2 md:mr-2 md:rounded-xl md:border md:border-border md:bg-card md:pb-0 md:shadow-e1">
             <MobileHeader onOpenSearch={openSearch} showTitle={!fullBleed} className="flex md:hidden" />
             <AppTopbar onOpenSearch={openSearch} onSlot={setSlot} className="hidden md:flex" />
             <div
@@ -172,7 +172,7 @@ export function LoginForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder={t("login.usernamePlaceholder")}
-          className="h-11 rounded-xl"
+          className="h-11 rounded-lg"
         />
       </div>
       <div className="grid gap-2">
@@ -186,7 +186,7 @@ export function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("login.passwordPlaceholder")}
-            className="h-11 rounded-xl pr-11"
+            className="h-11 rounded-lg pr-11"
           />
           <button
             type="button"
@@ -194,14 +194,14 @@ export function LoginForm() {
             aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
             aria-pressed={showPassword}
             aria-controls="login-password"
-            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
           >
             {showPassword ? <EyeOff className="size-[18px]" strokeWidth={1.75} /> : <Eye className="size-[18px]" strokeWidth={1.75} />}
           </button>
         </div>
       </div>
       {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
-      <Button type="submit" className="mt-1 h-11 w-full rounded-xl bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>
+      <Button type="submit" className="mt-1 h-11 w-full rounded-lg bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>
         {submitting ? t("login.submitting") : t("login.submit")}
       </Button>
     </form>

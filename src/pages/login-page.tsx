@@ -50,7 +50,7 @@ export default function LoginPage() {
         </div>
 
         <div className="relative mt-12">
-          <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white p-4 text-slate-900 shadow-elevated">
+          <div className="w-full max-w-sm rounded-xl border border-white/20 bg-white p-4 text-slate-900 shadow-e3">
             <div className="mb-3 flex items-center gap-2 text-xs text-slate-500">
               <span className="size-2 rounded-full bg-emerald-400" />
               <span className="size-2 rounded-full bg-amber-400" />
@@ -60,11 +60,11 @@ export default function LoginPage() {
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#F5F7FC] p-3">
+              <div className="rounded-lg bg-slate-50 p-3">
                 <p className="text-[11px] text-slate-500">{t("dashboard.headcount")}</p>
                 <p className="mt-1 text-[22px] font-semibold tracking-tight">23</p>
               </div>
-              <div className="rounded-xl bg-[#EEF2FF] p-3">
+              <div className="rounded-lg bg-blue-50 p-3">
                 <p className="text-[11px] text-slate-500">{t("dashboard.present")}</p>
                 <p className="mt-1 text-[22px] font-semibold tracking-tight text-primary">20</p>
               </div>
@@ -72,8 +72,8 @@ export default function LoginPage() {
             <svg viewBox="0 0 280 72" className="mt-3 h-16 w-full overflow-visible" aria-hidden>
               <defs>
                 <linearGradient id="login-preview-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#4F46E5" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path
@@ -83,7 +83,7 @@ export default function LoginPage() {
               <path
                 d="M8 28 C 40 28, 40 18, 72 18 C 104 18, 104 52, 136 52 C 168 52, 168 22, 200 22 C 232 22, 232 28, 272 30"
                 fill="none"
-                stroke="#4F46E5"
+                stroke="#2563EB"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -93,7 +93,7 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <div className="relative flex items-center justify-center bg-white p-6 md:p-10 dark:bg-background">
+      <div className="relative flex items-center justify-center bg-card p-6 md:p-10">
         <div className="absolute right-6 top-6">
           <LocaleSwitcher />
         </div>

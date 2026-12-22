@@ -153,7 +153,7 @@ function Head({ tags, title, sub }: { tags: React.ReactNode; title: React.ReactN
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">{tags}</div>
-      <h2 className="mt-1.5 font-serif text-[26px] leading-[1.2] font-medium tracking-[-0.01em] text-balance">{title}</h2>
+      <h2 className="mt-1.5 text-2xl leading-[1.2] font-semibold tracking-tight text-balance">{title}</h2>
       {sub ? <div className="mt-1 text-muted-foreground">{sub}</div> : null}
     </div>
   );

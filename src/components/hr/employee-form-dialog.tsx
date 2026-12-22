@@ -2147,7 +2147,7 @@ function WizardAttachmentFileRow({
       <button
         type="button"
         className={cn(
-          "size-9 shrink-0 overflow-hidden rounded-sm border border-border/80 transition-colors",
+          "size-9 shrink-0 overflow-hidden rounded-sm border border-border transition-colors",
           onPick &&
             "cursor-pointer hover:border-cham/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
           !onPick && "cursor-default",
@@ -2297,7 +2297,7 @@ function WizardAttachmentGalleryTile({
       ) : (
         <div className="relative block h-[84px] w-full overflow-hidden">{preview}</div>
       )}
-      <span className="pointer-events-none absolute left-1.5 top-[60px] inline-flex rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-slate-600 shadow-sm">
+      <span className="pointer-events-none absolute left-1.5 top-[60px] inline-flex rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-slate-600 shadow-e1">
         {kind === "saved" ? t("hr.wizard.attachmentsBadgeSaved") : t("hr.wizard.attachmentsBadgeNew")}
       </span>
       {onRemove ? (
@@ -2311,7 +2311,7 @@ function WizardAttachmentGalleryTile({
           <X className="size-3" strokeWidth={2.25} aria-hidden />
         </button>
       ) : null}
-      <p className="truncate border-t border-border/60 px-2 py-1.5 text-xs font-medium text-foreground" title={name}>
+      <p className="truncate border-t border-border px-2 py-1.5 text-xs font-medium text-foreground" title={name}>
         {name}
       </p>
     </li>

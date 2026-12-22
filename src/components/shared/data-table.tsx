@@ -431,7 +431,7 @@ export function DataTable({
     <div
       className={cn(
         "flex min-w-0 flex-col gap-2",
-        !embedded && "min-h-0 flex-1 rounded-xl border border-border/70 bg-card p-2 shadow-soft",
+        !embedded && "min-h-0 flex-1 rounded-xl border border-border bg-card p-2 shadow-e1",
         className,
       )}
     >
@@ -457,17 +457,17 @@ export function DataTable({
 
       <div
         className={cn(
-          "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-xl bg-card",
-          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border/60",
+          "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-lg bg-card",
+          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border",
         )}
       >
         <Table wrapperClassName="overflow-visible" className="min-w-max">
-          <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/40">
+          <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/60">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/40 px-2.5", columnChrome(header.column.id), header.column.id === "actions" &&
-                      "bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]! shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
+                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/60 px-2.5 text-xs font-semibold tracking-wider", columnChrome(header.column.id), header.column.id === "actions" &&
+                      "bg-[color-mix(in_srgb,var(--muted)_60%,var(--card))]! shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}

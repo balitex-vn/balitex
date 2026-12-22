@@ -157,7 +157,7 @@ export function DialogDetailGrid({
     return (
       <dl
         className={cn(
-          "overflow-hidden rounded-xl border border-border/55 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-border/30",
+          "overflow-hidden rounded-xl border border-border bg-card shadow-e1",
           className,
         )}
       >
@@ -175,7 +175,7 @@ export function DialogDetailGrid({
   return (
     <dl
       className={cn(
-        "grid grid-cols-1 gap-x-4 gap-y-3.5 rounded-xl border border-border/60 bg-linear-to-b from-muted/20 to-muted/5 p-3.5 sm:grid-cols-12 sm:gap-x-5 sm:p-4",
+        "grid grid-cols-1 gap-x-4 gap-y-3.5 rounded-xl border border-border bg-sidebar p-3.5 sm:grid-cols-12 sm:gap-x-5 sm:p-4",
         className,
       )}
     >
@@ -211,7 +211,7 @@ export function DialogDetailField({
     return (
       <div
         className={cn(
-          "border-b border-border/45 px-4 py-3 last:border-b-0",
+          "border-b border-border px-4 py-3 last:border-b-0",
           multiline
             ? "space-y-1.5"
             : "grid grid-cols-1 gap-1 sm:grid-cols-[minmax(8rem,31%)_minmax(0,1fr)] sm:items-start sm:gap-x-5 sm:gap-y-0",
@@ -234,7 +234,7 @@ export function DialogDetailField({
     return (
       <div
         className={cn(
-          "min-w-0 rounded-lg border border-border/55 bg-card/90 px-3.5 py-2.5 shadow-[0_1px_0_rgba(15,23,42,0.03)] ring-1 ring-border/35",
+          "min-w-0 rounded-lg border border-border bg-card px-3.5 py-2.5",
           span,
         )}
       >
@@ -252,7 +252,7 @@ export function DialogDetailField({
   }
 
   return (
-    <div className={cn("min-w-0 border-b border-border/40 pb-3 last:border-b-0 last:pb-0 sm:border-b-0 sm:pb-0", span)}>
+    <div className={cn("min-w-0 border-b border-line-subtle pb-3 last:border-b-0 last:pb-0 sm:border-b-0 sm:pb-0", span)}>
       <dt className="text-[11px] font-semibold uppercase tracking-wide leading-none text-muted-foreground/75">{label}</dt>
       <dd
         className={cn(

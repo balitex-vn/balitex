@@ -640,144 +640,144 @@
 }
 
 /*
- * Balitex design system — Concept 1 "Xưởng" (Atelier).
- * Warm paper, ink-black primary actions, chàm (indigo-dye) for links/focus/selection.
+ * Balitex design system: crisp Slate SaaS.
+ * Cool slate canvas, white cards, slate-900 primary actions, blue for links/focus/selection.
  * Loaded last so these tokens override base theme defaults on production builds.
  */
 @layer theme {
   :root {
     /* Neutrals */
-    --background: #fbfaf8; /* paper */
-    --foreground: #1a1917; /* ink */
-    --ink-soft: #45423d;
-    --muted-foreground: #77736b;
-    --faint: #a8a39a;
-    --sunk: #f4f2ee;
-    --border: #e8e5df;
-    --line-subtle: #f1eee9;
+    --background: #f8fafc; /* slate canvas */
+    --foreground: #0f172a; /* slate-900 */
+    --ink-soft: #334155;
+    --muted-foreground: #64748b;
+    --faint: #94a3b8;
+    --sunk: #f1f5f9;
+    --border: #e2e8f0;
+    --line-subtle: #f1f5f9;
 
     --card: #ffffff;
-    --card-foreground: #1a1917;
+    --card-foreground: #0f172a;
     --popover: #ffffff;
-    --popover-foreground: #1a1917;
+    --popover-foreground: #0f172a;
 
     /* Primary action = ink */
-    --primary: #1a1917;
-    --primary-foreground: #fbfaf8;
+    --primary: #0f172a;
+    --primary-foreground: #ffffff;
 
     /* Chàm — links, focus ring, selected rows */
-    --cham: #2f4fa2;
-    --cham-soft: #edf1fb;
+    --cham: #2563eb;
+    --cham-soft: #eff6ff;
 
-    --secondary: #f4f2ee;
-    --secondary-foreground: #1a1917;
-    --muted: #f4f2ee;
-    --accent: #f4f2ee;
-    --accent-foreground: #1a1917;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --accent: #f1f5f9;
+    --accent-foreground: #0f172a;
 
     /* Status (always paired with a soft background) */
-    --success: #2f7a4f;
-    --success-soft: #eaf3ec;
-    --warning: #9a5b00;
-    --warning-soft: #fbf1de;
-    --destructive: #b13a2f;
-    --destructive-soft: #fbe9e6;
-    --destructive-foreground: #fff8f6;
-    --neutral: #6f6a62;
-    --neutral-soft: #f1efeb;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --destructive: #dc2626;
+    --destructive-soft: #fef2f2;
+    --destructive-foreground: #ffffff;
+    --neutral: #475569;
+    --neutral-soft: #f1f5f9;
 
-    --input: #e8e5df;
-    --ring: #2f4fa2;
-    --radius: 0.75rem; /* 12px card; md = 8px input; sm = 4px */
+    --input: #cbd5e1;
+    --ring: #2563eb;
+    --radius: 0.5rem; /* 8px (lg); md = 6px; sm = 4px; xl = 12px; 2xl = 16px */
 
-    --sidebar: #f4f2ee;
-    --sidebar-foreground: #1a1917;
-    --sidebar-muted: #77736b;
-    --sidebar-accent: #ffffff;
+    --sidebar: #f8fafc;
+    --sidebar-foreground: #0f172a;
+    --sidebar-muted: #64748b;
+    --sidebar-accent: #f1f5f9;
     --sidebar-active: #ffffff;
-    --sidebar-border: #e8e5df;
-    --sidebar-primary: #1a1917;
-    --sidebar-primary-foreground: #fbfaf8;
-    --sidebar-accent-foreground: #1a1917;
-    --sidebar-ring: #2f4fa2;
+    --sidebar-border: #e2e8f0;
+    --sidebar-primary: #0f172a;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent-foreground: #0f172a;
+    --sidebar-ring: #2563eb;
 
     /* Elevation: e1 card · e2 popover · e3 modal */
-    --shadow-e1: 0 1px 2px rgb(26 25 23 / 0.06);
-    --shadow-e2: 0 1px 2px rgb(26 25 23 / 0.05), 0 8px 24px -8px rgb(26 25 23 / 0.16);
-    --shadow-e3: 0 2px 4px rgb(26 25 23 / 0.06), 0 24px 48px -12px rgb(26 25 23 / 0.28);
+    --shadow-e1: 0 1px 2px rgb(15 23 42 / 0.05);
+    --shadow-e2: 0 1px 3px rgb(15 23 42 / 0.06), 0 8px 24px -8px rgb(15 23 42 / 0.12);
+    --shadow-e3: 0 4px 12px rgb(15 23 42 / 0.06), 0 20px 44px -12px rgb(15 23 42 / 0.20);
     --shadow-soft: var(--shadow-e1);
     --shadow-elevated: var(--shadow-e2);
     /* Solid ink surface (replaces the old sky→indigo→violet gradient). */
-    --gradient-brand: linear-gradient(160deg, #2a2825 0%, #1a1917 70%);
+    --gradient-brand: linear-gradient(160deg, #1e293b 0%, #0f172a 75%);
 
-    --chart-1: #2f4fa2;
-    --chart-2: #2f7a4f;
-    --chart-3: #9a5b00;
-    --chart-4: #77736b;
-    --chart-5: #b13a2f;
+    --chart-1: #2563eb;
+    --chart-2: #10b981;
+    --chart-3: #f59e0b;
+    --chart-4: #64748b;
+    --chart-5: #ef4444;
   }
 
   .dark {
-    --background: #141312;
-    --foreground: #eeebe5;
-    --ink-soft: #cfcac1;
-    --muted-foreground: #9c978e;
-    --faint: #6e6a63;
-    --sunk: #100f0e;
-    --border: #2c2a27;
-    --line-subtle: #242220;
+    --background: #090d16;
+    --foreground: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --muted-foreground: #94a3b8;
+    --faint: #64748b;
+    --sunk: #0b1120;
+    --border: #1e293b;
+    --line-subtle: #172033;
 
-    --card: #1b1a18;
-    --card-foreground: #eeebe5;
-    --popover: #1b1a18;
-    --popover-foreground: #eeebe5;
+    --card: #0f172a;
+    --card-foreground: #f8fafc;
+    --popover: #0f172a;
+    --popover-foreground: #f8fafc;
 
-    --primary: #eeebe5;
-    --primary-foreground: #141312;
+    --primary: #f8fafc;
+    --primary-foreground: #0f172a;
 
-    --cham: #8fa6ee;
-    --cham-soft: #1f2638;
+    --cham: #60a5fa;
+    --cham-soft: #172554;
 
-    --secondary: #242220;
-    --secondary-foreground: #eeebe5;
-    --muted: #242220;
-    --accent: #242220;
-    --accent-foreground: #eeebe5;
+    --secondary: #1e293b;
+    --secondary-foreground: #f8fafc;
+    --muted: #1e293b;
+    --accent: #1e293b;
+    --accent-foreground: #f8fafc;
 
-    --success: #7cc49a;
-    --success-soft: #1b2a21;
-    --warning: #e3b060;
-    --warning-soft: #2e2516;
-    --destructive: #f08a7e;
-    --destructive-soft: #33201d;
-    --destructive-foreground: #1b0f0d;
-    --neutral: #a39e95;
-    --neutral-soft: #262422;
+    --success: #34d399;
+    --success-soft: #052e23;
+    --warning: #fbbf24;
+    --warning-soft: #3a2a08;
+    --destructive: #f87171;
+    --destructive-soft: #3b1214;
+    --destructive-foreground: #0f172a;
+    --neutral: #94a3b8;
+    --neutral-soft: #1e293b;
 
-    --input: #2c2a27;
-    --ring: #8fa6ee;
+    --input: #334155;
+    --ring: #60a5fa;
 
-    --sidebar: #100f0e;
-    --sidebar-foreground: #eeebe5;
-    --sidebar-muted: #9c978e;
-    --sidebar-accent: #1b1a18;
-    --sidebar-active: #1b1a18;
-    --sidebar-border: #2c2a27;
-    --sidebar-primary: #eeebe5;
-    --sidebar-primary-foreground: #141312;
-    --sidebar-accent-foreground: #eeebe5;
-    --sidebar-ring: #8fa6ee;
+    --sidebar: #0b1120;
+    --sidebar-foreground: #f8fafc;
+    --sidebar-muted: #94a3b8;
+    --sidebar-accent: #1e293b;
+    --sidebar-active: #1e293b;
+    --sidebar-border: #1e293b;
+    --sidebar-primary: #f8fafc;
+    --sidebar-primary-foreground: #0f172a;
+    --sidebar-accent-foreground: #f8fafc;
+    --sidebar-ring: #60a5fa;
 
     --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-e2: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
     --shadow-e3: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.7);
-    --gradient-brand: linear-gradient(160deg, #24221f 0%, #100f0e 70%);
+    --gradient-brand: linear-gradient(160deg, #1e293b 0%, #090d16 75%);
 
-    --chart-1: #8fa6ee;
-    --chart-2: #7cc49a;
-    --chart-3: #e3b060;
-    --chart-4: #9c978e;
-    --chart-5: #f08a7e;
+    --chart-1: #60a5fa;
+    --chart-2: #34d399;
+    --chart-3: #fbbf24;
+    --chart-4: #94a3b8;
+    --chart-5: #f87171;
   }
 }
 
@@ -833,8 +833,8 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 4px);
-  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
@@ -842,7 +842,7 @@
   --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-display), Georgia, serif;
   --font-mono: var(--font-code);
-  --font-heading: var(--font-serif);
+  --font-heading: var(--font-sans);
   --shadow-soft: var(--shadow-soft);
   --shadow-elevated: var(--shadow-elevated);
   --shadow-e1: var(--shadow-e1);
@@ -851,9 +851,9 @@
 }
 
 :root {
-  /* Inter for UI · Newsreader (serif) only for display titles and big numbers · JetBrains Mono for codes. */
+  /* Inter for all UI, headings and KPI numbers; JetBrains Mono for codes. */
   --font-app: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", Georgia, serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -900,15 +900,10 @@
 }
 
 @layer components {
-  /** App dialog chrome — quiet paper wash; chàm hairline accent. */
+  /** App dialog chrome: flat slate header/footer with hairline borders. */
   .dialog-chrome-header {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--secondary) 72%, var(--card)) 0%,
-    color-mix(in oklab, var(--card) 92%, var(--secondary)) 100%
-  );
-  border-bottom: 1px solid color-mix(in oklab, var(--border) 85%, var(--primary) 6%);
-  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--card) 40%, transparent);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
 }
 
 .dialog-chrome-header-accent {
@@ -924,13 +919,8 @@
 }
 
 .dialog-chrome-footer {
-  background: linear-gradient(
-    0deg,
-    color-mix(in oklab, var(--secondary) 58%, var(--card)) 0%,
-    color-mix(in oklab, var(--card) 96%, transparent) 100%
-  );
-  border-top: 1px solid color-mix(in oklab, var(--border) 80%, var(--primary) 5%);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--card) 55%, transparent);
+  background: var(--sidebar);
+  border-top: 1px solid var(--border);
 }
 
 .dialog-chrome-icon {

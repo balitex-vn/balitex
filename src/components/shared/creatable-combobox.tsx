@@ -15,10 +15,10 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
 const menuPanelClass =
-  "pointer-events-auto isolate z-[200] max-h-[min(18rem,calc(100vh-16px))] overflow-hidden rounded-xl border border-border/70 bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06]";
+  "pointer-events-auto isolate z-[200] max-h-[min(18rem,calc(100vh-16px))] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06]";
 
 const optionClass =
-  "relative flex w-full min-h-9 cursor-pointer items-center gap-2 rounded-lg py-2 pr-2.5 pl-2.5 text-left text-sm leading-snug text-foreground outline-none select-none transition-[color,background-color,box-shadow] duration-150 hover:bg-muted/70 focus-visible:bg-muted/70";
+  "relative flex w-full min-h-9 cursor-pointer items-center gap-2 rounded-md py-2 pr-2.5 pl-2.5 text-left text-sm leading-snug text-foreground outline-none select-none transition-[color,background-color,box-shadow] duration-150 hover:bg-muted/70 focus-visible:bg-muted/70";
 
 export function CreatableCombobox({
   id,

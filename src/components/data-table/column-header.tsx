@@ -25,14 +25,14 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
   const { t } = useI18n();
 
   if (!column.getCanSort()) {
-    return <div className={cn("text-xs font-medium text-muted-foreground", className)}>{title}</div>;
+    return <div className={cn("text-xs font-semibold tracking-wider text-muted-foreground", className)}>{title}</div>;
   }
 
   return (
     <div className={cn("flex items-center", className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="sm" className="-ml-2 h-6 px-1.5 text-[11px] font-medium text-muted-foreground data-open:bg-accent">
+          <Button type="button" variant="ghost" size="sm" className="-ml-2 h-6 px-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase data-open:bg-accent">
             <span>{title}</span>
             {column.getIsSorted() === "desc" ? (
               <ArrowDown className="size-3.5" />

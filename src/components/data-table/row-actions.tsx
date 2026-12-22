@@ -187,7 +187,7 @@ export function DataTableRowActions({
       onClick={stopRowClick}
       onPointerDown={stopRowClick}
     >
-      <div className="inline-flex items-center divide-x divide-border/70 overflow-hidden rounded-lg border border-border/80 bg-background shadow-2xs">
+      <div className="inline-flex items-center divide-x divide-border overflow-hidden rounded-lg border border-border bg-card shadow-e1">
         {inlineActions.map((action) => (
           <ActionSegment key={action.key} action={action} disabled={disabled} />
         ))}

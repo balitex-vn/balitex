@@ -13,6 +13,20 @@ import {
 } from "@/components/ui/command";
 import { navIcons } from "@/lib/auth/nav-meta";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { cn } from "@/lib/utils";
+
+const commandIconColors: Record<string, string> = {
+  "/dashboard": "text-blue-600 dark:text-blue-400",
+  "/hr": "text-blue-600 dark:text-blue-400",
+  "/career": "text-violet-600 dark:text-violet-400",
+  "/performance": "text-amber-500 dark:text-amber-400",
+  "/attendance": "text-cyan-600 dark:text-cyan-400",
+  "/leave": "text-emerald-600 dark:text-emerald-400",
+  "/payroll": "text-amber-600 dark:text-amber-400",
+  "/catalog": "text-teal-600 dark:text-teal-400",
+  "/org": "text-teal-600 dark:text-teal-400",
+  "/users": "text-indigo-600 dark:text-indigo-400",
+};
 
 export type CommandItem = {
   href: string;
@@ -67,7 +81,7 @@ export function CommandMenu({
                       navigate(item.href);
                     }}
                   >
-                    {Icon ? <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} /> : null}
+                    {Icon ? <Icon className={cn("size-4", commandIconColors[item.href] ?? "text-muted-foreground")} strokeWidth={1.75} /> : null}
                     <span>{item.title}</span>
                   </CommandItem>
                 );

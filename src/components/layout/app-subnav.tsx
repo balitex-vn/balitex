@@ -12,9 +12,32 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
+/** Tasteful colored nav icons (Option 4 palette), drawn directly beside labels. */
+const navIconColors: Record<string, string> = {
+  "/dashboard": "text-blue-600 dark:text-blue-400",
+  "/hr": "text-blue-600 dark:text-blue-400",
+  "/career": "text-violet-600 dark:text-violet-400",
+  "/performance": "text-amber-500 dark:text-amber-400",
+  "/attendance": "text-cyan-600 dark:text-cyan-400",
+  "/leave": "text-emerald-600 dark:text-emerald-400",
+  "/payroll": "text-amber-600 dark:text-amber-400",
+  "/catalog": "text-teal-600 dark:text-teal-400",
+  "/org": "text-teal-600 dark:text-teal-400",
+  "/users": "text-indigo-600 dark:text-indigo-400",
+};
+
+const todayViewIconColors: Record<string, string> = {
+  all: "text-blue-600 dark:text-blue-400",
+  approvals: "text-emerald-600 dark:text-emerald-400",
+  attendance: "text-amber-600 dark:text-amber-400",
+  due: "text-sky-600 dark:text-sky-400",
+  fyi: "text-violet-600 dark:text-violet-400",
+  done: "text-teal-600 dark:text-teal-400",
+};
+
 const itemClass =
-  "flex h-[30px] items-center gap-[9px] rounded-[7px] px-2 text-[13px] font-medium text-ink-soft transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30 [&_svg]:size-4 [&_svg]:shrink-0";
-const activeClass = "bg-card text-foreground shadow-e1 ring-1 ring-border";
+  "flex h-[30px] items-center gap-[9px] rounded-lg border border-transparent px-2 text-[13px] font-medium text-neutral transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/30 [&_svg]:size-4 [&_svg]:shrink-0";
+const activeClass = "border-border bg-sidebar-active font-semibold text-foreground shadow-e1";
 
 function SubItem({
   to,
@@ -23,6 +46,7 @@ function SubItem({
   count,
   active,
   soon,
+  iconClassName,
 }: {
   to?: string;
   icon?: LucideIcon;
@@ -30,11 +54,12 @@ function SubItem({
   count?: number | string;
   active?: boolean;
   soon?: boolean;
+  iconClassName?: string;
 }) {
   const { t } = useI18n();
   const content = (
     <>
-      {Icon ? <Icon strokeWidth={1.6} /> : null}
+      {Icon ? <Icon strokeWidth={1.75} className={iconClassName} /> : null}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {soon ? (
         <span className="inline-flex h-5 items-center rounded-full border border-border px-2 text-[11px] font-medium text-muted-foreground">
@@ -53,7 +78,7 @@ function SubItem({
     );
   }
   return (
-    <Link to={to} aria-current={active ? "page" : undefined} className={cn(itemClass, active ? activeClass : "hover:bg-card/70 hover:text-foreground")}>
+    <Link to={to} aria-current={active ? "page" : undefined} className={cn(itemClass, active ? activeClass : "hover:bg-sidebar-accent hover:text-foreground")}>
       {content}
     </Link>
   );
@@ -95,6 +120,7 @@ function TodayNav() {
           key={v.id}
           to={v.id === "all" ? "/dashboard" : `/dashboard?view=${v.id}`}
           icon={v.icon}
+          iconClassName={todayViewIconColors[v.id]}
           label={t(v.key)}
           count={v.id === "done" ? "" : inbox.counts[v.id] || ""}
           active={view === v.id}
@@ -175,7 +201,7 @@ function SavedViews() {
           key={v.id}
           to={`/hr?view=${encodeURIComponent(v.id)}`}
           title={t("shell.savedViewsHint")}
-          className={cn(itemClass, "hover:bg-card/70 hover:text-foreground")}
+          className={cn(itemClass, "hover:bg-sidebar-accent hover:text-foreground")}
         >
           <span aria-hidden className="size-2 shrink-0 rounded-[3px]" style={{ background: v.color }} />
           <span className="min-w-0 flex-1 truncate">{v.label}</span>
@@ -204,6 +230,7 @@ function BlockNav({ block }: { block: NavBlockId }) {
           key={item.href}
           to={item.href}
           icon={navIcons[item.href]}
+          iconClassName={navIconColors[item.href]}
           label={t(item.titleKey)}
           soon={item.soon}
           count={item.href === "/hr" && source ? source.employees.filter((e) => e.status !== "resigned").length : undefined}
@@ -224,8 +251,8 @@ export function AppSubnav({ block, onOpenSearch, className }: { block: NavBlockI
     block === "today" && source ? `${weekday(source.asOf, locale, true)}, ${longDate(source.asOf)}` : (meta?.modules ?? "");
 
   return (
-    <aside className={cn("w-[236px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border px-3 py-4", className)}>
-      <h2 className="px-2 font-serif text-xl font-medium tracking-[-0.01em]">{meta ? t(meta.titleKey) : ""}</h2>
+    <aside className={cn("w-[236px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 py-4", className)}>
+      <h2 className="px-2 text-lg font-semibold tracking-tight text-foreground">{meta ? t(meta.titleKey) : ""}</h2>
       <div className="truncate px-2 pb-3 text-[11px] text-faint">{codes || "\u00a0"}</div>
       <button
         type="button"
