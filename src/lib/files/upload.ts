@@ -59,10 +59,9 @@ export type FileUploadMode = "api" | "presign" | "metadata";
 function fileUploadMode(): FileUploadMode {
   const mode = import.meta.env.VITE_FILE_UPLOAD_MODE;
   if (mode === "api" || mode === "presign" || mode === "metadata") return mode;
-  if (import.meta.env.DEV) {
-    // Real API: multipart via Nest (no R2 bucket CORS). Otherwise prototype metadata in-browser.
-    return import.meta.env.VITE_REAL_API === "true" ? "api" : "metadata";
-  }
+  // Real backend: multipart via Nest (same-origin /api/v1) — no R2 bucket CORS in the browser.
+  if (import.meta.env.VITE_REAL_API === "true") return "api";
+  if (import.meta.env.DEV) return "metadata";
   return "presign";
 }
 
