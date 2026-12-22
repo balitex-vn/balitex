@@ -4,7 +4,8 @@ import { isValidElement, useMemo, useRef, useState, type ReactNode } from "react
 import {
   Building2,
   ClipboardList,
-  Contact,
+  CreditCard,
+  IdCard,
   FileText,
   GraduationCap,
   Loader2,
@@ -12,7 +13,6 @@ import {
   Pencil,
   Upload,
   User,
-  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -73,27 +73,38 @@ const DOC_TABS = ["diplomas", "contracts", "documents"] as const satisfies reado
 
 const TAB_META: Record<TabId, { icon: LucideIcon; subtitle: string }> = {
   identity: { icon: User, subtitle: "Thông tin cá nhân cơ bản và ảnh đại diện" },
-  contact: { icon: Contact, subtitle: "CCCD, liên hệ và địa chỉ" },
+  contact: { icon: IdCard, subtitle: "CCCD, liên hệ và địa chỉ" },
   placement: { icon: Building2, subtitle: "Bộ phận, chức danh và nơi làm việc" },
   labor: { icon: ClipboardList, subtitle: "Loại lao động, thời gian làm việc và quản lý" },
-  payroll: { icon: Wallet, subtitle: "Lương, phụ cấp, bảo hiểm và ngân hàng" },
+  payroll: { icon: CreditCard, subtitle: "Lương, phụ cấp, bảo hiểm và ngân hàng" },
   diplomas: { icon: GraduationCap, subtitle: "Bằng cấp, chứng chỉ đã tải lên" },
   contracts: { icon: FileText, subtitle: "Hợp đồng lao động đã tải lên" },
   documents: { icon: Paperclip, subtitle: "Ảnh CCCD và tài liệu khác" },
 };
 
+const TAB_ICON_CLASS: Record<TabId, string> = {
+  identity: "text-blue-600 fill-blue-500/20 dark:text-blue-400",
+  contact: "text-cyan-600 fill-cyan-500/20 dark:text-cyan-400",
+  placement: "text-slate-500 fill-slate-400/20 dark:text-slate-400",
+  labor: "text-amber-600 fill-amber-500/20 dark:text-amber-400",
+  payroll: "text-amber-500 fill-amber-400/25 dark:text-amber-300",
+  diplomas: "text-indigo-600 fill-indigo-500/20 dark:text-indigo-400",
+  contracts: "text-sky-600 fill-sky-500/20 dark:text-sky-400",
+  documents: "text-teal-600 dark:text-teal-400",
+};
+
 const STATUS_DOT: Record<Employee["status"], string> = {
-  active: "bg-emerald-500",
+  active: "bg-[#10b981]",
   probation: "bg-amber-500",
   resigned: "bg-muted-foreground/50",
 };
 
 const DETAIL_DIALOG_CHROME =
-  "sm:w-[min(880px,calc(100%-2rem))] sm:h-[min(86dvh,640px)] sm:max-h-[86dvh]";
+  "sm:w-[min(940px,94vw)] sm:max-w-[940px] sm:h-[min(86dvh,640px)] sm:max-h-[86dvh]";
 
 function detailDocPanelClass(activeTab: TabId, id: TabId) {
   return cn(
-    "rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4",
+    "space-y-4",
     activeTab !== id && "hidden",
   );
 }
@@ -313,14 +324,14 @@ export function EmployeeDetailDialog({
       ) : employee ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row">
           {/* Left sidebar: profile summary + vertical nav */}
-          <aside className="flex shrink-0 flex-col border-b bg-muted/30 p-3 sm:w-[232px] sm:border-r sm:border-b-0 sm:p-3.5">
-            <div className="flex min-w-0 items-center gap-2.5 sm:border-b sm:border-border/70 sm:px-1 sm:pb-3">
+          <aside className="flex shrink-0 flex-col border-b border-[#e2e8f0] bg-[#f8fafc] px-3 py-3 dark:border-border dark:bg-muted/40 sm:w-[236px] sm:border-r sm:border-b-0 sm:py-4">
+            <div className="flex min-w-0 items-center gap-2.5 px-1.5 sm:mb-3 sm:border-b sm:border-[#e2e8f0] sm:px-1.5 sm:pt-1 sm:pb-3.5 dark:sm:border-border">
               <SidebarAvatar employee={employee} />
               <div className="min-w-0 flex-1">
-                <DialogTitle className="truncate text-sm font-semibold leading-snug text-foreground">
+                <DialogTitle className="truncate text-[13.5px] leading-[1.25] font-bold text-[#0f172a] dark:text-foreground">
                   {employee.name}
                 </DialogTitle>
-                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 flex min-w-0 items-center gap-[5px] text-[11.5px] text-[#64748b] dark:text-muted-foreground">
                   <span className="truncate">{employee.code}</span>
                   <span aria-hidden>·</span>
                   <span className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[employee.status])} aria-hidden />
@@ -357,10 +368,10 @@ export function EmployeeDetailDialog({
 
           {/* Right pane: header + scrollable body + footer */}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 pr-12 sm:px-6 sm:py-4 sm:pr-12">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#f1f5f9] px-4 pt-3.5 pb-3 pr-12 dark:border-border sm:px-6 sm:pt-[18px] sm:pb-[14px] sm:pr-12">
               <div className="min-w-0">
-                <h3 className="truncate text-base font-semibold text-foreground">{t(`hr.detail.tab.${tab}`)}</h3>
-                <p className="truncate text-xs text-muted-foreground">{TAB_META[tab].subtitle}</p>
+                <h3 className="truncate text-[16px] font-bold text-[#0f172a] dark:text-foreground">{t(`hr.detail.tab.${tab}`)}</h3>
+                <p className="mt-0.5 truncate text-[12px] text-[#64748b] dark:text-muted-foreground">{TAB_META[tab].subtitle}</p>
               </div>
             </header>
 
@@ -374,7 +385,7 @@ export function EmployeeDetailDialog({
                     await reloadEmployee();
                   }}
                 />
-                <InfoGrid className="mt-5">
+                <InfoGrid>
                   <InfoField label={t("field.name")} value={employee.name} />
                   <InfoField label={t("field.preferredName")} value={employee.preferredName} />
                   <InfoField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
@@ -720,13 +731,19 @@ export function EmployeeDetailDialog({
               </div>
             </div>
 
-            <footer className="flex shrink-0 items-center justify-end gap-2 border-t bg-muted/20 px-4 py-2.5 sm:px-6 sm:py-3">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[#e2e8f0] bg-[#fafafa] px-4 py-2.5 dark:border-border dark:bg-muted/20 sm:px-6 sm:py-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-[8px] border-[#cbd5e1] bg-white text-[#0f172a] hover:bg-slate-50 dark:border-border dark:bg-background dark:text-foreground"
+                onClick={() => onOpenChange(false)}
+              >
                 {t("common.close")}
               </Button>
               {onEdit && employeeId ? (
                 <Button
                   type="button"
+                  className="rounded-[8px] border-[#0f172a] bg-[#0f172a] text-white hover:bg-[#1e293b] dark:border-primary dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
                   onClick={() => {
                     onOpenChange(false);
                     onEdit(employeeId);
@@ -1153,10 +1170,10 @@ function SidebarAvatar({ employee }: { employee: Employee }) {
   const colors = avatarStyle(employee.name);
   const src = employee.avatarDataUrl || employee.avatarUrl || undefined;
   return (
-    <Avatar className="size-9 shrink-0 after:hidden" style={{ width: 36, height: 36 }}>
+    <Avatar className="size-10 shrink-0 after:hidden" style={{ width: 40, height: 40 }}>
       {src ? <AvatarImage src={src} alt={employee.name} /> : null}
       <AvatarFallback
-        className="rounded-full text-xs font-semibold"
+        className="rounded-full text-sm font-bold"
         style={{ background: colors.bg, color: colors.fg }}
       >
         {getInitials(employee.name)}
@@ -1181,8 +1198,8 @@ function SidebarNavGroup({
   counts?: Partial<Record<TabId, number>>;
 }) {
   return (
-    <div className="flex shrink-0 gap-1 sm:flex-col">
-      <p className="hidden px-2.5 pb-1 text-[10.5px] font-semibold tracking-wider text-muted-foreground/80 uppercase sm:block">
+    <div className="flex shrink-0 gap-1 sm:flex-col sm:gap-0">
+      <p className="hidden px-2.5 pt-1.5 pb-1 text-[10.5px] font-bold tracking-[0.06em] text-[#94a3b8] uppercase sm:block">
         {label}
       </p>
       {ids.map((id) => {
@@ -1196,17 +1213,17 @@ function SidebarNavGroup({
             aria-current={active ? "page" : undefined}
             onClick={() => onSelect(id)}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[13px] whitespace-nowrap transition-colors sm:w-full",
+              "flex shrink-0 items-center gap-2 rounded-[8px] border px-2.5 py-[7px] text-left text-[13px] whitespace-nowrap transition-colors sm:mb-0.5 sm:w-full",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               active
-                ? "border-border/80 bg-background font-semibold text-foreground shadow-xs"
-                : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                ? "border-[#e2e8f0] bg-white font-semibold text-[#0f172a] shadow-[0_1px_3px_rgba(15,23,42,0.07)] dark:border-border dark:bg-background dark:text-foreground"
+                : "border-transparent font-medium text-[#475569] hover:bg-slate-200/50 hover:text-[#0f172a] dark:text-muted-foreground dark:hover:bg-muted/60 dark:hover:text-foreground",
             )}
           >
-            <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+            <Icon className={cn("size-4 shrink-0", TAB_ICON_CLASS[id])} strokeWidth={1.75} aria-hidden />
             <span className="min-w-0 flex-1 truncate">{labelFor(id)}</span>
             {count !== undefined ? (
-              <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground tabular-nums">
+              <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-[#e2e8f0] px-1.5 py-px text-[11px] leading-[1.35] font-semibold text-[#475569] tabular-nums dark:bg-muted dark:text-muted-foreground">
                 {count}
               </span>
             ) : null}
@@ -1227,7 +1244,7 @@ function InfoSection({ title, children }: { title: string; children: ReactNode }
 }
 
 function InfoGrid({ children, className }: { children: ReactNode; className?: string }) {
-  return <dl className={cn("grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2", className)}>{children}</dl>;
+  return <dl className={cn("grid grid-cols-1 gap-x-7 gap-y-[18px] sm:grid-cols-2", className)}>{children}</dl>;
 }
 
 /** Empty = missing, "" or the "—" placeholder (string or the muted span from formatCellValue). */
@@ -1252,12 +1269,12 @@ function InfoField({
 }) {
   const empty = isEmptyDetailValue(value);
   return (
-    <div className={cn("min-w-0 border-b border-dashed border-border/80 pb-2.5", wide && "sm:col-span-2")}>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+    <div className={cn("min-w-0 border-b border-dashed border-[#e2e8f0] pb-2.5 dark:border-border", wide && "sm:col-span-2")}>
+      <dt className="mb-1 text-[11.5px] text-[#64748b] dark:text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "mt-1 text-sm leading-snug break-words",
-          empty ? "font-normal text-muted-foreground" : "font-medium text-foreground",
+          "text-[14px] leading-snug break-words",
+          empty ? "font-normal text-[#94a3b8]" : "font-semibold text-[#0f172a] dark:text-foreground",
         )}
       >
         {empty ? "Chưa cập nhật" : value}
@@ -1314,7 +1331,7 @@ function EmployeeAvatarPreview({
   const helperText = employee.avatarFileName || (src ? "Đã có ảnh" : "PNG, JPG tối đa 10 MB");
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/30 px-4 py-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-3 dark:border-border dark:bg-muted/30">
       <div className="flex min-w-0 items-center gap-3">
         <Avatar className="size-12 shrink-0 after:hidden" style={{ width: 48, height: 48 }}>
           {src ? <AvatarImage src={src} alt={employee.name} /> : null}
@@ -1326,14 +1343,14 @@ function EmployeeAvatarPreview({
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground">Ảnh đại diện</p>
-          <p className="truncate text-xs text-muted-foreground" title={helperText}>
+          <p className="text-[13.5px] font-semibold text-[#0f172a] dark:text-foreground">Ảnh đại diện</p>
+          <p className="truncate text-[12px] text-[#64748b] dark:text-muted-foreground" title={helperText}>
             {helperText}
           </p>
         </div>
       </div>
       {canEdit ? (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <input
             ref={inputRef}
             type="file"
@@ -1349,7 +1366,7 @@ function EmployeeAvatarPreview({
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 px-2.5 text-xs"
+            className="h-7 rounded-[7px] border-[#cbd5e1] bg-white px-2.5 text-[12px] font-medium text-[#0f172a] hover:bg-slate-50 dark:border-border dark:bg-background dark:text-foreground"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
@@ -1361,7 +1378,7 @@ function EmployeeAvatarPreview({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 px-2.5 text-xs text-destructive"
+              className="h-7 rounded-[7px] px-2.5 text-[12px] font-medium text-[#dc2626] hover:bg-red-50 hover:text-[#dc2626] dark:text-destructive"
               disabled={busy}
               onClick={() => void handleRemove()}
             >
