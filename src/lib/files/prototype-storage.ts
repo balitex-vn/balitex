@@ -17,7 +17,10 @@ type StoredDocument = Pick<
   | "contractTypeName"
   | "fileName"
   | "uploadedAt"
->;
+> & {
+  /** In-browser image preview when file bytes are not on a CDN (metadata upload mode). */
+  previewDataUrl?: string;
+};
 
 type EmployeePrototypeFiles = {
   avatarFileName?: string;
@@ -72,6 +75,15 @@ export function applyPrototypeEmployeeOverlay(employee: Employee): Employee {
   };
 }
 
+function prototypeDocumentAsEmployeeDocument(row: StoredDocument): EmployeeDocument {
+  return {
+    ...row,
+    contentType: null,
+    byteSize: null,
+    downloadUrl: row.previewDataUrl ?? null,
+  };
+}
+
 export function mergePrototypeDocuments(
   employeeId: string,
   documents: EmployeeDocument[],
@@ -81,7 +93,7 @@ export function mergePrototypeDocuments(
   const apiIds = new Set(documents.map((d) => d.id));
   const merged = [...documents];
   for (const doc of extra) {
-    if (!apiIds.has(doc.id)) merged.push(doc as EmployeeDocument);
+    if (!apiIds.has(doc.id)) merged.push(prototypeDocumentAsEmployeeDocument(doc));
   }
   return merged.sort((a, b) => Date.parse(b.uploadedAt ?? "") - Date.parse(a.uploadedAt ?? ""));
 }
@@ -115,6 +127,7 @@ export function addPrototypeDocument(params: {
   contractType?: LaborContractType | null;
   contractTypeName?: string | null;
   fileName: string;
+  previewDataUrl?: string;
 }): EmployeeDocument {
   const id = `proto-${crypto.randomUUID()}`;
   const uploadedAt = new Date().toISOString();
@@ -127,18 +140,14 @@ export function addPrototypeDocument(params: {
     contractTypeName: params.contractTypeName ?? null,
     fileName: params.fileName,
     uploadedAt,
+    previewDataUrl: params.previewDataUrl?.trim() || undefined,
   };
   const current = slot(params.employeeId);
   putSlot(params.employeeId, {
     ...current,
     documents: [row, ...current.documents],
   });
-  return {
-    ...row,
-    contentType: null,
-    byteSize: null,
-    downloadUrl: null,
-  };
+  return prototypeDocumentAsEmployeeDocument(row);
 }
 
 export function removePrototypeDocument(employeeId: string, documentId: string): boolean {

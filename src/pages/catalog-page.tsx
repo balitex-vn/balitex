@@ -93,12 +93,9 @@ function CatalogPageInner() {
           label: enumLabel(t, "org", value),
         }));
       })();
-      const managerOptions: FieldSelectOption[] = [
-        { label: t("common.none"), value: "" },
-        ...employees
-          .filter((e) => e.isActive !== false && e.status !== "resigned")
-          .map((e) => ({ label: `${e.code} — ${e.name}`, value: String(e.id) })),
-      ];
+      const managerOptions: FieldSelectOption[] = employees
+        .filter((e) => e.isActive !== false && e.status !== "resigned")
+        .map((e) => ({ label: `${e.code} — ${e.name}`, value: String(e.id) }));
       const omit = isRootGroupEdit ? ["parentId"] : [];
       return {
         overrides: { parentId: parentIdOptions, type: typeOptions, managerEmployeeId: managerOptions },

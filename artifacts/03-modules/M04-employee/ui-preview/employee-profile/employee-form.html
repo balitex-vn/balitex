@@ -1386,7 +1386,7 @@
 </section>
 <section class="ds-card ds-frame">
   <h2 class="ds-heading">Wizard — bước 5 Tài liệu</h2>
-  <p class="ds-subheading">Multi-file upload: bằng cấp / hợp đồng (nhiều file mỗi dòng), ảnh CCCD (ô riêng), tài liệu khác (drop zone + chip gỡ file). Khớp <code class="ds-mono text-xs">WizardMultiFilePickArea</code> trong <code class="ds-mono text-xs">employee-form-dialog.tsx</code>.</p>
+  <p class="ds-subheading">Upload theo danh sách: ô chọn file mỏng khi trống; đã có file thì hàng thumbnail + badge (Đã lưu / Mới) và nút ghost <strong>Thêm file</strong>. Khớp <code class="ds-mono text-xs">WizardMultiFilePickArea</code> / <code class="ds-mono text-xs">WizardIdScanTile</code>.</p>
   <div class="ds-dialog ds-dialog--wide ds-dialog--xl mx-auto max-w-3xl border border-border shadow-e2">
     <div class="rounded-lg border border-border bg-card p-3.5 shadow-e1 space-y-3.5">
       <div class="overflow-hidden rounded-lg border border-border bg-background">
@@ -1401,11 +1401,22 @@
               <input class="ds-input flex-1 border-0 shadow-none" value="Đại học" readonly />
               <span class="flex items-center pr-2 text-muted-foreground" aria-hidden="true">▾</span>
             </div>
-            <div class="mt-3 rounded-md border border-dashed border-border bg-sunk px-3 py-3.5 text-center text-xs text-muted-foreground">Chọn file — PDF hoặc ảnh, nhiều file</div>
-            <div class="mt-2 flex flex-wrap gap-1.5">
-              <span class="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs">bang.pdf</span>
-              <span class="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs">phu-luc.pdf</span>
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium uppercase tracking-wide text-ink-muted">File</span>
+              <button type="button" class="text-xs font-medium text-cham">+ Thêm file</button>
             </div>
+            <ul class="mt-2 space-y-1.5" role="list">
+              <li class="flex items-center gap-2 rounded-md border border-border bg-background py-1.5 pl-1.5 pr-1">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-sm bg-sunk text-cham text-xs" aria-hidden="true">PDF</span>
+                <span class="min-w-0 flex-1 truncate text-xs font-medium">bang.pdf</span>
+                <span class="rounded-sm bg-sunk px-1.5 py-px text-[10px] font-medium text-muted-foreground">Đã lưu</span>
+              </li>
+              <li class="flex items-center gap-2 rounded-md border border-border bg-background py-1.5 pl-1.5 pr-1">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-sm bg-sunk text-muted-foreground text-xs" aria-hidden="true">IMG</span>
+                <span class="min-w-0 flex-1 truncate text-xs font-medium">scan-bang.jpg</span>
+                <span class="rounded-sm bg-cham-soft px-1.5 py-px text-[10px] font-medium text-cham ring-1 ring-inset ring-cham/20">Mới</span>
+              </li>
+            </ul>
           </article>
         </div>
       </div>

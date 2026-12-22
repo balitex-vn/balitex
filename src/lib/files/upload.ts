@@ -153,12 +153,16 @@ export async function uploadAndCreateEmployeeDocument(params: {
   file: File;
 }): Promise<EmployeeDocument> {
   if (isMetadataFileUploadMode()) {
+    const contentType = inferContentType(params.file);
+    const previewDataUrl =
+      contentType.startsWith("image/") ? await readFileAsDataUrl(params.file) : undefined;
     return addPrototypeDocument({
       employeeId: params.employeeId,
       documentType: params.documentType,
       title: params.title ?? null,
       contractType: params.contractType ?? null,
       fileName: params.file.name,
+      previewDataUrl,
     });
   }
   const uploaded = await uploadEmployeeFile({

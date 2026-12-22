@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  Eye,
   UserRound,
   Users,
   X,
@@ -33,6 +34,7 @@ import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { CreatableCombobox } from "@/components/shared/creatable-combobox";
 import { FormFieldShell, FormSelectField, formFieldLabelClass } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DigitsOnlyInput } from "@/components/ui/digits-only-input";
 import { Input } from "@/components/ui/input";
@@ -101,26 +103,41 @@ function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
 }
 
 type PendingUploadDoc = PendingEmployeeDocument & { contractType?: LaborContractType | null; file?: File };
+type WizardSavedAttachment = {
+  fileName: string;
+  previewSrc?: string;
+};
 type DiplomaFormRow = {
   rowId: string;
   title: string;
   fileNames: string[];
   files: File[];
-  /** Files already saved on the server (edit mode) — display only. */
-  existingFileNames: string[];
+  /** Files already saved on the server (edit mode) ? display only. */
+  savedFiles: WizardSavedAttachment[];
 };
 type ContractFormRow = {
   rowId: string;
   contractType: string;
   fileNames: string[];
   files: File[];
-  existingFileNames: string[];
+  savedFiles: WizardSavedAttachment[];
   /** Labor contract row already stored without a file (edit / reload). */
   persistedMetadata?: boolean;
 };
-type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File };
+type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File; previewSrc?: string };
 
 const WIZARD_DOC_ACCEPT = "image/*,.pdf";
+const WIZARD_ID_SCAN_ACCEPT = "image/jpeg,image/png,image/*";
+
+function isImageAttachmentName(fileName: string) {
+  return /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(fileName);
+}
+
+function savedAttachmentPreviewSrc(doc: EmployeeDocument): string | undefined {
+  const url = doc.downloadUrl?.trim();
+  if (!url || !isImageAttachmentName(doc.fileName)) return undefined;
+  return url;
+}
 
 function filesFromInput(files: FileList | null | undefined): File[] {
   if (!files?.length) return [];
@@ -132,14 +149,35 @@ function createFormRowId() {
 }
 
 function emptyDiplomaRow(): DiplomaFormRow {
-  return { rowId: createFormRowId(), title: "", fileNames: [], files: [], existingFileNames: [] };
+  return { rowId: createFormRowId(), title: "", fileNames: [], files: [], savedFiles: [] };
 }
 
 function normalizeDiplomaTitle(value: string | null | undefined) {
   return (value ?? "").trim().toLowerCase();
 }
 
-/** Edit mode: one row per linked education level, merged with already uploaded diploma documents (grouped by title). */
+type DiplomaEducationLevelRef = Pick<EducationLevel, "id" | "name">;
+
+function resolveEducationLevelForDiplomaTitle(
+  title: string,
+  catalog: DiplomaEducationLevelRef[],
+): DiplomaEducationLevelRef | undefined {
+  const key = normalizeDiplomaTitle(title);
+  if (!key) return undefined;
+  let level = catalog.find((item) => normalizeDiplomaTitle(item.name) === key);
+  if (!level) {
+    for (const item of catalog) {
+      const name = normalizeDiplomaTitle(item.name);
+      if (!name || !key.startsWith(name)) continue;
+      const next = key.charAt(name.length);
+      if (/[\p{L}\p{N}]/u.test(next)) continue;
+      if (!level || name.length > normalizeDiplomaTitle(level.name).length) level = item;
+    }
+  }
+  return level;
+}
+
+/** Edit mode: one row per linked education level (saved order), merged with diploma documents (grouped by title). */
 function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeDocument[]): DiplomaFormRow[] {
   const rows: DiplomaFormRow[] = [];
   const byTitle = new Map<string, DiplomaFormRow>();
@@ -153,19 +191,31 @@ function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeD
     }
     return row;
   };
-  for (const level of employee?.educationLevels ?? []) {
-    if (level.name.trim()) addRow(level.name);
+  const levelsById = new Map((employee?.educationLevels ?? []).map((level) => [level.id, level] as const));
+  const orderedLevelIds = employee?.educationLevelIds;
+  if (orderedLevelIds?.length) {
+    for (const id of orderedLevelIds) {
+      const level = levelsById.get(id);
+      if (level?.name.trim()) addRow(level.name);
+    }
+  } else {
+    for (const level of employee?.educationLevels ?? []) {
+      if (level.name.trim()) addRow(level.name);
+    }
   }
   for (const doc of documents) {
     if (doc.documentType !== "diploma") continue;
     const title = (doc.title ?? "").trim() || doc.fileName;
-    addRow(title).existingFileNames.push(doc.fileName);
+    addRow(title).savedFiles.push({
+      fileName: doc.fileName,
+      previewSrc: savedAttachmentPreviewSrc(doc),
+    });
   }
   return rows.length ? rows : [emptyDiplomaRow()];
 }
 
 function emptyContractRow(): ContractFormRow {
-  return { rowId: createFormRowId(), contractType: "", fileNames: [], files: [], existingFileNames: [] };
+  return { rowId: createFormRowId(), contractType: "", fileNames: [], files: [], savedFiles: [] };
 }
 
 function isMetadataLaborContractDoc(doc: EmployeeDocument): boolean {
@@ -196,9 +246,18 @@ function contractRowsFromExisting(documents: EmployeeDocument[]): ContractFormRo
     }
     const last = rows[rows.length - 1];
     if (last && last.contractType === code) {
-      last.existingFileNames.push(doc.fileName);
+      last.savedFiles.push({
+        fileName: doc.fileName,
+        previewSrc: savedAttachmentPreviewSrc(doc),
+      });
     } else {
-      rows.push({ ...emptyContractRow(), contractType: code, existingFileNames: [doc.fileName] });
+      rows.push({
+        ...emptyContractRow(),
+        contractType: code,
+        savedFiles: [
+          { fileName: doc.fileName, previewSrc: savedAttachmentPreviewSrc(doc) },
+        ],
+      });
     }
   }
   return rows.length ? rows : [emptyContractRow()];
@@ -219,6 +278,7 @@ function stagedDocsFromExisting(
           documentType: "national_id_scan",
           title,
           fileName: doc.fileName,
+          previewSrc: savedAttachmentPreviewSrc(doc),
         });
       }
       continue;
@@ -229,6 +289,7 @@ function stagedDocsFromExisting(
         documentType: "other",
         title: (doc.title ?? "").trim() || doc.fileName,
         fileName: doc.fileName,
+        previewSrc: savedAttachmentPreviewSrc(doc),
       });
     }
   }
@@ -424,16 +485,16 @@ function EmployeeFormDialogInner({
 
   const docFrontTitle = t("hr.wizard.docFront");
   const docBackTitle = t("hr.wizard.docBack");
-  const noneOption = useMemo(() => ({ value: "", label: t("common.none") }), [t]);
-
-  const idFrontFileName = useMemo(
-    () => pendingDocs.find((doc) => doc.title === docFrontTitle)?.fileName ?? "",
+  const idFrontDoc = useMemo(
+    () => pendingDocs.find((doc) => doc.title === docFrontTitle),
     [pendingDocs, docFrontTitle],
   );
-  const idBackFileName = useMemo(
-    () => pendingDocs.find((doc) => doc.title === docBackTitle)?.fileName ?? "",
+  const idBackDoc = useMemo(
+    () => pendingDocs.find((doc) => doc.title === docBackTitle),
     [pendingDocs, docBackTitle],
   );
+  const idFrontFileName = idFrontDoc?.fileName ?? "";
+  const idBackFileName = idBackDoc?.fileName ?? "";
   const otherPendingDocs = useMemo(
     () => pendingDocs.filter((doc) => doc.documentType === "other"),
     [pendingDocs],
@@ -473,14 +534,11 @@ function EmployeeFormDialogInner({
   );
 
   const jobTitleOptions = useMemo(() => {
-    if (!draft.jobGradeId) return [noneOption];
-    return [
-      noneOption,
-      ...jobTitles
-        .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
-        .map((title) => ({ value: title.id, label: title.name })),
-    ];
-  }, [draft.jobGradeId, jobTitles, noneOption]);
+    if (!draft.jobGradeId) return [];
+    return jobTitles
+      .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
+      .map((title) => ({ value: title.id, label: title.name }));
+  }, [draft.jobGradeId, jobTitles]);
 
   const shiftOptions = useMemo(
     () =>
@@ -562,29 +620,16 @@ function EmployeeFormDialogInner({
     };
   }, [isEdit, editingId, editingEmployee, docFrontTitle, docBackTitle]);
 
-  /** educationLevelIds = catalog levels whose name matches a diploma row title. */
+  /** educationLevelIds = catalog levels matched by diploma rows, in the same order as the rows. */
   function educationLevelIdsFromDiplomaRows(): string[] {
     const catalog = [...educationLevels, ...(editingEmployee?.educationLevels ?? [])];
-    const ids = new Set<string>();
-    for (const row of diplomaRows) {
-      const key = normalizeDiplomaTitle(row.title);
-      if (!key) continue;
-      // Exact catalog name, or a custom title that starts with a catalog name (e.g. "Cao đẳng may công nghiệp" -> "Cao đẳng").
-      let level = catalog.find((item) => normalizeDiplomaTitle(item.name) === key);
-      if (!level) {
-        for (const item of catalog) {
-          const name = normalizeDiplomaTitle(item.name);
-          if (!name || !key.startsWith(name)) continue;
-          const next = key.charAt(name.length);
-          if (/[\p{L}\p{N}]/u.test(next)) continue;
-          if (!level || name.length > normalizeDiplomaTitle(level.name).length) level = item;
-        }
-      }
-      if (level) ids.add(level.id);
-    }
     const ordered: string[] = [];
-    for (const item of catalog.slice().sort((a, b) => a.rankOrder - b.rankOrder)) {
-      if (ids.has(item.id) && !ordered.includes(item.id)) ordered.push(item.id);
+    const seen = new Set<string>();
+    for (const row of diplomaRows) {
+      const level = resolveEducationLevelForDiplomaTitle(row.title, catalog);
+      if (!level || seen.has(level.id)) continue;
+      seen.add(level.id);
+      ordered.push(level.id);
     }
     return ordered;
   }
@@ -723,7 +768,7 @@ function EmployeeFormDialogInner({
     );
     const contractMetadataRows = contractRows.filter((row) => {
       const code = row.contractType.trim();
-      if (!code || row.persistedMetadata || row.files.length > 0 || row.existingFileNames.length > 0) {
+      if (!code || row.persistedMetadata || row.files.length > 0 || row.savedFiles.length > 0) {
         return false;
       }
       return true;
@@ -820,7 +865,7 @@ function EmployeeFormDialogInner({
 
   function stageIdScan(title: string, file?: File | null) {
     if (!file) return;
-    const err = validateUploadFile(file, "employee_document");
+    const err = validateUploadFile(file, "employee_avatar");
     if (err) {
       toast.error(err);
       return;
@@ -839,11 +884,6 @@ function EmployeeFormDialogInner({
         },
       ];
     });
-  }
-
-  function clearIdScan(title: string) {
-    pendingDocsTouchedRef.current = true;
-    setPendingDocs((prev) => prev.filter((doc) => doc.title !== title));
   }
 
   function stageOtherFiles(files: FileList | null | undefined) {
@@ -1362,7 +1402,7 @@ function EmployeeFormDialogInner({
                         managementTitle: "",
                       })
                     }
-                    options={gradeOptions.length ? gradeOptions : [noneOption]}
+                    options={gradeOptions}
                     layout="half"
                   />
                   <FormSelectField
@@ -1493,7 +1533,7 @@ function EmployeeFormDialogInner({
                     label={t("field.managerEmployeeId")}
                     value={draft.managerEmployeeId}
                     onValueChange={(v) => patch({ managerEmployeeId: v })}
-                    options={[noneOption, ...managerOptions]}
+                    options={managerOptions}
                     layout="half"
                   />
                   <FormSelectField
@@ -1501,7 +1541,7 @@ function EmployeeFormDialogInner({
                     label={t("field.dottedManagerEmployeeId")}
                     value={draft.dottedManagerEmployeeId}
                     onValueChange={(v) => patch({ dottedManagerEmployeeId: v })}
-                    options={[noneOption, ...dottedManagerOptions]}
+                    options={dottedManagerOptions}
                     layout="half"
                   />
                   <FormFieldShell id="timekeeperId" label={t("field.timekeeperId")} layout="half">
@@ -1518,7 +1558,7 @@ function EmployeeFormDialogInner({
                     value={draft.shiftId}
                     invalid={fieldInvalid("shiftId")}
                     onValueChange={(v) => patch({ shiftId: v })}
-                    options={[noneOption, ...shiftOptions]}
+                    options={shiftOptions}
                     layout="half"
                   />
                 </DialogFieldGrid>
@@ -1775,9 +1815,10 @@ function EmployeeFormDialogInner({
                         label={t("hr.wizard.diplomaFile")}
                         accept={WIZARD_DOC_ACCEPT}
                         fileNames={row.fileNames}
+                        stagedFiles={row.files}
                         onAdd={(files) => appendDiplomaFiles(row.rowId, files)}
                         onRemove={(index) => removeDiplomaFile(row.rowId, index)}
-                        existingFileNames={row.existingFileNames}
+                        savedFiles={row.savedFiles}
                         className="mt-3"
                       />
                     </article>
@@ -1827,7 +1868,7 @@ function EmployeeFormDialogInner({
                           label={t("entity.contractType")}
                           value={row.contractType}
                           onValueChange={(value) => patchContractRow(row.rowId, { contractType: value })}
-                          options={[noneOption, ...contractTypeOptions]}
+                          options={contractTypeOptions}
                           className="min-w-0"
                         />
                       </WizardAttachmentRowHeader>
@@ -1836,9 +1877,10 @@ function EmployeeFormDialogInner({
                         label={t("hr.wizard.contractFile")}
                         accept={WIZARD_DOC_ACCEPT}
                         fileNames={row.fileNames}
+                        stagedFiles={row.files}
                         onAdd={(files) => appendContractFiles(row.rowId, files)}
                         onRemove={(index) => removeContractFile(row.rowId, index)}
-                        existingFileNames={row.existingFileNames}
+                        savedFiles={row.savedFiles}
                         className="mt-3"
                       />
                     </article>
@@ -1857,15 +1899,17 @@ function EmployeeFormDialogInner({
                       id="cccdFront"
                       label={docFrontTitle}
                       fileName={idFrontFileName}
+                      previewFile={idFrontDoc?.file}
+                      previewSrc={idFrontDoc?.previewSrc}
                       onPicked={(file) => stageIdScan(docFrontTitle, file)}
-                      onClear={() => clearIdScan(docFrontTitle)}
                     />
                     <WizardIdScanTile
                       id="cccdBack"
                       label={docBackTitle}
                       fileName={idBackFileName}
+                      previewFile={idBackDoc?.file}
+                      previewSrc={idBackDoc?.previewSrc}
                       onPicked={(file) => stageIdScan(docBackTitle, file)}
-                      onClear={() => clearIdScan(docBackTitle)}
                     />
                   </DialogFieldGrid>
                   <div className="border-t border-border pt-4">
@@ -1876,7 +1920,12 @@ function EmployeeFormDialogInner({
                       label={t("hr.wizard.docOther")}
                       labelHidden
                       accept={WIZARD_DOC_ACCEPT}
-                      fileNames={otherPendingDocs.map((doc) => doc.fileName)}
+                      entries={otherPendingDocs.map((doc) => ({
+                        name: doc.fileName,
+                        file: doc.file,
+                        previewSrc: doc.previewSrc,
+                        kind: doc.file ? ("staged" as const) : ("saved" as const),
+                      }))}
                       onAdd={(files) => stageOtherFiles(files)}
                       onRemove={(index) => {
                         const doc = otherPendingDocs[index];
@@ -1960,37 +2009,156 @@ function WizardAttachmentRowHeader({
   );
 }
 
-function WizardSelectedFiles({
-  fileNames,
-  onRemove,
+type WizardAttachmentFileKind = "saved" | "staged";
+
+type WizardAttachmentFileEntry = {
+  name: string;
+  file?: File;
+  previewSrc?: string;
+  kind: WizardAttachmentFileKind;
+};
+
+function useImageObjectUrl(file: File | undefined) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file?.type.startsWith("image/")) {
+      setUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  return url;
+}
+
+function WizardAttachmentThumbnail({
+  fileName,
+  file,
+  previewSrc,
+  className,
 }: {
-  fileNames: string[];
-  onRemove: (index: number) => void;
+  fileName: string;
+  file?: File;
+  previewSrc?: string;
+  className?: string;
+}) {
+  const objectUrl = useImageObjectUrl(file);
+  const savedSrc =
+    previewSrc && isImageAttachmentName(fileName) ? previewSrc : undefined;
+  const src = objectUrl ?? savedSrc;
+  if (src) {
+    return <img src={src} alt="" className={cn("object-cover", className)} />;
+  }
+  if (isImageAttachmentName(fileName)) {
+    return (
+      <span
+        className={cn("flex items-center justify-center bg-sunk text-muted-foreground", className)}
+        aria-hidden
+      >
+        <ImagePlus className="size-3.5 shrink-0 opacity-80" strokeWidth={1.75} />
+      </span>
+    );
+  }
+  return (
+    <span className={cn("flex items-center justify-center bg-sunk text-cham", className)} aria-hidden>
+      <File className="size-3.5 shrink-0" strokeWidth={1.75} />
+    </span>
+  );
+}
+
+function WizardAttachmentFileRow({
+  name,
+  kind,
+  file,
+  previewSrc,
+  onRemove,
+  onPick,
+}: {
+  name: string;
+  kind: WizardAttachmentFileKind;
+  file?: File;
+  previewSrc?: string;
+  onRemove?: () => void;
+  onPick?: () => void;
 }) {
   const { t } = useI18n();
-  if (!fileNames.length) return null;
+  const badgeClass =
+    kind === "saved"
+      ? "bg-sunk text-muted-foreground"
+      : "bg-cham-soft text-cham ring-1 ring-inset ring-cham/20";
+
   return (
-    <ul className="flex flex-wrap gap-1.5" role="list">
-      {fileNames.map((name, index) => (
-        <li
-          key={`${name}-${index}`}
-          className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-background py-1 pl-2 pr-0.5 text-xs text-foreground"
+    <li className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-background py-1.5 pl-1.5 pr-1">
+      <button
+        type="button"
+        className={cn(
+          "size-9 shrink-0 overflow-hidden rounded-sm border border-border/80 transition-colors",
+          onPick &&
+            "cursor-pointer hover:border-cham/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+          !onPick && "cursor-default",
+        )}
+        disabled={!onPick}
+        aria-label={onPick ? t("hr.wizard.attachmentsPickSingle") : undefined}
+        onClick={onPick}
+      >
+        <WizardAttachmentThumbnail
+          fileName={name}
+          file={file}
+          previewSrc={previewSrc}
+          className="size-full"
+        />
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-medium leading-snug text-foreground">{name}</p>
+        <span className={cn("mt-0.5 inline-flex rounded-sm px-1.5 py-px text-[10px] font-medium", badgeClass)}>
+          {kind === "saved" ? t("hr.wizard.attachmentsBadgeSaved") : t("hr.wizard.attachmentsBadgeNew")}
+        </span>
+      </div>
+      {onRemove ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+          aria-label={t("hr.wizard.attachmentsRemoveFile")}
+          onClick={onRemove}
         >
-          <File className="size-3 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="max-w-[12rem] truncate sm:max-w-[16rem]">{name}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
-            aria-label={t("hr.wizard.attachmentsRemoveFile")}
-            onClick={() => onRemove(index)}
-          >
-            <X className="size-3" aria-hidden />
-          </Button>
-        </li>
-      ))}
-    </ul>
+          <X className="size-3.5" aria-hidden />
+        </Button>
+      ) : null}
+    </li>
+  );
+}
+
+function WizardAttachmentEmptyPick({
+  id,
+  pickLabel,
+  hint,
+  onOpen,
+}: {
+  id: string;
+  pickLabel: string;
+  hint: string;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      className={cn(
+        "flex w-full items-center gap-2.5 rounded-md border border-dashed border-border bg-sunk px-3 py-2 text-left transition-colors",
+        "hover:border-cham/40 hover:bg-card",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+      )}
+      onClick={onOpen}
+    >
+      <Upload className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+      <span className="min-w-0">
+        <span className="block text-xs font-medium text-foreground">{pickLabel}</span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">{hint}</span>
+      </span>
+    </button>
   );
 }
 
@@ -1999,68 +2167,108 @@ function WizardMultiFilePickArea({
   label,
   labelHidden = false,
   accept,
-  fileNames,
+  fileNames = [],
+  stagedFiles = [],
+  entries,
   onAdd,
   onRemove,
-  existingFileNames = [],
+  savedFiles = [],
   className,
 }: {
   id: string;
   label: string;
   labelHidden?: boolean;
   accept: string;
-  fileNames: string[];
+  fileNames?: string[];
+  stagedFiles?: File[];
+  entries?: WizardAttachmentFileEntry[];
   onAdd: (files: FileList | null | undefined) => void;
   onRemove: (index: number) => void;
-  existingFileNames?: string[];
+  savedFiles?: WizardSavedAttachment[];
   className?: string;
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
-  const savedCount = existingFileNames.length;
-  const stagedCount = fileNames.length;
-  const hasAnyFiles = savedCount + stagedCount > 0;
-  const pickSummary =
-    savedCount + stagedCount === 1
-      ? existingFileNames[0] ?? fileNames[0]
-      : t("hr.wizard.attachmentsFileCount", { count: savedCount + stagedCount });
+  const pickId = `${id}-pick`;
+
+  const listItems: { key: string; entry: WizardAttachmentFileEntry; removeIndex?: number }[] = entries
+    ? entries.map((entry, index) => ({
+        key: `entry-${entry.name}-${index}`,
+        entry,
+        removeIndex: index,
+      }))
+    : [
+        ...savedFiles.map((saved, index) => ({
+          key: `saved-${saved.fileName}-${index}`,
+          entry: {
+            name: saved.fileName,
+            previewSrc: saved.previewSrc,
+            kind: "saved" as const,
+          },
+        })),
+        ...fileNames.map((name, index) => ({
+          key: `staged-${name}-${index}`,
+          entry: { name, file: stagedFiles[index], kind: "staged" as const },
+          removeIndex: index,
+        })),
+      ];
+
+  const hasAnyFiles = listItems.length > 0;
+  const openPicker = () => inputRef.current?.click();
 
   return (
-    <div className={cn("min-w-0 space-y-2", className)}>
+    <div className={cn("min-w-0", className)}>
       {labelHidden ? (
-        <Label htmlFor={`${id}-pick`} className="sr-only">
+        <Label htmlFor={pickId} className="sr-only">
           {label}
         </Label>
+      ) : hasAnyFiles ? (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <Label htmlFor={pickId} className={cn(formFieldLabelClass, "mb-0")}>
+            {label}
+          </Label>
+          <Button type="button" variant="ghost" size="sm" className="h-8 shrink-0 gap-1 px-2 text-xs" onClick={openPicker}>
+            <Plus className="size-3.5" aria-hidden />
+            {t("hr.wizard.attachmentsAddFile")}
+          </Button>
+        </div>
       ) : (
-        <Label htmlFor={`${id}-pick`} className={formFieldLabelClass}>
+        <Label htmlFor={pickId} className={cn(formFieldLabelClass, "mb-1.5 block")}>
           {label}
         </Label>
       )}
-      <button
-        id={`${id}-pick`}
-        type="button"
-        className={cn(
-          "flex w-full flex-col items-center gap-1 rounded-md border px-3 py-3.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          hasAnyFiles
-            ? "border-border bg-card shadow-e1 hover:border-cham/35"
-            : "border-dashed border-border bg-sunk hover:border-cham/40 hover:bg-card",
-        )}
-        onClick={() => inputRef.current?.click()}
-      >
-        {hasAnyFiles ? (
-          <>
-            <File className="size-4 text-cham" aria-hidden />
-            <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{pickSummary}</span>
-            <span className="text-[11px] leading-snug text-muted-foreground">{t("hr.wizard.attachmentsPickMore")}</span>
-          </>
-        ) : (
-          <>
-            <Upload className="size-4 text-muted-foreground" aria-hidden />
-            <span className="text-xs font-medium text-foreground">{t("hr.wizard.attachmentsPick")}</span>
-            <span className="text-[11px] leading-snug text-muted-foreground">{t("hr.wizard.attachmentsPickHint")}</span>
-          </>
-        )}
-      </button>
+
+      {labelHidden && hasAnyFiles ? (
+        <div className="mb-2 flex justify-end">
+          <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs" onClick={openPicker}>
+            <Plus className="size-3.5" aria-hidden />
+            {t("hr.wizard.attachmentsAddFile")}
+          </Button>
+        </div>
+      ) : null}
+
+      {hasAnyFiles ? (
+        <ul className="space-y-1.5" role="list">
+          {listItems.map(({ key, entry, removeIndex }) => (
+            <WizardAttachmentFileRow
+              key={key}
+              name={entry.name}
+              kind={entry.kind}
+              file={entry.file}
+              previewSrc={entry.previewSrc}
+              onRemove={removeIndex !== undefined ? () => onRemove(removeIndex) : undefined}
+            />
+          ))}
+        </ul>
+      ) : (
+        <WizardAttachmentEmptyPick
+          id={pickId}
+          pickLabel={t("hr.wizard.attachmentsPick")}
+          hint={t("hr.wizard.attachmentsPickHint")}
+          onOpen={openPicker}
+        />
+      )}
+
       <input
         ref={inputRef}
         id={id}
@@ -2074,20 +2282,6 @@ function WizardMultiFilePickArea({
           e.target.value = "";
         }}
       />
-      {existingFileNames.length ? (
-        <ul className="flex flex-wrap gap-1.5" role="list">
-          {existingFileNames.map((name, index) => (
-            <li
-              key={`existing-${name}-${index}`}
-              className="inline-flex max-w-full items-center gap-1 rounded-md border border-border/70 bg-background/60 px-2 py-1 text-xs text-muted-foreground"
-            >
-              <File className="size-3 shrink-0" aria-hidden />
-              <span className="max-w-[12rem] truncate sm:max-w-[16rem]">{name}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <WizardSelectedFiles fileNames={fileNames} onRemove={onRemove} />
     </div>
   );
 }
@@ -2096,64 +2290,100 @@ function WizardIdScanTile({
   id,
   label,
   fileName,
+  previewFile,
+  previewSrc,
   onPicked,
-  onClear,
 }: {
   id: string;
   label: string;
   fileName: string;
+  previewFile?: File;
+  previewSrc?: string;
   onPicked: (file: File) => void;
-  onClear: () => void;
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
+  const pickId = `${id}-pick`;
+  const [viewOpen, setViewOpen] = useState(false);
+  const openPicker = () => inputRef.current?.click();
+  const objectUrl = useImageObjectUrl(previewFile);
+  const savedSrc =
+    previewSrc && (!fileName || isImageAttachmentName(fileName)) ? previewSrc : undefined;
+  const src = objectUrl ?? savedSrc;
+  const showPreview = Boolean(fileName && src);
 
   return (
     <FormFieldShell id={id} label={label} layout="half">
-      <div className="space-y-2">
+      {showPreview ? (
+        <div className="group relative aspect-[85.6/54] w-full overflow-hidden rounded-lg border border-border bg-sunk shadow-e1">
+          <img src={src} alt="" className="size-full object-cover" />
+          <div
+            className={cn(
+              "absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/55 p-2",
+              "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100",
+              "max-sm:opacity-100",
+            )}
+          >
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="h-8 gap-1.5 bg-background/95 px-2.5 text-xs shadow-sm hover:bg-background"
+              onClick={() => setViewOpen(true)}
+            >
+              <Eye className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+              {t("hr.wizard.idScanView")}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="h-8 gap-1.5 bg-background/95 px-2.5 text-xs shadow-sm hover:bg-background"
+              onClick={openPicker}
+            >
+              <Upload className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+              {t("hr.wizard.idScanReplace")}
+            </Button>
+          </div>
+        </div>
+      ) : (
         <button
-          id={`${id}-pick`}
+          id={pickId}
           type="button"
           className={cn(
-            "flex min-h-[5.5rem] w-full flex-col items-center justify-center gap-1 rounded-md border px-2 py-3 text-center transition-colors",
+            "flex aspect-[85.6/54] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-sunk px-3 text-center transition-colors",
+            "hover:border-cham/40 hover:bg-card",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            fileName
-              ? "border-border bg-card shadow-e1 hover:border-cham/35"
-              : "border-dashed border-border bg-sunk hover:border-cham/40 hover:bg-card",
           )}
-          onClick={() => inputRef.current?.click()}
+          onClick={openPicker}
         >
-          {fileName ? (
-            <>
-              <File className="size-4 shrink-0 text-cham" aria-hidden />
-              <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{fileName}</span>
-            </>
-          ) : (
-            <>
-              <Upload className="size-4 text-muted-foreground" aria-hidden />
-              <span className="text-xs font-medium text-muted-foreground">{t("hr.wizard.attachmentsPickSingle")}</span>
-            </>
-          )}
+          <ImagePlus className="size-6 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+          <span className="text-xs font-medium text-foreground">{t("hr.wizard.attachmentsPickSingle")}</span>
+          <span className="max-w-[14rem] text-[11px] leading-snug text-muted-foreground">
+            {t("hr.wizard.idScanPickHint")}
+          </span>
         </button>
-        {fileName ? (
-          <Button type="button" variant="outline" size="sm" className="h-8 w-full text-xs" onClick={onClear}>
-            {t("hr.wizard.attachmentsRemoveFile")}
-          </Button>
-        ) : null}
-        <input
-          ref={inputRef}
-          id={id}
-          type="file"
-          accept={WIZARD_DOC_ACCEPT}
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onPicked(file);
-            e.target.value = "";
-          }}
-        />
-      </div>
+      )}
+      <input
+        ref={inputRef}
+        id={id}
+        type="file"
+        accept={WIZARD_ID_SCAN_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onPicked(file);
+          e.target.value = "";
+        }}
+      />
+      <Dialog open={viewOpen} onOpenChange={setViewOpen}>
+        <DialogContent className="z-[60] max-w-[min(42rem,calc(100%-2rem))] gap-0 border-border p-2 sm:p-3">
+          {src ? (
+            <img src={src} alt="" className="max-h-[min(80dvh,36rem)] w-full rounded-md object-contain" />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </FormFieldShell>
   );
 }

@@ -24,10 +24,7 @@ export default function OrgPage() {
     [orgUnits],
   );
 
-  const parentUnitOptions = useMemo(
-    () => [{ label: t("common.none"), value: "" }, ...orgUnitOptions],
-    [orgUnitOptions, t],
-  );
+  const parentUnitOptions = useMemo(() => orgUnitOptions, [orgUnitOptions]);
 
 
   return (

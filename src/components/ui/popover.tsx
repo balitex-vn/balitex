@@ -11,14 +11,17 @@ function Popover({ ...props }: PopoverPrimitive.Root.Props) {
 function PopoverTrigger({
   asChild,
   children,
+  nativeButton,
   ...props
 }: PopoverPrimitive.Trigger.Props & {
   asChild?: boolean
+  nativeButton?: boolean
 }) {
   if (asChild && React.isValidElement(children)) {
     return (
       <PopoverPrimitive.Trigger
         data-slot="popover-trigger"
+        nativeButton={nativeButton}
         render={children}
         {...props}
       />
@@ -26,7 +29,7 @@ function PopoverTrigger({
   }
 
   return (
-    <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props}>
+    <PopoverPrimitive.Trigger data-slot="popover-trigger" nativeButton={nativeButton} {...props}>
       {children}
     </PopoverPrimitive.Trigger>
   )
