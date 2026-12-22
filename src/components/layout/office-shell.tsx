@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/lib/auth/login";
-import { blockForPath, filterNav, groupOfficeNav, officeNav } from "@/lib/auth/navigation";
+import { blockForPath, filterNav, groupOfficeNav, officeNav, POST_LOGIN_HREF } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -130,6 +130,8 @@ const prefillLocalLogin = import.meta.env.DEV || isLocalHost();
 
 export function LoginForm() {
   const setUser = useAuthStore((s) => s.setUser);
+  const user = useAuthStore((s) => s.user);
+  const authReady = useAuthStore((s) => s.authReady);
   const navigate = useNavigate();
   const { t } = useI18n();
   const [username, setUsername] = useState(prefillLocalLogin ? "admin" : "");
@@ -137,6 +139,11 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!authReady || !user) return;
+    navigate(POST_LOGIN_HREF, { replace: true });
+  }, [authReady, user, navigate]);
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -146,7 +153,7 @@ export function LoginForm() {
     try {
       const account = await login(username, password);
       setUser(account);
-      navigate("/dashboard");
+      navigate(POST_LOGIN_HREF, { replace: true });
     } catch {
       setError(true);
     } finally {

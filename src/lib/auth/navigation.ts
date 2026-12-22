@@ -2,6 +2,9 @@ import type { MessageKey } from "@/lib/i18n";
 import type { Role } from "@/lib/schemas/common";
 import { can } from "./permissions";
 
+/** Default page opened after a successful sign-in. */
+export const POST_LOGIN_HREF = "/hr";
+
 export type NavGroupId = "executive" | "people" | "time" | "system";
 
 /** The 7 business blocks shown in the icon rail (Concept 1 "Xưởng"). */

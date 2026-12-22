@@ -5,7 +5,7 @@ test("đăng nhập admin và xem tài khoản hệ thống", async ({ page }) =
   await page.getByLabel(/tên đăng nhập|username/i).fill("admin");
   await page.locator("#login-password").fill("password");
   await page.getByRole("button", { name: /đăng nhập|sign in/i }).click();
-  await expect(page).toHaveURL(/dashboard/);
+  await expect(page).toHaveURL(/\/hr/);
   await page.goto("/users");
   await expect(page.getByRole("heading", { name: /tài khoản hệ thống|system accounts/i })).toBeVisible();
 });
