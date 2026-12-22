@@ -200,6 +200,7 @@ export default function HrPage() {
         employeeId={detailId}
         orgUnits={orgUnits}
         contractTypes={contractTypes}
+        educationLevels={educationLevels}
         canManage={canManage}
         onEdit={canManage ? openEditForm : undefined}
       />

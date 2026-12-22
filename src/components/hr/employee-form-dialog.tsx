@@ -57,6 +57,7 @@ import {
 } from "@/lib/hr/employee-profile";
 import {
   createEmployeeDocumentMetadata,
+  deleteEmployeeDocument,
   isMetadataFileUploadMode,
   persistEmployeeAvatarFromDraft,
   uploadAndCreateEmployeeDocument,
@@ -104,8 +105,12 @@ function formTabPanelClass(activeTab: WizardTabId, id: WizardTabId) {
 
 type PendingUploadDoc = PendingEmployeeDocument & { contractType?: LaborContractType | null; file?: File };
 type WizardSavedAttachment = {
+  /** Saved document id (used to delete the file on save). */
+  id?: string;
   fileName: string;
   previewSrc?: string;
+  /** Saved file URL (images and PDFs) used to open/preview the file. */
+  openUrl?: string;
 };
 type DiplomaFormRow = {
   rowId: string;
@@ -207,8 +212,10 @@ function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeD
     if (doc.documentType !== "diploma") continue;
     const title = (doc.title ?? "").trim() || doc.fileName;
     addRow(title).savedFiles.push({
+      id: doc.id,
       fileName: doc.fileName,
       previewSrc: savedAttachmentPreviewSrc(doc),
+      openUrl: doc.downloadUrl?.trim() || undefined,
     });
   }
   return rows.length ? rows : [emptyDiplomaRow()];
@@ -462,6 +469,8 @@ function EmployeeFormDialogInner({
     const proto = mergePrototypeDocuments(editingEmployee.id, []);
     return diplomaRowsFromExisting(editingEmployee, proto);
   });
+  /** Saved diploma document ids marked for removal; deleted on the server only when the form is saved. */
+  const [removedSavedDiplomaDocIds, setRemovedSavedDiplomaDocIds] = useState<string[]>([]);
   const diplomaRowsTouchedRef = useRef(false);
   const contractRowsTouchedRef = useRef(false);
   const pendingDocsTouchedRef = useRef(false);
@@ -838,14 +847,24 @@ function EmployeeFormDialogInner({
         }
       }
 
+      if (isEdit && removedSavedDiplomaDocIds.length) {
+        for (const documentId of removedSavedDiplomaDocIds) {
+          try {
+            await deleteEmployeeDocument(saved.id, documentId);
+          } catch (err) {
+            uploadErrors.push(uploadErrorMessage(err, "XÃ³a file tháº¥t báº¡i"));
+          }
+        }
+      }
+
       notifyApiResourceChanged("employees");
       notifyApiResourceChanged(`employees/${saved.id}/documents`);
       if (uploadErrors.length) {
         const savedContracts = contractMetadataRows.length > 0;
         toast.error(
           savedContracts
-            ? `?ã l?u h? s? và lo?i h?p ??ng; l?i ph?n còn l?i: ${uploadErrors[0]}`
-            : `?ã l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`,
+            ? `?ï¿½ l?u h? s? vï¿½ lo?i h?p ??ng; l?i ph?n cï¿½n l?i: ${uploadErrors[0]}`
+            : `?ï¿½ l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`,
         );
       } else {
         toast.success(
@@ -963,8 +982,17 @@ function EmployeeFormDialogInner({
     });
   }
 
+  function markSavedDiplomaDocsRemoved(ids: (string | undefined)[]) {
+    const valid = ids.filter((id): id is string => Boolean(id));
+    if (!valid.length) return;
+    setRemovedSavedDiplomaDocIds((prev) => [...prev, ...valid.filter((id) => !prev.includes(id))]);
+  }
+
   function removeDiplomaRow(rowId: string) {
     diplomaRowsTouchedRef.current = true;
+    markSavedDiplomaDocsRemoved(
+      (diplomaRows.find((row) => row.rowId === rowId)?.savedFiles ?? []).map((saved) => saved.id),
+    );
     setDiplomaRows((rows) => {
       const next = rows.filter((row) => row.rowId !== rowId);
       return next.length ? next : [emptyDiplomaRow()];
@@ -1010,6 +1038,20 @@ function EmployeeFormDialogInner({
               fileNames: row.fileNames.filter((_, i) => i !== index),
               files: row.files.filter((_, i) => i !== index),
             }
+          : row,
+      ),
+    );
+  }
+
+  function removeSavedDiplomaFile(rowId: string, index: number) {
+    diplomaRowsTouchedRef.current = true;
+    const saved = diplomaRows.find((row) => row.rowId === rowId)?.savedFiles[index];
+    if (!saved?.id) return;
+    markSavedDiplomaDocsRemoved([saved.id]);
+    setDiplomaRows((rows) =>
+      rows.map((row) =>
+        row.rowId === rowId
+          ? { ...row, savedFiles: row.savedFiles.filter((_, i) => i !== index) }
           : row,
       ),
     );
@@ -1779,16 +1821,6 @@ function EmployeeFormDialogInner({
                               variant="outline"
                               size="icon"
                               className="size-9"
-                              aria-label={t("hr.wizard.diplomaAdd")}
-                              onClick={() => insertDiplomaRowAfter(row.rowId)}
-                            >
-                              <Plus className="size-4" aria-hidden />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              className="size-9"
                               aria-label={t("common.delete")}
                               onClick={() => removeDiplomaRow(row.rowId)}
                             >
@@ -1818,11 +1850,32 @@ function EmployeeFormDialogInner({
                         stagedFiles={row.files}
                         onAdd={(files) => appendDiplomaFiles(row.rowId, files)}
                         onRemove={(index) => removeDiplomaFile(row.rowId, index)}
+                        onRemoveSaved={(index) => removeSavedDiplomaFile(row.rowId, index)}
                         savedFiles={row.savedFiles}
+                        layout="gallery"
                         className="mt-3"
                       />
                     </article>
                   ))}
+                  <button
+                    type="button"
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-md border border-dashed border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors",
+                      "hover:border-cham/40 hover:bg-sunk",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    )}
+                    onClick={() => {
+                      const last = diplomaRows[diplomaRows.length - 1];
+                      if (last) insertDiplomaRowAfter(last.rowId);
+                      else {
+                        diplomaRowsTouchedRef.current = true;
+                        setDiplomaRows([emptyDiplomaRow()]);
+                      }
+                    }}
+                  >
+                    <Plus className="size-3.5" aria-hidden />
+                    {t("hr.wizard.diplomaAdd")}
+                  </button>
                 </div>
               </ProfileBusinessBlock>
 
@@ -2016,6 +2069,7 @@ type WizardAttachmentFileEntry = {
   file?: File;
   previewSrc?: string;
   kind: WizardAttachmentFileKind;
+  openUrl?: string;
 };
 
 function useImageObjectUrl(file: File | undefined) {
@@ -2162,6 +2216,129 @@ function WizardAttachmentEmptyPick({
   );
 }
 
+function attachmentExtensionLabel(fileName: string) {
+  const match = /\.([a-z0-9]{1,5})$/i.exec(fileName.trim());
+  return match ? match[1].toUpperCase() : "";
+}
+
+/** Open a staged (not yet uploaded) file in a new tab via a temporary object URL. */
+function openLocalFileInNewTab(file: File) {
+  const url = URL.createObjectURL(file);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function WizardAttachmentGalleryTile({
+  name,
+  kind,
+  file,
+  previewSrc,
+  openUrl,
+  onRemove,
+}: {
+  name: string;
+  kind: WizardAttachmentFileKind;
+  file?: File;
+  previewSrc?: string;
+  openUrl?: string;
+  onRemove?: () => void;
+}) {
+  const { t } = useI18n();
+  const objectUrl = useImageObjectUrl(file);
+  const savedImageSrc = previewSrc && isImageAttachmentName(name) ? previewSrc : undefined;
+  const imageSrc = objectUrl ?? savedImageSrc;
+  const canOpen = Boolean(file) || Boolean(openUrl);
+  const ext = attachmentExtensionLabel(name);
+
+  const preview = imageSrc ? (
+    <img src={imageSrc} alt="" className="size-full object-cover" />
+  ) : (
+    <span
+      className={cn(
+        "flex size-full flex-col items-center justify-center gap-1",
+        isImageAttachmentName(name) ? "bg-sunk text-muted-foreground" : "bg-cham-soft text-cham",
+      )}
+      aria-hidden
+    >
+      {isImageAttachmentName(name) ? (
+        <ImagePlus className="size-4 shrink-0 opacity-80" strokeWidth={1.75} />
+      ) : (
+        <File className="size-4 shrink-0" strokeWidth={1.75} />
+      )}
+      {ext ? <span className="text-[11px] font-semibold leading-none">{ext}</span> : null}
+    </span>
+  );
+
+  return (
+    <li className="relative w-[132px] overflow-hidden rounded-lg border border-border bg-card">
+      {canOpen ? (
+        file ? (
+          <button
+            type="button"
+            className="relative block h-[84px] w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-label={name}
+            title={name}
+            onClick={() => openLocalFileInNewTab(file)}
+          >
+            {preview}
+          </button>
+        ) : (
+          <a
+            href={openUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative block h-[84px] w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-label={name}
+            title={name}
+          >
+            {preview}
+          </a>
+        )
+      ) : (
+        <div className="relative block h-[84px] w-full overflow-hidden">{preview}</div>
+      )}
+      <span className="pointer-events-none absolute left-1.5 top-[60px] inline-flex rounded bg-white/90 px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-slate-600 shadow-sm">
+        {kind === "saved" ? t("hr.wizard.attachmentsBadgeSaved") : t("hr.wizard.attachmentsBadgeNew")}
+      </span>
+      {onRemove ? (
+        <button
+          type="button"
+          className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/65 text-white transition-colors hover:bg-slate-900/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={t("hr.wizard.attachmentsRemoveFile")}
+          title={t("hr.wizard.attachmentsRemoveFile")}
+          onClick={onRemove}
+        >
+          <X className="size-3" strokeWidth={2.25} aria-hidden />
+        </button>
+      ) : null}
+      <p className="truncate border-t border-border/60 px-2 py-1.5 text-xs font-medium text-foreground" title={name}>
+        {name}
+      </p>
+    </li>
+  );
+}
+
+function WizardAttachmentGalleryAddTile({ onOpen }: { onOpen: () => void }) {
+  const { t } = useI18n();
+  return (
+    <li className="flex w-[132px]">
+      <button
+        type="button"
+        className={cn(
+          "flex min-h-[116px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 text-xs font-medium text-slate-600 transition-colors",
+          "hover:border-slate-400 hover:bg-slate-100/80",
+          "dark:border-border dark:bg-sunk dark:text-muted-foreground dark:hover:bg-card",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        )}
+        onClick={onOpen}
+      >
+        <Upload className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span>{t("hr.wizard.attachmentsAddFile")}</span>
+      </button>
+    </li>
+  );
+}
+
 function WizardMultiFilePickArea({
   id,
   label,
@@ -2172,7 +2349,9 @@ function WizardMultiFilePickArea({
   entries,
   onAdd,
   onRemove,
+  onRemoveSaved,
   savedFiles = [],
+  layout = "list",
   className,
 }: {
   id: string;
@@ -2184,14 +2363,18 @@ function WizardMultiFilePickArea({
   entries?: WizardAttachmentFileEntry[];
   onAdd: (files: FileList | null | undefined) => void;
   onRemove: (index: number) => void;
+  /** Gallery only: remove a saved file (index within savedFiles). Omit to keep saved files read-only. */
+  onRemoveSaved?: (index: number) => void;
   savedFiles?: WizardSavedAttachment[];
+  /** "gallery": Option C thumbnail grid with a dashed "Them file" tile (diploma rows). */
+  layout?: "list" | "gallery";
   className?: string;
 }) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const pickId = `${id}-pick`;
 
-  const listItems: { key: string; entry: WizardAttachmentFileEntry; removeIndex?: number }[] = entries
+  const listItems: { key: string; entry: WizardAttachmentFileEntry; removeIndex?: number; savedIndex?: number }[] = entries
     ? entries.map((entry, index) => ({
         key: `entry-${entry.name}-${index}`,
         entry,
@@ -2200,9 +2383,11 @@ function WizardMultiFilePickArea({
     : [
         ...savedFiles.map((saved, index) => ({
           key: `saved-${saved.fileName}-${index}`,
+          savedIndex: saved.id ? index : undefined,
           entry: {
             name: saved.fileName,
             previewSrc: saved.previewSrc,
+            openUrl: saved.openUrl,
             kind: "saved" as const,
           },
         })),
@@ -2215,6 +2400,56 @@ function WizardMultiFilePickArea({
 
   const hasAnyFiles = listItems.length > 0;
   const openPicker = () => inputRef.current?.click();
+
+  if (layout === "gallery") {
+    return (
+      <div className={cn("min-w-0", className)}>
+        <div className="mb-2 flex items-center gap-1.5">
+          <Label htmlFor={pickId} className={cn(formFieldLabelClass, "mb-0")}>
+            {label}
+          </Label>
+          {hasAnyFiles ? (
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sunk px-1.5 py-px text-[11px] font-medium leading-4 text-muted-foreground">
+              {listItems.length}
+            </span>
+          ) : null}
+        </div>
+        <ul className="flex flex-wrap gap-2.5" role="list">
+          {listItems.map(({ key, entry, removeIndex, savedIndex }) => (
+            <WizardAttachmentGalleryTile
+              key={key}
+              name={entry.name}
+              kind={entry.kind}
+              file={entry.file}
+              previewSrc={entry.previewSrc}
+              openUrl={entry.openUrl}
+              onRemove={
+                removeIndex !== undefined
+                  ? () => onRemove(removeIndex)
+                  : savedIndex !== undefined && onRemoveSaved
+                    ? () => onRemoveSaved(savedIndex)
+                    : undefined
+              }
+            />
+          ))}
+          <WizardAttachmentGalleryAddTile onOpen={openPicker} />
+        </ul>
+        <input
+          ref={inputRef}
+          id={id}
+          type="file"
+          multiple
+          accept={accept}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            onAdd(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("min-w-0", className)}>

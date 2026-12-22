@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ExternalLink, Loader2, Pencil, Trash2, Upload, UserRound } from "lucide-react";
+import { FileText, Loader2, Paperclip, Pencil, Upload, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   AppDialog,
@@ -11,9 +11,15 @@ import {
 } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import {
   clearEmployeeAvatar,
@@ -32,7 +38,9 @@ import { useEmployee } from "@/hooks/use-employee";
 import { useEmployeeDocuments } from "@/hooks/use-employee-documents";
 import type {
   ContractType,
+  EducationLevel,
   Employee,
+  EmployeeDocument,
   EmployeeDocumentType,
   LaborContractType,
 } from "@/types/employees";
@@ -78,6 +86,7 @@ export function EmployeeDetailDialog({
   employeeId,
   orgUnits,
   contractTypes = [],
+  educationLevels = [],
   canManage = false,
   onEdit,
 }: {
@@ -86,6 +95,7 @@ export function EmployeeDetailDialog({
   employeeId: string | null;
   orgUnits: OrgUnit[];
   contractTypes?: ContractType[];
+  educationLevels?: EducationLevel[];
   canManage?: boolean;
   onEdit?: (id: string) => void;
 }) {
@@ -195,6 +205,30 @@ export function EmployeeDetailDialog({
         : [],
     [documents, employeeId],
   );
+
+  const diplomaGroups = useMemo(
+    () => (employee ? buildDiplomaGroups(employee, employeeDiplomas, educationLevels) : []),
+    [employee, employeeDiplomas, educationLevels],
+  );
+
+  const contractGroups = useMemo(() => buildContractGroups(employeeContracts), [employeeContracts]);
+
+  const attachmentGroups = useMemo(() => buildAttachmentGroups(employeeDocs), [employeeDocs]);
+
+  /** Catalog levels (rankOrder) + the employee's own levels, de-duplicated by name. */
+  const diplomaOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const options: Array<{ value: string; label: string }> = [];
+    const sorted = [...educationLevels].sort((a, b) => (a.rankOrder ?? 0) - (b.rankOrder ?? 0));
+    for (const level of [...sorted, ...(employee?.educationLevels ?? [])]) {
+      const name = level.name.trim();
+      const key = name.toLowerCase();
+      if (!name || seen.has(key)) continue;
+      seen.add(key);
+      options.push({ value: name, label: name });
+    }
+    return options;
+  }, [educationLevels, employee]);
 
   const placement = employee ? orgPlacementLabels(orgUnits, employee.orgUnitId) : null;
 
@@ -503,32 +537,16 @@ export function EmployeeDetailDialog({
                 className={detailTabPanelClass(tab, "diplomas")}
               >
                 <div className="space-y-3">
-                  {employee.educationLevels?.length ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="mr-1 text-xs font-medium text-muted-foreground">
-                        {t("catalog.educationLevels")}
-                      </span>
-                      {employee.educationLevels.map((level) => (
-                        <Badge key={level.id} variant="secondary">
-                          {level.name}
-                        </Badge>
-                      ))}
-                    </div>
-                  ) : null}
                   {canManage ? (
-                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
-                      <Input
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
+                      <DetailSelect
                         value={diplomaTitle}
-                        onChange={(e) => setDiplomaTitle(e.target.value)}
-                        placeholder={t("hr.wizard.diplomaName")}
-                        className="h-8 min-w-[10rem] flex-1 text-xs"
+                        onValueChange={setDiplomaTitle}
+                        placeholder="Chọn bằng cấp..."
+                        options={diplomaOptions}
+                        className="min-w-[10rem] flex-1"
                       />
-                      <Input
-                        type="file"
-                        accept="image/jpeg,image/png,.pdf"
-                        onChange={(e) => setDiplomaFile(e.target.files?.[0] ?? null)}
-                        className="h-8 w-52 text-xs"
-                      />
+                      <DetailFilePicker file={diplomaFile} onChange={setDiplomaFile} />
                       <Button
                         type="button"
                         size="sm"
@@ -556,54 +574,24 @@ export function EmployeeDetailDialog({
                       </Button>
                     </div>
                   ) : null}
-                  {employeeDiplomas.length ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[28rem] text-sm">
-                        <thead>
-                          <tr className="border-b text-left text-xs text-muted-foreground">
-                            <th className="pb-2 pr-3">{t("hr.wizard.diplomaName")}</th>
-                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
-                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {employeeDiplomas.map((doc) => (
-                            <tr key={doc.id} className="border-b border-border/50">
-                              <td className="py-2 pr-3">{doc.title || "—"}</td>
-                              <td className="py-2 pr-3 font-mono text-xs">
-                                {doc.downloadUrl ? (
-                                  <a
-                                    href={doc.downloadUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                                  >
-                                    {doc.fileName}
-                                    <ExternalLink className="size-3" />
-                                  </a>
-                                ) : (
-                                  doc.fileName || "—"
-                                )}
-                              </td>
-                              {canManage ? (
-                                <td className="py-2 text-right">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    disabled={busyDocId === doc.id}
-                                    aria-label="Xóa file"
-                                    onClick={() => void handleDeleteDoc(doc.id)}
-                                  >
-                                    <Trash2 className="size-3.5 text-destructive" />
-                                  </Button>
-                                </td>
-                              ) : null}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                  {diplomaGroups.length ? (
+                    <DetailDocGroups
+                      tabKey="diplomas"
+                      groups={diplomaGroups}
+                      canManage={canManage}
+                      busyDocId={busyDocId}
+                      uploadingTab={uploadingTab}
+                      onDelete={(id) => void handleDeleteDoc(id)}
+                      onUpload={(group, file) =>
+                        void handleUploadDoc({
+                          tabKey: "diplomas:" + group.key,
+                          documentType: "diploma",
+                          title: group.upload.title || file.name,
+                          file,
+                          onDone: () => {},
+                        })
+                      }
+                    />
                   ) : (
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
                   )}
@@ -618,25 +606,15 @@ export function EmployeeDetailDialog({
               >
                 <div className="space-y-3">
                   {canManage ? (
-                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
-                      <select
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
+                      <DetailSelect
                         value={contractType}
-                        onChange={(e) => setContractType(e.target.value)}
-                        className="h-8 min-w-[11rem] flex-1 rounded-md border border-input bg-background px-2 text-xs"
-                      >
-                        <option value="">— {t("entity.contractType")} —</option>
-                        {contractTypes.map((ct) => (
-                          <option key={ct.code} value={ct.code}>
-                            {ct.name}
-                          </option>
-                        ))}
-                      </select>
-                      <Input
-                        type="file"
-                        accept="image/jpeg,image/png,.pdf"
-                        onChange={(e) => setContractFile(e.target.files?.[0] ?? null)}
-                        className="h-8 w-52 text-xs"
+                        onValueChange={setContractType}
+                        placeholder="Chọn loại hợp đồng..."
+                        options={contractTypes.map((ct) => ({ value: ct.code, label: ct.name }))}
+                        className="min-w-[11rem] flex-1"
                       />
+                      <DetailFilePicker file={contractFile} onChange={setContractFile} />
                       <Button
                         type="button"
                         size="sm"
@@ -666,54 +644,25 @@ export function EmployeeDetailDialog({
                       </Button>
                     </div>
                   ) : null}
-                  {employeeContracts.length ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[28rem] text-sm">
-                        <thead>
-                          <tr className="border-b text-left text-xs text-muted-foreground">
-                            <th className="pb-2 pr-3">{t("entity.contractType")}</th>
-                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
-                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {employeeContracts.map((doc) => (
-                            <tr key={doc.id} className="border-b border-border/50">
-                              <td className="py-2 pr-3">{doc.contractTypeName || doc.title || "—"}</td>
-                              <td className="py-2 pr-3 font-mono text-xs">
-                                {doc.downloadUrl ? (
-                                  <a
-                                    href={doc.downloadUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                                  >
-                                    {doc.fileName}
-                                    <ExternalLink className="size-3" />
-                                  </a>
-                                ) : (
-                                  doc.fileName || "—"
-                                )}
-                              </td>
-                              {canManage ? (
-                                <td className="py-2 text-right">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    disabled={busyDocId === doc.id}
-                                    aria-label="Xóa file"
-                                    onClick={() => void handleDeleteDoc(doc.id)}
-                                  >
-                                    <Trash2 className="size-3.5 text-destructive" />
-                                  </Button>
-                                </td>
-                              ) : null}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                  {contractGroups.length ? (
+                    <DetailDocGroups
+                      tabKey="contracts"
+                      groups={contractGroups}
+                      canManage={canManage}
+                      busyDocId={busyDocId}
+                      uploadingTab={uploadingTab}
+                      onDelete={(id) => void handleDeleteDoc(id)}
+                      onUpload={(group, file) =>
+                        void handleUploadDoc({
+                          tabKey: "contracts:" + group.key,
+                          documentType: "labor_contract",
+                          title: group.upload.title || file.name,
+                          contractType: group.upload.contractType ?? null,
+                          file,
+                          onDone: () => {},
+                        })
+                      }
+                    />
                   ) : (
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
                   )}
@@ -728,27 +677,24 @@ export function EmployeeDetailDialog({
               >
                 <div className="space-y-3">
                   {canManage ? (
-                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 bg-background/60 p-2">
-                      <select
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
+                      <DetailSelect
                         value={docType}
-                        onChange={(e) => setDocType(e.target.value as "national_id_scan" | "other")}
-                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                      >
-                        <option value="national_id_scan">{enumLabel(t, "documentType", "national_id_scan")}</option>
-                        <option value="other">{enumLabel(t, "documentType", "other")}</option>
-                      </select>
+                        onValueChange={(v) => setDocType(v === "other" ? "other" : "national_id_scan")}
+                        placeholder="Chọn loại hồ sơ..."
+                        options={[
+                          { value: "national_id_scan", label: "Ảnh CCCD" },
+                          { value: "other", label: "Tài liệu khác" },
+                        ]}
+                        className="w-[9.5rem]"
+                      />
                       <Input
                         value={docTitle}
                         onChange={(e) => setDocTitle(e.target.value)}
                         placeholder={t("field.title")}
                         className="h-8 min-w-[9rem] flex-1 text-xs"
                       />
-                      <Input
-                        type="file"
-                        accept="image/jpeg,image/png,.pdf"
-                        onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-                        className="h-8 w-48 text-xs"
-                      />
+                      <DetailFilePicker file={docFile} onChange={setDocFile} />
                       <Button
                         type="button"
                         size="sm"
@@ -776,56 +722,32 @@ export function EmployeeDetailDialog({
                       </Button>
                     </div>
                   ) : null}
-                  {employeeDocs.length ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[32rem] text-sm">
-                        <thead>
-                          <tr className="border-b text-left text-xs text-muted-foreground">
-                            <th className="pb-2 pr-3">{t("field.documentType")}</th>
-                            <th className="pb-2 pr-3">{t("field.title")}</th>
-                            <th className="pb-2 pr-3">{t("field.fileName")}</th>
-                            {canManage ? <th className="pb-2 text-right">{t("common.actions")}</th> : null}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {employeeDocs.map((doc) => (
-                            <tr key={doc.id} className="border-b border-border/50">
-                              <td className="py-2 pr-3">{enumLabel(t, "documentType", doc.documentType)}</td>
-                              <td className="py-2 pr-3">{doc.title || "—"}</td>
-                              <td className="py-2 pr-3 font-mono text-xs">
-                                {doc.downloadUrl ? (
-                                  <a
-                                    href={doc.downloadUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-primary hover:underline"
-                                  >
-                                    {doc.fileName}
-                                    <ExternalLink className="size-3" />
-                                  </a>
-                                ) : (
-                                  doc.fileName || "—"
-                                )}
-                              </td>
-                              {canManage ? (
-                                <td className="py-2 text-right">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    disabled={busyDocId === doc.id}
-                                    aria-label="Xóa file"
-                                    onClick={() => void handleDeleteDoc(doc.id)}
-                                  >
-                                    <Trash2 className="size-3.5 text-destructive" />
-                                  </Button>
-                                </td>
-                              ) : null}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                  {attachmentGroups.length ? (
+                    <DetailDocGroups
+                      tabKey="documents"
+                      groups={attachmentGroups}
+                      canManage={canManage}
+                      busyDocId={busyDocId}
+                      uploadingTab={uploadingTab}
+                      subtitleFor={(doc) => {
+                        const title = doc.title?.trim();
+                        return title && title !== doc.fileName ? title : null;
+                      }}
+                      onDelete={(id) => void handleDeleteDoc(id)}
+                      onUpload={(group, file) => {
+                        const type = group.upload.documentType;
+                        // "other" requires a title: reuse the bar's title if typed, else the file name.
+                        const title =
+                          type === "other" ? docTitle.trim() || file.name.replace(/\.[^.]+$/, "") : null;
+                        void handleUploadDoc({
+                          tabKey: "documents:" + group.key,
+                          documentType: type,
+                          title,
+                          file,
+                          onDone: () => {},
+                        });
+                      }}
+                    />
                   ) : (
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noDocuments")}</p>
                   )}
@@ -837,6 +759,411 @@ export function EmployeeDetailDialog({
         </DialogFormShell>
       ) : null}
     </AppDialog>
+  );
+}
+
+type DetailDocGroup = {
+  key: string;
+  label: string;
+  docs: EmployeeDocument[];
+  /** Upload params used by the group's inline "Thêm file" tile. */
+  upload: {
+    documentType: EmployeeDocumentType;
+    title?: string | null;
+    contractType?: LaborContractType | null;
+  };
+};
+
+function normalizeGroupKey(value: string | null | undefined) {
+  return (value ?? "").trim().toLowerCase();
+}
+
+function isImageDocument(doc: EmployeeDocument) {
+  if (doc.contentType) return doc.contentType.startsWith("image/");
+  return /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(doc.fileName);
+}
+
+function documentExtensionLabel(doc: EmployeeDocument) {
+  const match = /\.([a-z0-9]{1,5})$/i.exec(doc.fileName.trim());
+  if (match) return match[1].toUpperCase();
+  if (doc.contentType === "application/pdf") return "PDF";
+  return "";
+}
+
+type EducationLevelLike = Pick<EducationLevel, "id" | "name"> & { rankOrder?: number };
+
+/** Diploma groups: employee education levels first (saved order), then extra diploma titles. */
+function buildDiplomaGroups(
+  employee: Employee,
+  diplomas: EmployeeDocument[],
+  catalog: EducationLevel[],
+): DetailDocGroup[] {
+  const groups: DetailDocGroup[] = [];
+  const byKey = new Map<string, DetailDocGroup>();
+  const addGroup = (label: string) => {
+    const key = normalizeGroupKey(label) || "khác";
+    let group = byKey.get(key);
+    if (!group) {
+      group = {
+        key,
+        label: label.trim() || "Khác",
+        docs: [],
+        upload: { documentType: "diploma", title: label.trim() || null },
+      };
+      byKey.set(key, group);
+      groups.push(group);
+    }
+    return group;
+  };
+
+  const levelsById = new Map<string, EducationLevelLike>(
+    (employee.educationLevels ?? []).map((level) => [level.id, level] as const),
+  );
+  const orderedLevels: EducationLevelLike[] = [];
+  if (employee.educationLevelIds?.length) {
+    for (const id of employee.educationLevelIds) {
+      const level = levelsById.get(id);
+      if (level) orderedLevels.push(level);
+    }
+    for (const level of employee.educationLevels ?? []) {
+      if (!orderedLevels.includes(level)) orderedLevels.push(level);
+    }
+  } else {
+    orderedLevels.push(
+      ...[...(employee.educationLevels ?? [])].sort((a, b) => (a.rankOrder ?? 0) - (b.rankOrder ?? 0)),
+    );
+  }
+  for (const level of orderedLevels) {
+    if (level.name.trim()) addGroup(level.name);
+  }
+
+  const matchCatalog = [...catalog, ...(employee.educationLevels ?? [])];
+  for (const doc of diplomas) {
+    const title = (doc.title ?? "").trim();
+    const key = normalizeGroupKey(title);
+    let group = key ? byKey.get(key) : undefined;
+    if (!group && key) {
+      // Same rule as the edit form: "Đại học - ..." belongs to the "Đại học" level.
+      let best: DetailDocGroup | undefined;
+      for (const candidate of groups) {
+        if (!key.startsWith(candidate.key)) continue;
+        const next = key.charAt(candidate.key.length);
+        if (/[\p{L}\p{N}]/u.test(next)) continue;
+        if (!best || candidate.key.length > best.key.length) best = candidate;
+      }
+      if (!best) {
+        const level = matchCatalog.find((item) => normalizeGroupKey(item.name) === key);
+        if (level) best = byKey.get(normalizeGroupKey(level.name));
+      }
+      group = best;
+    }
+    (group ?? addGroup(title || "Khác")).docs.push(doc);
+  }
+  return groups;
+}
+
+function buildContractGroups(contracts: EmployeeDocument[]): DetailDocGroup[] {
+  const groups: DetailDocGroup[] = [];
+  const byKey = new Map<string, DetailDocGroup>();
+  for (const doc of contracts) {
+    const label = (doc.contractTypeName || doc.title || "Hợp đồng").trim();
+    const key = doc.contractType ? "code:" + doc.contractType : "label:" + normalizeGroupKey(label);
+    let group = byKey.get(key);
+    if (!group) {
+      group = {
+        key,
+        label,
+        docs: [],
+        upload: {
+          documentType: "labor_contract",
+          title: doc.contractTypeName || doc.title || null,
+          contractType: doc.contractType ?? null,
+        },
+      };
+      byKey.set(key, group);
+      groups.push(group);
+    }
+    group.docs.push(doc);
+  }
+  return groups;
+}
+
+function buildAttachmentGroups(docs: EmployeeDocument[]): DetailDocGroup[] {
+  const groups: DetailDocGroup[] = [];
+  const order: Array<{ type: "national_id_scan" | "other"; label: string }> = [
+    { type: "national_id_scan", label: "Ảnh CCCD" },
+    { type: "other", label: "Tài liệu khác" },
+  ];
+  for (const { type, label } of order) {
+    const list = docs.filter((doc) => doc.documentType === type);
+    if (!list.length) continue;
+    groups.push({ key: type, label, docs: list, upload: { documentType: type, title: null } });
+  }
+  const rest = docs.filter((doc) => doc.documentType !== "national_id_scan" && doc.documentType !== "other");
+  if (rest.length) {
+    groups.push({ key: "rest", label: "Khác", docs: rest, upload: { documentType: "other", title: null } });
+  }
+  return groups;
+}
+
+const DETAIL_DOC_ACCEPT = "image/jpeg,image/png,.pdf";
+
+function DetailSelect({
+  value,
+  onValueChange,
+  placeholder,
+  options,
+  className,
+  ariaLabel,
+}: {
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder: string;
+  options: Array<{ value: string; label: string }>;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <Select value={value || null} items={options} onValueChange={(v) => onValueChange(v ?? "")}>
+      <SelectTrigger size="sm" className={cn("h-8 text-xs", className)} aria-label={ariaLabel ?? placeholder}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value}>
+            {opt.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function DetailFilePicker({
+  file,
+  onChange,
+  disabled,
+}: {
+  file: File | null;
+  onChange: (file: File | null) => void;
+  disabled?: boolean;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div
+      className={cn(
+        "inline-flex h-8 min-w-0 max-w-[15rem] items-center rounded-lg border border-dashed border-input bg-background text-xs text-muted-foreground transition-colors hover:bg-muted/50",
+        file && "border-solid text-foreground",
+        disabled && "pointer-events-none opacity-50",
+      )}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept={DETAIL_DOC_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          const picked = e.target.files?.[0] ?? null;
+          e.target.value = "";
+          if (picked) onChange(picked);
+        }}
+      />
+      <button
+        type="button"
+        className="inline-flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        title={file?.name}
+        onClick={() => inputRef.current?.click()}
+      >
+        <Paperclip className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="truncate">{file ? file.name : "Chọn file (ảnh / PDF)"}</span>
+      </button>
+      {file ? (
+        <button
+          type="button"
+          className="mr-1.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Bỏ chọn file"
+          title="Bỏ chọn file"
+          onClick={() => onChange(null)}
+        >
+          <X className="size-3" strokeWidth={2.25} aria-hidden />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function DetailDocTile({
+  doc,
+  subtitle,
+  canManage,
+  busy,
+  onDelete,
+}: {
+  doc: EmployeeDocument;
+  subtitle?: string | null;
+  canManage: boolean;
+  busy: boolean;
+  onDelete: () => void;
+}) {
+  const imageSrc = isImageDocument(doc) ? doc.downloadUrl?.trim() || undefined : undefined;
+  const ext = documentExtensionLabel(doc);
+  const name = doc.fileName || "—";
+
+  const preview = imageSrc ? (
+    <img src={imageSrc} alt="" className="size-full object-cover" loading="lazy" />
+  ) : (
+    <span
+      className={cn(
+        "flex size-full flex-col items-center justify-center gap-1",
+        isImageDocument(doc) ? "bg-muted/50 text-muted-foreground" : "bg-blue-50/70 text-blue-600 dark:bg-blue-950/30",
+      )}
+      aria-hidden
+    >
+      <FileText className="size-4 shrink-0" strokeWidth={1.75} />
+      {ext ? <span className="text-[11px] font-semibold leading-none">{ext}</span> : null}
+    </span>
+  );
+
+  return (
+    <li className="relative w-[132px] overflow-hidden rounded-lg border border-border bg-card">
+      {doc.downloadUrl ? (
+        <a
+          href={doc.downloadUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative block h-[84px] w-full cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-label={name}
+          title={subtitle ? name + " · " + subtitle : name}
+        >
+          {preview}
+        </a>
+      ) : (
+        <div className="relative block h-[84px] w-full overflow-hidden" title={name}>
+          {preview}
+        </div>
+      )}
+      {canManage ? (
+        <button
+          type="button"
+          className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/65 text-white transition-colors hover:bg-slate-900/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+          aria-label="Xóa file"
+          title="Xóa file"
+          disabled={busy}
+          onClick={onDelete}
+        >
+          {busy ? (
+            <Loader2 className="size-3 animate-spin" aria-hidden />
+          ) : (
+            <X className="size-3" strokeWidth={2.25} aria-hidden />
+          )}
+        </button>
+      ) : null}
+      <div className="border-t border-border/60 px-2 py-1.5">
+        <p className="truncate text-xs font-medium text-foreground" title={name}>
+          {name}
+        </p>
+        {subtitle ? (
+          <p className="truncate text-[10.5px] leading-tight text-muted-foreground" title={subtitle}>
+            {subtitle}
+          </p>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function DetailDocAddTile({ busy, onPick }: { busy: boolean; onPick: (file: File) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <li className="flex w-[132px]">
+      <input
+        ref={inputRef}
+        type="file"
+        accept={DETAIL_DOC_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          const picked = e.target.files?.[0] ?? null;
+          e.target.value = "";
+          if (picked) onPick(picked);
+        }}
+      />
+      <button
+        type="button"
+        disabled={busy}
+        className={cn(
+          "flex min-h-[116px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 text-xs font-medium text-slate-600 transition-colors",
+          "hover:border-slate-400 hover:bg-slate-100/80",
+          "dark:border-border dark:bg-sunk dark:text-muted-foreground dark:hover:bg-card",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "disabled:cursor-wait disabled:opacity-70",
+        )}
+        onClick={() => inputRef.current?.click()}
+      >
+        {busy ? (
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+        ) : (
+          <Upload className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+        )}
+        <span>Thêm file</span>
+      </button>
+    </li>
+  );
+}
+
+function DetailDocGroups({
+  tabKey,
+  groups,
+  canManage,
+  busyDocId,
+  uploadingTab,
+  subtitleFor,
+  onDelete,
+  onUpload,
+}: {
+  tabKey: string;
+  groups: DetailDocGroup[];
+  canManage: boolean;
+  busyDocId: string | null;
+  uploadingTab: string | null;
+  subtitleFor?: (doc: EmployeeDocument) => string | null;
+  onDelete: (documentId: string) => void;
+  onUpload: (group: DetailDocGroup, file: File) => void;
+}) {
+  return (
+    <div className="space-y-2.5">
+      {groups.map((group) => (
+        <section key={group.key} className="rounded-xl border border-border/70 bg-background/60 p-3">
+          <div className="mb-2.5 flex items-center gap-2">
+            <h4 className="truncate text-[13px] font-semibold text-foreground" title={group.label}>
+              {group.label}
+            </h4>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground">
+              {group.docs.length}
+            </span>
+          </div>
+          <ul className="flex flex-wrap gap-2.5">
+            {group.docs.map((doc) => (
+              <DetailDocTile
+                key={doc.id}
+                doc={doc}
+                subtitle={subtitleFor?.(doc) ?? null}
+                canManage={canManage}
+                busy={busyDocId === doc.id}
+                onDelete={() => onDelete(doc.id)}
+              />
+            ))}
+            {canManage ? (
+              <DetailDocAddTile
+                busy={uploadingTab === tabKey + ":" + group.key}
+                onPick={(file) => onUpload(group, file)}
+              />
+            ) : null}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
