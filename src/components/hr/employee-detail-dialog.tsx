@@ -1,15 +1,25 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { FileText, Loader2, Paperclip, Pencil, Upload, UserRound, X } from "lucide-react";
-import { toast } from "sonner";
+import { isValidElement, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  AppDialog,
-  DialogDetailField,
-  DialogDetailGrid,
-  DialogFormBody,
-} from "@/components/shared/app-dialog";
+  Building2,
+  ClipboardList,
+  Contact,
+  FileText,
+  GraduationCap,
+  Loader2,
+  Paperclip,
+  Pencil,
+  Upload,
+  User,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { toast } from "sonner";
+import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
+import { DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +40,6 @@ import {
   validateUploadFile,
 } from "@/lib/files/upload";
 import { useAuthStore } from "@/stores/auth-store";
-import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { orgPlacementLabels } from "@/lib/hr/employee-profile";
@@ -59,23 +68,32 @@ type TabId =
   | "contracts"
   | "documents";
 
-const DETAIL_TABS = [
-  "identity",
-  "contact",
-  "placement",
-  "labor",
-  "payroll",
-  "diplomas",
-  "contracts",
-  "documents",
-] as const satisfies readonly TabId[];
+const INFO_TABS = ["identity", "contact", "placement", "labor", "payroll"] as const satisfies readonly TabId[];
+const DOC_TABS = ["diplomas", "contracts", "documents"] as const satisfies readonly TabId[];
+
+const TAB_META: Record<TabId, { icon: LucideIcon; subtitle: string }> = {
+  identity: { icon: User, subtitle: "Thông tin cá nhân cơ bản và ảnh đại diện" },
+  contact: { icon: Contact, subtitle: "CCCD, liên hệ và địa chỉ" },
+  placement: { icon: Building2, subtitle: "Bộ phận, chức danh và nơi làm việc" },
+  labor: { icon: ClipboardList, subtitle: "Loại lao động, thời gian làm việc và quản lý" },
+  payroll: { icon: Wallet, subtitle: "Lương, phụ cấp, bảo hiểm và ngân hàng" },
+  diplomas: { icon: GraduationCap, subtitle: "Bằng cấp, chứng chỉ đã tải lên" },
+  contracts: { icon: FileText, subtitle: "Hợp đồng lao động đã tải lên" },
+  documents: { icon: Paperclip, subtitle: "Ảnh CCCD và tài liệu khác" },
+};
+
+const STATUS_DOT: Record<Employee["status"], string> = {
+  active: "bg-emerald-500",
+  probation: "bg-amber-500",
+  resigned: "bg-muted-foreground/50",
+};
 
 const DETAIL_DIALOG_CHROME =
-  "sm:w-[min(52rem,calc(100%-2rem))] sm:h-[min(88dvh,42rem)] sm:max-h-[88dvh]";
+  "sm:w-[min(880px,calc(100%-2rem))] sm:h-[min(86dvh,640px)] sm:max-h-[86dvh]";
 
-function detailTabPanelClass(activeTab: TabId, id: TabId) {
+function detailDocPanelClass(activeTab: TabId, id: TabId) {
   return cn(
-    "col-start-1 row-start-1 mt-0 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4 data-[hidden]:hidden",
+    "rounded-lg border border-border/70 bg-sunk/40 p-3 sm:p-4",
     activeTab !== id && "hidden",
   );
 }
@@ -293,249 +311,206 @@ export function EmployeeDetailDialog({
           </DialogFormBody>
         </DialogFormShell>
       ) : employee ? (
-        <DialogFormShell
-          title={title}
-          icon={<UserRound />}
-          footer={
-            <>
-              {onEdit && employeeId ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onEdit(employeeId);
-                  }}
-                >
-                  <Pencil className="size-4" />
-                  {t("hr.list.action.editProfile")}
-                </Button>
-              ) : null}
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t("common.close")}
-              </Button>
-            </>
-          }
-        >
-          <DialogFormBody className="flex min-h-0 flex-1 flex-col gap-3 pt-2">
-            <Tabs
-              className="flex min-h-0 flex-1 flex-col gap-3"
-              value={tab}
-              onValueChange={(v) => setTab(v as TabId)}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row">
+          {/* Left sidebar: profile summary + vertical nav */}
+          <aside className="flex shrink-0 flex-col border-b bg-muted/30 p-3 sm:w-[232px] sm:border-r sm:border-b-0 sm:p-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 sm:border-b sm:border-border/70 sm:px-1 sm:pb-3">
+              <SidebarAvatar employee={employee} />
+              <div className="min-w-0 flex-1">
+                <DialogTitle className="truncate text-sm font-semibold leading-snug text-foreground">
+                  {employee.name}
+                </DialogTitle>
+                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="truncate">{employee.code}</span>
+                  <span aria-hidden>·</span>
+                  <span className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[employee.status])} aria-hidden />
+                  <span className="truncate">{enumLabel(t, "employment", employee.status)}</span>
+                </p>
+              </div>
+            </div>
+
+            <nav
+              aria-label={title}
+              className="mt-2.5 flex gap-1 overflow-x-auto pb-0.5 sm:mt-3 sm:min-h-0 sm:flex-1 sm:flex-col sm:gap-3 sm:overflow-x-visible sm:overflow-y-auto sm:pb-0"
             >
-              <TabsList
-                variant="segmented"
-                className="grid w-full shrink-0 grid-cols-3 sm:grid-cols-4 lg:grid-cols-8"
-              >
-                <TabsIndicator />
-                {DETAIL_TABS.map((id) => (
-                  <TabsTrigger key={id} value={id} className="text-xs sm:text-sm">
-                    {t(`hr.detail.tab.${id}`)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              <SidebarNavGroup
+                label="Hồ sơ nhân viên"
+                ids={INFO_TABS}
+                tab={tab}
+                onSelect={setTab}
+                labelFor={(id) => t(`hr.detail.tab.${id}`)}
+              />
+              <SidebarNavGroup
+                label="Tài liệu đính kèm"
+                ids={DOC_TABS}
+                tab={tab}
+                onSelect={setTab}
+                labelFor={(id) => t(`hr.detail.tab.${id}`)}
+                counts={{
+                  diplomas: employeeDiplomas.length,
+                  contracts: employeeContracts.length,
+                  documents: employeeDocs.length,
+                }}
+              />
+            </nav>
+          </aside>
 
-              <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1">
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="identity"
-                className={detailTabPanelClass(tab, "identity")}
-              >
-                <DialogDetailGrid variant="cards">
-                  <DialogDetailField label={t("field.name")} layout="wide" value={employee.name} />
-                  <DialogDetailField label={t("field.preferredName")} value={employee.preferredName || "—"} />
-                  <DialogDetailField
-                    label={t("field.avatarFileName")}
-                    layout="wide"
-                    value={
-                      <EmployeeAvatarPreview
-                        employee={employee}
-                        canEdit={canEditAvatar}
-                        onChanged={async () => {
-                          notifyApiResourceChanged("employees");
-                          await reloadEmployee();
-                        }}
-                      />
-                    }
-                  />
-                  <DialogDetailField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
-                  <DialogDetailField label={t("field.birthDate")} value={detailValue("birthDate", employee.birthDate)} />
-                  <DialogDetailField label={t("field.birthPlace")} value={employee.birthPlace || "—"} />
-                  <DialogDetailField label={t("field.nationality")} value={employee.nationality} />
-                  <DialogDetailField label={t("field.ethnicity")} value={employee.ethnicity} />
-                </DialogDetailGrid>
-              </TabsContent>
+          {/* Right pane: header + scrollable body + footer */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 pr-12 sm:px-6 sm:py-4 sm:pr-12">
+              <div className="min-w-0">
+                <h3 className="truncate text-base font-semibold text-foreground">{t(`hr.detail.tab.${tab}`)}</h3>
+                <p className="truncate text-xs text-muted-foreground">{TAB_META[tab].subtitle}</p>
+              </div>
+            </header>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="contact"
-                className={detailTabPanelClass(tab, "contact")}
-              >
-                <DialogDetailGrid variant="cards">
-                  <DialogDetailField
-                    label={t("field.nationalId")}
-                    value={employee.nationalId ? maskNationalId(employee.nationalId) : "—"}
-                  />
-                  <DialogDetailField
-                    label={t("field.nationalIdIssuedOn")}
-                    value={detailValue("nationalIdIssuedOn", employee.nationalIdIssuedOn)}
-                  />
-                  <DialogDetailField
-                    label={t("field.nationalIdIssuedAt")}
-                    layout="wide"
-                    value={employee.nationalIdIssuedAt || "—"}
-                  />
-                  <DialogDetailField label={t("field.phone")} value={employee.phone} />
-                  <DialogDetailField label={t("field.workEmail")} value={employee.workEmail || "—"} />
-                  <DialogDetailField label={t("field.personalEmail")} value={employee.personalEmail || "—"} />
-                  <DialogDetailField
-                    label={t("field.permanentAddress")}
-                    layout="full"
-                    value={employee.permanentAddress || "—"}
-                  />
-                  <DialogDetailField label={t("field.address")} layout="full" value={employee.address} />
-                  <DialogDetailField
-                    label={t("field.emergencyContact")}
-                    layout="wide"
-                    value={employee.emergencyContact || "—"}
-                  />
-                </DialogDetailGrid>
-              </TabsContent>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+              <div hidden={tab !== "identity"} className={cn(tab !== "identity" && "hidden")}>
+                <EmployeeAvatarPreview
+                  employee={employee}
+                  canEdit={canEditAvatar}
+                  onChanged={async () => {
+                    notifyApiResourceChanged("employees");
+                    await reloadEmployee();
+                  }}
+                />
+                <InfoGrid className="mt-5">
+                  <InfoField label={t("field.name")} value={employee.name} />
+                  <InfoField label={t("field.preferredName")} value={employee.preferredName} />
+                  <InfoField label={t("field.gender")} value={detailValue("gender", employee.gender)} />
+                  <InfoField label={t("field.birthDate")} value={detailValue("birthDate", employee.birthDate)} />
+                  <InfoField label={t("field.birthPlace")} value={employee.birthPlace} />
+                  <InfoField label={t("field.nationality")} value={employee.nationality} />
+                  <InfoField label={t("field.ethnicity")} value={employee.ethnicity} />
+                </InfoGrid>
+              </div>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="placement"
-                className={detailTabPanelClass(tab, "placement")}
-              >
-                <DialogDetailGrid variant="cards">
-                  <DialogDetailField label={t("field.department")} layout="wide" value={employee.department} />
-                  <DialogDetailField label={t("field.jobTitleId")} value={employee.jobTitleName || "—"} />
-                  <DialogDetailField label={t("field.workLocation")} value={employee.workLocation} />
-                  <DialogDetailField label={t("field.managementTitle")} value={employee.managementTitle || "—"} />
+              <div hidden={tab !== "contact"} className={cn("space-y-6", tab !== "contact" && "hidden")}>
+                <InfoSection title="CCCD">
+                  <InfoGrid>
+                    <InfoField
+                      label={t("field.nationalId")}
+                      value={employee.nationalId ? maskNationalId(employee.nationalId) : null}
+                    />
+                    <InfoField
+                      label={t("field.nationalIdIssuedOn")}
+                      value={detailValue("nationalIdIssuedOn", employee.nationalIdIssuedOn)}
+                    />
+                    <InfoField label={t("field.nationalIdIssuedAt")} value={employee.nationalIdIssuedAt} wide />
+                  </InfoGrid>
+                </InfoSection>
+                <InfoSection title="Liên hệ & địa chỉ">
+                  <InfoGrid>
+                    <InfoField label={t("field.phone")} value={employee.phone} />
+                    <InfoField label={t("field.workEmail")} value={employee.workEmail} />
+                    <InfoField label={t("field.personalEmail")} value={employee.personalEmail} />
+                    <InfoField label={t("field.permanentAddress")} value={employee.permanentAddress} wide />
+                    <InfoField label={t("field.address")} value={employee.address} wide />
+                    <InfoField label={t("field.emergencyContact")} value={employee.emergencyContact} wide />
+                  </InfoGrid>
+                </InfoSection>
+              </div>
+
+              <div hidden={tab !== "placement"} className={cn(tab !== "placement" && "hidden")}>
+                <InfoGrid>
+                  <InfoField label={t("field.department")} value={employee.department} />
+                  <InfoField label={t("field.jobTitleId")} value={employee.jobTitleName} />
+                  <InfoField label={t("field.workLocation")} value={employee.workLocation} />
+                  <InfoField label={t("field.managementTitle")} value={employee.managementTitle} />
                   {placement ? (
                     <>
-                      <DialogDetailField label={t("hr.wizard.placementDivision")} value={placement.divisionLabel} />
-                      <DialogDetailField label={t("hr.wizard.placementUnit")} value={placement.unitLabel} />
-                      <DialogDetailField label={t("hr.wizard.placementDept")} value={placement.departmentLabel} />
+                      <InfoField label={t("hr.wizard.placementDivision")} value={placement.divisionLabel} />
+                      <InfoField label={t("hr.wizard.placementUnit")} value={placement.unitLabel} />
+                      <InfoField label={t("hr.wizard.placementDept")} value={placement.departmentLabel} />
                     </>
                   ) : null}
-                </DialogDetailGrid>
-              </TabsContent>
+                </InfoGrid>
+              </div>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="labor"
-                className={detailTabPanelClass(tab, "labor")}
-              >
-                <DialogDetailGrid variant="cards">
-                  <DialogDetailField
+              <div hidden={tab !== "labor"} className={cn(tab !== "labor" && "hidden")}>
+                <InfoGrid>
+                  <InfoField
                     label={t("field.employmentType")}
                     value={detailValue("employmentType", employee.employmentType)}
                   />
-                  <DialogDetailField label={t("field.status")} value={detailValue("status", employee.status)} />
-                  <DialogDetailField label={t("field.hireDate")} value={detailValue("hireDate", employee.hireDate)} />
-                  <DialogDetailField
+                  <InfoField label={t("field.status")} value={detailValue("status", employee.status)} />
+                  <InfoField label={t("field.hireDate")} value={detailValue("hireDate", employee.hireDate)} />
+                  <InfoField
                     label={t("field.probationEndDate")}
                     value={detailValue("probationEndDate", employee.probationEndDate)}
                   />
-                  <DialogDetailField
+                  <InfoField
                     label={t("field.officialDate")}
                     value={detailValue("officialDate", employee.officialDate)}
                   />
-                  <DialogDetailField
+                  <InfoField
                     label={t("field.managerEmployeeId")}
                     value={managerLabel(employee.managerEmployeeId, employee.lineManagerName)}
                   />
-                  <DialogDetailField
+                  <InfoField
                     label={t("field.dottedManagerEmployeeId")}
                     value={managerLabel(employee.dottedManagerEmployeeId, employee.dottedLineManagerName)}
                   />
-                  <DialogDetailField label={t("field.timekeeperId")} value={employee.timekeeperId || "—"} />
-                  <DialogDetailField
-                    label={t("field.shiftId")}
-                    value={employee.shiftName || "—"}
-                  />
+                  <InfoField label={t("field.timekeeperId")} value={employee.timekeeperId} />
+                  <InfoField label={t("field.shiftId")} value={employee.shiftName} />
                   {employee.status === "resigned" ? (
                     <>
-                      <DialogDetailField
+                      <InfoField
                         label={t("field.lastWorkingDate")}
                         value={detailValue("lastWorkingDate", employee.lastWorkingDate)}
                       />
-                      <DialogDetailField
-                        label={t("field.terminationReason")}
-                        layout="wide"
-                        value={employee.terminationReason || "—"}
-                      />
+                      <InfoField label={t("field.terminationReason")} value={employee.terminationReason} wide />
                     </>
                   ) : null}
-                </DialogDetailGrid>
-              </TabsContent>
+                </InfoGrid>
+              </div>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="payroll"
-                className={detailTabPanelClass(tab, "payroll")}
-              >
-                <DialogDetailGrid variant="cards">
-                  <DialogDetailField
-                    label={t("field.salaryType")}
-                    value={detailValue("salaryType", employee.salaryType)}
-                  />
-                  <DialogDetailField
-                    label={t("field.baseSalaryGross")}
-                    value={detailValue("baseSalaryGross", employee.baseSalaryGross)}
-                  />
-                  <DialogDetailField
-                    label={t("field.socialInsuranceSalary")}
-                    value={detailValue("socialInsuranceSalary", employee.socialInsuranceSalary)}
-                  />
-                  <DialogDetailField
-                    label={t("field.socialInsuranceMode")}
-                    value={detailValue("socialInsuranceMode", employee.socialInsuranceMode)}
-                  />
-                  <DialogDetailField
-                    label={t("field.allowanceLunch")}
-                    value={detailValue("allowanceLunch", employee.allowanceLunch)}
-                  />
-                  <DialogDetailField
-                    label={t("field.allowanceTransport")}
-                    value={detailValue("allowanceTransport", employee.allowanceTransport)}
-                  />
-                  <DialogDetailField
-                    label={t("field.allowancePhone")}
-                    value={detailValue("allowancePhone", employee.allowancePhone)}
-                  />
-                  <DialogDetailField
-                    label={t("field.allowanceOther")}
-                    value={detailValue("allowanceOther", employee.allowanceOther)}
-                  />
-                  <DialogDetailField label={t("field.bankName")} value={employee.bankName || "—"} />
-                  <DialogDetailField label={t("field.bankBranch")} value={employee.bankBranch || "—"} />
-                  <DialogDetailField label={t("field.bankAccountNo")} value={employee.bankAccountNo || "—"} />
-                  <DialogDetailField label={t("field.personalTaxCode")} value={employee.personalTaxCode || "—"} />
-                  <DialogDetailField
-                    label={t("field.socialInsuranceNumber")}
-                    value={employee.socialInsuranceNumber || "—"}
-                  />
-                  <DialogDetailField
-                    label={t("field.hospitalRegCode")}
-                    layout="wide"
-                    value={employee.hospitalRegCode || "—"}
-                  />
-                </DialogDetailGrid>
-              </TabsContent>
-
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="diplomas"
-                className={detailTabPanelClass(tab, "diplomas")}
-              >
+              <div hidden={tab !== "payroll"} className={cn("space-y-6", tab !== "payroll" && "hidden")}>
+                <InfoSection title="Lương & phụ cấp">
+                  <InfoGrid>
+                    <InfoField label={t("field.salaryType")} value={detailValue("salaryType", employee.salaryType)} />
+                    <InfoField
+                      label={t("field.baseSalaryGross")}
+                      value={detailValue("baseSalaryGross", employee.baseSalaryGross)}
+                    />
+                    <InfoField
+                      label={t("field.allowanceLunch")}
+                      value={detailValue("allowanceLunch", employee.allowanceLunch)}
+                    />
+                    <InfoField
+                      label={t("field.allowanceTransport")}
+                      value={detailValue("allowanceTransport", employee.allowanceTransport)}
+                    />
+                    <InfoField
+                      label={t("field.allowancePhone")}
+                      value={detailValue("allowancePhone", employee.allowancePhone)}
+                    />
+                    <InfoField
+                      label={t("field.allowanceOther")}
+                      value={detailValue("allowanceOther", employee.allowanceOther)}
+                    />
+                  </InfoGrid>
+                </InfoSection>
+                <InfoSection title="Bảo hiểm & ngân hàng">
+                  <InfoGrid>
+                    <InfoField
+                      label={t("field.socialInsuranceSalary")}
+                      value={detailValue("socialInsuranceSalary", employee.socialInsuranceSalary)}
+                    />
+                    <InfoField
+                      label={t("field.socialInsuranceMode")}
+                      value={detailValue("socialInsuranceMode", employee.socialInsuranceMode)}
+                    />
+                    <InfoField label={t("field.socialInsuranceNumber")} value={employee.socialInsuranceNumber} />
+                    <InfoField label={t("field.hospitalRegCode")} value={employee.hospitalRegCode} />
+                    <InfoField label={t("field.bankName")} value={employee.bankName} />
+                    <InfoField label={t("field.bankBranch")} value={employee.bankBranch} />
+                    <InfoField label={t("field.bankAccountNo")} value={employee.bankAccountNo} />
+                    <InfoField label={t("field.personalTaxCode")} value={employee.personalTaxCode} />
+                  </InfoGrid>
+                </InfoSection>
+              </div>
+              <div hidden={tab !== "diplomas"} className={detailDocPanelClass(tab, "diplomas")}>
                 <div className="space-y-3">
                   {canManage ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
@@ -596,14 +571,9 @@ export function EmployeeDetailDialog({
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noDiplomas")}</p>
                   )}
                 </div>
-              </TabsContent>
+              </div>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="contracts"
-                className={detailTabPanelClass(tab, "contracts")}
-              >
+              <div hidden={tab !== "contracts"} className={detailDocPanelClass(tab, "contracts")}>
                 <div className="space-y-3">
                   {canManage ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
@@ -667,14 +637,9 @@ export function EmployeeDetailDialog({
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
                   )}
                 </div>
-              </TabsContent>
+              </div>
 
-              <TabsContent
-                keepMounted
-                animated={false}
-                value="documents"
-                className={detailTabPanelClass(tab, "documents")}
-              >
+              <div hidden={tab !== "documents"} className={detailDocPanelClass(tab, "documents")}>
                 <div className="space-y-3">
                   {canManage ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
@@ -752,11 +717,28 @@ export function EmployeeDetailDialog({
                     <p className="text-sm text-muted-foreground">{t("hr.detail.noDocuments")}</p>
                   )}
                 </div>
-              </TabsContent>
               </div>
-            </Tabs>
-          </DialogFormBody>
-        </DialogFormShell>
+            </div>
+
+            <footer className="flex shrink-0 items-center justify-end gap-2 border-t bg-muted/20 px-4 py-2.5 sm:px-6 sm:py-3">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                {t("common.close")}
+              </Button>
+              {onEdit && employeeId ? (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onEdit(employeeId);
+                  }}
+                >
+                  <Pencil className="size-4" />
+                  {t("hr.list.action.editProfile")}
+                </Button>
+              ) : null}
+            </footer>
+          </div>
+        </div>
       ) : null}
     </AppDialog>
   );
@@ -1167,6 +1149,122 @@ function DetailDocGroups({
   );
 }
 
+function SidebarAvatar({ employee }: { employee: Employee }) {
+  const colors = avatarStyle(employee.name);
+  const src = employee.avatarDataUrl || employee.avatarUrl || undefined;
+  return (
+    <Avatar className="size-9 shrink-0 after:hidden" style={{ width: 36, height: 36 }}>
+      {src ? <AvatarImage src={src} alt={employee.name} /> : null}
+      <AvatarFallback
+        className="rounded-full text-xs font-semibold"
+        style={{ background: colors.bg, color: colors.fg }}
+      >
+        {getInitials(employee.name)}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
+function SidebarNavGroup({
+  label,
+  ids,
+  tab,
+  onSelect,
+  labelFor,
+  counts,
+}: {
+  label: string;
+  ids: readonly TabId[];
+  tab: TabId;
+  onSelect: (id: TabId) => void;
+  labelFor: (id: TabId) => string;
+  counts?: Partial<Record<TabId, number>>;
+}) {
+  return (
+    <div className="flex shrink-0 gap-1 sm:flex-col">
+      <p className="hidden px-2.5 pb-1 text-[10.5px] font-semibold tracking-wider text-muted-foreground/80 uppercase sm:block">
+        {label}
+      </p>
+      {ids.map((id) => {
+        const Icon = TAB_META[id].icon;
+        const active = tab === id;
+        const count = counts?.[id];
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-current={active ? "page" : undefined}
+            onClick={() => onSelect(id)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[13px] whitespace-nowrap transition-colors sm:w-full",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              active
+                ? "border-border/80 bg-background font-semibold text-foreground shadow-xs"
+                : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+            )}
+          >
+            <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+            <span className="min-w-0 flex-1 truncate">{labelFor(id)}</span>
+            {count !== undefined ? (
+              <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground tabular-nums">
+                {count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function InfoSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h4 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{title}</h4>
+      {children}
+    </section>
+  );
+}
+
+function InfoGrid({ children, className }: { children: ReactNode; className?: string }) {
+  return <dl className={cn("grid grid-cols-1 gap-x-7 gap-y-4 sm:grid-cols-2", className)}>{children}</dl>;
+}
+
+/** Empty = missing, "" or the "—" placeholder (string or the muted span from formatCellValue). */
+function isEmptyDetailValue(value: ReactNode): boolean {
+  if (value === null || value === undefined || value === false || value === "") return true;
+  if (typeof value === "string") return value.trim() === "" || value.trim() === "—";
+  if (isValidElement<{ children?: ReactNode }>(value)) {
+    const child = value.props.children;
+    return typeof child === "string" && child.trim() === "—";
+  }
+  return false;
+}
+
+function InfoField({
+  label,
+  value,
+  wide,
+}: {
+  label: string;
+  value: ReactNode;
+  wide?: boolean;
+}) {
+  const empty = isEmptyDetailValue(value);
+  return (
+    <div className={cn("min-w-0 border-b border-dashed border-border/80 pb-2.5", wide && "sm:col-span-2")}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          "mt-1 text-sm leading-snug break-words",
+          empty ? "font-normal text-muted-foreground" : "font-medium text-foreground",
+        )}
+      >
+        {empty ? "Chưa cập nhật" : value}
+      </dd>
+    </div>
+  );
+}
 function EmployeeAvatarPreview({
   employee,
   canEdit,
@@ -1213,19 +1311,29 @@ function EmployeeAvatarPreview({
     }
   }
 
+  const helperText = employee.avatarFileName || (src ? "Đã có ảnh" : "PNG, JPG tối đa 10 MB");
+
   return (
-    <span className="flex flex-wrap items-center gap-3">
-      <Avatar className="size-12 shrink-0 after:hidden" style={{ width: 48, height: 48 }}>
-        {src ? <AvatarImage src={src} alt={employee.name} /> : null}
-        <AvatarFallback
-          className="rounded-full text-sm font-semibold"
-          style={{ background: colors.bg, color: colors.fg }}
-        >
-          {getInitials(employee.name)}
-        </AvatarFallback>
-      </Avatar>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/30 px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar className="size-12 shrink-0 after:hidden" style={{ width: 48, height: 48 }}>
+          {src ? <AvatarImage src={src} alt={employee.name} /> : null}
+          <AvatarFallback
+            className="rounded-full text-sm font-semibold"
+            style={{ background: colors.bg, color: colors.fg }}
+          >
+            {getInitials(employee.name)}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground">Ảnh đại diện</p>
+          <p className="truncate text-xs text-muted-foreground" title={helperText}>
+            {helperText}
+          </p>
+        </div>
+      </div>
       {canEdit ? (
-        <span className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <input
             ref={inputRef}
             type="file"
@@ -1241,11 +1349,11 @@ function EmployeeAvatarPreview({
             type="button"
             variant="outline"
             size="sm"
-            className="h-7 px-2 text-xs"
+            className="h-8 px-2.5 text-xs"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy ? <Loader2 className="size-3 animate-spin" /> : <Upload className="size-3" />}
+            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
             Đổi ảnh
           </Button>
           {src ? (
@@ -1253,19 +1361,15 @@ function EmployeeAvatarPreview({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs text-destructive"
+              className="h-8 px-2.5 text-xs text-destructive"
               disabled={busy}
               onClick={() => void handleRemove()}
             >
               Xóa
             </Button>
           ) : null}
-        </span>
-      ) : (
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {employee.avatarFileName || (employee.avatarUrl ? "Đã có ảnh" : "—")}
-        </span>
-      )}
-    </span>
+        </div>
+      ) : null}
+    </div>
   );
 }
