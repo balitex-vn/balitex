@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Building2,
   ChevronDown,
@@ -27,6 +27,7 @@ const treeLabelClass = "text-[13px] leading-5 tracking-[-0.01em]";
 const treeTypeIconClass = "size-[15px] shrink-0 stroke-[1.75]";
 const treeChevronClass = "size-3.5 stroke-[2] text-muted-foreground";
 const treeActionIconClass = "size-[13px] stroke-[2.25]";
+const emptyOrgUnits: OrgUnit[] = [];
 
 const typeIcons = {
   group: Network,
@@ -120,51 +121,56 @@ function TreeRow({
           selected && "bg-primary/8 ring-1 ring-primary/12",
         )}
       >
-        <button
-          type="button"
+        <div
           className={cn(
-            "flex w-full min-w-0 items-start gap-1.5 rounded-lg py-2 text-left",
-            treeLabelClass,
-            selected ? "font-medium text-primary" : "font-normal text-foreground",
-            node.active === false && "opacity-50",
-            "pr-2",
+            "flex w-full min-w-0 items-start gap-1.5 py-2 pr-2",
             showActions && "max-md:pr-[4.5rem]",
             showActions &&
               "md:group-hover/tree-row:pr-[4.5rem] md:group-focus-within/tree-row:pr-[4.5rem]",
             showActions && selected && "md:pr-[4.5rem]",
           )}
           style={{ paddingLeft: `${depth * 14 + 6}px` }}
-          onClick={() => onSelect(node.id)}
-          onDoubleClick={() => onEdit?.(node.id)}
-          title={node.name}
         >
           {hasChildren ? (
-            <span
-              className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-muted/90"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggle(node.id);
-              }}
-              onKeyDown={(e) => e.stopPropagation()}
-              role="presentation"
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="mt-0.5 size-7 shrink-0 rounded-md text-muted-foreground shadow-none hover:bg-muted/90"
+              aria-expanded={isOpen}
+              aria-label={isOpen ? t("common.collapse") : t("common.expand")}
+              onClick={() => onToggle(node.id)}
             >
               {isOpen ? <ChevronDown className={treeChevronClass} /> : <ChevronRight className={treeChevronClass} />}
-            </span>
+            </Button>
           ) : (
-            <span className="mt-0.5 size-7 shrink-0" />
+            <span className="mt-0.5 size-7 shrink-0" aria-hidden />
           )}
-          <TypeIcon
-            type={node.type}
+          <button
+            type="button"
             className={cn(
-              treeTypeIconClass,
-              "mt-0.5",
-              selected ? "text-primary/75" : "text-muted-foreground/75",
+              "flex min-w-0 flex-1 items-start gap-1.5 rounded-lg text-left",
+              treeLabelClass,
+              selected ? "font-medium text-primary" : "font-normal text-foreground",
+              node.active === false && "opacity-50",
             )}
-          />
-          <span className="min-w-0 flex-1 hyphens-auto break-words text-pretty [overflow-wrap:anywhere]">
-            {node.name}
-          </span>
-        </button>
+            onClick={() => onSelect(node.id)}
+            onDoubleClick={() => onEdit?.(node.id)}
+            title={node.name}
+          >
+            <TypeIcon
+              type={node.type}
+              className={cn(
+                treeTypeIconClass,
+                "mt-0.5",
+                selected ? "text-primary/75" : "text-muted-foreground/75",
+              )}
+            />
+            <span className="min-w-0 flex-1 hyphens-auto break-words text-pretty [overflow-wrap:anywhere]">
+              {node.name}
+            </span>
+          </button>
+        </div>
         {showActions ? (
           <div
             className={cn(
@@ -240,34 +246,39 @@ export function OrgUnitTree({
   className?: string;
 }) {
   const { t } = useI18n();
-  const flatUnits = units ?? [];
+  const flatUnits = units ?? emptyOrgUnits;
+  const knownUnitIdsRef = useRef<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(flatUnits.map((u) => u.id)));
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing: expand newly added units; refactor is out of Phase 1 scope
+    const entries: { id: string; parentId: string | null }[] = [];
+    if (flatUnits.length) {
+      for (const u of flatUnits) entries.push({ id: u.id, parentId: u.parentId });
+    } else {
+      const visit = (nodes: OrgUnitTreeNode[]) => {
+        for (const n of nodes) {
+          entries.push({ id: n.id, parentId: n.parentId });
+          visit(n.children);
+        }
+      };
+      visit(treeFromApi ?? []);
+    }
+
+    const known = knownUnitIdsRef.current;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- expand only newly added units in the tree data
     setExpanded((prev) => {
       const next = new Set(prev);
       let changed = false;
-      const mark = (id: string, parentId: string | null) => {
-        if (!prev.has(id)) {
+      for (const { id, parentId } of entries) {
+        if (!known.has(id)) {
           next.add(id);
           if (parentId) next.add(parentId);
           changed = true;
         }
-      };
-      if (flatUnits.length) {
-        for (const u of flatUnits) mark(u.id, u.parentId);
-      } else {
-        const visit = (nodes: OrgUnitTreeNode[]) => {
-          for (const n of nodes) {
-            mark(n.id, n.parentId);
-            visit(n.children);
-          }
-        };
-        visit(treeFromApi ?? []);
       }
       return changed ? next : prev;
     });
+    knownUnitIdsRef.current = new Set(entries.map((e) => e.id));
   }, [flatUnits, treeFromApi]);
 
   const tree = useMemo(() => {
@@ -285,7 +296,12 @@ export function OrgUnitTree({
   }
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-1.5 rounded-xl border border-border bg-card p-2.5 shadow-e1", className)}>
+    <div
+      className={cn(
+        "flex h-full min-h-0 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-card p-2.5 shadow-e1",
+        className,
+      )}
+    >
       <Button
         variant="ghost"
         size="sm"

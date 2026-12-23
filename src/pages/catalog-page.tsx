@@ -163,7 +163,7 @@ function CatalogPageInner() {
         const row = findUnitRow(id);
         if (row) openTreeDelete(row);
       }}
-      className={cn("min-h-[280px]", !isMobile && "h-full min-h-0", treeLoading && "opacity-60")}
+      className={cn(isMobile ? "h-full min-h-0 max-h-full" : "h-full min-h-0", treeLoading && "opacity-60")}
     />
   );
 
@@ -212,22 +212,22 @@ function CatalogPageInner() {
               tab !== "structure" && "hidden",
             )}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row">
+            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden lg:flex-row">
               {isMobile ? (
                 <Sheet>
                   <SheetTrigger className="inline-flex h-9 w-fit items-center gap-2 rounded-md border bg-card px-3 text-sm">
                     <Menu className="size-4" />
                     {t("catalog.structure")}
                   </SheetTrigger>
-                  <SheetContent side="left" className="w-[min(100%,320px)] p-3">
-                    <SheetHeader>
+                  <SheetContent side="left" className="flex w-[min(100%,320px)] flex-col gap-2 overflow-hidden p-3">
+                    <SheetHeader className="shrink-0 p-0">
                       <SheetTitle>{t("catalog.structure")}</SheetTitle>
                     </SheetHeader>
-                    <div className="mt-2 min-h-0 flex-1 overflow-hidden">{treePanel}</div>
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{treePanel}</div>
                   </SheetContent>
                 </Sheet>
               ) : (
-                <aside className="w-full max-w-sm shrink-0">{treePanel}</aside>
+                <aside className="flex w-full max-w-sm min-h-0 shrink-0 flex-col overflow-hidden">{treePanel}</aside>
               )}
               <CrudDataTable
                 className="min-h-[360px] min-w-0 flex-1"
