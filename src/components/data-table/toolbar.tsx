@@ -50,9 +50,9 @@ export function DataTableToolbar<TData extends RowData>({
 
   return (
     <div className={cn("flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5", className)}>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-px [scrollbar-width:thin]">
         {searchable ? (
-          <div className="relative w-full min-w-0 max-w-full sm:w-52 sm:max-w-[min(13rem,calc(100vw-20rem))] md:w-56 md:max-w-[min(14rem,calc(100vw-22rem))] lg:w-60 lg:max-w-60 sm:flex-none">
+          <div className="relative w-full min-w-0 max-w-full shrink-0 sm:w-44 sm:max-w-44">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={searchPlaceholder ?? t("common.searchTable")}
@@ -92,13 +92,13 @@ export function DataTableToolbar<TData extends RowData>({
             />
           );
         })}
-        {filtersSlot}
+        {filtersSlot ? <div className="shrink-0">{filtersSlot}</div> : null}
         {isFiltered ? (
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="h-8 shrink-0 gap-1 whitespace-nowrap px-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
               if (onClearFacetFilters) onClearFacetFilters();
               else table.resetColumnFilters();
@@ -113,7 +113,7 @@ export function DataTableToolbar<TData extends RowData>({
       </div>
 
       {showViewOptions || actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end">
+        <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:justify-end">
           {showViewOptions ? <DataTableViewOptions table={table} labels={columnLabels} /> : null}
           {actions}
         </div>
