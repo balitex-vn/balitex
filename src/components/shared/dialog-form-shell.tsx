@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 /** Compact header + scrollable body + pinned footer for data-entry dialogs. */
@@ -32,10 +32,10 @@ export function DialogFormShell({
         ? "dialog-chrome-icon--muted text-muted-foreground"
         : "dialog-chrome-icon--primary text-primary";
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
+    <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1", className)}>
       <DialogHeader
         className={cn(
-          "dialog-chrome-header relative shrink-0 flex-row gap-2.5 space-y-0 px-4 py-2.5 pr-11 sm:px-5",
+          "dialog-chrome-header relative w-full min-w-0 shrink-0 flex-row gap-2.5 space-y-0 px-4 py-2.5 pr-11 max-sm:py-2.5 sm:px-5",
           description ? "items-start" : "items-center",
         )}
       >
@@ -66,15 +66,18 @@ export function DialogFormShell({
       </DialogHeader>
 
       {children ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable] max-sm:min-h-0 max-sm:max-h-[calc(92dvh-8.25rem)] sm:max-h-[calc(88dvh-8.25rem)]">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain max-sm:min-h-0 max-sm:max-h-[calc(92dvh-8.25rem)]">
           {children}
         </div>
       ) : null}
 
       {footer ? (
-        <DialogFooter className="dialog-chrome-footer mt-0 shrink-0 flex-row justify-end gap-2 px-4 py-2.5 sm:px-5 [&_button]:min-h-9 [&_button]:px-4">
+        <div
+          data-slot="dialog-footer"
+          className="dialog-chrome-footer mt-auto flex w-full min-w-0 shrink-0 flex-row items-center justify-end gap-2 overflow-x-hidden px-4 py-2 sm:px-5 sm:pb-2 sm:pt-2 [&_button]:h-9 [&_button]:min-h-9 [&_button]:px-4 [&>*]:min-w-0"
+        >
           {footer}
-        </DialogFooter>
+        </div>
       ) : null}
     </div>
   );

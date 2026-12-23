@@ -902,6 +902,9 @@
 @layer components {
   /** App dialog chrome: flat slate header/footer with hairline borders. */
   .dialog-chrome-header {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   background: var(--card);
   border-bottom: 1px solid var(--border);
 }
@@ -919,8 +922,13 @@
 }
 
 .dialog-chrome-footer {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   background: var(--sidebar);
   border-top: 1px solid var(--border);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
 
 .dialog-chrome-icon {

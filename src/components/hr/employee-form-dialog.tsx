@@ -755,18 +755,6 @@ function EmployeeFormDialogInner({
     return null;
   }
 
-  function goBack() {
-    if (activeTabIndex <= 0) return;
-    setActiveTab(WIZARD_TABS[activeTabIndex - 1]);
-  }
-
-  function goNext() {
-    setInvalidFieldId(null);
-    if (activeTabIndex < WIZARD_TABS.length - 1) {
-      setActiveTab(WIZARD_TABS[activeTabIndex + 1]);
-    }
-  }
-
   function selectTab(next: WizardTabId) {
     if (next === activeTab) return;
     setInvalidFieldId(null);
@@ -1125,7 +1113,6 @@ function EmployeeFormDialogInner({
   }
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
-  const isLastWizardStep = activeTabIndex >= WIZARD_TABS.length - 1;
 
   return (
     <form
@@ -1140,8 +1127,8 @@ function EmployeeFormDialogInner({
         iconTone={isEdit ? "muted" : "primary"}
         icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="hidden min-w-0 truncate text-sm text-ink-soft sm:block">
+          <div className="flex min-w-0 w-full max-w-full flex-row items-center justify-end gap-2 sm:justify-between">
+            <p className="hidden min-w-0 flex-1 truncate text-sm text-ink-soft sm:block">
               <span className="font-medium tabular-nums text-foreground">
                 {t("hr.wizard.stepProgress", { current: activeTabIndex + 1, total: WIZARD_TABS.length })}
               </span>
@@ -1150,20 +1137,10 @@ function EmployeeFormDialogInner({
               </span>
               <span>{t(`hr.wizard.tabLead.${activeTab}`)}</span>
             </p>
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+            <div className="flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                 {t("common.cancel")}
               </Button>
-              {activeTabIndex > 0 ? (
-                <Button type="button" variant="ghost" onClick={goBack} disabled={saving}>
-                  {t("hr.wizard.back")}
-                </Button>
-              ) : null}
-              {!isLastWizardStep ? (
-                <Button type="button" variant="outline" onClick={goNext} disabled={saving}>
-                  {t("hr.wizard.next")}
-                </Button>
-              ) : null}
               <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
                 {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
                 {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
