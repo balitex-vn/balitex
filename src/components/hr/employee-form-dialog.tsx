@@ -1120,8 +1120,6 @@ function EmployeeFormDialogInner({
   }
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
-  const description =
-    isEdit && editingEmployee ? t("hr.wizard.editingCode", { code: editingEmployee.code }) : undefined;
   const isLastWizardStep = activeTabIndex >= WIZARD_TABS.length - 1;
 
   return (
@@ -1134,7 +1132,6 @@ function EmployeeFormDialogInner({
     >
       <DialogFormShell
         title={title}
-        description={description}
         iconTone={isEdit ? "muted" : "primary"}
         icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={

@@ -169,7 +169,7 @@ function CatalogPageInner() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-      <PageHeader title={t("catalog.title")} description={t("catalog.description")} />
+      <PageHeader title={t("catalog.title")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(v) => setTab(v as CatalogTab)}>
         <TabsList
           variant="segmented"
