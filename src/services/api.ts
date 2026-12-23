@@ -1,23 +1,13 @@
+import { clientMockEnabledForPath, clientMockGet, clientMockList, clientMockMutate } from "@/lib/mock/client-api";
 import { clearTokens, getTokens, setTokens } from "@/lib/auth/tokens";
 import type { ApiError, ApiList, ApiPage, ApiSuccess, ListQuery } from "@/types/api";
 import type { Me, RefreshRequest, TokenPair } from "@/types/auth";
+import { ApiClientError } from "@/services/api-client-error";
+
+export { ApiClientError };
 
 /** Same-origin BFF (`api/v1/[...path].ts` on Vercel, Vite proxy locally) — mock + backend proxy. */
 const API_BASE = "/api/v1";
-
-export class ApiClientError extends Error {
-  status: number;
-  code: string;
-  details: ApiError["details"];
-
-  constructor(status: number, code: string, message: string, details: ApiError["details"] = []) {
-    super(message);
-    this.name = "ApiClientError";
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
-}
 
 function isEnvelope(body: unknown): body is ApiSuccess<unknown> | ApiError {
   return typeof body === "object" && body !== null && "error" in body && "data" in body;
@@ -117,6 +107,17 @@ async function parseListBody<T>(res: Response): Promise<{ data: T[]; page: ApiPa
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, auth = true, retryOn401 = true } = options;
+
+  if (clientMockEnabledForPath(path)) {
+    if (method === "GET") return clientMockGet<T>(path);
+    if (method === "POST") return clientMockMutate<T>(method, path, body);
+    if (method === "PATCH" || method === "PUT") return clientMockMutate<T>(method, path, body);
+    if (method === "DELETE") {
+      clientMockMutate<null>(method, path, body);
+      return null as T;
+    }
+  }
+
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -167,6 +168,11 @@ async function requestList<T>(
   options: RequestOptions = {},
 ): Promise<{ data: T[]; page: ApiPage }> {
   const { method = "GET", body, auth = true, retryOn401 = true } = options;
+
+  if (method === "GET" && clientMockEnabledForPath(path)) {
+    return clientMockList<T>(path);
+  }
+
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
