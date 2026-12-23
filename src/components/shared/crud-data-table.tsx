@@ -55,6 +55,14 @@ export function CrudDataTable({
   serverPagination,
   serverQuery,
   sortableColumns,
+  toolbarFilters,
+  extraFiltersActive,
+  onResetExtraFilters,
+  columnOrder,
+  columnLabelsOverride,
+  columnCells,
+  suppressFacetColumns,
+  mapRows,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -94,6 +102,16 @@ export function CrudDataTable({
   /** Client-side prototype data — skips `/api/v1` fetch when set. */
   resource?: CrudResourceHandlers;
   toolbarActions?: React.ReactNode;
+  /** Extra filter controls rendered after the facet filters. */
+  toolbarFilters?: React.ReactNode;
+  extraFiltersActive?: boolean;
+  onResetExtraFilters?: () => void;
+  columnOrder?: readonly string[];
+  columnLabelsOverride?: Record<string, string>;
+  columnCells?: Record<string, (row: Record<string, unknown>) => React.ReactNode>;
+  suppressFacetColumns?: readonly string[];
+  /** Transform list rows before rendering (e.g. add synthetic display columns). */
+  mapRows?: (rows: Record<string, unknown>[]) => Record<string, unknown>[];
   onRecordOpen?: (row: Record<string, unknown>) => void;
   /** Opens a dedicated create flow (e.g. wizard) while keeping table CRUD in view mode. */
   onCreateClick?: () => void;
@@ -123,7 +141,8 @@ export function CrudDataTable({
     setSort,
     setFacetColumnFilters,
   } = resource ?? fetched;
-  const visible = rowFilter ? rows.filter(rowFilter) : rows;
+  const filtered = rowFilter ? rows.filter(rowFilter) : rows;
+  const visible = useMemo(() => (mapRows ? mapRows(filtered) : filtered), [filtered, mapRows]);
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
@@ -253,6 +272,13 @@ export function CrudDataTable({
         className="min-h-0 flex-1"
         defaultSortColumnId={defaultSortByCode ? "code" : undefined}
         toolbarActions={toolbarActions}
+        toolbarFilters={toolbarFilters}
+        extraFiltersActive={extraFiltersActive}
+        onResetExtraFilters={onResetExtraFilters}
+        columnOrder={columnOrder}
+        columnLabelsOverride={columnLabelsOverride}
+        columnCells={columnCells}
+        suppressFacetColumns={suppressFacetColumns}
         onRecordOpen={onRecordOpen}
         valueLabels={tableValueLabels}
         omitColumns={omitColumns}

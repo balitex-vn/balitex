@@ -42,7 +42,6 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import { enumLabel } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
-import { orgPlacementLabels } from "@/lib/hr/employee-profile";
 import { useEmployee } from "@/hooks/use-employee";
 import { useEmployeeDocuments } from "@/hooks/use-employee-documents";
 import type {
@@ -54,6 +53,7 @@ import type {
   LaborContractType,
 } from "@/types/employees";
 import type { OrgUnit } from "@/lib/org/types";
+import { getUnitPath } from "@/lib/org/tree";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { cn, formatNumber } from "@/lib/utils";
@@ -259,7 +259,33 @@ export function EmployeeDetailDialog({
     return options;
   }, [educationLevels, employee]);
 
-  const placement = employee ? orgPlacementLabels(orgUnits, employee.orgUnitId) : null;
+  const orgCascadeDetailRows = useMemo(() => {
+    if (!employee) return [];
+    if (employee.orgUnitId && orgUnits.length > 0) {
+      return getUnitPath(orgUnits, employee.orgUnitId)
+        .filter((unit) => unit.name.trim())
+        .map((unit) => ({
+          key: unit.id,
+          label: enumLabel(t, "org", unit.type),
+          value: unit.name,
+        }));
+    }
+    const department = employee.department?.trim();
+    if (!department) return [];
+    return [{ key: "department", label: t("hr.wizard.placementDept"), value: department }];
+  }, [employee, orgUnits, t]);
+
+  const roleDetailRows = useMemo(() => {
+    if (!employee) return [];
+    return (
+      [
+        { key: "jobGrade", label: t("field.jobGradeId"), value: employee.jobGradeName },
+        { key: "jobTitle", label: t("field.jobTitleId"), value: employee.jobTitleName },
+        { key: "managementTitle", label: t("field.managementTitle"), value: employee.managementTitle },
+        { key: "workLocation", label: t("field.workLocation"), value: employee.workLocation },
+      ] as const
+    ).filter((row) => typeof row.value === "string" && row.value.trim() !== "");
+  }, [employee, t]);
 
   function managerLabel(id: string | null | undefined, joinedName?: string | null) {
     if (joinedName) return joinedName;
@@ -422,20 +448,25 @@ export function EmployeeDetailDialog({
                 </InfoSection>
               </div>
 
-              <div hidden={tab !== "placement"} className={cn(tab !== "placement" && "hidden")}>
-                <InfoGrid>
-                  <InfoField label={t("field.department")} value={employee.department} />
-                  <InfoField label={t("field.jobTitleId")} value={employee.jobTitleName} />
-                  <InfoField label={t("field.workLocation")} value={employee.workLocation} />
-                  <InfoField label={t("field.managementTitle")} value={employee.managementTitle} />
-                  {placement ? (
-                    <>
-                      <InfoField label={t("hr.wizard.placementDivision")} value={placement.divisionLabel} />
-                      <InfoField label={t("hr.wizard.placementUnit")} value={placement.unitLabel} />
-                      <InfoField label={t("hr.wizard.placementDept")} value={placement.departmentLabel} />
-                    </>
-                  ) : null}
-                </InfoGrid>
+              <div hidden={tab !== "placement"} className={cn("space-y-6", tab !== "placement" && "hidden")}>
+                {orgCascadeDetailRows.length > 0 ? (
+                  <InfoSection title={t("hr.wizard.block.org")}>
+                    <InfoGrid>
+                      {orgCascadeDetailRows.map((row) => (
+                        <InfoField key={row.key} label={row.label} value={row.value} />
+                      ))}
+                    </InfoGrid>
+                  </InfoSection>
+                ) : null}
+                {roleDetailRows.length > 0 ? (
+                  <InfoSection title={t("hr.wizard.block.role")}>
+                    <InfoGrid>
+                      {roleDetailRows.map((row) => (
+                        <InfoField key={row.key} label={row.label} value={row.value} />
+                      ))}
+                    </InfoGrid>
+                  </InfoSection>
+                ) : null}
               </div>
 
               <div hidden={tab !== "labor"} className={cn(tab !== "labor" && "hidden")}>

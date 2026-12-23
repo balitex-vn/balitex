@@ -8,6 +8,15 @@ import { EmployeeDetailDialog } from "@/components/hr/employee-detail-dialog";
 import { EmployeeFormDialog } from "@/components/hr/employee-form-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
+import { OrgTreeFilter } from "@/components/hr/org-tree-filter";
+import { HrOrgUnitCell } from "@/components/hr/hr-org-cells";
+import {
+  HR_ORG_UNIT_COLUMN,
+  HR_ORG_PLACEMENT_FIELD,
+  compactOrgSelection,
+  employeeOrgPlacement,
+  type EmployeeOrgPlacement,
+} from "@/lib/hr/org-placement";
 import { useEmployee } from "@/hooks/use-employee";
 import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
 import { useOptions } from "@/hooks/use-options";
@@ -17,6 +26,20 @@ import type { ContractType, EducationLevel, Employee } from "@/types/employees";
 import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
+
+const HR_COLUMN_ORDER = [
+  "code",
+  "name",
+  "gender",
+  "status",
+  HR_ORG_UNIT_COLUMN,
+  "department",
+  "hireDate",
+  "phone",
+  "jobTitleName",
+] as const;
+
+const HR_SUPPRESS_FACETS = ["department"] as const;
 
 const EMPLOYEE_SORTABLE_COLUMNS = [
   "code",
@@ -86,6 +109,54 @@ export default function HrPage() {
 
   const { flat: orgFlat, loading: loadingOrg } = useOrgUnitTree();
   const orgUnits = useMemo(() => orgFlat as unknown as OrgUnit[], [orgFlat]);
+
+  /** Org-tree filter: explicitly checked node ids (the API expands each to its subtree). */
+  const [orgFilterIds, setOrgFilterIds] = useState<string[]>([]);
+  const serverQuery = useMemo(() => {
+    const ids = compactOrgSelection(orgUnits, orgFilterIds);
+    return ids.length ? { orgUnitId: ids.join(",") } : undefined;
+  }, [orgFilterIds, orgUnits]);
+
+  const mapRows = useCallback(
+    (rows: Record<string, unknown>[]) =>
+      rows.map((row) => {
+        const placement = employeeOrgPlacement(
+          orgUnits,
+          typeof row.orgUnitId === "string" ? row.orgUnitId : null,
+          typeof row.department === "string" ? row.department : "",
+        );
+        return {
+          ...row,
+          [HR_ORG_PLACEMENT_FIELD]: placement,
+          [HR_ORG_UNIT_COLUMN]: placement.unitName,
+          department: placement.departmentName,
+        };
+      }),
+    [orgUnits],
+  );
+
+  const columnLabelsOverride = useMemo(
+    () => ({
+      [HR_ORG_UNIT_COLUMN]: t("hr.column.orgUnit"),
+      department: t("hr.column.department"),
+    }),
+    [t],
+  );
+
+  const columnCells = useMemo(
+    () => ({
+      [HR_ORG_UNIT_COLUMN]: (row: Record<string, unknown>) => (
+        <HrOrgUnitCell placement={row[HR_ORG_PLACEMENT_FIELD] as EmployeeOrgPlacement | undefined} />
+      ),
+      department: (row: Record<string, unknown>) => {
+        const value = typeof row.department === "string" ? row.department : "";
+        return value ? value : <span className="text-muted-foreground/70">—</span>;
+      },
+    }),
+    [],
+  );
+
+  const resetOrgFilter = useCallback(() => setOrgFilterIds([]), []);
 
   const { items: jobGradeRows, loading: loadingGrades } = useOptions("job-grades", { activeOnly: true });
   const { items: jobTitleRows, loading: loadingTitles } = useOptions("job-titles", { activeOnly: true });
@@ -169,6 +240,15 @@ export default function HrPage() {
         sortableColumns={EMPLOYEE_SORTABLE_COLUMNS}
         crudMode="view"
         omitColumns={["avatarFileName", "avatarDataUrl", "avatarUrl", "avatarStorageKey"]}
+        serverQuery={serverQuery}
+        mapRows={mapRows}
+        columnOrder={HR_COLUMN_ORDER}
+        columnLabelsOverride={columnLabelsOverride}
+        columnCells={columnCells}
+        suppressFacetColumns={HR_SUPPRESS_FACETS}
+        toolbarFilters={<OrgTreeFilter units={orgUnits} value={orgFilterIds} onChange={setOrgFilterIds} />}
+        extraFiltersActive={orgFilterIds.length > 0}
+        onResetExtraFilters={resetOrgFilter}
         onRecordOpen={(row) => openDetail(String(row.id))}
         onCreateClick={canManage ? openCreateForm : undefined}
         alwaysRowMenu

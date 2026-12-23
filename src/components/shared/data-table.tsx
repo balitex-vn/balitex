@@ -187,6 +187,13 @@ export function DataTable({
   omitColumns,
   defaultSortColumnId,
   server,
+  toolbarFilters,
+  extraFiltersActive,
+  onResetExtraFilters,
+  columnOrder,
+  columnLabelsOverride,
+  columnCells,
+  suppressFacetColumns,
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
@@ -209,6 +216,18 @@ export function DataTable({
   omitColumns?: readonly string[];
   /** Server-driven pagination and text search (`q` on API). */
   server?: DataTableServerState;
+  /** Extra filter controls rendered after the facet filters. */
+  toolbarFilters?: React.ReactNode;
+  extraFiltersActive?: boolean;
+  onResetExtraFilters?: () => void;
+  /** Preferred left-to-right order; keys not listed keep their default order after listed ones. */
+  columnOrder?: readonly string[];
+  /** Column titles that override the default field labels. */
+  columnLabelsOverride?: Record<string, string>;
+  /** Custom cell renderers by column key. */
+  columnCells?: Record<string, (row: Record<string, unknown>) => React.ReactNode>;
+  /** Facet filter columns to hide (e.g. replaced by a custom filter). */
+  suppressFacetColumns?: readonly string[];
 }) {
   const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
@@ -311,18 +330,35 @@ export function DataTable({
     setSchemaMemory(schema);
   }
 
-  const columnKeys = discoveredKeys.length ? schema.keys : rows.length ? discoveredKeys : schema.keys;
+  const baseColumnKeys = discoveredKeys.length ? schema.keys : rows.length ? discoveredKeys : schema.keys;
+  const columnKeys = useMemo(() => {
+    if (!columnOrder?.length) return baseColumnKeys;
+    const rank = (key: string) => {
+      const index = columnOrder.indexOf(key);
+      return index === -1 ? columnOrder.length : index;
+    };
+    return [...baseColumnKeys].sort((a, b) => rank(a) - rank(b));
+  }, [baseColumnKeys, columnOrder]);
   const labelSampleRow = rows[0] ?? schema.sample;
   const filters = useMemo(
-    () => (showFilters ? facetFiltersFromValueSets(schema.facets, labelSampleRow, t, locale) : []),
-    [schema.facets, labelSampleRow, showFilters, t, locale],
+    () => {
+      if (!showFilters) return [];
+      const sets = suppressFacetColumns?.length
+        ? schema.facets.filter((set) => !suppressFacetColumns.includes(set.columnId))
+        : schema.facets;
+      return facetFiltersFromValueSets(sets, labelSampleRow, t, locale);
+    },
+    [schema.facets, labelSampleRow, showFilters, t, locale, suppressFacetColumns],
   );
   const columnLabels = useMemo(
     () =>
       Object.fromEntries(
-        columnKeys.map((key) => [key, columnLabelForField(key, labelSampleRow, t, locale)]),
+        columnKeys.map((key) => [
+          key,
+          columnLabelsOverride?.[key] ?? columnLabelForField(key, labelSampleRow, t, locale),
+        ]),
       ),
-    [columnKeys, labelSampleRow, t, locale],
+    [columnKeys, labelSampleRow, t, locale, columnLabelsOverride],
   );
 
   /** Row tap and the "view" action. */
@@ -336,10 +372,15 @@ export function DataTable({
       enableSorting: sortableSet ? sortableSet.has(key) : true,
       accessorFn: (row) => row[key],
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title={columnLabelForField(key, labelSampleRow, t, locale)} />
+        <DataTableColumnHeader
+          column={column}
+          title={columnLabelsOverride?.[key] ?? columnLabelForField(key, labelSampleRow, t, locale)}
+        />
       ),
       cell: ({ row }) =>
-        key === "address" ? (
+        columnCells?.[key] ? (
+          columnCells[key](row.original)
+        ) : key === "address" ? (
           <TruncatedCell value={row.original[key]} />
         ) : (
           formatCellValue(key, row.original[key], t, locale, valueLabels)
@@ -375,7 +416,18 @@ export function DataTable({
     });
 
     return dataColumns;
-  }, [columnKeys, crud, labelSampleRow, openRecord, serverSortableColumns, t, locale, valueLabels]);
+  }, [
+    columnKeys,
+    crud,
+    labelSampleRow,
+    openRecord,
+    serverSortableColumns,
+    t,
+    locale,
+    valueLabels,
+    columnLabelsOverride,
+    columnCells,
+  ]);
 
   const table = useLegacyTable({
     data: rows,
@@ -492,6 +544,9 @@ export function DataTable({
         showViewOptions={!embedded}
         onFacetFilterChange={commitFacetFilter}
         onClearFacetFilters={clearFacetFilters}
+        filtersSlot={toolbarFilters}
+        extraFiltersActive={extraFiltersActive}
+        onResetExtraFilters={onResetExtraFilters}
         actions={
           <>
             {toolbarActions}

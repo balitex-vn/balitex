@@ -21,6 +21,9 @@ export function DataTableToolbar<TData extends RowData>({
   className,
   onFacetFilterChange,
   onClearFacetFilters,
+  filtersSlot,
+  extraFiltersActive = false,
+  onResetExtraFilters,
 }: {
   table: DataTableInstance<TData>;
   searchPlaceholder?: string;
@@ -32,12 +35,17 @@ export function DataTableToolbar<TData extends RowData>({
   className?: string;
   onFacetFilterChange?: (columnId: string, values: string[]) => void;
   onClearFacetFilters?: () => void;
+  /** Extra filter controls rendered after the facet filters (e.g. org-tree filter). */
+  filtersSlot?: React.ReactNode;
+  /** Marks an external filter as active so the Reset button shows. */
+  extraFiltersActive?: boolean;
+  onResetExtraFilters?: () => void;
 }) {
   const { t } = useI18n();
   const searchValue = (table.getState().globalFilter as string) ?? "";
   // Only facet filters show the external "Reset" button; search is cleared via the inline × in the input,
   // so typing never adds a button that wraps the toolbar onto a second line.
-  const isFiltered = table.getState().columnFilters.length > 0;
+  const isFiltered = table.getState().columnFilters.length > 0 || extraFiltersActive;
   if (!searchable && !actions && !filters.length && !showViewOptions && !isFiltered && !searchValue) return null;
 
   return (
@@ -84,6 +92,7 @@ export function DataTableToolbar<TData extends RowData>({
             />
           );
         })}
+        {filtersSlot}
         {isFiltered ? (
           <Button
             type="button"
@@ -93,6 +102,7 @@ export function DataTableToolbar<TData extends RowData>({
             onClick={() => {
               if (onClearFacetFilters) onClearFacetFilters();
               else table.resetColumnFilters();
+              onResetExtraFilters?.();
               table.setGlobalFilter("");
             }}
           >
