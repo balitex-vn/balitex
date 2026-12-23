@@ -526,7 +526,6 @@ export const en = {
   "hr.wizard.saveChanges": "Save changes",
   "hr.wizard.created": "Profile {code} created",
   "hr.wizard.updated": "Profile {code} updated",
-  "hr.wizard.editingCode": "Editing {code} — changes are saved when you submit.",
   "hr.wizard.error.identity": "Full name and date of birth are required.",
   "hr.wizard.error.contact": "National ID and personal phone are required.",
   "hr.wizard.error.placement": "Select the full org path, job grade, job title, headcount slot, and work location.",
@@ -588,7 +587,6 @@ export const en = {
   "users.forbiddenDescription": "Only director and HR roles can open this page in the prototype.",
 
   "catalog.title": "Catalog",
-  "catalog.description": "Master data for organization, grades, titles, contracts, education, and shifts.",
   "catalog.structure": "Org structure",
   "catalog.allUnits": "All units",
   "catalog.addChild": "Add child unit",
@@ -1282,7 +1280,6 @@ export const vi: Record<MessageKey, string> = {
   "hr.wizard.saveChanges": "Lưu thay đổi",
   "hr.wizard.created": "Đã tạo hồ sơ nhân viên {code}",
   "hr.wizard.updated": "Đã cập nhật hồ sơ {code}",
-  "hr.wizard.editingCode": "Đang chỉnh sửa mã {code}. Thay đổi chỉ được ghi khi bạn bấm Lưu.",
   "hr.wizard.error.identity": "Họ tên và ngày sinh là bắt buộc.",
   "hr.wizard.error.contact": "Số CCCD và SĐT cá nhân là bắt buộc.",
   "hr.wizard.error.placement": "Vui lòng chọn đủ đường dẫn đơn vị, cấp bậc, chức danh, định biên và địa điểm làm việc.",
@@ -1344,7 +1341,6 @@ export const vi: Record<MessageKey, string> = {
   "users.forbiddenDescription": "Trong bản demo, chỉ ban giám đốc và nhân sự mới mở được trang này.",
 
   "catalog.title": "Danh mục",
-  "catalog.description": "Danh mục cơ cấu, cấp bậc, chức danh, hợp đồng, bằng cấp và ca làm.",
   "catalog.structure": "Cơ cấu tổ chức",
   "catalog.allUnits": "Tất cả đơn vị",
   "catalog.addChild": "Thêm đơn vị con",
