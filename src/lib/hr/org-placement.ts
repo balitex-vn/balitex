@@ -14,6 +14,10 @@ export type EmployeeOrgPlacement = {
   tone: OrgUnitTone;
   /** Parent company, short form (e.g. "Balitex Việt Nam"); null when it is the unit itself. */
   companyName: string | null;
+  /** Mixed compact label for the single-line ĐƠN VỊ cell (e.g. "Balitex_BL6", "Bảo Linh_BL1"). */
+  compactLabel: string;
+  /** Full readable label shown in hover tooltip (e.g. "Balitex Việt Nam · Nhà máy BL6"). */
+  fullLabel: string;
   /** Direct department / line; empty when the employee is attached to the unit shown in ĐƠN VỊ. */
   departmentName: string;
 };
@@ -21,6 +25,20 @@ export type EmployeeOrgPlacement = {
 /** "Công ty CP Balitex Việt Nam" → "Balitex Việt Nam". */
 export function shortCompanyName(name: string): string {
   return name.replace(/^Công ty\s+(CP\s+|TNHH\s+|Cổ phần\s+)?/i, "").trim() || name;
+}
+
+/** "Công ty CP Balitex Việt Nam" → "Balitex"; "Công ty TNHH Bảo Linh" → "Bảo Linh". */
+export function compactCompanyName(name: string): string {
+  const short = shortCompanyName(name);
+  return short.replace(/\s+Việt\s+Nam$/i, "").trim() || short;
+}
+
+/** "Nhà máy BL6" → "BL6" for factories; keeps other unit names intact. */
+function compactUnitSegment(unitName: string, tone: OrgUnitTone): string {
+  if (tone === "factory") {
+    return unitName.replace(/^Nhà\s+máy\s+/i, "").trim() || unitName;
+  }
+  return unitName;
 }
 
 function isExecutiveDivision(unit: OrgUnit): boolean {
@@ -39,7 +57,15 @@ export function employeeOrgPlacement(
   const path = orgUnitId ? getUnitPath(units, orgUnitId) : [];
   const leaf = path[path.length - 1];
   if (!leaf) {
-    return { unitName: fallbackDepartment || "", tone: "office", companyName: null, departmentName: "" };
+    const label = fallbackDepartment || "";
+    return {
+      unitName: label,
+      tone: "office",
+      companyName: null,
+      compactLabel: label,
+      fullLabel: label,
+      departmentName: "",
+    };
   }
 
   const company = path.find((u) => u.type === "company");
@@ -64,12 +90,19 @@ export function employeeOrgPlacement(
 
   const isDirect = leaf.id === unit.id;
   const departmentName = isDirect ? "" : leaf.name;
+  const unitName = tone === "company" ? shortCompanyName(unit.name) : unit.name;
   const companyName = company && company.id !== unit.id ? shortCompanyName(company.name) : null;
+  const compactLabel = companyName
+    ? `${compactCompanyName(companyName)}_${compactUnitSegment(unitName, tone)}`
+    : compactCompanyName(unitName);
+  const fullLabel = companyName ? `${companyName} · ${unitName}` : unitName;
 
   return {
-    unitName: tone === "company" ? shortCompanyName(unit.name) : unit.name,
+    unitName,
     tone,
     companyName,
+    compactLabel,
+    fullLabel,
     departmentName,
   };
 }

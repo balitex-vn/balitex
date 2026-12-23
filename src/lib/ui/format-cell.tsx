@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { enumLabel, hasMessage, type Translator } from "@/lib/i18n";
 import { defaultLocale, type Locale } from "@/lib/i18n";
+import { coerceMoneyAmount, isMoneyFieldKey } from "@/lib/money";
 import { formatDate, formatDateTime, formatNumber, isDateOnlyString, isDateTimeString } from "@/lib/utils";
 import { documentStatusSchema } from "@/lib/schemas/common";
 
@@ -121,6 +122,14 @@ export function formatCellValue(
   }
 
   if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
+
+  if (isMoneyFieldKey(key)) {
+    const amount = coerceMoneyAmount(value);
+    if (amount !== null) {
+      return <span className="tabular-nums">{formatNumber(amount, locale)}</span>;
+    }
+  }
+
   if (typeof value === "number") return <span className="tabular-nums">{formatNumber(value, locale)}</span>;
 
   return String(value);

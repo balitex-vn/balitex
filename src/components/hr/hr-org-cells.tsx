@@ -1,6 +1,7 @@
 "use client";
 
 import type { EmployeeOrgPlacement, OrgUnitTone } from "@/lib/hr/org-placement";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const toneClass: Record<OrgUnitTone, string> = {
@@ -13,24 +14,27 @@ const toneClass: Record<OrgUnitTone, string> = {
 
 const dash = <span className="text-muted-foreground/70">—</span>;
 
-/** ĐƠN VỊ cell: colored unit badge + parent company in small grey text. */
+/** ĐƠN VỊ cell: single-line compact "Công ty_Nhà máy" badge, truncated with full tooltip on hover. */
 export function HrOrgUnitCell({ placement }: { placement: EmployeeOrgPlacement | undefined }) {
-  if (!placement || !placement.unitName) return dash;
+  if (!placement || !placement.compactLabel) return dash;
+
   return (
-    <div className="flex flex-col items-start justify-center">
-      <span
-        className={cn(
-          "inline-flex h-5 max-w-full items-center whitespace-nowrap rounded-md border px-[7px] text-[11.5px] font-medium",
-          toneClass[placement.tone],
-        )}
-      >
-        {placement.unitName}
-      </span>
-      {placement.companyName ? (
-        <span className="mt-0.5 whitespace-nowrap text-[11px] leading-[1.3] text-muted-foreground">
-          {placement.companyName}
-        </span>
-      ) : null}
-    </div>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            className={cn(
+              "inline-flex h-5 max-w-[180px] items-center rounded-md border px-[7px] text-[11.5px] font-medium align-middle",
+              toneClass[placement.tone],
+            )}
+          >
+            <span className="truncate">{placement.compactLabel}</span>
+          </span>
+        }
+      />
+      <TooltipContent side="top" className="max-w-xs">
+        {placement.fullLabel}
+      </TooltipContent>
+    </Tooltip>
   );
 }

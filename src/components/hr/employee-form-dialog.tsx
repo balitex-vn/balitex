@@ -38,6 +38,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DigitsOnlyInput } from "@/components/ui/digits-only-input";
 import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
@@ -1663,49 +1664,39 @@ function EmployeeFormDialogInner({
                     layout="half"
                   />
                   <FormFieldShell id="baseSalaryGross" label={t("field.baseSalaryGross")} required layout="half">
-                    <Input
+                    <MoneyInput
                       id="baseSalaryGross"
-                      type="number"
-                      min={0}
-                      value={draft.baseSalaryGross || ""}
+                      value={draft.baseSalaryGross}
                       aria-invalid={fieldInvalid("baseSalaryGross") || undefined}
-                      onChange={(e) => patch({ baseSalaryGross: Number(e.target.value) || 0 })}
+                      onValueChange={(baseSalaryGross) => patch({ baseSalaryGross })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="allowanceLunch" label={t("field.allowanceLunch")} layout="half">
-                    <Input
+                    <MoneyInput
                       id="allowanceLunch"
-                      type="number"
-                      min={0}
-                      value={draft.allowanceLunch || ""}
-                      onChange={(e) => patch({ allowanceLunch: Number(e.target.value) || 0 })}
+                      value={draft.allowanceLunch}
+                      onValueChange={(allowanceLunch) => patch({ allowanceLunch })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="allowanceTransport" label={t("field.allowanceTransport")} layout="half">
-                    <Input
+                    <MoneyInput
                       id="allowanceTransport"
-                      type="number"
-                      min={0}
-                      value={draft.allowanceTransport || ""}
-                      onChange={(e) => patch({ allowanceTransport: Number(e.target.value) || 0 })}
+                      value={draft.allowanceTransport}
+                      onValueChange={(allowanceTransport) => patch({ allowanceTransport })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="allowancePhone" label={t("field.allowancePhone")} layout="half">
-                    <Input
+                    <MoneyInput
                       id="allowancePhone"
-                      type="number"
-                      min={0}
-                      value={draft.allowancePhone || ""}
-                      onChange={(e) => patch({ allowancePhone: Number(e.target.value) || 0 })}
+                      value={draft.allowancePhone}
+                      onValueChange={(allowancePhone) => patch({ allowancePhone })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="allowanceOther" label={t("field.allowanceOther")} layout="half">
-                    <Input
+                    <MoneyInput
                       id="allowanceOther"
-                      type="number"
-                      min={0}
-                      value={draft.allowanceOther || ""}
-                      onChange={(e) => patch({ allowanceOther: Number(e.target.value) || 0 })}
+                      value={draft.allowanceOther}
+                      onValueChange={(allowanceOther) => patch({ allowanceOther })}
                     />
                   </FormFieldShell>
                 </DialogFieldGrid>
@@ -1729,12 +1720,10 @@ function EmployeeFormDialogInner({
                     layout="half"
                   />
                   <FormFieldShell id="socialInsuranceSalary" label={t("field.socialInsuranceSalary")} layout="half">
-                    <Input
+                    <MoneyInput
                       id="socialInsuranceSalary"
-                      type="number"
-                      min={0}
-                      value={draft.socialInsuranceSalary || ""}
-                      onChange={(e) => patch({ socialInsuranceSalary: Number(e.target.value) || 0 })}
+                      value={draft.socialInsuranceSalary}
+                      onValueChange={(socialInsuranceSalary) => patch({ socialInsuranceSalary })}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="socialInsuranceNumber" label={t("field.socialInsuranceNumber")} layout="half">

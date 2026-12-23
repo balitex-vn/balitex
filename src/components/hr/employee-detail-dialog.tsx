@@ -56,7 +56,8 @@ import type { OrgUnit } from "@/lib/org/types";
 import { getUnitPath } from "@/lib/org/tree";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
-import { cn, formatNumber } from "@/lib/utils";
+import { formatMoneyAmount, isMoneyFieldKey } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 type TabId =
   | "identity"
@@ -128,7 +129,7 @@ export function EmployeeDetailDialog({
   canManage?: boolean;
   onEdit?: (id: string) => void;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const user = useAuthStore((s) => s.user);
   const [tab, setTab] = useState<TabId>("identity");
   const [busyDocId, setBusyDocId] = useState<string | null>(null);
@@ -304,16 +305,9 @@ export function EmployeeDetailDialog({
     if (key === "socialInsuranceMode" && typeof value === "string") {
       return enumLabel(t, "socialInsuranceMode", value);
     }
-    if (
-      (key === "baseSalaryGross" ||
-        key === "socialInsuranceSalary" ||
-        key === "allowanceLunch" ||
-        key === "allowanceTransport" ||
-        key === "allowancePhone" ||
-        key === "allowanceOther") &&
-      typeof value === "number"
-    ) {
-      return formatNumber(value);
+    if (isMoneyFieldKey(key)) {
+      const formatted = formatMoneyAmount(value, locale);
+      if (formatted !== null) return formatted;
     }
     return formatCellValue(key, value, t);
   }
