@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, ChevronRight, Minus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,9 @@ function sameIds(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((id) => b.includes(id));
 }
 
+/** Toolbar width — dropdown popup matches anchor via `useDropdownMenu` position.width. */
+export const ORG_TREE_FILTER_WIDTH_CLASS = "w-[17.5rem]";
+
 /** Toolbar filter: multi-select org units from the org tree. Selecting a node includes its subtree. */
 export function OrgTreeFilter({
   units,
@@ -30,6 +33,7 @@ export function OrgTreeFilter({
 }) {
   const { t } = useI18n();
   const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { open, setOpen, close, position, triggerRef, menuRef } = useDropdownMenu({
     positionAnchorRef: anchorRef,
     gap: 6,
@@ -56,9 +60,13 @@ export function OrgTreeFilter({
     return out;
   }, [units]);
 
+  const closePanel = () => {
+    setQuery("");
+    close();
+  };
+
   const openPopover = () => {
     setDraft(value);
-    setQuery("");
     const next = new Set(defaultExpanded);
     for (const id of value) {
       for (const ancestor of getUnitPath(units, id).slice(0, -1)) next.add(ancestor.id);
@@ -66,13 +74,13 @@ export function OrgTreeFilter({
     setExpanded(next);
     setCollapsedInSearch(new Set());
     setOpen(true);
-    window.requestAnimationFrame(() => menuRef.current?.focus());
+    window.requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   useEffect(() => {
     if (!open) return;
-    window.requestAnimationFrame(() => menuRef.current?.focus());
-  }, [open, menuRef]);
+    window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [open]);
 
   const needle = foldVi(query.trim());
 
@@ -177,13 +185,13 @@ export function OrgTreeFilter({
 
   const apply = () => {
     if (!sameIds(draft, value)) onChange(draft);
-    close();
+    closePanel();
   };
 
   const clearAll = () => {
     setDraft([]);
     if (value.length) onChange([]);
-    close();
+    closePanel();
   };
 
   const clearFromTrigger = () => {
@@ -191,12 +199,13 @@ export function OrgTreeFilter({
   };
 
   const committedLabels = value.map((id) => byId.get(id)?.name ?? id);
-  const triggerValue = !committedLabels.length
-    ? t("table.filterAll")
-    : committedLabels.length === 1
-      ? committedLabels[0]
-      : t("hr.filter.orgMore", { name: committedLabels[0], count: committedLabels.length - 1 });
   const hasSelection = value.length > 0;
+  const selectionTitle = committedLabels.length ? committedLabels.join(", ") : undefined;
+
+  const bindAnchorRef = (node: HTMLDivElement | null) => {
+    anchorRef.current = node;
+    (triggerRef as RefObject<HTMLDivElement | null>).current = node;
+  };
 
   const renderNode = (node: OrgTreeNode, depth: number): React.ReactNode => {
     if (searchView && !searchView.visible.has(node.id)) return null;
@@ -277,44 +286,22 @@ export function OrgTreeFilter({
             role="dialog"
             tabIndex={-1}
             aria-label={t("hr.filter.org")}
-            className="pointer-events-auto isolate z-[200] w-[340px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06] outline-none"
-            style={{ position: "fixed", top: position.top, left: position.left }}
+            className="pointer-events-auto isolate z-[200] box-border overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06] outline-none"
+            style={{
+              position: "fixed",
+              top: position.top,
+              left: position.left,
+              width: position.width || undefined,
+            }}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 event.stopPropagation();
-                close();
-                triggerRef.current?.focus();
+                closePanel();
+                inputRef.current?.focus();
               }
             }}
           >
-            <div className="relative mx-2 mt-2 mb-1.5">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setCollapsedInSearch(new Set());
-                }}
-                placeholder={t("hr.filter.orgSearch")}
-                aria-label={t("hr.filter.orgSearch")}
-                className="h-[30px] w-full rounded-md border border-border bg-background pl-7 pr-7 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring/80 focus-visible:ring-2 focus-visible:ring-ring/35"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  aria-label={t("common.clear")}
-                  className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-                  onClick={() => {
-                    setQuery("");
-                    setCollapsedInSearch(new Set());
-                  }}
-                >
-                  <X className="size-3" />
-                </button>
-              ) : null}
-            </div>
-            <div className="max-h-[min(26rem,calc(100vh-180px))] overflow-y-auto px-1.5 pb-1.5">
+            <div className="max-h-[min(26rem,calc(100vh-180px))] overflow-y-auto px-1.5 pb-1.5 pt-2">
               {anyVisible ? (
                 tree.map((node) => renderNode(node, 0))
               ) : (
@@ -341,53 +328,87 @@ export function OrgTreeFilter({
 
   return (
     <>
-      <div ref={anchorRef} data-slot="org-tree-filter" className="w-[15.5rem] shrink-0">
-        <Button
-          ref={triggerRef}
-          type="button"
-          variant="outline"
-          size="sm"
+      <div
+        ref={bindAnchorRef}
+        data-slot="org-tree-filter"
+        className={cn(
+          "relative flex h-8 shrink-0 items-center rounded-md border border-border/80 bg-muted/35 text-xs shadow-none transition-[color,box-shadow,background-color] hover:bg-muted/55",
+          ORG_TREE_FILTER_WIDTH_CLASS,
+          open && "border-ring/80 bg-background ring-2 ring-ring/35",
+          hasSelection && !open && "border-primary/25 bg-primary/[0.04]",
+        )}
+      >
+        <Search className="pointer-events-none absolute left-2.5 size-3 text-muted-foreground" aria-hidden />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
           aria-expanded={open}
           aria-haspopup="dialog"
-          title={committedLabels.length ? committedLabels.join(", ") : undefined}
-          className={cn(
-            "h-8 w-full max-w-none gap-1 border-border/80 bg-muted/35 px-2.5 text-xs shadow-none hover:bg-muted/55",
-            open && "border-ring/80 bg-background ring-2 ring-ring/35",
-            hasSelection && !open && "border-primary/25 bg-primary/[0.04]",
-          )}
-          onClick={() => (open ? close() : openPopover())}
-        >
-          <span className="flex min-w-0 flex-1 items-center gap-1 whitespace-nowrap">
-            <span className="shrink-0 font-normal text-muted-foreground">{t("hr.filter.org")}:</span>
-            <span className="min-w-0 flex-1 truncate text-left font-semibold text-foreground">{triggerValue}</span>
-          </span>
-          {hasSelection ? (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={t("table.clearFilters")}
-              title={t("table.clearFilters")}
-              className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              onClick={(event) => {
-                event.stopPropagation();
-                clearFromTrigger();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  clearFromTrigger();
-                }
+          aria-label={t("hr.filter.org")}
+          title={selectionTitle}
+          placeholder={t("hr.filter.orgSearch")}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent py-0 pl-7 pr-14 text-xs font-normal text-foreground outline-none placeholder:text-muted-foreground"
+          onFocus={() => {
+            if (!open) openPopover();
+          }}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            setCollapsedInSearch(new Set());
+            if (!open) openPopover();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && open) {
+              event.preventDefault();
+              closePanel();
+            }
+            if (event.key === "ArrowDown" && open) {
+              event.preventDefault();
+              menuRef.current?.focus();
+            }
+          }}
+        />
+        <div className="absolute right-1 flex items-center gap-0.5">
+          {query ? (
+            <button
+              type="button"
+              aria-label={t("common.clear")}
+              className="flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setQuery("");
+                setCollapsedInSearch(new Set());
+                inputRef.current?.focus();
               }}
             >
               <X className="size-3" aria-hidden />
-            </span>
+            </button>
+          ) : hasSelection ? (
+            <button
+              type="button"
+              aria-label={t("table.clearFilters")}
+              title={t("table.clearFilters")}
+              className="flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => clearFromTrigger()}
+            >
+              <X className="size-3" aria-hidden />
+            </button>
           ) : null}
-          <ChevronDown
-            className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
-            aria-hidden
-          />
-        </Button>
+          <button
+            type="button"
+            aria-label={open ? t("hr.filter.collapse") : t("hr.filter.expand")}
+            className="flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => (open ? closePanel() : openPopover())}
+          >
+            <ChevronDown
+              className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
+              aria-hidden
+            />
+          </button>
+        </div>
       </div>
       {menu}
     </>
