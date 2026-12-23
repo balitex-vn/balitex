@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { subscribeApiResource } from "@/hooks/api-resource-events";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useCrudResource } from "@/hooks/use-crud-resource";
 import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
+import { isReleasedOfficePath } from "@/lib/auth/navigation";
 import { can } from "@/lib/auth/permissions";
 import { matchesScope } from "@/lib/auth/scope";
 import { buildInbox, daySnapshot, viewCounts, type InboxItem, type TodaySource } from "@/lib/inbox/today";
@@ -31,15 +33,19 @@ const TodayInboxContext = createContext<TodayInboxValue | null>(null);
 
 /** Loads "Hôm nay" data once per office session; shared by the dashboard, the today sub-nav and the rail/tab badges. */
 export function TodayInboxProvider({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
   const user = useAuthStore((s) => s.user);
-  const enabled = Boolean(user && can(user.role, "dashboard.view"));
+  const onDashboard = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const enabled = Boolean(
+    user && can(user.role, "dashboard.view") && isReleasedOfficePath("/dashboard") && onDashboard,
+  );
 
-  const employees = useApiResource<Employee[]>("employees?pageSize=100");
-  const orgTree = useOrgUnitTree();
-  const workdays = useApiResource<Workday[]>("workdays");
-  const balances = useApiResource<LeaveBalance[]>("leave-balances");
-  const dashboard = useApiResource<DashboardPayload>("dashboard");
-  const leave = useCrudResource("leave-requests", { enabled });
+  const employees = useApiResource<Employee[]>("employees?pageSize=100", { enabled });
+  const orgTree = useOrgUnitTree({ enabled });
+  const workdays = useApiResource<Workday[]>("workdays", { enabled });
+  const balances = useApiResource<LeaveBalance[]>("leave-balances", { enabled });
+  const dashboard = useApiResource<DashboardPayload>("dashboard", { enabled });
+  const leave = useCrudResource("leave-requests", { enabled, toastOnLoadError: false });
 
   const loading = employees.loading || orgTree.loading || workdays.loading || balances.loading || dashboard.loading || leave.loading;
   const error = employees.error ?? workdays.error ?? balances.error ?? dashboard.error;

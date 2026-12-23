@@ -2,7 +2,8 @@ import { clearTokens, getTokens, setTokens } from "@/lib/auth/tokens";
 import type { ApiError, ApiList, ApiPage, ApiSuccess, ListQuery } from "@/types/api";
 import type { Me, RefreshRequest, TokenPair } from "@/types/auth";
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
+/** Same-origin BFF (`api/v1/[...path].ts` on Vercel, Vite proxy locally) — mock + backend proxy. */
+const API_BASE = "/api/v1";
 
 export class ApiClientError extends Error {
   status: number;
@@ -35,7 +36,7 @@ function queryString(query?: ListQuery | Record<string, unknown>): string {
 
 function joinPath(path: string): string {
   const trimmed = path.replace(/^\/+/, "");
-  return `${BASE}/${trimmed}`;
+  return `${API_BASE}/${trimmed}`;
 }
 
 let refreshPromise: Promise<boolean> | null = null;

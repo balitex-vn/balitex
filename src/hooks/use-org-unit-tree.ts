@@ -6,14 +6,22 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { filterActiveOrgTree, flattenOrgTreeToUnits } from "@/lib/org/tree";
 import type { OrgUnit, OrgUnitTreeNode } from "@/types/org";
 
-export function useOrgUnitTree() {
-  const { data, loading, error, refresh } = useApiResource<OrgUnitTreeNode[]>("org-units/tree");
+type Options = {
+  enabled?: boolean;
+};
 
-  useEffect(() => subscribeApiResource("org-units", () => void refresh()), [refresh]);
+export function useOrgUnitTree(options?: Options) {
+  const enabled = options?.enabled !== false;
+  const { data, loading, error, refresh } = useApiResource<OrgUnitTreeNode[]>("org-units/tree", { enabled });
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeApiResource("org-units", () => void refresh());
+  }, [enabled, refresh]);
 
   const tree = useMemo(() => filterActiveOrgTree(data ?? []), [data]);
 
   const flat = useMemo((): OrgUnit[] => flattenOrgTreeToUnits(data ?? []), [data]);
 
-  return { tree, flat, loading, error, refresh };
+  return { tree, flat, loading: enabled ? loading : false, error, refresh };
 }

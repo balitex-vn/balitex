@@ -1,21 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { isBackendApiRootSegment } from "../../src/lib/api/backend-segments.js";
 import { handleMockApi } from "../../src/lib/mock/http.js";
-
-const BACKEND_RESOURCES = new Set([
-  "health",
-  "sessions",
-  "me",
-  "system-users",
-  "org-units",
-  "job-grades",
-  "job-titles",
-  "shifts",
-  "employees",
-  "employee-documents",
-  "contract-types",
-  "education-levels",
-  "files",
-]);
 
 function readBody(req: VercelRequest): Record<string, unknown> {
   const raw = req.body;
@@ -76,6 +61,19 @@ function queryFromRequest(req: VercelRequest): URLSearchParams {
   return params;
 }
 
+function backendProxyOrigin(raw: string): string {
+  return raw.trim().replace(/\/+$/, "").replace(/\/api\/v1$/i, "");
+}
+
+function readBackendProxyTarget(): string {
+  return (
+    process.env.API_PROXY_TARGET ||
+    process.env.BACKEND_API_URL ||
+    process.env.VITE_API_BASE_URL ||
+    ""
+  ).trim();
+}
+
 async function proxyToBackend(
   req: VercelRequest,
   res: VercelResponse,
@@ -84,7 +82,7 @@ async function proxyToBackend(
   query: URLSearchParams,
 ) {
   const method = req.method ?? "GET";
-  const base = targetBase.replace(/\/+$/, "");
+  const base = backendProxyOrigin(targetBase);
   const qs = query.toString();
   const targetUrl = `${base}/api/v1/${path.map(encodeURIComponent).join("/")}${qs ? `?${qs}` : ""}`;
 
@@ -128,13 +126,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const query = queryFromRequest(req);
     const root = path[0] ?? "";
 
-    if (BACKEND_RESOURCES.has(root)) {
-      const target = (process.env.API_PROXY_TARGET || process.env.BACKEND_API_URL || "").trim();
+    if (isBackendApiRootSegment(root)) {
+      const target = readBackendProxyTarget();
       if (!target) {
         res.status(503).json({
           error: "common_005",
           data: null,
-          message: "Backend API target is not configured (set API_PROXY_TARGET)",
+          message: "Backend API target is not configured (API_PROXY_TARGET or VITE_API_BASE_URL)",
         });
         return;
       }

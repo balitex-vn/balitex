@@ -3,23 +3,9 @@ import type { ProxyOptions } from "vite";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { BACKEND_API_ROOT_SEGMENTS } from "./src/lib/api/backend-segments";
 
-/** First URL segment after /api/v1 that is implemented in balitex-api. */
-const backendApiSegments = [
-  "health",
-  "sessions",
-  "me",
-  "system-users",
-  "org-units",
-  "job-grades",
-  "job-titles",
-  "shifts",
-  "employees",
-  "employee-documents",
-  "contract-types",
-  "education-levels",
-  "files",
-] as const;
+const backendApiSegments = BACKEND_API_ROOT_SEGMENTS;
 
 function buildApiProxy(mockOrigin: string, apiProxyTarget?: string): Record<string, ProxyOptions> {
   if (!apiProxyTarget) {
@@ -49,7 +35,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const mockApiPort = Number(env.MOCK_API_PORT ?? 5001);
   const mockOrigin = `http://localhost:${mockApiPort}`;
-  const apiProxyTarget = env.API_PROXY_TARGET?.replace(/\/$/, "");
+  const apiProxyTarget =
+    env.API_PROXY_TARGET?.replace(/\/$/, "") || env.VITE_API_BASE_URL?.replace(/\/api\/v1\/?$/i, "");
   const apiProxy = buildApiProxy(mockOrigin, apiProxyTarget);
 
   return {

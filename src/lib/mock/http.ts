@@ -41,6 +41,28 @@ function filterByJobGradeId(rows: unknown[], jobGradeId: string | null): unknown
   );
 }
 
+function paginateList(rows: unknown[], query: URLSearchParams): unknown {
+  const hasPaging = query.has("page") || query.has("pageSize");
+  if (!hasPaging) return rows;
+
+  const page = Math.max(1, Number(query.get("page")) || 1);
+  const pageSize = Math.min(500, Math.max(1, Number(query.get("pageSize")) || 20));
+  const total = rows.length;
+  const start = (page - 1) * pageSize;
+  const data = rows.slice(start, start + pageSize);
+
+  return {
+    error: null,
+    message: "success",
+    data,
+    page: { number: page, size: pageSize, total },
+  };
+}
+
+function successBody<T>(data: T): { error: null; message: "success"; data: T } {
+  return { error: null, message: "success", data };
+}
+
 export function handleMockApi(
   method: string,
   path: string[],
@@ -70,10 +92,14 @@ export function handleMockApi(
     if (data === undefined) {
       return { status: 404, body: { error: "Not found" } };
     }
-    if (Array.isArray(data) && (key === "job-titles" || key === "positions")) {
-      return { status: 200, body: filterByJobGradeId(data as unknown[], query.get("jobGradeId")) };
+    if (Array.isArray(data)) {
+      let rows = data as unknown[];
+      if (key === "job-titles" || key === "positions") {
+        rows = filterByJobGradeId(rows, query.get("jobGradeId"));
+      }
+      return { status: 200, body: paginateList(rows, query) };
     }
-    return { status: 200, body: data };
+    return { status: 200, body: successBody(data) };
   }
 
   if (method === "POST") {

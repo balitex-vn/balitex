@@ -1,5 +1,7 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { OfficeShell } from "@/components/layout/office-shell";
+import { ReleasedMobileRoute } from "@/components/layout/released-mobile-route";
+import { ReleasedOfficeRoute } from "@/components/layout/released-office-route";
 import { MobileShell } from "@/components/layout/mobile-shell";
 import AttendancePage from "@/pages/attendance-page";
 import CareerPage from "@/pages/career-page";
@@ -18,7 +20,9 @@ import UsersPage from "@/pages/users-page";
 function OfficeLayout() {
   return (
     <OfficeShell>
-      <Outlet />
+      <ReleasedOfficeRoute>
+        <Outlet />
+      </ReleasedOfficeRoute>
     </OfficeShell>
   );
 }
@@ -26,7 +30,9 @@ function OfficeLayout() {
 function MobileLayout() {
   return (
     <MobileShell>
-      <Outlet />
+      <ReleasedMobileRoute>
+        <Outlet />
+      </ReleasedMobileRoute>
     </MobileShell>
   );
 }

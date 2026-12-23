@@ -4,19 +4,28 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchApi } from "@/services/api";
 import { subscribeApiResource } from "@/hooks/api-resource-events";
 
-export function useApiResource<T>(path: string) {
+type Options = {
+  enabled?: boolean;
+};
+
+export function useApiResource<T>(path: string, options?: Options) {
+  const enabled = options?.enabled !== false;
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
   const [resourcePath, setResourcePath] = useState(path);
-  if (resourcePath !== path) {
+  const [enabledFlag, setEnabledFlag] = useState(enabled);
+  if (resourcePath !== path || enabledFlag !== enabled) {
     setResourcePath(path);
-    setLoading(true);
+    setEnabledFlag(enabled);
+    setLoading(enabled);
     setError(null);
   }
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
+    setLoading(true);
     fetchApi<T>(path)
       .then((result) => {
         if (!cancelled) {
@@ -34,9 +43,13 @@ export function useApiResource<T>(path: string) {
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [enabled, path]);
 
   const refresh = useCallback(() => {
+    if (!enabled) {
+      setLoading(false);
+      return Promise.resolve(null as T);
+    }
     setLoading(true);
     setError(null);
     return fetchApi<T>(path)
@@ -49,9 +62,12 @@ export function useApiResource<T>(path: string) {
         throw e;
       })
       .finally(() => setLoading(false));
-  }, [path]);
+  }, [enabled, path]);
 
-  useEffect(() => subscribeApiResource(path, () => void refresh()), [path, refresh]);
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeApiResource(path, () => void refresh());
+  }, [enabled, path, refresh]);
 
-  return { data, loading, error, refresh, setData };
+  return { data, loading: enabled ? loading : false, error, refresh, setData };
 }

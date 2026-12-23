@@ -32,8 +32,14 @@ export const officeNav: NavItem[] = [
   { titleKey: "nav.performance", href: "/performance", group: "people", block: "people", permission: "performance.view", soon: true },
   { titleKey: "nav.payroll", href: "/payroll", group: "people", block: "people", permission: "employees.view", soon: true },
   { titleKey: "nav.catalog", href: "/catalog", group: "system", block: "system", permission: "org.manage" },
-  { titleKey: "nav.users", href: "/users", group: "system", block: "system", permission: "users.view" },
+  { titleKey: "nav.users", href: "/users", group: "system", block: "system", permission: "users.view", soon: true },
 ];
+
+/** Office screens that are released (not `soon`) — unreleased routes must not mount data hooks. */
+export function isReleasedOfficePath(pathname: string): boolean {
+  const item = navItemForPath(pathname);
+  return item != null && !item.soon;
+}
 
 export type NavBlock = {
   id: NavBlockId;
@@ -47,7 +53,7 @@ export type NavBlock = {
 };
 
 export const navBlocks: NavBlock[] = [
-  { id: "today", titleKey: "block.today", railKey: "block.today", modules: "", soon: true },
+  { id: "today", titleKey: "block.today", railKey: "block.today", modules: "" },
   { id: "people", titleKey: "block.people", railKey: "block.people", modules: "M04 · M05 · M06" },
   { id: "production", titleKey: "block.production", railKey: "block.productionShort", modules: "M07 · M08 · M10", soon: true },
   { id: "stock", titleKey: "block.stock", railKey: "block.stockShort", modules: "M09", soon: true },
@@ -95,9 +101,14 @@ export function groupOfficeNav(items: NavItem[]) {
 }
 
 export const mobileNav: NavItem[] = [
-  { titleKey: "nav.mobileClock", href: "/mobile/clock", permission: "attendance.self" },
-  { titleKey: "nav.mobileLeave", href: "/mobile/leave", permission: "leave.request" },
+  { titleKey: "nav.mobileClock", href: "/mobile/clock", permission: "attendance.self", soon: true },
+  { titleKey: "nav.mobileLeave", href: "/mobile/leave", permission: "leave.request", soon: true },
 ];
+
+export function isReleasedMobilePath(pathname: string): boolean {
+  const item = mobileNav.find((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`));
+  return item != null && !item.soon;
+}
 
 export function filterNav(items: NavItem[], role: Role) {
   return items.filter((item) => (item.permission ? can(role, item.permission) : true));

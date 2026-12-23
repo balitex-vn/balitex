@@ -30,12 +30,15 @@ type Options = {
   enabled?: boolean;
   server?: boolean;
   query?: Record<string, unknown>;
+  /** When false, failed list/reload does not show a toast (background loads). */
+  toastOnLoadError?: boolean;
 };
 
 export function useCrudResource(path: string, options?: Options) {
   const enabled = options?.enabled !== false;
   const server = options?.server === true;
   const staticQuery = options?.query;
+  const toastOnLoadError = options?.toastOnLoadError !== false;
 
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(enabled);
@@ -89,7 +92,7 @@ export function useCrudResource(path: string, options?: Options) {
         }
       })
       .catch((e) => {
-        if (!cancelled) {
+        if (!cancelled && toastOnLoadError) {
           toast.error(
             e instanceof Error ? translateApiError(e.message) : tGlobal("toast.loadFailed"),
           );
@@ -101,7 +104,7 @@ export function useCrudResource(path: string, options?: Options) {
     return () => {
       cancelled = true;
     };
-  }, [enabled, listQuery, path, reloadTick, server, staticQuery]);
+  }, [enabled, listQuery, path, reloadTick, server, staticQuery, toastOnLoadError]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -124,13 +127,15 @@ export function useCrudResource(path: string, options?: Options) {
       setRows(result.data);
       setPage(result.page);
     } catch (e) {
-      toast.error(
-        e instanceof Error ? translateApiError(e.message) : tGlobal("toast.loadFailed"),
-      );
+      if (toastOnLoadError) {
+        toast.error(
+          e instanceof Error ? translateApiError(e.message) : tGlobal("toast.loadFailed"),
+        );
+      }
     } finally {
       setLoading(false);
     }
-  }, [enabled, path, server, staticQuery]);
+  }, [enabled, path, server, staticQuery, toastOnLoadError]);
 
   const create = async (body: Record<string, unknown>) => {
     setMutating(true);
