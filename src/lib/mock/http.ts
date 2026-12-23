@@ -54,30 +54,41 @@ function foldViSimple(text: string): string {
     .toLowerCase();
 }
 
+function matchCsvField(row: Record<string, unknown>, field: string, param: string | null) {
+  if (!param) return true;
+  const values = param.split(",").filter(Boolean);
+  return values.includes(String(row[field] ?? ""));
+}
+
 function applyListQueryFilters(rows: unknown[], collection: string, query: URLSearchParams): unknown[] {
   let out = rows;
+  if (collection === "org-units") {
+    const type = query.get("type");
+    if (type) {
+      out = out.filter((row) => isRecord(row) && matchCsvField(row, "type", type));
+    }
+    const segment = query.get("segment");
+    if (segment) {
+      out = out.filter((row) => isRecord(row) && matchCsvField(row, "segment", segment));
+    }
+  }
   if (collection === "employees") {
     const status = query.get("status");
     if (status) {
       const statuses = status.split(",").filter(Boolean);
       out = out.filter((row) => isRecord(row) && statuses.includes(String(row.status ?? "")));
     }
-    const matchCsv = (row: Record<string, unknown>, field: string, param: string | null) => {
-      if (!param) return true;
-      const values = param.split(",").filter(Boolean);
-      return values.includes(String(row[field] ?? ""));
-    };
     const gender = query.get("gender");
     if (gender) {
-      out = out.filter((row) => isRecord(row) && matchCsv(row, "gender", gender));
+      out = out.filter((row) => isRecord(row) && matchCsvField(row, "gender", gender));
     }
     const department = query.get("department");
     if (department) {
-      out = out.filter((row) => isRecord(row) && matchCsv(row, "department", department));
+      out = out.filter((row) => isRecord(row) && matchCsvField(row, "department", department));
     }
     const orgUnitId = query.get("orgUnitId");
     if (orgUnitId) {
-      out = out.filter((row) => isRecord(row) && matchCsv(row, "orgUnitId", orgUnitId));
+      out = out.filter((row) => isRecord(row) && matchCsvField(row, "orgUnitId", orgUnitId));
     }
     const position = query.get("position");
     if (position) {
