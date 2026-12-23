@@ -38,6 +38,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DigitsOnlyInput } from "@/components/ui/digits-only-input";
+import { VnPhoneInput } from "@/components/ui/vn-phone-input";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
@@ -58,6 +59,7 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
+import { isValidVnMobile } from "@/lib/phone/vn-mobile";
 import {
   createEmployeeDocumentMetadata,
   deleteEmployeeDocument,
@@ -671,6 +673,7 @@ function EmployeeFormDialogInner({
     if (block === "contact") {
       if (!draft.nationalId.trim()) return "nationalId";
       if (!draft.phone.trim()) return "phone";
+      if (!isValidVnMobile(draft.phone)) return "phone";
     }
     if (block === "labor") {
       if (!draft.hireDate) return "hireDate";
@@ -730,11 +733,13 @@ function EmployeeFormDialogInner({
     const fieldId = firstInvalidInTab(tab);
     if (!fieldId) return null;
     if (tab === "profile") {
-      toast.error(
-        firstInvalidInBlock("identity")
-          ? t("hr.wizard.error.identity")
-          : t("hr.wizard.error.contact"),
-      );
+      if (firstInvalidInBlock("identity")) {
+        toast.error(t("hr.wizard.error.identity"));
+      } else if (draft.phone.trim() && !isValidVnMobile(draft.phone)) {
+        toast.error(t("hr.wizard.error.phoneInvalid"));
+      } else {
+        toast.error(t("hr.wizard.error.contact"));
+      }
     } else if (tab === "placement") toast.error(t("hr.wizard.error.placement"));
     else if (tab === "employment") toast.error(t("hr.wizard.error.labor"));
     else if (tab === "payroll") toast.error(t("hr.wizard.error.payroll"));
@@ -1336,10 +1341,10 @@ function EmployeeFormDialogInner({
               >
                 <DialogFieldGrid>
                   <FormFieldShell id="phone" label={t("field.phone")} required layout="third">
-                    <DigitsOnlyInput
+                    <VnPhoneInput
                       id="phone"
-                      type="tel"
                       value={draft.phone}
+                      placeholder={t("placeholder.phone")}
                       aria-invalid={fieldInvalid("phone") || undefined}
                       onValueChange={(phone) => patch({ phone })}
                     />
