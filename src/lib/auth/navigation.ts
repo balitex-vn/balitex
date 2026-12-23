@@ -32,7 +32,7 @@ export const officeNav: NavItem[] = [
   { titleKey: "nav.performance", href: "/performance", group: "people", block: "people", permission: "performance.view", soon: true },
   { titleKey: "nav.payroll", href: "/payroll", group: "people", block: "people", permission: "employees.view", soon: true },
   { titleKey: "nav.catalog", href: "/catalog", group: "system", block: "system", permission: "org.manage" },
-  { titleKey: "nav.users", href: "/users", group: "system", block: "system", permission: "users.view", soon: true },
+  { titleKey: "nav.users", href: "/users", group: "system", block: "system", permission: "users.view" },
 ];
 
 /** Office screens that are released (not `soon`) — unreleased routes must not mount data hooks. */
