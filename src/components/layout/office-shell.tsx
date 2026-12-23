@@ -90,7 +90,7 @@ export function OfficeShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const block = blockForPath(pathname) ?? "today";
+  const block = blockForPath(pathname) ?? "people";
   const fullBleed = FULL_BLEED.has(pathname);
   const openSearch = () => setCommandOpen(true);
 

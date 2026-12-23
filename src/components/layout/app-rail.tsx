@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/brand/brand-mark";
 import { useTodayInbox } from "@/components/inbox/today-inbox";
 import { UserMenu } from "@/components/layout/user-menu";
 import { blockIcons } from "@/lib/auth/nav-meta";
-import { blockForPath, blockHref, navBlocks } from "@/lib/auth/navigation";
+import { blockForPath, blockHref, navBlocks, POST_LOGIN_HREF } from "@/lib/auth/navigation";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -39,7 +39,7 @@ export function AppRail({ onOpenSearch, className }: { onOpenSearch: () => void;
       aria-label={t("nav.ariaMain")}
       className={cn("w-[68px] shrink-0 flex-col items-center gap-0.5 border-r border-sidebar-border bg-sidebar py-3", className)}
     >
-      <Link to="/dashboard" aria-label={t("brand.product")} className="mb-3.5 rounded-[9px] outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
+      <Link to={POST_LOGIN_HREF} aria-label={t("brand.product")} className="mb-3.5 rounded-[9px] outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
         <BrandMark title="" className="size-[34px] text-[17px]" />
       </Link>
       {navBlocks.map((block) => {

@@ -27,7 +27,7 @@ export function MobileTabbar({ className }: { className?: string }) {
   const [moreOpen, setMoreOpen] = useState(false);
   if (!user) return null;
   const block = blockForPath(pathname);
-  const canToday = blockItems("today", user.role).length > 0;
+  const canToday = blockItems("today", user.role).some((i) => !i.soon);
   const canPeople = blockItems("people", user.role).some((i) => !i.soon);
   const onMore = block !== "today" && block !== "people";
 
