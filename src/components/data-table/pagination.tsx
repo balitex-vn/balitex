@@ -8,6 +8,8 @@ import { cn, getPageNumbers } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import type { DataTableInstance } from "@/components/data-table/types";
 
+const PAGE_SIZE_SELECT_WIDTH = "4.75rem";
+
 export function DataTablePagination<TData extends RowData>({
   table,
   className,
@@ -42,10 +44,19 @@ export function DataTablePagination<TData extends RowData>({
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => table.setPageSize(Number(value))}
           >
-            <SelectTrigger className="h-7 w-16 text-xs">
-              <SelectValue placeholder={table.getState().pagination.pageSize} />
+            <SelectTrigger
+              size="sm"
+              className="h-8 shrink-0 gap-1 px-2 text-xs shadow-none *:data-[slot=select-value]:flex-none *:data-[slot=select-value]:truncate-none"
+              style={{ width: PAGE_SIZE_SELECT_WIDTH, minWidth: PAGE_SIZE_SELECT_WIDTH }}
+            >
+              <SelectValue className="tabular-nums" placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
-            <SelectContent side="top" align="end" className="min-w-0 p-1">
+            <SelectContent
+              side="top"
+              align="end"
+              className="p-1"
+              style={{ width: PAGE_SIZE_SELECT_WIDTH, minWidth: PAGE_SIZE_SELECT_WIDTH }}
+            >
               {sizes.map((pageSize) => (
                 <SelectItem
                   key={pageSize}
