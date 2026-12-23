@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, PointerEvent, ReactNode } from "react";
+import { X } from "lucide-react";
 import { fieldLayoutClass } from "@/components/shared/app-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -204,6 +205,7 @@ export function FormSelectField({
   disabled,
   layout,
   className,
+  clearable,
 }: {
   id: string;
   label: ReactNode;
@@ -217,12 +219,22 @@ export function FormSelectField({
   disabled?: boolean;
   layout?: FormFieldLayout;
   className?: string;
+  /** When omitted, non-required fields show a clear (×) control when a value is selected. */
+  clearable?: boolean;
 }) {
   const { t } = useI18n();
+  const selected = value.trim().length > 0;
+  const canClear = (clearable ?? !required) && !disabled && selected;
+
+  function stopTriggerActivation(event: MouseEvent | PointerEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
       <Select
-        value={value}
+        value={selected ? value : null}
         items={options}
         disabled={disabled}
         onValueChange={(v) => onValueChange(v ?? "")}
@@ -235,6 +247,23 @@ export function FormSelectField({
           disabled={disabled}
         >
           <SelectValue placeholder={placeholder ?? t("common.select")} />
+          {canClear ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t("common.clear")}
+              title={t("common.clear")}
+              className="pointer-events-auto flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+              onPointerDown={stopTriggerActivation}
+              onMouseDown={stopTriggerActivation}
+              onClick={(event) => {
+                stopTriggerActivation(event);
+                onValueChange("");
+              }}
+            >
+              <X className="pointer-events-none size-3.5" />
+            </button>
+          ) : null}
         </SelectTrigger>
         <SelectContent>
           {options.map((opt) => (

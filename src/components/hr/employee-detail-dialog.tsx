@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BankLogoLabel } from "@/components/shared/bank-logo";
 import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { DialogTitle } from "@/components/ui/dialog";
@@ -31,6 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { resolveBankLogoUrl, resolveVietnameseBankName } from "@/lib/reference/vietnamese-banks";
 import {
   clearEmployeeAvatar,
   deleteEmployeeDocument,
@@ -539,7 +541,20 @@ export function EmployeeDetailDialog({
                     />
                     <InfoField label={t("field.socialInsuranceNumber")} value={employee.socialInsuranceNumber} />
                     <InfoField label={t("field.hospitalRegCode")} value={employee.hospitalRegCode} />
-                    <InfoField label={t("field.bankName")} value={employee.bankName} />
+                    <InfoField
+                      label={t("field.bankName")}
+                      value={
+                        employee.bankName ? (
+                          <BankLogoLabel
+                            logoUrl={resolveBankLogoUrl(employee.bankName)}
+                            label={resolveVietnameseBankName(employee.bankName)}
+                            labelClassName="font-semibold leading-snug"
+                          />
+                        ) : (
+                          employee.bankName
+                        )
+                      }
+                    />
                     <InfoField label={t("field.bankBranch")} value={employee.bankBranch} />
                     <InfoField label={t("field.bankAccountNo")} value={employee.bankAccountNo} />
                     <InfoField label={t("field.personalTaxCode")} value={employee.personalTaxCode} />

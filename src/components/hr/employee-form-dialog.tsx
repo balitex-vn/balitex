@@ -33,6 +33,7 @@ import { AppDialog, DialogFieldGrid, DialogFormBody } from "@/components/shared/
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { CreatableCombobox } from "@/components/shared/creatable-combobox";
 import { FormFieldShell, FormSelectField, formFieldLabelClass } from "@/components/shared/form-field";
+import { VietnameseBankSelect } from "@/components/shared/vietnamese-bank-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -52,6 +53,7 @@ import {
   draftToCreateBody,
   draftToPersistBody,
   emptyEmployeeDraft,
+  mergeEmployeeDraftCatalogDefaults,
   employeeToDraft,
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
@@ -75,7 +77,7 @@ import type {
   LaborContractType,
 } from "@/types/employees";
 import type { JobGrade, JobTitle, Shift } from "@/types/org";
-import { OrgUnitCascadeSelect, isOrgUnitLeaf } from "@/components/org/org-unit-cascade-select";
+import { OrgUnitCascadeSelect } from "@/components/org/org-unit-cascade-select";
 import type { OrgUnit } from "@/lib/org/types";
 import { apiListAll, apiPatch, apiPost } from "@/services/api";
 import { cn } from "@/lib/utils";
@@ -493,6 +495,11 @@ function EmployeeFormDialogInner({
     return () => window.clearTimeout(timer);
   }, [activeTab]);
 
+  useEffect(() => {
+    if (isEdit) return;
+    setDraft((prev) => mergeEmployeeDraftCatalogDefaults(prev, { jobGrades, jobTitles, shifts }));
+  }, [isEdit, jobGrades, jobTitles, shifts]);
+
   const docFrontTitle = t("hr.wizard.docFront");
   const docBackTitle = t("hr.wizard.docBack");
   const idFrontDoc = useMemo(
@@ -665,20 +672,12 @@ function EmployeeFormDialogInner({
       if (!draft.nationalId.trim()) return "nationalId";
       if (!draft.phone.trim()) return "phone";
     }
-    if (block === "placement") {
-      if (!draft.orgUnitId || !isOrgUnitLeaf(orgUnits, draft.orgUnitId)) return "orgUnitId";
-      if (!draft.jobGradeId) return "jobGradeId";
-      if (!draft.jobTitleId) return "jobTitleId";
-      if (!draft.workLocation.trim()) return "workLocation";
-    }
     if (block === "labor") {
       if (!draft.hireDate) return "hireDate";
       if (!draft.shiftId.trim()) return "shiftId";
     }
     if (block === "payroll") {
       if (draft.baseSalaryGross <= 0) return "baseSalaryGross";
-      if (!draft.bankName.trim()) return "bankName";
-      if (!draft.bankAccountNo.trim()) return "bankAccountNo";
     }
     return null;
   }
@@ -1419,7 +1418,6 @@ function EmployeeFormDialogInner({
                   <OrgUnitCascadeSelect
                     units={orgUnits}
                     value={draft.orgUnitId}
-                    required
                     invalid={fieldInvalid("orgUnitId")}
                     onValueChange={(v) => patch({ orgUnitId: v })}
                   />
@@ -1435,7 +1433,6 @@ function EmployeeFormDialogInner({
                   <FormSelectField
                     id="jobGradeId"
                     label={t("field.jobGradeId")}
-                    required
                     value={draft.jobGradeId}
                     invalid={fieldInvalid("jobGradeId")}
                     onValueChange={(v) =>
@@ -1451,11 +1448,10 @@ function EmployeeFormDialogInner({
                   <FormSelectField
                     id="jobTitleId"
                     label={t("field.jobTitleId")}
-                    required
                     value={draft.jobTitleId}
                     invalid={fieldInvalid("jobTitleId")}
                     onValueChange={(v) => {
-                      const title = jobTitles.find((item) => item.id === v);
+                      const title = v ? jobTitles.find((item) => item.id === v) : undefined;
                       patch({
                         jobTitleId: v,
                         managementTitle: title?.name ?? "",
@@ -1471,7 +1467,7 @@ function EmployeeFormDialogInner({
                       onChange={(e) => patch({ managementTitle: e.target.value })}
                     />
                   </FormFieldShell>
-                  <FormFieldShell id="workLocation" label={t("field.workLocation")} required layout="half">
+                  <FormFieldShell id="workLocation" label={t("field.workLocation")} layout="half">
                     <Input
                       id="workLocation"
                       value={draft.workLocation}
@@ -1756,14 +1752,14 @@ function EmployeeFormDialogInner({
                 icon={<Landmark strokeWidth={1.75} />}
               >
                 <DialogFieldGrid>
-                  <FormFieldShell id="bankName" label={t("field.bankName")} required layout="half">
-                    <Input
-                      id="bankName"
-                      value={draft.bankName}
-                      aria-invalid={fieldInvalid("bankName") || undefined}
-                      onChange={(e) => patch({ bankName: e.target.value })}
-                    />
-                  </FormFieldShell>
+                  <VietnameseBankSelect
+                    id="bankName"
+                    label={t("field.bankName")}
+                    layout="half"
+                    value={draft.bankName}
+                    invalid={fieldInvalid("bankName")}
+                    onValueChange={(bankName) => patch({ bankName })}
+                  />
                   <FormFieldShell id="bankBranch" label={t("field.bankBranch")} layout="half">
                     <Input
                       id="bankBranch"
@@ -1771,7 +1767,7 @@ function EmployeeFormDialogInner({
                       onChange={(e) => patch({ bankBranch: e.target.value })}
                     />
                   </FormFieldShell>
-                  <FormFieldShell id="bankAccountNo" label={t("field.bankAccountNo")} required layout="full">
+                  <FormFieldShell id="bankAccountNo" label={t("field.bankAccountNo")} layout="full">
                     <DigitsOnlyInput
                       id="bankAccountNo"
                       value={draft.bankAccountNo}

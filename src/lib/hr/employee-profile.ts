@@ -8,6 +8,7 @@ import type {
   SalaryType,
   SocialInsuranceMode,
 } from "./types.js";
+import { DEFAULT_VIETCOMBANK_BANK_LABEL, resolveVietnameseBankName } from "../reference/vietnamese-banks.js";
 
 export type EmployeeCreateDraft = {
   name: string;
@@ -68,6 +69,72 @@ export type PendingEmployeeDocument = {
   fileName: string;
 };
 
+/** Seed-aligned defaults for new-employee drafts (catalog ids may differ in production). */
+export const EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID = "jg-6";
+export const EMPLOYEE_DRAFT_DEFAULT_JOB_TITLE_ID = "jt-sewer";
+export const EMPLOYEE_DRAFT_DEFAULT_SHIFT_CODE = "SH-01";
+
+const DEFAULT_BASE_SALARY_GROSS = 6_500_000;
+const DEFAULT_WORK_LOCATION = "Nhà máy BL6";
+
+function localTodayIsoDate(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+type CatalogJobGrade = { id: string; status?: string };
+type CatalogJobTitle = { id: string; jobGradeId: string; name: string; status?: string };
+type CatalogShift = { id: string; code?: string; status?: string };
+
+/** Fills empty placement/time fields from reference catalogs (create flow only). */
+export function mergeEmployeeDraftCatalogDefaults(
+  draft: EmployeeCreateDraft,
+  catalogs: {
+    jobGrades: CatalogJobGrade[];
+    jobTitles: CatalogJobTitle[];
+    shifts: CatalogShift[];
+  },
+): EmployeeCreateDraft {
+  const jobGradeId =
+    draft.jobGradeId ||
+    catalogs.jobGrades.find((g) => g.id === EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID)?.id ||
+    catalogs.jobGrades.find((g) => g.status === "active")?.id ||
+    catalogs.jobGrades[0]?.id ||
+    "";
+
+  const shiftId =
+    draft.shiftId ||
+    catalogs.shifts.find((s) => s.code === EMPLOYEE_DRAFT_DEFAULT_SHIFT_CODE)?.id ||
+    catalogs.shifts.find((s) => s.status === "active")?.id ||
+    catalogs.shifts[0]?.id ||
+    "";
+
+  let jobTitleId = draft.jobTitleId;
+  let managementTitle = draft.managementTitle;
+  if (!jobTitleId && jobGradeId) {
+    const title =
+      catalogs.jobTitles.find((t) => t.id === EMPLOYEE_DRAFT_DEFAULT_JOB_TITLE_ID && t.jobGradeId === jobGradeId) ??
+      catalogs.jobTitles.find((t) => t.jobGradeId === jobGradeId && t.status !== "inactive") ??
+      catalogs.jobTitles.find((t) => t.jobGradeId === jobGradeId);
+    if (title) {
+      jobTitleId = title.id;
+      if (!managementTitle.trim()) managementTitle = title.name;
+    }
+  }
+
+  if (
+    jobGradeId === draft.jobGradeId &&
+    shiftId === draft.shiftId &&
+    jobTitleId === draft.jobTitleId &&
+    managementTitle === draft.managementTitle
+  ) {
+    return draft;
+  }
+
+  return { ...draft, jobGradeId, shiftId, jobTitleId, managementTitle };
+}
+
 function formatBankAccountDisplay(bankName: string, bankAccountNo: string, bankBranch: string) {
   const head = [bankName, bankBranch].filter(Boolean).join(" — ");
   if (head && bankAccountNo) return `${head} · ${bankAccountNo}`;
@@ -91,6 +158,7 @@ function parseLegacyBankAccount(combined: string): Pick<Employee, "bankName" | "
 }
 
 export function emptyEmployeeDraft(): EmployeeCreateDraft {
+  const hireDate = localTodayIsoDate();
   return {
     name: "",
     preferredName: "",
@@ -112,26 +180,26 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     jobTitleId: "",
     managementTitle: "",
     jobGradeId: "",
-    workLocation: "",
+    workLocation: DEFAULT_WORK_LOCATION,
     employmentType: "fullTime",
     status: "active",
-    hireDate: "",
+    hireDate,
     probationEndDate: "",
-    officialDate: "",
+    officialDate: hireDate,
     lastWorkingDate: "",
     terminationReason: "",
     managerEmployeeId: "",
     dottedManagerEmployeeId: "",
-    salaryType: "daily",
-    baseSalaryGross: 0,
-    socialInsuranceSalary: 0,
+    salaryType: "pieceProduct",
+    baseSalaryGross: DEFAULT_BASE_SALARY_GROSS,
+    socialInsuranceSalary: DEFAULT_BASE_SALARY_GROSS,
     allowanceLunch: 730_000,
-    allowanceTransport: 0,
-    allowancePhone: 0,
+    allowanceTransport: 500_000,
+    allowancePhone: 200_000,
     allowanceOther: 0,
     socialInsuranceMode: "full",
     bankAccountNo: "",
-    bankName: "",
+    bankName: DEFAULT_VIETCOMBANK_BANK_LABEL,
     bankBranch: "",
     personalTaxCode: "",
     socialInsuranceNumber: "",
@@ -164,7 +232,7 @@ export function enrichEmployeeProfile(input: EmployeeSeedInput, index: number): 
           bankBranch: input.bankBranch ?? "",
         }
       : parseLegacyBankAccount(legacyBank);
-  const bankName = parsedBank.bankName || "Vietcombank";
+  const bankName = resolveVietnameseBankName(parsedBank.bankName) || DEFAULT_VIETCOMBANK_BANK_LABEL;
   const bankAccountNo = parsedBank.bankAccountNo || "0123456789";
   const bankBranch = parsedBank.bankBranch || "";
   const bankAccount =
@@ -259,7 +327,7 @@ export function draftToPersistBody(draft: EmployeeCreateDraft) {
     permanentAddress: optionalText(draft.permanentAddress),
     address: optionalText(draft.address),
     emergencyContact: optionalText(draft.emergencyContact),
-    orgUnitId: draft.orgUnitId,
+    orgUnitId: uuidOrNull(draft.orgUnitId),
     jobTitleId: uuidOrNull(draft.jobTitleId),
     managementTitle: optionalText(draft.managementTitle),
     jobGradeId: uuidOrNull(draft.jobGradeId),
@@ -281,8 +349,8 @@ export function draftToPersistBody(draft: EmployeeCreateDraft) {
     allowancePhone: draft.allowancePhone,
     allowanceOther: draft.allowanceOther,
     socialInsuranceMode: draft.socialInsuranceMode,
-    bankAccountNo: draft.bankAccountNo.trim(),
-    bankName: draft.bankName.trim(),
+    bankAccountNo: optionalText(draft.bankAccountNo),
+    bankName: optionalText(draft.bankName),
     bankBranch: optionalText(draft.bankBranch),
     personalTaxCode: optionalText(draft.personalTaxCode),
     socialInsuranceNumber: optionalText(draft.socialInsuranceNumber),
@@ -342,7 +410,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     allowanceOther: employee.allowanceOther ?? 0,
     socialInsuranceMode: employee.socialInsuranceMode ?? "full",
     bankAccountNo: parsed.bankAccountNo,
-    bankName: parsed.bankName,
+    bankName: resolveVietnameseBankName(parsed.bankName),
     bankBranch: parsed.bankBranch,
     personalTaxCode: employee.personalTaxCode ?? "",
     socialInsuranceNumber: employee.socialInsuranceNumber ?? "",

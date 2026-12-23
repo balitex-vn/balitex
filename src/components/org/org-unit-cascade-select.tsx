@@ -94,10 +94,15 @@ export function OrgUnitCascadeSelect({
   }, [invalid, levels]);
 
   const handleLevelChange = (index: number, nextId: string) => {
-    if (index === 0 && pathIds[0] === lockedGroupId) return;
-    // Base UI Select emits null/"" when a deeper level's controlled value is
-    // cleared after a parent change — ignore those so ancestors stay selected.
-    if (!nextId) return;
+    if (index === 0 && pathIds[0] === lockedGroupId && !nextId) return;
+    if (!nextId) {
+      if (index <= 0) {
+        onValueChange("");
+        return;
+      }
+      onValueChange(pathIds[index - 1] ?? "");
+      return;
+    }
     onValueChange(nextId);
   };
 

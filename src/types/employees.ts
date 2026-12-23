@@ -118,18 +118,7 @@ type EmployeeWritable = Omit<
 >;
 
 export type CreateEmployeeRequest = Partial<EmployeeWritable> &
-  Pick<
-    EmployeeWritable,
-    | "name"
-    | "gender"
-    | "orgUnitId"
-    | "birthDate"
-    | "nationalId"
-    | "phone"
-    | "hireDate"
-    | "bankAccountNo"
-    | "bankName"
-  >;
+  Pick<EmployeeWritable, "name" | "gender" | "birthDate" | "nationalId" | "phone" | "hireDate">;
 
 export type UpdateEmployeeRequest = Partial<EmployeeWritable>;
 
