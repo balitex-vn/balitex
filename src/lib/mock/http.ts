@@ -41,6 +41,68 @@ function filterByJobGradeId(rows: unknown[], jobGradeId: string | null): unknown
   );
 }
 
+function isRecord(row: unknown): row is Record<string, unknown> {
+  return row != null && typeof row === "object";
+}
+
+function foldViSimple(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
+function applyListQueryFilters(rows: unknown[], collection: string, query: URLSearchParams): unknown[] {
+  let out = rows;
+  if (collection === "employees") {
+    const status = query.get("status");
+    if (status) {
+      const statuses = status.split(",").filter(Boolean);
+      out = out.filter((row) => isRecord(row) && statuses.includes(String(row.status ?? "")));
+    }
+    const matchCsv = (row: Record<string, unknown>, field: string, param: string | null) => {
+      if (!param) return true;
+      const values = param.split(",").filter(Boolean);
+      return values.includes(String(row[field] ?? ""));
+    };
+    const gender = query.get("gender");
+    if (gender) {
+      out = out.filter((row) => isRecord(row) && matchCsv(row, "gender", gender));
+    }
+    const department = query.get("department");
+    if (department) {
+      out = out.filter((row) => isRecord(row) && matchCsv(row, "department", department));
+    }
+    const orgUnitId = query.get("orgUnitId");
+    if (orgUnitId) {
+      out = out.filter((row) => isRecord(row) && matchCsv(row, "orgUnitId", orgUnitId));
+    }
+    const position = query.get("position");
+    if (position) {
+      const positions = position.split(",").filter(Boolean);
+      out = out.filter(
+        (row) =>
+          isRecord(row) &&
+          (positions.includes(String(row.position ?? "")) ||
+            positions.includes(String(row.jobTitleName ?? ""))),
+      );
+    }
+    const q = query.get("q")?.trim();
+    if (q) {
+      const needle = foldViSimple(q);
+      out = out.filter((row) => {
+        if (!isRecord(row)) return false;
+        const code = foldViSimple(String(row.code ?? ""));
+        const name = foldViSimple(String(row.name ?? ""));
+        return code.includes(needle) || name.includes(needle);
+      });
+    }
+  }
+  return out;
+}
+
 function paginateList(rows: unknown[], query: URLSearchParams): unknown {
   const hasPaging = query.has("page") || query.has("pageSize");
   if (!hasPaging) return rows;
@@ -97,6 +159,7 @@ export function handleMockApi(
       if (key === "job-titles" || key === "positions") {
         rows = filterByJobGradeId(rows, query.get("jobGradeId"));
       }
+      rows = applyListQueryFilters(rows, key, query);
       return { status: 200, body: paginateList(rows, query) };
     }
     return { status: 200, body: successBody(data) };

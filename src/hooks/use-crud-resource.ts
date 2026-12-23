@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ColumnFiltersState } from "@tanstack/react-table";
+import { facetColumnFiltersToListQuery } from "@/components/data-table/facet-columns";
 import { apiDelete, apiList, apiPatch, apiPost } from "@/services/api";
 import { toast } from "sonner";
 import { notifyApiResourceChanged, subscribeApiResource } from "@/hooks/api-resource-events";
@@ -24,6 +26,7 @@ export type CrudResourceHandlers = {
   search?: string;
   sort?: string;
   setSort?: (value: string | undefined) => void;
+  setFacetColumnFilters?: (filters: ColumnFiltersState) => void;
 };
 
 type Options = {
@@ -48,6 +51,7 @@ export function useCrudResource(path: string, options?: Options) {
   const [search, setSearch] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [sort, setSortState] = useState<string | undefined>(undefined);
+  const [facetListQuery, setFacetListQuery] = useState<Record<string, string>>({});
   const [page, setPage] = useState<ApiPage>({ number: 1, size: 20, total: 0 });
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -57,6 +61,7 @@ export function useCrudResource(path: string, options?: Options) {
   if (requestKey !== nextKey) {
     setRequestKey(nextKey);
     setPageIndex(0);
+    setFacetListQuery({});
     setLoading(enabled);
   }
 
@@ -73,8 +78,9 @@ export function useCrudResource(path: string, options?: Options) {
       pageSize,
       ...(debouncedQ ? { q: debouncedQ } : {}),
       ...(sort ? { sort } : {}),
+      ...facetListQuery,
     };
-  }, [debouncedQ, pageIndex, pageSize, server, sort, staticQuery]);
+  }, [debouncedQ, facetListQuery, pageIndex, pageSize, server, sort, staticQuery]);
 
   const latestQueryRef = useRef(listQuery);
   useEffect(() => {
@@ -233,6 +239,12 @@ export function useCrudResource(path: string, options?: Options) {
     setSort: server
       ? (next: string | undefined) => {
           setSortState(next);
+          setPageIndex(0);
+        }
+      : undefined,
+    setFacetColumnFilters: server
+      ? (filters: ColumnFiltersState) => {
+          setFacetListQuery(facetColumnFiltersToListQuery(filters));
           setPageIndex(0);
         }
       : undefined,

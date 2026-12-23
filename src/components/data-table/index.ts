@@ -1,9 +1,12 @@
 export { DataTableColumnHeader } from "@/components/data-table/column-header";
 export { DataTableFacetedFilter } from "@/components/data-table/faceted-filter";
+export { DataTableListFilter } from "@/components/data-table/list-filter";
+export { DataTablePanelFilter } from "@/components/data-table/panel-filter";
 export {
   facetFiltersFromRows,
   facetFiltersFromValueSets,
   facetValueSetsFromRows,
+  facetColumnFiltersToListQuery,
   type FacetValueSet,
   includesSelectedValues,
   labelForCellValue,

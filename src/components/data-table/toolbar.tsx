@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import type { RowData } from "@tanstack/react-table";
-import { DataTableFacetedFilter } from "@/components/data-table/faceted-filter";
+import { DataTablePanelFilter } from "@/components/data-table/panel-filter";
 import { DataTableViewOptions } from "@/components/data-table/view-options";
 import type { DataTableFilter, DataTableInstance } from "@/components/data-table/types";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ export function DataTableToolbar<TData extends RowData>({
   actions,
   showViewOptions = true,
   className,
+  onFacetFilterChange,
+  onClearFacetFilters,
 }: {
   table: DataTableInstance<TData>;
   searchPlaceholder?: string;
@@ -28,6 +30,8 @@ export function DataTableToolbar<TData extends RowData>({
   actions?: React.ReactNode;
   showViewOptions?: boolean;
   className?: string;
+  onFacetFilterChange?: (columnId: string, values: string[]) => void;
+  onClearFacetFilters?: () => void;
 }) {
   const { t } = useI18n();
   const searchValue = (table.getState().globalFilter as string) ?? "";
@@ -64,12 +68,19 @@ export function DataTableToolbar<TData extends RowData>({
         {filters.map((filter) => {
           const column = table.getColumn(filter.columnId);
           if (!column) return null;
+          const rawFilter = table.getState().columnFilters.find((entry) => entry.id === filter.columnId)?.value;
           return (
-            <DataTableFacetedFilter
+            <DataTablePanelFilter
               key={filter.columnId}
               column={column}
               title={filter.title}
               options={filter.options}
+              filterValue={rawFilter}
+              onFilterValueChange={
+                onFacetFilterChange
+                  ? (values) => onFacetFilterChange(filter.columnId, values)
+                  : undefined
+              }
             />
           );
         })}
@@ -80,7 +91,8 @@ export function DataTableToolbar<TData extends RowData>({
             size="sm"
             className="h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
-              table.resetColumnFilters();
+              if (onClearFacetFilters) onClearFacetFilters();
+              else table.resetColumnFilters();
               table.setGlobalFilter("");
             }}
           >

@@ -136,6 +136,9 @@ export type UpdateEmployeeRequest = Partial<EmployeeWritable>;
 export type EmployeeListQuery = ListQuery & {
   orgUnitId?: Uuid;
   status?: EmploymentStatus;
+  gender?: Gender;
+  department?: string;
+  position?: string;
   divisionFilter?: "production" | "non_production";
   activeOnly?: boolean;
 };

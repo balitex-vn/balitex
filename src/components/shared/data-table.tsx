@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   flexRender,
@@ -168,6 +168,7 @@ export type DataTableServerState = {
   onPageSizeChange: (pageSize: number) => void;
   onSearchChange: (value: string) => void;
   onSortChange?: (sort: string | undefined) => void;
+  onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
 };
 
 export function DataTable({
@@ -228,6 +229,31 @@ export function DataTable({
     pageSize,
   });
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
+
+  const handleColumnFiltersChange = useCallback(
+    (updater: ColumnFiltersState | ((prev: ColumnFiltersState) => ColumnFiltersState)) => {
+      setColumnFilters((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        if (server) server.onColumnFiltersChange?.(next);
+        return next;
+      });
+    },
+    [server],
+  );
+
+  const commitFacetFilter = useCallback(
+    (columnId: string, values: string[]) => {
+      handleColumnFiltersChange((prev) => {
+        const rest = prev.filter((entry) => entry.id !== columnId);
+        return values.length ? [...rest, { id: columnId, value: values }] : rest;
+      });
+    },
+    [handleColumnFiltersChange],
+  );
+
+  const clearFacetFilters = useCallback(() => {
+    handleColumnFiltersChange([]);
+  }, [handleColumnFiltersChange]);
 
   const effectiveSorting = useMemo<SortingState>(() => {
     if (!server) return sorting;
@@ -368,7 +394,7 @@ export function DataTable({
           server.onSortChange?.(first ? (first.desc ? `-${first.id}` : first.id) : undefined);
         }
       : setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: handleColumnFiltersChange,
     onColumnVisibilityChange: setColumnVisibility,
     onGlobalFilterChange: server
       ? (value) => {
@@ -464,6 +490,8 @@ export function DataTable({
         filters={filters}
         columnLabels={columnLabels}
         showViewOptions={!embedded}
+        onFacetFilterChange={commitFacetFilter}
+        onClearFacetFilters={clearFacetFilters}
         actions={
           <>
             {toolbarActions}

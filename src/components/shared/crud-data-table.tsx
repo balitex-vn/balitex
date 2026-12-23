@@ -107,8 +107,22 @@ export function CrudDataTable({
     server: serverPagination,
     query: serverPagination ? serverQuery : undefined,
   });
-  const { rows, loading, mutating, create, update, remove, page, setPageIndex, setPageSize, setSearch, search, sort, setSort } =
-    resource ?? fetched;
+  const {
+    rows,
+    loading,
+    mutating,
+    create,
+    update,
+    remove,
+    page,
+    setPageIndex,
+    setPageSize,
+    setSearch,
+    search,
+    sort,
+    setSort,
+    setFacetColumnFilters,
+  } = resource ?? fetched;
   const visible = rowFilter ? rows.filter(rowFilter) : rows;
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
@@ -258,6 +272,7 @@ export function CrudDataTable({
                   setPageIndex(0);
                 },
                 onSortChange: setSort,
+                onColumnFiltersChange: setFacetColumnFilters,
               }
             : undefined
         }

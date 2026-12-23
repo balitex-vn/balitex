@@ -1,0 +1,289 @@
+"use client";
+
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
+import { CheckIcon, ChevronDownIcon, X } from "lucide-react";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { useDropdownMenu } from "@/hooks/use-dropdown-menu";
+import { useI18n } from "@/lib/i18n/use-i18n";
+import { foldVi } from "@/lib/ui/fold-vi";
+import { cn } from "@/lib/utils";
+import type { RowData } from "@tanstack/react-table";
+import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
+
+const menuPanelClass =
+  "pointer-events-auto isolate z-[200] max-h-[min(18rem,calc(100vh-16px))] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06]";
+
+const optionClass =
+  "relative flex w-full min-h-8 cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-left text-xs leading-snug text-foreground outline-none select-none transition-[color,background-color,box-shadow] duration-150 hover:bg-muted/70 focus-visible:bg-muted/70";
+
+function readFacetValues(raw: unknown): string[] {
+  if (raw == null || raw === "") return [];
+  if (Array.isArray(raw)) {
+    return raw
+      .map((value) => String(value ?? "").trim())
+      .filter((value) => value.length > 0);
+  }
+  const single = String(raw).trim();
+  return single ? [single] : [];
+}
+
+function summaryLabel(
+  selected: string[],
+  options: DataTableFilterOption[],
+  countLabel: (count: number) => string,
+): string {
+  if (!selected.length) return "";
+  const labels = selected
+    .map((value) => options.find((option) => option.value === value)?.label ?? value)
+    .filter(Boolean);
+  if (labels.length <= 2) return labels.join(", ");
+  return countLabel(labels.length);
+}
+
+export function DataTableListFilter<TData extends RowData, TValue>({
+  column,
+  title,
+  options,
+}: {
+  column?: DataTableColumn<TData, TValue>;
+  title?: string;
+  options: DataTableFilterOption[];
+}) {
+  const { t } = useI18n();
+  const listId = useId();
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const committed = readFacetValues(column?.getFilterValue());
+  const committedSet = useMemo(() => new Set(committed), [committed]);
+  const committedSummary = useMemo(
+    () => summaryLabel(committed, options, (count) => t("table.filterSelectedCount", { count })),
+    [committed, options, t],
+  );
+
+  const placeholder = t("table.filterAll");
+
+  const filtered = useMemo(() => {
+    const q = foldVi(query.trim());
+    if (!q) return options;
+    return options.filter((option) => foldVi(option.label).includes(q));
+  }, [options, query]);
+
+  const { open, setOpen, close, position, triggerRef, menuRef } = useDropdownMenu({
+    positionAnchorRef: anchorRef,
+    gap: 6,
+    repositionDeps: [filtered.length, query, committed.join(","), options.length, isEditing],
+  });
+
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setIsEditing(false);
+      setActiveIndex(0);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, filtered.length]);
+
+  const setCommitted = useCallback(
+    (next: string[]) => {
+      column?.setFilterValue(next.length ? next : undefined);
+    },
+    [column],
+  );
+
+  const openForSearch = useCallback(() => {
+    setIsEditing(true);
+    setQuery("");
+    setOpen(true);
+    window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [setOpen]);
+
+  const toggle = useCallback(
+    (value: string) => {
+      const next = new Set(committedSet);
+      if (next.has(value)) next.delete(value);
+      else next.add(value);
+      setCommitted(Array.from(next));
+      setQuery("");
+      inputRef.current?.focus();
+    },
+    [committedSet, setCommitted],
+  );
+
+  const clear = useCallback(() => {
+    setCommitted([]);
+    setQuery("");
+    setIsEditing(false);
+    close();
+    inputRef.current?.blur();
+  }, [close, setCommitted]);
+
+  const showClear = committed.length > 0 || (isEditing && query.trim().length > 0);
+  const inputValue = isEditing ? query : committedSummary;
+
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => Math.min(index + 1, Math.max(filtered.length - 1, 0)));
+      return;
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+      return;
+    }
+    if (event.key === "Enter" && filtered[activeIndex]) {
+      event.preventDefault();
+      toggle(filtered[activeIndex].value);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      close();
+    }
+  };
+
+  const menu =
+    open && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            id={listId}
+            ref={menuRef}
+            role="listbox"
+            aria-multiselectable
+            aria-label={title}
+            data-slot="combobox-content"
+            className={menuPanelClass}
+            style={{
+              position: "fixed",
+              top: `${position.top}px`,
+              left: `${position.left}px`,
+              width: `${Math.max(position.width, 176)}px`,
+            }}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <div className="max-h-[min(17rem,calc(100vh-24px))] overflow-y-auto scroll-py-1">
+              {filtered.length === 0 ? (
+                <p className="py-6 text-center text-xs text-muted-foreground">{t("table.noFilterMatch")}</p>
+              ) : (
+                filtered.map((option, index) => {
+                  const selected = committedSet.has(option.value);
+                  const active = index === activeIndex;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => toggle(option.value)}
+                      className={cn(
+                        optionClass,
+                        selected && "bg-cham-soft font-medium text-cham hover:bg-cham-soft focus-visible:bg-cham-soft",
+                        active && !selected && "bg-muted/70",
+                      )}
+                    >
+                      <span className="line-clamp-2 min-w-0 flex-1 break-words">{option.label}</span>
+                      <span className="pointer-events-none flex size-3.5 shrink-0 items-center justify-center">
+                        {selected ? (
+                          <span className="flex size-3.5 items-center justify-center rounded-md bg-cham/15 text-cham ring-1 ring-cham/20">
+                            <CheckIcon className="size-2.5 stroke-[2.25]" aria-hidden />
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <>
+      <div
+        ref={anchorRef}
+        className="w-full min-w-0 max-w-full sm:w-44 sm:max-w-[min(11rem,calc(100vw-20rem))] sm:flex-none"
+      >
+        <InputGroup
+          className={cn(
+            "h-8 w-full shadow-none",
+            open && "border-ring/80 bg-background ring-2 ring-ring/35",
+            committed.length > 0 && !open && "border-primary/25 bg-primary/[0.03]",
+          )}
+        >
+          <InputGroupInput
+            ref={inputRef}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-label={title}
+            value={inputValue}
+            placeholder={placeholder}
+            className="h-8 px-2 text-xs placeholder:text-xs"
+            autoComplete="off"
+            onChange={(e) => {
+              setIsEditing(true);
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={openForSearch}
+            onClick={openForSearch}
+            onKeyDown={onSearchKeyDown}
+          />
+          <InputGroupAddon align="inline-end" className="gap-0 pr-1">
+            {showClear ? (
+              <InputGroupButton
+                type="button"
+                size="icon-xs"
+                tabIndex={-1}
+                aria-label={t("table.clearFilters")}
+                title={t("table.clearFilters")}
+                className="text-muted-foreground hover:text-foreground"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={clear}
+              >
+                <X className="size-3" aria-hidden />
+              </InputGroupButton>
+            ) : null}
+            <InputGroupButton
+              ref={triggerRef}
+              type="button"
+              size="icon-xs"
+              tabIndex={-1}
+              aria-label={t("common.select")}
+              className={cn("text-muted-foreground", open && "text-foreground")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                if (open) close();
+                else openForSearch();
+              }}
+            >
+              <ChevronDownIcon
+                className={cn("size-3.5 transition-transform duration-200 ease-out", open && "rotate-180")}
+                aria-hidden
+              />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
+      {menu}
+    </>
+  );
+}

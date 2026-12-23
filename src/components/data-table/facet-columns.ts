@@ -1,3 +1,4 @@
+import type { ColumnFiltersState } from "@tanstack/react-table";
 import { enumLabel, hasMessage, intlLocale, type Locale, type MessageKey, type Translator } from "@/lib/i18n";
 import { columnLabelForField } from "@/lib/ui/field-labels";
 import type { DataTableFilter } from "@/components/data-table/types";
@@ -77,16 +78,35 @@ export function facetFiltersFromRows(
 export type FacetValueSet = {
   columnId: string;
   values: string[];
+  /** When facet values are ids (e.g. orgUnitId), map value → display label. */
+  optionLabels?: Record<string, string>;
 };
 
 const FACET_MIN_VALUES = 2;
 const FACET_MAX_VALUES = 12;
 const FACET_MAX_FILTERS = 4;
 
+function departmentFacetFromRows(rows: Record<string, unknown>[]): FacetValueSet | null {
+  const optionLabels: Record<string, string> = {};
+  for (const row of rows) {
+    const unitId = row.orgUnitId;
+    if (typeof unitId !== "string" || !unitId) continue;
+    const name =
+      typeof row.department === "string" && row.department.trim() ? row.department.trim() : unitId;
+    optionLabels[unitId] = name;
+  }
+  const values = Object.keys(optionLabels);
+  if (values.length < FACET_MIN_VALUES || values.length > FACET_MAX_VALUES) return null;
+  return { columnId: "department", values, optionLabels };
+}
+
 export function facetValueSetsFromRows(rows: Record<string, unknown>[], columnIds: string[]): FacetValueSet[] {
   return facetColumnIds
     .filter((columnId) => columnIds.includes(columnId))
     .map((columnId) => {
+      if (columnId === "department") {
+        return departmentFacetFromRows(rows);
+      }
       const values = [
         ...new Set(
           rows
@@ -112,10 +132,19 @@ export function mergeFacetValueSets(
   columnIds: string[],
 ): FacetValueSet[] {
   const byId = new Map<string, string[]>();
+  const labelsByColumn = new Map<string, Record<string, string>>();
+  const rememberLabels = (set: FacetValueSet) => {
+    if (!set.optionLabels) return;
+    const merged = { ...(labelsByColumn.get(set.columnId) ?? {}), ...set.optionLabels };
+    labelsByColumn.set(set.columnId, merged);
+  };
   for (const set of remembered) {
-    if (columnIds.includes(set.columnId)) byId.set(set.columnId, [...set.values]);
+    if (!columnIds.includes(set.columnId)) continue;
+    byId.set(set.columnId, [...set.values]);
+    rememberLabels(set);
   }
   for (const set of discovered) {
+    rememberLabels(set);
     const existing = byId.get(set.columnId);
     if (!existing) {
       byId.set(set.columnId, [...set.values]);
@@ -127,7 +156,14 @@ export function mergeFacetValueSets(
   }
   return facetColumnIds
     .filter((columnId) => byId.has(columnId))
-    .map((columnId) => ({ columnId, values: byId.get(columnId) ?? [] }))
+    .map((columnId) => {
+      const optionLabels = labelsByColumn.get(columnId);
+      return {
+        columnId,
+        values: byId.get(columnId) ?? [],
+        ...(optionLabels && Object.keys(optionLabels).length ? { optionLabels } : {}),
+      };
+    })
     .slice(0, FACET_MAX_FILTERS);
 }
 
@@ -137,20 +173,62 @@ export function facetFiltersFromValueSets(
   t: Translator,
   locale: Locale = "vi",
 ): DataTableFilter[] {
-  return sets.map(({ columnId, values }) => ({
+  return sets.map(({ columnId, values, optionLabels }) => ({
     columnId,
     title: columnLabelForField(columnId, labelSample, t, locale),
     options: values
-      .map((value) => ({ value, label: labelForCellValue(columnId, value, t) }))
+      .map((value) => ({
+        value,
+        label: optionLabels?.[value] ?? labelForCellValue(columnId, value, t),
+      }))
       .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
   }));
 }
 
+function facetFilterValues(filterValue: unknown): string[] {
+  if (filterValue == null || filterValue === "") return [];
+  if (Array.isArray(filterValue)) {
+    return filterValue
+      .map((value) => String(value ?? "").trim())
+      .filter((value) => value.length > 0);
+  }
+  const single = String(filterValue).trim();
+  return single ? [single] : [];
+}
+
+/** Client-side facet match (single or multi-select). */
 export function includesSelectedValues(
-  row: { getValue: (id: string) => unknown },
+  row: { getValue: (id: string) => unknown; original?: Record<string, unknown> },
   columnId: string,
   filterValue: unknown,
 ) {
-  if (!Array.isArray(filterValue) || filterValue.length === 0) return true;
-  return filterValue.includes(String(row.getValue(columnId) ?? ""));
+  const selected = facetFilterValues(filterValue);
+  if (!selected.length) return true;
+  if (columnId === "department") {
+    const unitId = String(row.original?.orgUnitId ?? row.getValue("orgUnitId") ?? "");
+    const dept = String(row.getValue(columnId) ?? "");
+    return selected.some((value) => value === unitId || value === dept);
+  }
+  const cell = String(row.getValue(columnId) ?? "");
+  return selected.includes(cell);
+}
+
+const facetQueryKeyByColumn: Record<string, string> = {
+  status: "status",
+  gender: "gender",
+  department: "orgUnitId",
+  position: "position",
+  orgUnitId: "orgUnitId",
+};
+
+/** Map table column filters to list API query params (single value per dimension). */
+export function facetColumnFiltersToListQuery(filters: ColumnFiltersState): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { id, value } of filters) {
+    const selected = facetFilterValues(value);
+    const param = facetQueryKeyByColumn[id] ?? id;
+    if (selected.length === 1) out[param] = selected[0];
+    else if (selected.length > 1) out[param] = selected.join(",");
+  }
+  return out;
 }

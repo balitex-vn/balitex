@@ -25,8 +25,9 @@ export function DataTablePagination<TData extends RowData>({
   const currentPage = table.getState().pagination.pageIndex + 1;
   const totalPages = Math.max(table.getPageCount(), 1);
   const pageNumbers = getPageNumbers(currentPage, totalPages);
-  const filtered = table.getFilteredRowModel().rows.length;
-  const total = table.getPreFilteredRowModel().rows.length;
+  const serverPaginated = table.options.manualPagination === true;
+  const filtered = serverPaginated ? table.getRowCount() : table.getFilteredRowModel().rows.length;
+  const total = serverPaginated ? table.getRowCount() : table.getPreFilteredRowModel().rows.length;
   const sizes = [...new Set(pageSizeOptions)].sort((a, b) => a - b);
 
   return (
