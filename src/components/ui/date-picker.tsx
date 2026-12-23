@@ -156,7 +156,7 @@ function DatePicker({
         disabled={disabled}
         aria-invalid={ariaInvalid || undefined}
         className={cn(
-          "flex h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3.5 py-2 text-left text-sm shadow-soft transition-[color,box-shadow,border-color,background-color] duration-150 outline-none select-none hover:border-ring/30 hover:bg-muted/20 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/25 data-popup-open:border-ring/80 data-popup-open:ring-2 data-popup-open:ring-ring/35 dark:bg-input/20",
+          "flex h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-3.5 py-2 text-left text-sm shadow-soft transition-[color,box-shadow,border-color,background-color] duration-150 outline-none select-none hover:border-ring/30 hover:bg-muted/20 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/25 data-popup-open:border-ring/80 data-popup-open:ring-2 data-popup-open:ring-ring/35 dark:bg-input/20 dark:hover:bg-input/30",
           className,
         )}
       >

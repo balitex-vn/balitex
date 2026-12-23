@@ -163,12 +163,12 @@ function CatalogPageInner() {
         const row = findUnitRow(id);
         if (row) openTreeDelete(row);
       }}
-      className={cn(isMobile ? "h-full min-h-0 max-h-full" : "h-full min-h-0", treeLoading && "opacity-60")}
+      className={cn("min-h-0 flex-1", isMobile && "max-h-full", treeLoading && "opacity-60")}
     />
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
       <PageHeader title={t("catalog.title")} description={t("catalog.description")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(v) => setTab(v as CatalogTab)}>
         <TabsList
@@ -208,11 +208,11 @@ function CatalogPageInner() {
             animated={false}
             value="structure"
             className={cn(
-              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-2 data-[hidden]:hidden",
+              "col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden data-[hidden]:hidden",
               tab !== "structure" && "hidden",
             )}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden lg:flex-row">
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-hidden lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
               {isMobile ? (
                 <Sheet>
                   <SheetTrigger className="inline-flex h-9 w-fit items-center gap-2 rounded-md border bg-card px-3 text-sm">
@@ -227,10 +227,10 @@ function CatalogPageInner() {
                   </SheetContent>
                 </Sheet>
               ) : (
-                <aside className="flex w-full max-w-sm min-h-0 shrink-0 flex-col overflow-hidden">{treePanel}</aside>
+                <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden">{treePanel}</aside>
               )}
               <CrudDataTable
-                className="min-h-[360px] min-w-0 flex-1"
+                className="min-h-0 min-w-0 flex-1"
                 apiPath="org-units"
                 entityLabel={t("entity.unit")}
                 serverPagination

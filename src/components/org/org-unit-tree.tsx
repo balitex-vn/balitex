@@ -298,7 +298,7 @@ export function OrgUnitTree({
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-card p-2.5 shadow-e1",
+        "flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-xl border border-border bg-card p-2.5 shadow-e1",
         className,
       )}
     >
@@ -315,7 +315,7 @@ export function OrgUnitTree({
         <ListTree className="size-4 shrink-0 stroke-[1.75] opacity-70" />
         {t("catalog.allUnits")}
       </Button>
-      <div className="min-h-0 flex-1 overflow-y-auto px-0 pb-0.5 pt-0.5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-0.5 pt-0.5 [scrollbar-gutter:stable]">
         {tree.map((node) => (
           <TreeRow
             key={node.id}
