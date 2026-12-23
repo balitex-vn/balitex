@@ -21,6 +21,7 @@ import {
 } from "@tanstack/react-table/legacy";
 import {
   DataTableColumnHeader,
+  DataTableMobileCards,
   DataTablePagination,
   DataTableRowActions,
   type DataTableRowAction,
@@ -36,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { compareCatalogCodes } from "@/lib/catalog/reference-codes";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
@@ -58,6 +60,29 @@ export type DataTableCrudProps = {
 };
 
 export type DataTableCrudMode = "full" | "view";
+
+/** Row menu shared by the table's actions column and the phone cards. */
+function CrudRowActions({
+  crud,
+  record,
+  onView,
+}: {
+  crud: DataTableCrudProps;
+  record: Record<string, unknown>;
+  onView: (record: Record<string, unknown>) => void;
+}) {
+  return (
+    <DataTableRowActions
+      disabled={crud.mutating}
+      mode={crud.mode}
+      alwaysMenu={crud.alwaysRowMenu}
+      extraActions={crud.getExtraRowActions?.(record)}
+      onView={() => onView(record)}
+      onEdit={() => crud.onEdit(record)}
+      onDelete={() => crud.onDelete(record)}
+    />
+  );
+}
 
 /** Layout hints for dense tables such as employee records. */
 const columnClassName: Record<string, string> = {
@@ -187,6 +212,8 @@ export function DataTable({
   const { t, locale } = useI18n();
   const resolvedEmpty = emptyMessage ?? t("common.empty");
   const embedded = variant === "embedded";
+  const isMobile = useIsMobile();
+  const showCards = isMobile && !embedded;
   const showFilters = filterable ?? searchable;
   const [sorting, setSorting] = useState<SortingState>(() =>
     defaultSortColumnId ? [{ id: defaultSortColumnId, desc: false }] : [],
@@ -272,6 +299,9 @@ export function DataTable({
     [columnKeys, labelSampleRow, t, locale],
   );
 
+  /** Row tap and the "view" action. */
+  const openRecord = onRecordOpen ?? setSelected;
+
   const serverSortableColumns = server?.sortableColumns;
   const columns = useMemo<LegacyColumnDef<Record<string, unknown>>[]>(() => {
     const sortableSet = serverSortableColumns ? new Set(serverSortableColumns) : null;
@@ -315,23 +345,11 @@ export function DataTable({
           {t("common.actions")}
         </div>
       ),
-      cell: ({ row }) => (
-        <DataTableRowActions
-          disabled={crud.mutating}
-          mode={crud.mode}
-          alwaysMenu={crud.alwaysRowMenu}
-          extraActions={crud.getExtraRowActions?.(row.original)}
-          onView={() =>
-            onRecordOpen ? onRecordOpen(row.original) : setSelected(row.original)
-          }
-          onEdit={() => crud.onEdit(row.original)}
-          onDelete={() => crud.onDelete(row.original)}
-        />
-      ),
+      cell: ({ row }) => <CrudRowActions crud={crud} record={row.original} onView={openRecord} />,
     });
 
     return dataColumns;
-  }, [columnKeys, crud, labelSampleRow, onRecordOpen, serverSortableColumns, t, locale, valueLabels]);
+  }, [columnKeys, crud, labelSampleRow, openRecord, serverSortableColumns, t, locale, valueLabels]);
 
   const table = useLegacyTable({
     data: rows,
@@ -395,7 +413,11 @@ export function DataTable({
     return (
       <div className={cn("space-y-3", className)}>
         <Skeleton className="h-8 w-full max-w-sm" />
-        <Skeleton className="h-64 w-full rounded-md" />
+        {showCards ? (
+          Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="h-28 w-full rounded-xl" />)
+        ) : (
+          <Skeleton className="h-64 w-full rounded-md" />
+        )}
       </div>
     );
   }
@@ -455,52 +477,60 @@ export function DataTable({
         }
       />
 
-      <div
-        className={cn(
-          "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-lg bg-card",
-          embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border",
-        )}
-      >
-        <Table wrapperClassName="overflow-visible" className="min-w-max">
-          <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/60">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/60 px-2.5 text-xs font-semibold tracking-wider", columnChrome(header.column.id), header.column.id === "actions" &&
-                      "bg-[color-mix(in_srgb,var(--muted)_60%,var(--card))]! shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="group/row cursor-pointer"
-                  onClick={() =>
-                    onRecordOpen ? onRecordOpen(row.original) : setSelected(row.original)
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={cn("px-2.5 py-1", columnChrome(cell.column.id))}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
+      {showCards ? (
+        <div className="min-h-[12rem] flex-1 overflow-y-auto">
+          <DataTableMobileCards
+            rows={table.getRowModel().rows}
+            columnLabels={columnLabels}
+            emptyMessage={resolvedEmpty}
+            onOpen={openRecord}
+            renderActions={
+              crud ? (record) => <CrudRowActions crud={crud} record={record} onView={openRecord} /> : undefined
+            }
+          />
+        </div>
+      ) : (
+        <div
+          className={cn(
+            "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-lg bg-card",
+            embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border",
+          )}
+        >
+          <Table wrapperClassName="overflow-visible" className="min-w-max">
+            <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/60">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id} colSpan={header.colSpan} className={cn("h-8 bg-muted/60 px-2.5 text-xs font-semibold tracking-wider", columnChrome(header.column.id), header.column.id === "actions" &&
+                        "bg-[color-mix(in_srgb,var(--muted)_60%,var(--card))]! shadow-[-8px_0_12px_-8px_rgba(15,23,42,0.16)]")}>
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground">
-                  {resolvedEmpty}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id} className="group/row cursor-pointer" onClick={() => openRecord(row.original)}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id} className={cn("px-2.5 py-1", columnChrome(cell.column.id))}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground">
+                    {resolvedEmpty}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       <DataTablePagination table={table} pageSizeOptions={pageSizeOptions} compact={embedded} className="shrink-0" />
       {!onRecordOpen ? (

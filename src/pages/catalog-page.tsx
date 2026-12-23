@@ -37,6 +37,10 @@ type CatalogTab =
   | "education"
   | "shifts";
 
+const catalogTabTriggerClass = "[&_svg]:opacity-65 data-active:[&_svg]:opacity-100";
+const catalogTabTriggerLayout =
+  "min-w-[calc(50%-0.25rem)] flex-1 sm:min-w-[calc(33.333%-0.25rem)] lg:min-w-0";
+
 function CatalogPageInner() {
   const { t } = useI18n();
   const isMobile = useIsMobile();
@@ -163,38 +167,36 @@ function CatalogPageInner() {
     />
   );
 
-  const tabTriggerClass = "[&_svg]:opacity-65 data-active:[&_svg]:opacity-100";
-
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <PageHeader title={t("catalog.title")} description={t("catalog.description")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(v) => setTab(v as CatalogTab)}>
         <TabsList
           variant="segmented"
-          className="grid w-full max-w-5xl shrink-0 grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+          className="flex w-full max-w-5xl shrink-0 flex-wrap gap-1"
         >
-          <TabsIndicator />
-          <TabsTrigger value="structure" className={tabTriggerClass}>
+          <TabsIndicator className="pointer-events-none" />
+          <TabsTrigger value="structure" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <GitBranch />
             <span className="truncate">{t("catalog.structure")}</span>
           </TabsTrigger>
-          <TabsTrigger value="grades" className={tabTriggerClass}>
+          <TabsTrigger value="grades" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <Layers />
             <span className="truncate">{t("catalog.grades")}</span>
           </TabsTrigger>
-          <TabsTrigger value="jobTitles" className={tabTriggerClass}>
+          <TabsTrigger value="jobTitles" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <Award />
             <span className="truncate">{t("catalog.jobTitles")}</span>
           </TabsTrigger>
-          <TabsTrigger value="contracts" className={tabTriggerClass}>
+          <TabsTrigger value="contracts" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <FileText />
             <span className="truncate">{t("catalog.contractTypes")}</span>
           </TabsTrigger>
-          <TabsTrigger value="education" className={tabTriggerClass}>
+          <TabsTrigger value="education" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <GraduationCap />
             <span className="truncate">{t("catalog.educationLevels")}</span>
           </TabsTrigger>
-          <TabsTrigger value="shifts" className={tabTriggerClass}>
+          <TabsTrigger value="shifts" className={cn(catalogTabTriggerClass, catalogTabTriggerLayout)}>
             <Clock />
             <span className="truncate">{t("org.shifts")}</span>
           </TabsTrigger>

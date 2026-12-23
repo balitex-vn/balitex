@@ -9,6 +9,7 @@ export {
   labelForCellValue,
   mergeFacetValueSets,
 } from "@/components/data-table/facet-columns";
+export { DataTableMobileCards } from "@/components/data-table/mobile-cards";
 export { DataTablePagination } from "@/components/data-table/pagination";
 export { DataTableToolbar } from "@/components/data-table/toolbar";
 export { DataTableViewOptions } from "@/components/data-table/view-options";

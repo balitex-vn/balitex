@@ -31,8 +31,8 @@ export default function OrgPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <PageHeader title={t("org.title")} />
       <Tabs className="flex min-h-0 flex-1 flex-col gap-2" value={tab} onValueChange={(value) => setTab(value as OrgTab)}>
-        <TabsList variant="segmented" className="grid w-full max-w-xl shrink-0 grid-cols-2">
-          <TabsIndicator />
+        <TabsList variant="segmented" className="flex w-full max-w-xl shrink-0 gap-1">
+          <TabsIndicator className="pointer-events-none" />
           <TabsTrigger value="units" className="[&_svg]:opacity-65 data-active:[&_svg]:opacity-100">
             <Building2 />
             <span className="truncate">{t("org.units")}</span>
