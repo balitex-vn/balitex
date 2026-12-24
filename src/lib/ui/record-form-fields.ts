@@ -124,6 +124,7 @@ function placeholderKeyForField(key: string, formKeys: ReadonlySet<string>): Mes
     return "placeholder.description";
   }
   if (key === "headcountQuota" && isPositionForm(formKeys)) return "placeholder.headcountQuota";
+  if (key === "password" && isSystemUserForm(formKeys)) return "placeholder.password";
   return undefined;
 }
 
@@ -602,6 +603,7 @@ export function buildFormFields(
           key === "name" ||
           key === "employeeName" ||
           key === "username" ||
+          (key === "password" && mode === "create" && isSystemUserForm(formKeys)) ||
           (key === "jobGradeId" && isJobTitleForm(formKeys)),
         layout: layoutForFieldKey(key, kind, formKeys),
         ...(labelKey ? { labelKey } : {}),

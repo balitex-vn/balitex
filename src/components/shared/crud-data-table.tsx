@@ -64,6 +64,7 @@ export function CrudDataTable({
   columnCells,
   suppressFacetColumns,
   mapRows,
+  allowDelete = true,
 }: {
   apiPath: string;
   entityLabel?: string;
@@ -118,6 +119,8 @@ export function CrudDataTable({
   onCreateClick?: () => void;
   alwaysRowMenu?: boolean;
   getExtraRowActions?: (row: Record<string, unknown>) => DataTableRowAction[];
+  /** When false, row delete and delete confirm are hidden (edit/create unchanged). */
+  allowDelete?: boolean;
 }) {
   const { t } = useI18n();
   const label = entityLabel ?? t("entity.record");
@@ -246,10 +249,10 @@ export function CrudDataTable({
   }, [externalEditTarget, openEditSignal]);
 
   useEffect(() => {
-    if (!openDeleteSignal || !externalDeleteRow) return;
+    if (!allowDelete || !openDeleteSignal || !externalDeleteRow) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing signal-driven open; refactor is out of Phase 1 scope
     setDeleteTarget(externalDeleteRow);
-  }, [externalDeleteRow, openDeleteSignal]);
+  }, [allowDelete, externalDeleteRow, openDeleteSignal]);
 
   const rowSample = rows[0] ?? crudFormSamples[apiPath];
   const sample = useMemo(() => {
@@ -365,7 +368,7 @@ export function CrudDataTable({
             setEditing(row);
             setFormOpen(true);
           },
-          onDelete: (row) => setDeleteTarget(row),
+          onDelete: allowDelete ? (row) => setDeleteTarget(row) : undefined,
           alwaysRowMenu,
           getExtraRowActions,
         }}
@@ -396,7 +399,7 @@ export function CrudDataTable({
       />
 
       <ConfirmDeleteDialog
-        open={!!deleteTarget && crudMode !== "view"}
+        open={allowDelete && !!deleteTarget && crudMode !== "view"}
         label={
           deleteTarget?.username
             ? String(deleteTarget.username)

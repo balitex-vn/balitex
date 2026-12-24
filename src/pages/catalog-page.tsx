@@ -46,7 +46,6 @@ function CatalogPageInner() {
   const isMobile = useIsMobile();
   const [tab, setTab] = useState<CatalogTab>("structure");
   const [openEditSignal, setOpenEditSignal] = useState(0);
-  const [openDeleteSignal, setOpenDeleteSignal] = useState(0);
   const [treeActionRow, setTreeActionRow] = useState<Record<string, unknown> | null>(null);
   const { tree, flat: units, loading: treeLoading } = useOrgUnitTree();
   const { selectedUnitId, setSelectedUnitId } = useOrgSelection();
@@ -138,11 +137,6 @@ function CatalogPageInner() {
     setOpenEditSignal((n) => n + 1);
   }
 
-  function openTreeDelete(row: Record<string, unknown>) {
-    setTreeActionRow(row);
-    setOpenDeleteSignal((n) => n + 1);
-  }
-
   const treePanel = (
     <OrgUnitTree
       tree={tree}
@@ -158,10 +152,6 @@ function CatalogPageInner() {
       onEdit={(id) => {
         const row = findUnitRow(id);
         if (row) openTreeEdit(row);
-      }}
-      onDelete={(id) => {
-        const row = findUnitRow(id);
-        if (row) openTreeDelete(row);
       }}
       className={cn("min-h-0 flex-1", isMobile && "max-h-full", treeLoading && "opacity-60")}
     />
@@ -236,12 +226,11 @@ function CatalogPageInner() {
                 serverPagination
                 sortableColumns={ORG_UNIT_SORTABLE}
                 resource={orgUnitsCrud}
+                allowDelete={false}
                 defaultCreateValues={treeCreateOpen.defaults}
                 openCreateSignal={treeCreateOpen.signal}
                 openEditSignal={openEditSignal}
                 editTarget={treeActionRow}
-                openDeleteSignal={openDeleteSignal}
-                deleteTarget={treeActionRow}
                 onBeforeCreate={() =>
                   setTreeCreateOpen((prev) => ({
                     ...prev,
@@ -272,6 +261,7 @@ function CatalogPageInner() {
               entityLabel={t("entity.jobGrade")}
               serverPagination
               sortableColumns={JOB_GRADE_SORTABLE}
+              allowDelete={false}
             />
           </TabsContent>
 
@@ -290,6 +280,7 @@ function CatalogPageInner() {
               omitColumns={["description"]}
               serverPagination
               sortableColumns={JOB_TITLE_SORTABLE}
+              allowDelete={false}
               fieldOverrides={{
                 jobGradeId: jobGradeOptions,
               }}
@@ -311,6 +302,7 @@ function CatalogPageInner() {
               serverPagination
               sortableColumns={CONTRACT_TYPE_SORTABLE}
               crudMode="view"
+              allowDelete={false}
               fieldOverrides={{
                 category: contractCategoryOptions,
                 status: [
@@ -336,6 +328,7 @@ function CatalogPageInner() {
               serverPagination
               sortableColumns={EDUCATION_LEVEL_SORTABLE}
               omitColumns={["rankOrder"]}
+              allowDelete={false}
             />
           </TabsContent>
 
@@ -348,7 +341,13 @@ function CatalogPageInner() {
               tab !== "shifts" && "hidden",
             )}
           >
-            <CrudDataTable apiPath="shifts" entityLabel={t("entity.shift")} serverPagination sortableColumns={SHIFT_SORTABLE} />
+            <CrudDataTable
+              apiPath="shifts"
+              entityLabel={t("entity.shift")}
+              serverPagination
+              sortableColumns={SHIFT_SORTABLE}
+              allowDelete={false}
+            />
           </TabsContent>
         </div>
       </Tabs>

@@ -54,7 +54,7 @@ export type DataTableCrudProps = {
   showAddInView?: boolean;
   onAdd: () => void;
   onEdit: (row: Record<string, unknown>) => void;
-  onDelete: (row: Record<string, unknown>) => void;
+  onDelete?: (row: Record<string, unknown>) => void;
   alwaysRowMenu?: boolean;
   getExtraRowActions?: (row: Record<string, unknown>) => DataTableRowAction[];
 };
@@ -79,7 +79,7 @@ function CrudRowActions({
       extraActions={crud.getExtraRowActions?.(record)}
       onView={() => onView(record)}
       onEdit={() => crud.onEdit(record)}
-      onDelete={() => crud.onDelete(record)}
+      onDelete={crud.onDelete ? () => crud.onDelete!(record) : undefined}
     />
   );
 }

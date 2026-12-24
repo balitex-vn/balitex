@@ -103,7 +103,7 @@ function templateDefaults(
   if (apiPath === "system-users") {
     base.role = "hr";
     base.accountStatus = "active";
-    base.password = DEMO_SYSTEM_PASSWORD;
+    base.password = "";
   }
 
   return base;
@@ -337,7 +337,10 @@ export function createMockRecord(
     const taken = list.some((row) => String(row.username).toLowerCase() === username.toLowerCase());
     if (taken) return { ok: false, error: "api.usernameExists" };
     if (!record.name || String(record.name).trim() === "") record.name = username;
-    if (!record.password || String(record.password).trim() === "") record.password = DEMO_SYSTEM_PASSWORD;
+    const password = String(record.password ?? "").trim();
+    if (!password) return { ok: false, error: "api.passwordRequired" };
+    if (password.length < 8) return { ok: false, error: "api.passwordMinLength" };
+    record.password = password;
     const email = String(record.email ?? "").trim();
     if (!email) record.email = `${username}@balitex.local`;
   }

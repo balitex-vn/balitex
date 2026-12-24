@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { fieldLayoutClass } from "@/components/shared/app-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/shared/searchable-select";
@@ -358,6 +359,26 @@ export function RecordFormField({
           disabled={readOnly}
           aria-invalid={error ? true : undefined}
           clearable={!field.required}
+        />
+      </FormFieldShell>
+    );
+  }
+
+  if (field.key === "password") {
+    return (
+      <FormFieldShell id={id} label={label} required={field.required} error={error} layout={field.layout}>
+        <PasswordInput
+          id={id}
+          value={String(value ?? "")}
+          readOnly={readOnly}
+          disabled={readOnly}
+          onChange={(e) => onChange(field, e.target.value)}
+          placeholder={placeholder}
+          title={placeholderHint(placeholder, value)}
+          className={cn(dialogFieldControlClass, readOnlyInputClass)}
+          aria-invalid={error ? true : undefined}
+          minLength={8}
+          autoComplete="new-password"
         />
       </FormFieldShell>
     );

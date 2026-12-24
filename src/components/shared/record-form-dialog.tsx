@@ -228,6 +228,12 @@ function RecordFormInner({
           nextErrors[field.key] = t("form.required");
         }
       }
+      if (field.key === "password") {
+        const str = String(values[field.key] ?? "").trim();
+        if (str.length > 0 && str.length < 8) {
+          nextErrors[field.key] = t("form.passwordMinLength");
+        }
+      }
     }
     const unitType = String(values.type ?? initial?.type ?? "");
     if (

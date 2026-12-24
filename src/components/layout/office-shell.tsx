@@ -2,13 +2,13 @@
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import { TodayInboxProvider } from "@/components/inbox/today-inbox";
 import { AppRail } from "@/components/layout/app-rail";
 import { AppSubnav } from "@/components/layout/app-subnav";
 import { AppTopbar, MobileHeader, TopbarSlotProvider } from "@/components/layout/app-topbar";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { MobileTabbar } from "@/components/layout/mobile-tabbar";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -136,7 +136,6 @@ export function LoginForm() {
   const { t } = useI18n();
   const [username, setUsername] = useState(prefillLocalLogin ? "admin" : "");
   const [password, setPassword] = useState(prefillLocalLogin ? "password" : "");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -177,28 +176,15 @@ export function LoginForm() {
       </div>
       <div className="grid gap-2">
         <Label htmlFor="login-password">{t("login.password")}</Label>
-        <div className="relative">
-          <Input
-            id="login-password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t("login.passwordPlaceholder")}
-            className="h-11 rounded-lg pr-11"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
-            aria-pressed={showPassword}
-            aria-controls="login-password"
-            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
-          >
-            {showPassword ? <EyeOff className="size-[18px]" strokeWidth={1.75} /> : <Eye className="size-[18px]" strokeWidth={1.75} />}
-          </button>
-        </div>
+        <PasswordInput
+          id="login-password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={t("login.passwordPlaceholder")}
+          className="h-11 rounded-lg"
+        />
       </div>
       {error ? <p className="text-sm text-destructive">{t("login.error")}</p> : null}
       <Button type="submit" className="mt-1 h-11 w-full rounded-lg bg-brand-gradient text-[15px] font-semibold shadow-soft hover:opacity-95" disabled={submitting}>

@@ -7,10 +7,10 @@ import type { DataTableRowAction } from "@/components/data-table";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { PageHeader } from "@/components/shared/page-header";
+import { dialogFieldControlClass, FormFieldShell } from "@/components/shared/form-field";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useOptions } from "@/hooks/use-options";
 import { can, roles } from "@/lib/auth/permissions";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -40,6 +40,7 @@ export default function UsersPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState<Record<string, string>>({});
   const [savingPassword, setSavingPassword] = useState(false);
 
   const { items: employees } = useOptions("employees");
@@ -72,7 +73,17 @@ export default function UsersPage() {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
+    setPasswordFieldErrors({});
   }, []);
+
+  function clearPasswordFieldError(key: string) {
+    setPasswordFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
 
   const getExtraRowActions = useCallback(
     (row: Record<string, unknown>): DataTableRowAction[] => {
@@ -83,13 +94,13 @@ export default function UsersPage() {
       return [
         {
           key: "changePassword",
-          label: "Đổi mật khẩu",
+          label: t("users.changePassword.action"),
           icon: KeyRound,
           onClick: () => openPasswordDialog(row),
         },
       ];
     },
-    [canManage, openPasswordDialog, user?.id],
+    [canManage, openPasswordDialog, t, user?.id],
   );
 
   const isSelfTarget = Boolean(passwordTarget && user?.id === passwordTarget.id);
@@ -97,25 +108,33 @@ export default function UsersPage() {
   async function handlePasswordSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!passwordTarget) return;
-    if (isSelfTarget && !currentPassword) {
-      toast.error("Nhập mật khẩu hiện tại");
-      return;
+
+    const nextErrors: Record<string, string> = {};
+    const newTrim = newPassword.trim();
+    const confirmTrim = confirmPassword.trim();
+    if (isSelfTarget && !currentPassword.trim()) {
+      nextErrors.currentPassword = t("form.required");
     }
-    if (newPassword.length < 8) {
-      toast.error("Mật khẩu tối thiểu 8 ký tự");
-      return;
+    if (!newTrim) {
+      nextErrors.newPassword = t("form.required");
+    } else if (newTrim.length < 8) {
+      nextErrors.newPassword = t("form.passwordMinLength");
     }
-    if (newPassword !== confirmPassword) {
-      toast.error("Mật khẩu xác nhận không khớp");
-      return;
+    if (!confirmTrim) {
+      nextErrors.confirmPassword = t("form.required");
+    } else if (newTrim.length >= 8 && newTrim !== confirmTrim) {
+      nextErrors.confirmPassword = t("form.passwordConfirmMismatch");
     }
+    setPasswordFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
     setSavingPassword(true);
     try {
       await apiPost(`system-users/${encodeURIComponent(passwordTarget.id)}/password`, {
-        ...(isSelfTarget ? { currentPassword } : {}),
-        newPassword,
+        ...(isSelfTarget ? { currentPassword: currentPassword.trim() } : {}),
+        newPassword: newTrim,
       });
-      toast.success("Đã đổi mật khẩu");
+      toast.success(t("users.changePassword.success"));
       setPasswordTarget(null);
     } catch (err) {
       const msg =
@@ -123,12 +142,16 @@ export default function UsersPage() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Đổi mật khẩu thất bại";
+            : t("users.changePassword.failed");
       toast.error(msg);
     } finally {
       setSavingPassword(false);
     }
   }
+
+  const passwordAccountLabel = passwordTarget
+    ? `${passwordTarget.username}${passwordTarget.name ? ` (${passwordTarget.name})` : ""}`
+    : "";
 
   if (!canView) {
     return (
@@ -163,53 +186,74 @@ export default function UsersPage() {
         size="sm"
       >
         <DialogHeader>
-          <DialogTitle>Đổi mật khẩu</DialogTitle>
+          <DialogTitle>{t("users.changePassword.title")}</DialogTitle>
           {passwordTarget ? (
             <DialogDescription>
-              Tài khoản: {passwordTarget.username}
-              {passwordTarget.name ? ` (${passwordTarget.name})` : ""}
+              {t("users.changePassword.account", { account: passwordAccountLabel })}
             </DialogDescription>
           ) : null}
         </DialogHeader>
-        <form onSubmit={handlePasswordSubmit} className="space-y-3 pt-2">
+        <form onSubmit={handlePasswordSubmit} className="space-y-3 pt-2" noValidate>
           {isSelfTarget ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="currentPassword">Mật khẩu hiện tại</Label>
-              <Input
+            <FormFieldShell
+              id="currentPassword"
+              label={t("users.changePassword.currentPassword")}
+              required
+              error={passwordFieldErrors.currentPassword}
+            >
+              <PasswordInput
                 id="currentPassword"
-                type="password"
                 autoComplete="current-password"
                 value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
+                onChange={(e) => {
+                  setCurrentPassword(e.target.value);
+                  clearPasswordFieldError("currentPassword");
+                }}
+                className={dialogFieldControlClass}
+                aria-invalid={passwordFieldErrors.currentPassword ? true : undefined}
               />
-            </div>
+            </FormFieldShell>
           ) : null}
-          <div className="space-y-1.5">
-            <Label htmlFor="newPassword">Mật khẩu mới</Label>
-            <Input
+          <FormFieldShell
+            id="newPassword"
+            label={t("users.changePassword.newPassword")}
+            required
+            error={passwordFieldErrors.newPassword}
+          >
+            <PasswordInput
               id="newPassword"
-              type="password"
               autoComplete="new-password"
-              placeholder="Tối thiểu 8 ký tự"
+              placeholder={t("placeholder.password")}
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                clearPasswordFieldError("newPassword");
+              }}
               minLength={8}
-              required
+              className={dialogFieldControlClass}
+              aria-invalid={passwordFieldErrors.newPassword ? true : undefined}
             />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-            <Input
+          </FormFieldShell>
+          <FormFieldShell
+            id="confirmPassword"
+            label={t("users.changePassword.confirmPassword")}
+            required
+            error={passwordFieldErrors.confirmPassword}
+          >
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
+              placeholder={t("placeholder.password")}
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                clearPasswordFieldError("confirmPassword");
+              }}
               minLength={8}
-              required
+              className={dialogFieldControlClass}
+              aria-invalid={passwordFieldErrors.confirmPassword ? true : undefined}
             />
-          </div>
+          </FormFieldShell>
           <DialogFooter>
             <Button
               type="button"
@@ -220,7 +264,7 @@ export default function UsersPage() {
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={savingPassword}>
-              {savingPassword ? t("common.saving") : "Cập nhật"}
+              {savingPassword ? t("common.saving") : t("users.changePassword.submit")}
             </Button>
           </DialogFooter>
         </form>
