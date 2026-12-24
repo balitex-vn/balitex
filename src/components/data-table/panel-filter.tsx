@@ -12,9 +12,15 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon, ChevronDownIcon, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { useDropdownMenu } from "@/hooks/use-dropdown-menu";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { foldVi } from "@/lib/ui/fold-vi";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
@@ -43,9 +49,8 @@ function summaryLabel(
   selected: string[],
   options: DataTableFilterOption[],
   countLabel: (count: number) => string,
-  allLabel: string,
 ): string {
-  if (!selected.length) return allLabel;
+  if (!selected.length) return "";
   const labels = selected
     .map((value) => options.find((option) => option.value === value)?.label ?? value)
     .filter(Boolean);
@@ -59,6 +64,7 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
   options,
   filterValue: filterValueProp,
   onFilterValueChange,
+  searchable = true,
 }: {
   column?: DataTableColumn<TData, TValue>;
   title?: string;
@@ -66,33 +72,48 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
   /** Controlled filter value (preferred — keeps server list query in sync). */
   filterValue?: unknown;
   onFilterValueChange?: (values: string[]) => void;
+  searchable?: boolean;
 }) {
   const { t } = useI18n();
   const listId = useId();
   const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const committed = readFacetValues(filterValueProp ?? column?.getFilterValue());
   const committedSet = useMemo(() => new Set(committed), [committed]);
   const allLabel = t("table.filterAll");
-  const triggerValue = useMemo(
-    () => summaryLabel(committed, options, (count) => t("table.filterSelectedCount", { count }), allLabel),
-    [allLabel, committed, options, t],
+  const committedSummary = useMemo(
+    () => summaryLabel(committed, options, (count) => t("table.filterSelectedCount", { count })),
+    [committed, options, t],
   );
+
+  const filtered = useMemo(() => {
+    if (!searchable) return options;
+    const needle = foldVi(query.trim());
+    if (!needle) return options;
+    return options.filter((option) => foldVi(option.label).includes(needle));
+  }, [options, query, searchable]);
 
   const { open, setOpen, close, position, triggerRef, menuRef } = useDropdownMenu({
     positionAnchorRef: anchorRef,
     gap: 6,
-    repositionDeps: [committed.join(","), options.length],
+    repositionDeps: [filtered.length, query, committed.join(","), options.length, isEditing],
   });
 
   useEffect(() => {
     if (!open) {
+      setQuery("");
+      setIsEditing(false);
       setActiveIndex(0);
-    } else {
-      window.requestAnimationFrame(() => menuRef.current?.focus());
     }
-  }, [open, menuRef]);
+  }, [open]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, filtered.length]);
 
   const setCommitted = useCallback(
     (next: string[]) => {
@@ -105,29 +126,50 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
     [column, onFilterValueChange],
   );
 
+  const openMenu = useCallback(() => {
+    if (searchable) {
+      setIsEditing(true);
+      setQuery("");
+    }
+    setOpen(true);
+    if (searchable) window.requestAnimationFrame(() => inputRef.current?.focus());
+  }, [searchable, setOpen]);
+
   const toggle = useCallback(
     (value: string) => {
       const next = new Set(committedSet);
       if (next.has(value)) next.delete(value);
       else next.add(value);
       setCommitted(Array.from(next));
+      setQuery("");
+      inputRef.current?.focus();
     },
     [committedSet, setCommitted],
   );
 
   const clear = useCallback(
-    (event: MouseEvent) => {
-      event.stopPropagation();
+    (event?: MouseEvent) => {
+      event?.stopPropagation();
       setCommitted([]);
+      setQuery("");
+      setIsEditing(false);
       close();
+      inputRef.current?.blur();
     },
     [close, setCommitted],
   );
 
-  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const showClear =
+    committed.length > 0 || (searchable && isEditing && query.trim().length > 0);
+  const inputValue = searchable && isEditing ? query : committedSummary;
+  const placeholder = allLabel;
+  const hasSelection = committed.length > 0;
+
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => Math.min(index + 1, Math.max(options.length - 1, 0)));
+      setOpen(true);
+      setActiveIndex((index) => Math.min(index + 1, Math.max(filtered.length - 1, 0)));
       return;
     }
     if (event.key === "ArrowUp") {
@@ -135,9 +177,9 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
       setActiveIndex((index) => Math.max(index - 1, 0));
       return;
     }
-    if (event.key === "Enter" && options[activeIndex]) {
+    if (event.key === "Enter" && filtered[activeIndex]) {
       event.preventDefault();
-      toggle(options[activeIndex].value);
+      toggle(filtered[activeIndex].value);
       return;
     }
     if (event.key === "Escape") {
@@ -166,13 +208,12 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
               boxSizing: "border-box",
             }}
             onMouseDown={(e) => e.preventDefault()}
-            onKeyDown={onMenuKeyDown}
           >
             <div className="max-h-[min(16rem,calc(100vh-24px))] overflow-y-auto scroll-py-1">
-              {options.length === 0 ? (
+              {filtered.length === 0 ? (
                 <p className="py-6 text-center text-xs text-muted-foreground">{t("table.noFilterMatch")}</p>
               ) : (
-                options.map((option, index) => {
+                filtered.map((option, index) => {
                   const selected = committedSet.has(option.value);
                   const active = index === activeIndex;
                   return (
@@ -207,8 +248,6 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
         )
       : null;
 
-  const hasSelection = committed.length > 0;
-
   return (
     <>
       <div
@@ -216,48 +255,80 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
         data-slot="panel-filter"
         className={cn("shrink-0", DATA_TABLE_PANEL_FILTER_WIDTH_CLASS)}
       >
-        <Button
-          ref={triggerRef}
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          aria-controls={open ? listId : undefined}
+        <InputGroup
           className={cn(
-            "h-8 w-full max-w-none gap-1 border-border/80 bg-muted/35 px-2.5 text-xs shadow-none hover:bg-muted/55",
+            "h-8 w-full border-border/80 bg-muted/35 shadow-none hover:bg-muted/55",
             open && "border-ring/80 bg-background ring-2 ring-ring/35",
             hasSelection && !open && "border-primary/25 bg-primary/[0.04]",
           )}
-          onClick={() => (open ? close() : setOpen(true))}
         >
-          <span className="flex min-w-0 flex-1 items-center gap-1 whitespace-nowrap">
-            {title ? <span className="shrink-0 font-normal text-muted-foreground">{title}:</span> : null}
-            <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{triggerValue}</span>
-          </span>
-          {hasSelection ? (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={t("table.clearFilters")}
-              title={t("table.clearFilters")}
-              className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              onClick={clear}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  clear(event as unknown as MouseEvent);
-                }
-              }}
-            >
-              <X className="size-3" aria-hidden />
+          {title ? (
+            <span className="pointer-events-none shrink-0 pl-2.5 text-xs font-normal text-muted-foreground">
+              {title}:
             </span>
           ) : null}
-          <ChevronDownIcon
-            className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-200", open && "rotate-180")}
-            aria-hidden
+          <InputGroupInput
+            ref={inputRef}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-autocomplete={searchable ? "list" : "none"}
+            aria-label={title}
+            readOnly={!searchable || undefined}
+            value={searchable ? inputValue : inputValue || placeholder}
+            placeholder={searchable ? placeholder : undefined}
+            className={cn(
+              "h-8 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-xs shadow-none ring-0 focus-visible:ring-0",
+              !searchable && "cursor-pointer caret-transparent select-none",
+              !(isEditing) && hasSelection && "font-semibold text-foreground",
+              !(isEditing) && !hasSelection && "font-normal text-muted-foreground",
+            )}
+            autoComplete="off"
+            onChange={(e) => {
+              if (!searchable) return;
+              setIsEditing(true);
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={openMenu}
+            onClick={openMenu}
+            onKeyDown={onSearchKeyDown}
           />
-        </Button>
+          <InputGroupAddon align="inline-end" className="gap-0 pr-1">
+            {showClear ? (
+              <InputGroupButton
+                type="button"
+                size="icon-xs"
+                tabIndex={-1}
+                aria-label={t("table.clearFilters")}
+                title={t("table.clearFilters")}
+                className="text-muted-foreground hover:text-foreground"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => clear()}
+              >
+                <X className="size-3" aria-hidden />
+              </InputGroupButton>
+            ) : null}
+            <InputGroupButton
+              ref={triggerRef}
+              type="button"
+              size="icon-xs"
+              tabIndex={-1}
+              aria-label={t("common.select")}
+              className={cn("text-muted-foreground", open && "text-foreground")}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                if (open) close();
+                else openMenu();
+              }}
+            >
+              <ChevronDownIcon
+                className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
+                aria-hidden
+              />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
       </div>
       {menu}
     </>

@@ -83,6 +83,7 @@ export function DataTableToolbar<TData extends RowData>({
               column={column}
               title={filter.title}
               options={filter.options}
+              searchable={filter.searchable !== false}
               filterValue={rawFilter}
               onFilterValueChange={
                 onFacetFilterChange

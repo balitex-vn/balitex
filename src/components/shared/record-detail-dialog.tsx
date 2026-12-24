@@ -15,6 +15,8 @@ import {
   layoutForFieldKey,
   sortFieldKeys,
 } from "@/lib/ui/record-form-fields";
+import { useRef } from "react";
+import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import type { MessageKey } from "@/lib/i18n";
 import { formatCellValue, type CellValueLabels } from "@/lib/ui/format-cell";
@@ -190,25 +192,34 @@ export function RecordDetailDialog({
   valueLabels?: CellValueLabels;
 }) {
   const { t } = useI18n();
-  const title = record ? detailHeadline(record, t) : t("crud.detailFallback");
-  const size = record ? detailDialogSize(record) : "md";
+  const isOpen = Boolean(record);
+  const showContent = useDialogExitPhase(isOpen);
+  const recordRef = useRef(record);
+  if (record) recordRef.current = record;
+  const displayRecord = showContent ? recordRef.current : null;
 
-  const scalarKeys = record
+  const title = displayRecord ? detailHeadline(displayRecord, t) : t("crud.detailFallback");
+  const size = displayRecord ? detailDialogSize(displayRecord) : "md";
+
+  const scalarKeys = displayRecord
     ? sortFieldKeys(
-        Object.keys(record).filter(
-          (key) => !hiddenTableFields.has(key) && key !== "lines" && typeof record[key] !== "object",
+        Object.keys(displayRecord).filter(
+          (key) =>
+            !hiddenTableFields.has(key) && key !== "lines" && typeof displayRecord[key] !== "object",
         ),
       )
     : [];
   const recordKeys = new Set(scalarKeys);
-  const codeChip = record ? recordShowCodeChip(record) : null;
-  const statusKeys = highlightStatusKeys.filter((k) => scalarKeys.includes(k) && record?.[k] != null && record[k] !== "");
-  const fieldKeys = record ? excludeHighlightKeys(scalarKeys, record, codeChip) : [];
+  const codeChip = displayRecord ? recordShowCodeChip(displayRecord) : null;
+  const statusKeys = highlightStatusKeys.filter(
+    (k) => scalarKeys.includes(k) && displayRecord?.[k] != null && displayRecord[k] !== "",
+  );
+  const fieldKeys = displayRecord ? excludeHighlightKeys(scalarKeys, displayRecord, codeChip) : [];
   const useSections = detailUsesSections(fieldKeys);
   const sections = useSections ? groupDetailKeysBySection(fieldKeys) : null;
 
   return (
-    <AppDialog open={!!record} onOpenChange={onOpenChange} size={size}>
+    <AppDialog open={isOpen} onOpenChange={onOpenChange} size={size}>
       <DialogFormShell
         title={title}
         icon={<ClipboardList aria-hidden />}
@@ -220,10 +231,10 @@ export function RecordDetailDialog({
         }
       >
         <DialogFormBody className="space-y-4 bg-muted/10 sm:space-y-5">
-          {record ? (
+          {displayRecord ? (
             <>
               <DetailHighlightBar
-                record={record}
+                record={displayRecord}
                 codeChip={codeChip}
                 statusKeys={statusKeys}
                 valueLabels={valueLabels}
@@ -232,7 +243,7 @@ export function RecordDetailDialog({
                 sections.map(({ section, keys }) => (
                   <DialogFormSection key={section} title={t(`form.section.${section}`)} className="space-y-2.5">
                     <DetailFieldPanel
-                      record={record}
+                      record={displayRecord}
                       keys={keys}
                       recordKeys={recordKeys}
                       valueLabels={valueLabels}
@@ -241,7 +252,7 @@ export function RecordDetailDialog({
                 ))
               ) : (
                 <DetailFieldPanel
-                  record={record}
+                  record={displayRecord}
                   keys={fieldKeys}
                   recordKeys={recordKeys}
                   valueLabels={valueLabels}
@@ -249,8 +260,8 @@ export function RecordDetailDialog({
               )}
             </>
           ) : null}
-          {record && Array.isArray(record.lines) ? (
-            <NestedTable items={record.lines as Record<string, unknown>[]} />
+          {displayRecord && Array.isArray(displayRecord.lines) ? (
+            <NestedTable items={displayRecord.lines as Record<string, unknown>[]} />
           ) : null}
         </DialogFormBody>
       </DialogFormShell>

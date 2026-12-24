@@ -201,9 +201,8 @@ export function CreatableCombobox({
       <div ref={anchorRef} className={cn("relative min-w-0", className)}>
         <InputGroup
           className={cn(
-            "h-10 w-full",
-            open &&
-              "border-ring/80 bg-background shadow-[var(--shadow-soft)] ring-2 ring-ring/35 dark:bg-background",
+            "h-10 w-full bg-card shadow-soft dark:bg-input/30",
+            open && "border-ring bg-card shadow-[var(--shadow-soft)] ring-2 ring-ring/45 dark:bg-card",
           )}
         >
           <InputGroupInput

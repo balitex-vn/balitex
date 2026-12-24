@@ -1,16 +1,15 @@
 "use client";
 
-import type { MouseEvent, PointerEvent, ReactNode } from "react";
-import { X } from "lucide-react";
+import type { ReactNode } from "react";
 import { fieldLayoutClass } from "@/components/shared/app-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/shared/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { labelForField, placeholderForField } from "@/lib/ui/field-labels";
-import type { FormFieldDef, FormFieldLayout } from "@/lib/ui/record-form-fields";
+import { selectFieldIsEnum, type FormFieldDef, type FormFieldLayout } from "@/lib/ui/record-form-fields";
 import { cn } from "@/lib/utils";
 
 export const formFieldLabelClass = "text-[0.8125rem] font-medium text-foreground/90";
@@ -206,6 +205,7 @@ export function FormSelectField({
   layout,
   className,
   clearable,
+  searchable = true,
 }: {
   id: string;
   label: ReactNode;
@@ -221,58 +221,25 @@ export function FormSelectField({
   className?: string;
   /** When omitted, non-required fields show a clear (×) control when a value is selected. */
   clearable?: boolean;
+  searchable?: boolean;
 }) {
   const { t } = useI18n();
-  const selected = value.trim().length > 0;
-  const canClear = (clearable ?? !required) && !disabled && selected;
-
-  function stopTriggerActivation(event: MouseEvent | PointerEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
+  const canClear = (clearable ?? !required) && !disabled;
 
   return (
     <FormFieldShell id={id} label={label} required={required} error={error} layout={layout} className={className}>
-      <Select
-        value={selected ? value : null}
-        items={options}
+      <SearchableSelect
+        id={id}
+        value={value}
+        onValueChange={onValueChange}
+        options={options}
+        placeholder={placeholder ?? t("common.select")}
         disabled={disabled}
-        onValueChange={(v) => onValueChange(v ?? "")}
-      >
-        <SelectTrigger
-          id={id}
-          className="w-full max-w-full"
-          title={placeholderHint(placeholder ?? t("common.select"), value)}
-          aria-invalid={error || invalid ? true : undefined}
-          disabled={disabled}
-        >
-          <SelectValue placeholder={placeholder ?? t("common.select")} />
-          {canClear ? (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={t("common.clear")}
-              title={t("common.clear")}
-              className="pointer-events-auto flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
-              onPointerDown={stopTriggerActivation}
-              onMouseDown={stopTriggerActivation}
-              onClick={(event) => {
-                stopTriggerActivation(event);
-                onValueChange("");
-              }}
-            >
-              <X className="pointer-events-none size-3.5" />
-            </button>
-          ) : null}
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              {opt.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        invalid={error || invalid ? true : undefined}
+        clearable={canClear}
+        searchable={searchable}
+        className="w-full max-w-full"
+      />
     </FormFieldShell>
   );
 }
@@ -344,6 +311,7 @@ export function RecordFormField({
         disabled={readOnly}
         onValueChange={(next) => onChange(field, next)}
         options={field.options.map((opt) => ({ value: opt.value, label: t(opt.labelKey) }))}
+        searchable={!selectFieldIsEnum(field)}
       />
     );
   }

@@ -1,15 +1,21 @@
 "use client"
 
 import * as React from "react"
+import { useEffect } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { XIcon } from "lucide-react"
 import { useI18n } from "@/lib/i18n/use-i18n"
+import { closeFloatingPanels } from "@/lib/ui/close-floating-panels"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ open, ...props }: DialogPrimitive.Root.Props) {
+  useEffect(() => {
+    if (open === false) closeFloatingPanels()
+  }, [open])
+
+  return <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

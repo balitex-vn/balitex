@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { CLOSE_FLOATING_PANELS_EVENT } from "@/lib/ui/close-floating-panels";
 
 export type DropdownPosition = {
   top: number;
@@ -30,7 +31,9 @@ export function useDropdownMenu({
     const anchor = positionAnchorRef?.current ?? triggerRef.current;
     if (!anchor) return;
 
-    const triggerRect = anchor.getBoundingClientRect();
+    const measureEl =
+      anchor.querySelector<HTMLElement>('[data-slot="input-group"]') ?? anchor;
+    const triggerRect = measureEl.getBoundingClientRect();
     const viewportPadding = 8;
     const menuHeight = menuRef.current?.offsetHeight ?? 240;
 
@@ -96,6 +99,12 @@ export function useDropdownMenu({
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
+
+  useEffect(() => {
+    const onClosePanels = (): void => setOpen(false);
+    document.addEventListener(CLOSE_FLOATING_PANELS_EVENT, onClosePanels);
+    return () => document.removeEventListener(CLOSE_FLOATING_PANELS_EVENT, onClosePanels);
+  }, []);
 
   return {
     open,

@@ -24,14 +24,9 @@ import { DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SearchableSelect } from "@/components/shared/searchable-select";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
 import { resolveBankLogoUrl, resolveVietnameseBankName } from "@/lib/reference/vietnamese-banks";
 import {
   clearEmployeeAvatar,
@@ -144,8 +139,10 @@ export function EmployeeDetailDialog({
   const [docTitle, setDocTitle] = useState("");
   const [docFile, setDocFile] = useState<File | null>(null);
 
-  const { employee, loading, reload: reloadEmployee } = useEmployee(employeeId, open && Boolean(employeeId));
-  const { documents, reload: reloadDocuments } = useEmployeeDocuments(employeeId, open && Boolean(employeeId));
+  const showContent = useDialogExitPhase(open);
+  const dataEnabled = showContent && Boolean(employeeId);
+  const { employee, loading, reload: reloadEmployee } = useEmployee(employeeId, dataEnabled);
+  const { documents, reload: reloadDocuments } = useEmployeeDocuments(employeeId, dataEnabled);
   const canEditAvatar = Boolean(canManage || (employee && user?.employeeId === employee.id));
 
   async function handleUploadDoc(params: {
@@ -328,7 +325,7 @@ export function EmployeeDetailDialog({
       size="xl"
       className={DETAIL_DIALOG_CHROME}
     >
-      {open && loading && !employee ? (
+      {showContent && open && loading && !employee ? (
         <DialogFormShell
           title={t("common.loading")}
           icon={<Loader2 className="animate-spin" />}
@@ -702,6 +699,7 @@ export function EmployeeDetailDialog({
                           { value: "national_id_scan", label: "Ảnh CCCD" },
                           { value: "other", label: "Tài liệu khác" },
                         ]}
+                        searchable={false}
                         className="w-[9.5rem]"
                       />
                       <Input
@@ -954,6 +952,7 @@ function DetailSelect({
   options,
   className,
   ariaLabel,
+  searchable = true,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -961,20 +960,19 @@ function DetailSelect({
   options: Array<{ value: string; label: string }>;
   className?: string;
   ariaLabel?: string;
+  searchable?: boolean;
 }) {
   return (
-    <Select value={value || null} items={options} onValueChange={(v) => onValueChange(v ?? "")}>
-      <SelectTrigger size="sm" className={cn("h-8 text-xs", className)} aria-label={ariaLabel ?? placeholder}>
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value}>
-            {opt.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <SearchableSelect
+      value={value}
+      onValueChange={onValueChange}
+      options={options}
+      placeholder={placeholder}
+      size="sm"
+      searchable={searchable}
+      className={className}
+      aria-label={ariaLabel ?? placeholder}
+    />
   );
 }
 

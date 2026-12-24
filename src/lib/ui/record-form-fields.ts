@@ -449,6 +449,17 @@ function options(group: string, values: string[]): FormOption[] {
   }));
 }
 
+const enumSelectLabelKey = /^enum\./;
+const roleSelectLabelKey = /^role\./;
+
+/** Schema select fields backed by i18n enums (or roles) — use a plain dropdown without search. */
+export function selectFieldIsEnum(field: FormFieldDef): boolean {
+  if (field.kind !== "select" || !field.options?.length) return false;
+  return field.options.every(
+    (opt) => enumSelectLabelKey.test(opt.labelKey) || roleSelectLabelKey.test(opt.labelKey),
+  );
+}
+
 const catalogRecordStatusOptions = options("record", ["active", "inactive"]);
 const employmentStatusOptions = options("employment", ["active", "probation", "resigned"]);
 const workdayStatusOptions = options("workday", ["present", "absent", "leave", "holiday", "off"]);

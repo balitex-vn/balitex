@@ -11,6 +11,8 @@ export type DataTableFilter = {
   columnId: string;
   title: string;
   options: DataTableFilterOption[];
+  /** False for enum facet columns (short fixed lists). Defaults to true. */
+  searchable?: boolean;
 };
 
 export type DataTableInstance<TData extends RowData> = LegacyReactTable<TData>;

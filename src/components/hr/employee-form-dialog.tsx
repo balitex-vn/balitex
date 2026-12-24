@@ -43,6 +43,7 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
+import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
 import { isCatalogRecordActive } from "@/lib/catalog/record-status";
 import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
@@ -368,6 +369,7 @@ export function EmployeeFormDialog({
   const isEdit = mode === "edit";
   const editReady = !isEdit || editingEmployee != null;
   const editingId = editingEmployee?.id ?? "";
+  const showContent = useDialogExitPhase(open);
 
   return (
     <AppDialog
@@ -376,7 +378,7 @@ export function EmployeeFormDialog({
       size="xl"
       className={FORM_DIALOG_CHROME}
     >
-      {open && catalogsLoading ? (
+      {showContent && catalogsLoading ? (
         <DialogFormShell
           title={isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title")}
           footer={
@@ -391,7 +393,7 @@ export function EmployeeFormDialog({
           </DialogFormBody>
         </DialogFormShell>
       ) : null}
-      {open && !catalogsLoading && editReady ? (
+      {showContent && !catalogsLoading && editReady ? (
         <EmployeeFormDialogInner
           key={`${mode}:${editingId || "new"}`}
           isEdit={isEdit}
@@ -408,7 +410,7 @@ export function EmployeeFormDialog({
           onSaved={onSaved}
         />
       ) : null}
-      {open && !catalogsLoading && isEdit && !editReady ? (
+      {showContent && !catalogsLoading && isEdit && !editReady ? (
         <DialogFormShell
           title={t("hr.wizard.editTitle")}
           footer={
@@ -573,9 +575,8 @@ function EmployeeFormDialogInner({
       employees
         .filter(
           (e) =>
-            e.isActive &&
+            (e.isActive || e.id === draft.managerEmployeeId) &&
             e.id !== editingId &&
-            e.id !== draft.managerEmployeeId &&
             e.id !== draft.dottedManagerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
@@ -587,9 +588,8 @@ function EmployeeFormDialogInner({
       employees
         .filter(
           (e) =>
-            e.isActive &&
+            (e.isActive || e.id === draft.dottedManagerEmployeeId) &&
             e.id !== editingId &&
-            e.id !== draft.dottedManagerEmployeeId &&
             e.id !== draft.managerEmployeeId,
         )
         .map((e) => ({ value: e.id, label: `${e.code} — ${e.name}` })),
@@ -1135,17 +1135,7 @@ function EmployeeFormDialogInner({
         iconTone={isEdit ? "muted" : "primary"}
         icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="hidden min-w-0 truncate text-sm text-ink-soft sm:block">
-              <span className="font-medium tabular-nums text-foreground">
-                {t("hr.wizard.stepProgress", { current: activeTabIndex + 1, total: WIZARD_TABS.length })}
-              </span>
-              <span className="mx-1.5 text-faint" aria-hidden>
-                ·
-              </span>
-              <span>{t(`hr.wizard.tabLead.${activeTab}`)}</span>
-            </p>
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                 {t("common.cancel")}
               </Button>
@@ -1163,7 +1153,6 @@ function EmployeeFormDialogInner({
                 {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
                 {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
               </Button>
-            </div>
           </div>
         }
       >
@@ -1260,6 +1249,7 @@ function EmployeeFormDialogInner({
                           { value: "female", label: enumLabel(t, "gender", "female") },
                           { value: "male", label: enumLabel(t, "gender", "male") },
                         ]}
+                        searchable={false}
                         layout="third"
                       />
                       <FormFieldShell id="birthDate" label={t("field.birthDate")} required layout="third">
@@ -1500,6 +1490,7 @@ function EmployeeFormDialogInner({
                       { value: "fullTime", label: enumLabel(t, "employmentType", "fullTime") },
                       { value: "partTime", label: enumLabel(t, "employmentType", "partTime") },
                     ]}
+                    searchable={false}
                     layout="half"
                   />
                   <FormSelectField
@@ -1513,6 +1504,7 @@ function EmployeeFormDialogInner({
                       { value: "probation", label: enumLabel(t, "employment", "probation") },
                       { value: "resigned", label: enumLabel(t, "employment", "resigned") },
                     ]}
+                    searchable={false}
                     layout="half"
                   />
                   <FormFieldShell id="hireDate" label={t("field.hireDate")} required layout="third">
@@ -1654,6 +1646,7 @@ function EmployeeFormDialogInner({
                       { value: "piecePerformance", label: enumLabel(t, "salaryType", "piecePerformance") },
                       { value: "hybrid", label: enumLabel(t, "salaryType", "hybrid") },
                     ]}
+                    searchable={false}
                     layout="half"
                   />
                   <FormFieldShell id="baseSalaryGross" label={t("field.baseSalaryGross")} required layout="half">
@@ -1710,6 +1703,7 @@ function EmployeeFormDialogInner({
                       { value: "full", label: enumLabel(t, "socialInsuranceMode", "full") },
                       { value: "partial", label: enumLabel(t, "socialInsuranceMode", "partial") },
                     ]}
+                    searchable={false}
                     layout="half"
                   />
                   <FormFieldShell id="socialInsuranceSalary" label={t("field.socialInsuranceSalary")} layout="half">

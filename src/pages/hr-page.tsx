@@ -18,6 +18,7 @@ import {
   type EmployeeOrgPlacement,
 } from "@/lib/hr/org-placement";
 import { useEmployee } from "@/hooks/use-employee";
+import { DIALOG_EXIT_MS } from "@/hooks/use-dialog-exit-phase";
 import { useOrgUnitTree } from "@/hooks/use-org-unit-tree";
 import { useOptions } from "@/hooks/use-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -259,7 +260,9 @@ export default function HrPage() {
           open={effectiveFormOpen}
           onOpenChange={(next) => {
             setFormOpen(next);
-            if (!next) setEditingId(null);
+            if (!next) {
+              window.setTimeout(() => setEditingId(null), DIALOG_EXIT_MS);
+            }
           }}
           mode={formMode}
           editingEmployee={formMode === "edit" ? (editingEmployee ?? null) : null}

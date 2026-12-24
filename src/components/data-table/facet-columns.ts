@@ -3,6 +3,9 @@ import { enumLabel, hasMessage, intlLocale, type Locale, type MessageKey, type T
 import { columnLabelForField } from "@/lib/ui/field-labels";
 import type { DataTableFilter } from "@/components/data-table/types";
 
+/** Facets whose option labels come from row text (department names), not i18n enums. */
+const searchableFacetColumnIds = new Set(["department"]);
+
 const facetColumnIds = [
   "status",
   "accountStatus",
@@ -44,6 +47,10 @@ export function labelForCellValue(columnId: string, value: string, t: Translator
   return value;
 }
 
+function facetFilterSearchable(columnId: string) {
+  return searchableFacetColumnIds.has(columnId);
+}
+
 export function facetFiltersFromRows(
   rows: Record<string, unknown>[],
   columnIds: string[],
@@ -62,13 +69,15 @@ export function facetFiltersFromRows(
         ),
       ];
       if (values.length < 2 || values.length > 12) return null;
-      return {
+      const filter: DataTableFilter = {
         columnId,
         title: columnLabelForField(columnId, labelSample, t, locale),
         options: values
           .map((value) => ({ value, label: labelForCellValue(columnId, value, t) }))
           .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
       };
+      if (!facetFilterSearchable(columnId)) filter.searchable = false;
+      return filter;
     })
     .filter((filter): filter is DataTableFilter => filter !== null)
     .slice(0, 4);
@@ -173,16 +182,20 @@ export function facetFiltersFromValueSets(
   t: Translator,
   locale: Locale = "vi",
 ): DataTableFilter[] {
-  return sets.map(({ columnId, values, optionLabels }) => ({
-    columnId,
-    title: columnLabelForField(columnId, labelSample, t, locale),
-    options: values
-      .map((value) => ({
-        value,
-        label: optionLabels?.[value] ?? labelForCellValue(columnId, value, t),
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
-  }));
+  return sets.map(({ columnId, values, optionLabels }) => {
+    const filter: DataTableFilter = {
+      columnId,
+      title: columnLabelForField(columnId, labelSample, t, locale),
+      options: values
+        .map((value) => ({
+          value,
+          label: optionLabels?.[value] ?? labelForCellValue(columnId, value, t),
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
+    };
+    if (!facetFilterSearchable(columnId)) filter.searchable = false;
+    return filter;
+  });
 }
 
 function facetFilterValues(filterValue: unknown): string[] {
