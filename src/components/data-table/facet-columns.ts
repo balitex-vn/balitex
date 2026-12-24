@@ -11,6 +11,7 @@ const facetColumnIds = [
   "accountStatus",
   "gender",
   "department",
+  "jobGradeId",
   "position",
   "source",
   "direction",
@@ -95,6 +96,22 @@ const FACET_MIN_VALUES = 2;
 const FACET_MAX_VALUES = 12;
 const FACET_MAX_FILTERS = 4;
 
+function jobGradeIdFacetFromRows(rows: Record<string, unknown>[]): FacetValueSet | null {
+  const optionLabels: Record<string, string> = {};
+  for (const row of rows) {
+    const gradeId = row.jobGradeId;
+    if (typeof gradeId !== "string" || !gradeId) continue;
+    const name =
+      typeof row.jobGradeName === "string" && row.jobGradeName.trim()
+        ? row.jobGradeName.trim()
+        : gradeId;
+    optionLabels[gradeId] = name;
+  }
+  const values = Object.keys(optionLabels);
+  if (values.length < FACET_MIN_VALUES || values.length > FACET_MAX_VALUES) return null;
+  return { columnId: "jobGradeId", values, optionLabels };
+}
+
 function departmentFacetFromRows(rows: Record<string, unknown>[]): FacetValueSet | null {
   const optionLabels: Record<string, string> = {};
   for (const row of rows) {
@@ -115,6 +132,9 @@ export function facetValueSetsFromRows(rows: Record<string, unknown>[], columnId
     .map((columnId) => {
       if (columnId === "department") {
         return departmentFacetFromRows(rows);
+      }
+      if (columnId === "jobGradeId") {
+        return jobGradeIdFacetFromRows(rows);
       }
       const values = [
         ...new Set(

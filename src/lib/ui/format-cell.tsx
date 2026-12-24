@@ -69,6 +69,8 @@ export function formatCellValue(
   }
 
   if ((key === "status" || key === "accountStatus") && typeof value === "string") {
+    const badge = statusBadge(value, t);
+    if (badge) return badge;
     if (key === "status" && hasMessage(`enum.record.${value}`)) {
       const variant = value === "active" ? "success" : "outline";
       return (
@@ -77,8 +79,6 @@ export function formatCellValue(
         </Badge>
       );
     }
-    const badge = statusBadge(value, t);
-    if (badge) return badge;
   }
 
   if (key === "role" && typeof value === "string" && hasMessage(`role.${value}` as MessageKey)) {

@@ -21,12 +21,48 @@ import {
 import { useDropdownMenu } from "@/hooks/use-dropdown-menu";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { foldVi } from "@/lib/ui/fold-vi";
+import { maxTextWidth, measureTextFonts, measureTextWidth } from "@/lib/ui/measure-text-width";
 import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
 
-/** Shared trigger + menu width so facet filters align in the toolbar (single-line layout). */
-export const DATA_TABLE_PANEL_FILTER_WIDTH_CLASS = "w-[9.25rem]";
+/** Minimum toolbar facet width (matches legacy fixed control). */
+export const DATA_TABLE_PANEL_FILTER_MIN_WIDTH_PX = 148;
+export const DATA_TABLE_PANEL_FILTER_MAX_WIDTH_PX = 288;
+/** @deprecated Use inline width from {@link panelFilterAnchorWidthPx}; kept for docs/previews. */
+export const DATA_TABLE_PANEL_FILTER_WIDTH_CLASS = "min-w-[9.25rem]";
+
+const PANEL_FILTER_INPUT_PADDING_PX = 14;
+const PANEL_FILTER_CHROME_PX = 50;
+
+function panelFilterAnchorWidthPx({
+  title,
+  allLabel,
+  committedSummary,
+  optionLabels,
+  hasSelection,
+}: {
+  title?: string;
+  allLabel: string;
+  committedSummary: string;
+  optionLabels: string[];
+  hasSelection: boolean;
+}) {
+  const titlePx = title
+    ? measureTextWidth(`${title}:`, measureTextFonts.regular) + 10
+    : 0;
+  const summaryPx = hasSelection
+    ? measureTextWidth(committedSummary, measureTextFonts.semibold)
+    : 0;
+  const placeholderPx = measureTextWidth(allLabel, measureTextFonts.regular);
+  const optionsPx = maxTextWidth(optionLabels, measureTextFonts.regular);
+  const contentPx = Math.max(summaryPx || placeholderPx, optionsPx, placeholderPx);
+  const total = titlePx + contentPx + PANEL_FILTER_INPUT_PADDING_PX + PANEL_FILTER_CHROME_PX;
+  return Math.min(
+    DATA_TABLE_PANEL_FILTER_MAX_WIDTH_PX,
+    Math.max(DATA_TABLE_PANEL_FILTER_MIN_WIDTH_PX, Math.ceil(total)),
+  );
+}
 
 const menuPanelClass =
   "pointer-events-auto isolate z-[200] max-h-[min(18rem,calc(100vh-16px))] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06] outline-none";
@@ -89,6 +125,18 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
     () => summaryLabel(committed, options, (count) => t("table.filterSelectedCount", { count })),
     [committed, options, t],
   );
+  const optionLabels = useMemo(() => options.map((option) => option.label), [options]);
+  const anchorWidthPx = useMemo(
+    () =>
+      panelFilterAnchorWidthPx({
+        title,
+        allLabel,
+        committedSummary,
+        optionLabels,
+        hasSelection: committed.length > 0,
+      }),
+    [allLabel, committed.length, committedSummary, optionLabels, title],
+  );
 
   const filtered = useMemo(() => {
     if (!searchable) return options;
@@ -100,7 +148,7 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
   const { open, setOpen, close, position, triggerRef, menuRef } = useDropdownMenu({
     positionAnchorRef: anchorRef,
     gap: 6,
-    repositionDeps: [filtered.length, query, committed.join(","), options.length, isEditing],
+    repositionDeps: [filtered.length, query, committed.join(","), options.length, isEditing, anchorWidthPx],
   });
 
   useEffect(() => {
@@ -204,7 +252,7 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
               position: "fixed",
               top: `${position.top}px`,
               left: `${position.left}px`,
-              width: `${position.width}px`,
+              width: `${Math.max(position.width, anchorWidthPx)}px`,
               boxSizing: "border-box",
             }}
             onMouseDown={(e) => e.preventDefault()}
@@ -254,6 +302,7 @@ export function DataTablePanelFilter<TData extends RowData, TValue>({
         ref={anchorRef}
         data-slot="panel-filter"
         className={cn("shrink-0", DATA_TABLE_PANEL_FILTER_WIDTH_CLASS)}
+        style={{ width: anchorWidthPx }}
       >
         <InputGroup
           className={cn(

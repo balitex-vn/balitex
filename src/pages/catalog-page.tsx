@@ -24,7 +24,7 @@ const CONTRACT_CATEGORIES = ["probation", "official"] as const;
 
 const ORG_UNIT_SORTABLE = ["code", "name", "type", "segment", "sortOrder", "active", "createdAt", "updatedAt"] as const;
 const JOB_GRADE_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
-const JOB_TITLE_SORTABLE = ["name", "active", "createdAt", "updatedAt"] as const;
+const JOB_TITLE_SORTABLE = ["name", "jobGradeId", "jobGradeName", "active", "createdAt", "updatedAt"] as const;
 const CONTRACT_TYPE_SORTABLE = ["code", "name", "category", "status"] as const;
 const EDUCATION_LEVEL_SORTABLE = ["code", "name", "rankOrder", "active", "createdAt", "updatedAt"] as const;
 const SHIFT_SORTABLE = ["code", "name", "startTime", "endTime", "active", "createdAt", "updatedAt"] as const;
@@ -277,7 +277,7 @@ function CatalogPageInner() {
             <CrudDataTable
               apiPath="job-titles"
               entityLabel={t("entity.jobTitle")}
-              omitColumns={["description"]}
+              omitColumns={["description", "jobGradeName"]}
               serverPagination
               sortableColumns={JOB_TITLE_SORTABLE}
               allowDelete={false}

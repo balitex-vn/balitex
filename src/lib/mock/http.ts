@@ -32,13 +32,19 @@ function resourceMap(db: ReturnType<typeof mockDb.get>) {
 
 function filterByJobGradeId(rows: unknown[], jobGradeId: string | null): unknown[] {
   if (!jobGradeId) return rows;
-  return rows.filter(
-    (row) =>
-      row != null &&
-      typeof row === "object" &&
-      "jobGradeId" in row &&
-      (row as { jobGradeId?: unknown }).jobGradeId === jobGradeId,
-  );
+  return rows.filter((row) => isRecord(row) && matchCsvField(row, "jobGradeId", jobGradeId));
+}
+
+function enrichJobTitleRows(rows: unknown[], db: ReturnType<typeof mockDb.get>): unknown[] {
+  return rows.map((row) => {
+    if (!isRecord(row)) return row;
+    const grade = db.jobGrades.find((g) => g.id === row.jobGradeId);
+    return {
+      ...row,
+      jobGradeName: grade?.name ?? "",
+      jobGradeRankOrder: grade?.rankOrder ?? null,
+    };
+  });
 }
 
 function isRecord(row: unknown): row is Record<string, unknown> {
@@ -93,13 +99,19 @@ function compareListSortValues(a: unknown, b: unknown): number {
   return as.localeCompare(bs, undefined, { numeric: true });
 }
 
-function applyListSort(rows: unknown[], sortParam: string | null): unknown[] {
+function resolveListSortField(collection: string, field: string): string {
+  if (collection === "job-titles" && field === "jobGradeId") return "jobGradeRankOrder";
+  return field;
+}
+
+function applyListSort(rows: unknown[], sortParam: string | null, collection?: string): unknown[] {
   const parsed = parseListSortParam(sortParam);
   if (!parsed) return rows;
   const { field, desc } = parsed;
+  const sortField = collection ? resolveListSortField(collection, field) : field;
   return [...rows].sort((left, right) => {
     if (!isRecord(left) || !isRecord(right)) return 0;
-    let cmp = compareListSortValues(left[field], right[field]);
+    let cmp = compareListSortValues(left[sortField], right[sortField]);
     if (desc) cmp = -cmp;
     return cmp;
   });
@@ -215,11 +227,14 @@ export function handleMockApi(
     }
     if (Array.isArray(data)) {
       let rows = data as unknown[];
-      if (key === "job-titles" || key === "positions") {
+      if (key === "job-titles") {
+        rows = enrichJobTitleRows(rows, db);
+        rows = filterByJobGradeId(rows, query.get("jobGradeId"));
+      } else if (key === "positions") {
         rows = filterByJobGradeId(rows, query.get("jobGradeId"));
       }
       rows = applyListQueryFilters(rows, key, query);
-      rows = applyListSort(rows, query.get("sort"));
+      rows = applyListSort(rows, query.get("sort"), key);
       return { status: 200, body: paginateList(rows, query) };
     }
     return { status: 200, body: successBody(data) };

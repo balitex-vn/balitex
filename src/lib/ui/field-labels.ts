@@ -22,6 +22,7 @@ export const hiddenTableFields = new Set([
   "emergencyContact",
   "managementTitle",
   "jobTitleId",
+  "jobGradeRankOrder",
   "workLocation",
   "employmentType",
   "probationEndDate",
@@ -94,6 +95,7 @@ const catalogColumnLabels: Record<CatalogTableContext, Partial<Record<string, Me
   jobTitle: {
     name: "field.jobTitleName",
     jobGradeId: "field.jobGradeId",
+    jobGradeName: "field.jobGradeName",
   },
   contractType: {
     code: "field.contractTypeCode",

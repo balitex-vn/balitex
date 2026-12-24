@@ -73,7 +73,8 @@ export type JobTitle = {
 export type CreateJobTitleRequest = { jobGradeId: Uuid; name: string; description?: string };
 export type UpdateJobTitleRequest = Partial<CreateJobTitleRequest> & { active?: boolean };
 
-export type JobTitleListQuery = ListQuery & { jobGradeId?: Uuid; activeOnly?: boolean };
+/** `jobGradeId` accepts comma-separated UUIDs for multi-select facet filters. */
+export type JobTitleListQuery = ListQuery & { jobGradeId?: string; activeOnly?: boolean };
 
 export type Position = {
   id: Uuid;

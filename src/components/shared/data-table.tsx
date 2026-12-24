@@ -92,6 +92,8 @@ const columnClassName: Record<string, string> = {
   status: "whitespace-nowrap",
   department: "min-w-[8rem]",
   position: "min-w-[8rem]",
+  jobGradeId: "whitespace-nowrap",
+  jobGradeName: "whitespace-nowrap",
   hireDate: "whitespace-nowrap",
   phone: "whitespace-nowrap",
   address: "min-w-[16rem] max-w-[20rem]",
@@ -361,12 +363,22 @@ export function DataTable({
   const filters = useMemo(
     () => {
       if (!showFilters) return [];
-      const sets = suppressFacetColumns?.length
+      let sets = suppressFacetColumns?.length
         ? schema.facets.filter((set) => !suppressFacetColumns.includes(set.columnId))
         : schema.facets;
+      if (valueLabels) {
+        sets = sets.map((set) => {
+          const map = valueLabels[set.columnId];
+          if (!map) return set;
+          return {
+            ...set,
+            optionLabels: { ...map, ...set.optionLabels },
+          };
+        });
+      }
       return facetFiltersFromValueSets(sets, labelSampleRow, t, locale);
     },
-    [schema.facets, labelSampleRow, showFilters, t, locale, suppressFacetColumns],
+    [schema.facets, labelSampleRow, showFilters, t, locale, suppressFacetColumns, valueLabels],
   );
   const columnLabels = useMemo(
     () =>
