@@ -60,8 +60,19 @@ function matchCsvField(row: Record<string, unknown>, field: string, param: strin
   return values.includes(String(row[field] ?? ""));
 }
 
+const CATALOG_COLLECTIONS = new Set([
+  "job-grades",
+  "job-titles",
+  "shifts",
+  "contract-types",
+  "education-levels",
+]);
+
 function applyListQueryFilters(rows: unknown[], collection: string, query: URLSearchParams): unknown[] {
   let out = rows;
+  if (CATALOG_COLLECTIONS.has(collection) && query.get("activeOnly") === "true") {
+    out = out.filter((row) => isRecord(row) && row.status !== "inactive");
+  }
   if (collection === "org-units") {
     const type = query.get("type");
     if (type) {

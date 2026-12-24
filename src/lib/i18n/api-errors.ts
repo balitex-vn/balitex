@@ -1,5 +1,6 @@
 import { hasMessage, translate, type Locale, type MessageKey, type TranslateVars } from "@/lib/i18n";
 import { useLocaleStore } from "@/stores/locale-store";
+import type { ApiClientError } from "@/services/api-client-error";
 
 /** Optional vars after the first colon, e.g. `api.cannotDeactivateChildUnits:3`. */
 function parseApiErrorCode(raw: string): { key: MessageKey; vars?: TranslateVars } | null {
@@ -64,4 +65,28 @@ export function translateApiError(raw: string, locale?: Locale): string {
   const legacy = translateLegacy(raw, loc);
   if (legacy) return legacy;
   return raw;
+}
+
+function fieldLabelForApiError(field: string, t: (key: MessageKey) => string): string {
+  const key = `field.${field}` as MessageKey;
+  return hasMessage(key) ? t(key) : field;
+}
+
+function validationCodeLabel(code: string, t: (key: MessageKey) => string): string {
+  const key = `api.validation.${code}` as MessageKey;
+  return hasMessage(key) ? t(key) : code;
+}
+
+/** Human-readable message for API errors, including `details` field validation rows. */
+export function formatApiClientError(
+  err: ApiClientError,
+  t: (key: MessageKey) => string,
+  locale?: Locale,
+): string {
+  const base = translateApiError(err.message, locale);
+  if (!err.details.length) return base;
+  const parts = err.details.map(
+    (row) => `${fieldLabelForApiError(row.field, t)}: ${validationCodeLabel(row.code, t)}`,
+  );
+  return `${base} — ${parts.join("; ")}`;
 }

@@ -24,7 +24,9 @@ import { useOptions } from "@/hooks/use-options";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { can } from "@/lib/auth/permissions";
 import type { ContractType, EducationLevel, Employee } from "@/types/employees";
-import type { JobGrade, JobTitle, Shift } from "@/types/org";
+import { enrichCatalogRows } from "@/lib/catalog/catalog-row";
+import { mapShiftRows } from "@/lib/catalog/shift-options";
+import type { JobGrade, JobTitle } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -170,12 +172,21 @@ export default function HrPage() {
   });
   const { items: employeeRows, loading: loadingEmployees } = useOptions("employees");
 
-  const jobGrades = useMemo(() => mapOptions<JobGrade>(jobGradeRows), [jobGradeRows]);
-  const jobTitles = useMemo(() => mapOptions<JobTitle>(jobTitleRows), [jobTitleRows]);
-  const shifts = useMemo(() => mapOptions<Shift>(shiftRows), [shiftRows]);
-  const contractTypes = useMemo(() => mapOptions<ContractType>(contractTypeRows), [contractTypeRows]);
+  const jobGrades = useMemo(
+    () => mapOptions<JobGrade>(enrichCatalogRows(jobGradeRows)),
+    [jobGradeRows],
+  );
+  const jobTitles = useMemo(
+    () => mapOptions<JobTitle>(enrichCatalogRows(jobTitleRows)),
+    [jobTitleRows],
+  );
+  const shifts = useMemo(() => mapShiftRows(shiftRows), [shiftRows]);
+  const contractTypes = useMemo(
+    () => mapOptions<ContractType>(enrichCatalogRows(contractTypeRows)),
+    [contractTypeRows],
+  );
   const educationLevels = useMemo(
-    () => mapOptions<EducationLevel>(educationLevelRows),
+    () => mapOptions<EducationLevel>(enrichCatalogRows(educationLevelRows)),
     [educationLevelRows],
   );
   const employees = useMemo(() => mapOptions<Employee>(employeeRows), [employeeRows]);

@@ -1,7 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDaysIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import {
+  CalendarDaysIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  XIcon,
+} from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useI18n } from "@/lib/i18n/use-i18n"
 import type { Locale } from "@/lib/i18n"
@@ -95,6 +101,8 @@ type DatePickerProps = {
   "aria-invalid"?: boolean
   minYear?: number
   maxYear?: number
+  /** Show × on the field to clear when a date is selected. Defaults to true. */
+  clearable?: boolean
 }
 
 function DatePicker({
@@ -107,6 +115,7 @@ function DatePicker({
   "aria-invalid": ariaInvalid,
   minYear = 1940,
   maxYear,
+  clearable = true,
 }: DatePickerProps) {
   const { t, locale } = useI18n()
   const selected = parseDateValue(value)
@@ -148,6 +157,12 @@ function DatePicker({
 
   const display = selected ? formatDate(selected) : ""
   const emptyLabel = placeholder ?? t("common.pickDate")
+  const showClear = clearable && !disabled && Boolean(value)
+
+  const stopTriggerActivation = (event: React.SyntheticEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
@@ -156,7 +171,7 @@ function DatePicker({
         disabled={disabled}
         aria-invalid={ariaInvalid || undefined}
         className={cn(
-          "flex h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-3.5 py-2 text-left text-sm shadow-soft transition-[color,box-shadow,border-color,background-color] duration-150 outline-none select-none hover:border-ring hover:ring-2 hover:ring-ring/45 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input disabled:hover:ring-0 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 aria-invalid:hover:border-destructive aria-invalid:hover:ring-destructive/20 aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/25 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/45 dark:bg-input/20",
+          "flex h-10 w-full min-w-0 cursor-pointer items-center gap-1 rounded-lg border border-input bg-card px-3.5 py-2 text-left text-sm shadow-soft transition-[color,box-shadow,border-color,background-color] duration-150 outline-none select-none hover:border-ring hover:ring-2 hover:ring-ring/45 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input disabled:hover:ring-0 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 aria-invalid:hover:border-destructive aria-invalid:hover:ring-destructive/20 aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/25 data-popup-open:border-ring data-popup-open:ring-2 data-popup-open:ring-ring/45 dark:bg-input/20",
           className,
         )}
       >
@@ -168,6 +183,23 @@ function DatePicker({
         >
           {display || emptyLabel}
         </span>
+        {showClear ? (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={t("common.clear")}
+            title={t("common.clear")}
+            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+            onPointerDown={stopTriggerActivation}
+            onMouseDown={stopTriggerActivation}
+            onClick={(event) => {
+              stopTriggerActivation(event)
+              onChange?.("")
+            }}
+          >
+            <XIcon className="size-3.5" aria-hidden />
+          </button>
+        ) : null}
         <CalendarDaysIcon className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="center" className="w-[16.75rem] p-0">

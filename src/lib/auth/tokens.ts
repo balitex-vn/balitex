@@ -1,3 +1,4 @@
+import { invalidateOptionsCache } from "@/hooks/options-cache";
 import type { TokenPair } from "@/types/auth";
 
 const STORAGE_KEY = "balitex-auth-tokens";
@@ -22,8 +23,10 @@ export function setTokens(tokens: TokenPair | StoredTokens) {
     STORAGE_KEY,
     JSON.stringify({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }),
   );
+  invalidateOptionsCache();
 }
 
 export function clearTokens() {
   localStorage.removeItem(STORAGE_KEY);
+  invalidateOptionsCache();
 }

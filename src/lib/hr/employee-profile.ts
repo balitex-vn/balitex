@@ -48,7 +48,7 @@ export type EmployeeCreateDraft = {
   allowanceTransport: number;
   allowancePhone: number;
   allowanceOther: number;
-  socialInsuranceMode: SocialInsuranceMode;
+  socialInsuranceMode: SocialInsuranceMode | "";
   bankAccountNo: string;
   bankName: string;
   bankBranch: string;
@@ -72,7 +72,6 @@ export type PendingEmployeeDocument = {
 /** Seed-aligned defaults for new-employee drafts (catalog ids may differ in production). */
 export const EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID = "jg-6";
 export const EMPLOYEE_DRAFT_DEFAULT_JOB_TITLE_ID = "jt-sewer";
-export const EMPLOYEE_DRAFT_DEFAULT_SHIFT_CODE = "SH-01";
 
 const DEFAULT_BASE_SALARY_GROSS = 6_500_000;
 const DEFAULT_WORK_LOCATION = "Nhà máy BL6";
@@ -85,7 +84,6 @@ function localTodayIsoDate(): string {
 
 type CatalogJobGrade = { id: string; status?: string };
 type CatalogJobTitle = { id: string; jobGradeId: string; name: string; status?: string };
-type CatalogShift = { id: string; code?: string; status?: string };
 
 /** Fills empty placement/time fields from reference catalogs (create flow only). */
 export function mergeEmployeeDraftCatalogDefaults(
@@ -93,7 +91,6 @@ export function mergeEmployeeDraftCatalogDefaults(
   catalogs: {
     jobGrades: CatalogJobGrade[];
     jobTitles: CatalogJobTitle[];
-    shifts: CatalogShift[];
   },
 ): EmployeeCreateDraft {
   const jobGradeId =
@@ -101,13 +98,6 @@ export function mergeEmployeeDraftCatalogDefaults(
     catalogs.jobGrades.find((g) => g.id === EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID)?.id ||
     catalogs.jobGrades.find((g) => g.status === "active")?.id ||
     catalogs.jobGrades[0]?.id ||
-    "";
-
-  const shiftId =
-    draft.shiftId ||
-    catalogs.shifts.find((s) => s.code === EMPLOYEE_DRAFT_DEFAULT_SHIFT_CODE)?.id ||
-    catalogs.shifts.find((s) => s.status === "active")?.id ||
-    catalogs.shifts[0]?.id ||
     "";
 
   let jobTitleId = draft.jobTitleId;
@@ -125,14 +115,13 @@ export function mergeEmployeeDraftCatalogDefaults(
 
   if (
     jobGradeId === draft.jobGradeId &&
-    shiftId === draft.shiftId &&
     jobTitleId === draft.jobTitleId &&
     managementTitle === draft.managementTitle
   ) {
     return draft;
   }
 
-  return { ...draft, jobGradeId, shiftId, jobTitleId, managementTitle };
+  return { ...draft, jobGradeId, jobTitleId, managementTitle };
 }
 
 function formatBankAccountDisplay(bankName: string, bankAccountNo: string, bankBranch: string) {
@@ -185,7 +174,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     status: "active",
     hireDate,
     probationEndDate: "",
-    officialDate: hireDate,
+    officialDate: "",
     lastWorkingDate: "",
     terminationReason: "",
     managerEmployeeId: "",
@@ -197,9 +186,9 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     allowanceTransport: 500_000,
     allowancePhone: 200_000,
     allowanceOther: 0,
-    socialInsuranceMode: "full",
+    socialInsuranceMode: "",
     bankAccountNo: "",
-    bankName: DEFAULT_VIETCOMBANK_BANK_LABEL,
+    bankName: "",
     bankBranch: "",
     personalTaxCode: "",
     socialInsuranceNumber: "",
@@ -306,6 +295,12 @@ function optionalText(value: string): string | null {
   return trimmed ? trimmed : null;
 }
 
+function socialInsuranceModeForApi(value: string): SocialInsuranceMode | null {
+  if (value === "partial") return "partial";
+  if (value === "full") return "full";
+  return null;
+}
+
 /** Writable employee fields for POST/PATCH (no join-only or prototype-only fields). */
 export function draftToPersistBody(draft: EmployeeCreateDraft) {
   const socialInsuranceSalary =
@@ -348,9 +343,9 @@ export function draftToPersistBody(draft: EmployeeCreateDraft) {
     allowanceTransport: draft.allowanceTransport,
     allowancePhone: draft.allowancePhone,
     allowanceOther: draft.allowanceOther,
-    socialInsuranceMode: draft.socialInsuranceMode,
+    socialInsuranceMode: socialInsuranceModeForApi(draft.socialInsuranceMode),
     bankAccountNo: optionalText(draft.bankAccountNo),
-    bankName: optionalText(draft.bankName),
+    bankName: optionalText(resolveVietnameseBankName(draft.bankName)),
     bankBranch: optionalText(draft.bankBranch),
     personalTaxCode: optionalText(draft.personalTaxCode),
     socialInsuranceNumber: optionalText(draft.socialInsuranceNumber),
@@ -408,7 +403,7 @@ export function employeeToDraft(employee: Employee): EmployeeCreateDraft {
     allowanceTransport: employee.allowanceTransport ?? 0,
     allowancePhone: employee.allowancePhone ?? 0,
     allowanceOther: employee.allowanceOther ?? 0,
-    socialInsuranceMode: employee.socialInsuranceMode ?? "full",
+    socialInsuranceMode: employee.socialInsuranceMode ?? "",
     bankAccountNo: parsed.bankAccountNo,
     bankName: resolveVietnameseBankName(parsed.bankName),
     bankBranch: parsed.bankBranch,

@@ -50,7 +50,10 @@ export const VnPhoneInput = React.forwardRef<HTMLInputElement, VnPhoneInputProps
         inputMode="tel"
         autoComplete="tel-national"
         placeholder={placeholder}
-        className={cn("pl-1.5", className)}
+        className={cn(
+          "pl-1.5 text-sm leading-snug tabular-nums placeholder:text-sm placeholder:leading-snug placeholder:tabular-nums placeholder:text-muted-foreground",
+          className,
+        )}
         value={formatVnMobileDisplay(value)}
         {...props}
         onChange={(e) => onValueChange(normalizeVnMobileDigits(e.target.value))}

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { FormSelectField } from "@/components/shared/form-field";
+import { catalogRecordIsActive } from "@/lib/catalog/record-status";
 import { enumLabel, type Translator } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { getUnitPath } from "@/lib/org/tree";
@@ -36,7 +37,7 @@ function levelLabel(t: Translator, options: OrgUnit[]): string {
 /** True when `unitId` has no active children (assignment target). */
 export function isOrgUnitLeaf(units: OrgUnit[], unitId: string): boolean {
   if (!unitId) return false;
-  const active = units.filter((u) => u.active !== false && u.status !== "inactive");
+  const active = units.filter((u) => catalogRecordIsActive(u));
   return !active.some((u) => u.parentId === unitId);
 }
 
@@ -58,10 +59,7 @@ export function OrgUnitCascadeSelect({
   invalid?: boolean;
 }) {
   const { t } = useI18n();
-  const active = useMemo(
-    () => units.filter((u) => u.active !== false && u.status !== "inactive"),
-    [units],
-  );
+  const active = useMemo(() => units.filter((u) => catalogRecordIsActive(u)), [units]);
   const byParent = useMemo(() => childrenMap(active), [active]);
   const roots = byParent.get("") ?? [];
 

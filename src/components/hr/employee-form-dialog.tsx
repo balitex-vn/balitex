@@ -45,10 +45,11 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
-import { isCatalogRecordActive } from "@/lib/catalog/record-status";
+import { catalogRecordIsActive, isCatalogRecordActive } from "@/lib/catalog/record-status";
+import { shiftSelectOptions } from "@/lib/catalog/shift-options";
 import { compareContractTypeCodes } from "@/lib/catalog/reference-codes";
 import { enumLabel } from "@/lib/i18n";
-import { translateApiError } from "@/lib/i18n/api-errors";
+import { formatApiClientError } from "@/lib/i18n/api-errors";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import {
@@ -60,7 +61,6 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
-import { isValidVnMobile } from "@/lib/phone/vn-mobile";
 import {
   createEmployeeDocumentMetadata,
   deleteEmployeeDocument,
@@ -82,7 +82,7 @@ import type {
 import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect } from "@/components/org/org-unit-cascade-select";
 import type { OrgUnit } from "@/lib/org/types";
-import { apiListAll, apiPatch, apiPost } from "@/services/api";
+import { ApiClientError, apiListAll, apiPatch, apiPost } from "@/services/api";
 import { cn } from "@/lib/utils";
 
 const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachments"] as const;
@@ -501,8 +501,8 @@ function EmployeeFormDialogInner({
 
   useEffect(() => {
     if (isEdit) return;
-    setDraft((prev) => mergeEmployeeDraftCatalogDefaults(prev, { jobGrades, jobTitles, shifts }));
-  }, [isEdit, jobGrades, jobTitles, shifts]);
+    setDraft((prev) => mergeEmployeeDraftCatalogDefaults(prev, { jobGrades, jobTitles }));
+  }, [isEdit, jobGrades, jobTitles]);
 
   const docFrontTitle = t("hr.wizard.docFront");
   const docBackTitle = t("hr.wizard.docBack");
@@ -544,7 +544,7 @@ function EmployeeFormDialogInner({
   const gradeOptions = useMemo(
     () =>
       jobGrades
-        .filter((g) => g.active !== false)
+        .filter((g) => catalogRecordIsActive(g))
         .slice()
         .sort((a, b) => a.rankOrder - b.rankOrder)
         .map((g) => ({
@@ -557,18 +557,12 @@ function EmployeeFormDialogInner({
   const jobTitleOptions = useMemo(() => {
     if (!draft.jobGradeId) return [];
     return jobTitles
-      .filter((title) => title.active !== false && title.jobGradeId === draft.jobGradeId)
+      .filter((title) => catalogRecordIsActive(title) && title.jobGradeId === draft.jobGradeId)
       .map((title) => ({ value: title.id, label: title.name }));
   }, [draft.jobGradeId, jobTitles]);
 
   const shiftOptions = useMemo(
-    () =>
-      shifts
-        .filter((s) => s.active !== false || s.id === draft.shiftId)
-        .map((s) => ({
-          value: s.id,
-          label: `${s.name} (${s.startTime}–${s.endTime})`,
-        })),
+    () => shiftSelectOptions(shifts, draft.shiftId),
     [draft.shiftId, shifts],
   );
 
@@ -673,11 +667,9 @@ function EmployeeFormDialogInner({
     if (block === "contact") {
       if (!draft.nationalId.trim()) return "nationalId";
       if (!draft.phone.trim()) return "phone";
-      if (!isValidVnMobile(draft.phone)) return "phone";
     }
     if (block === "labor") {
       if (!draft.hireDate) return "hireDate";
-      if (!draft.shiftId.trim()) return "shiftId";
     }
     if (block === "payroll") {
       if (draft.baseSalaryGross <= 0) return "baseSalaryGross";
@@ -735,8 +727,6 @@ function EmployeeFormDialogInner({
     if (tab === "profile") {
       if (firstInvalidInBlock("identity")) {
         toast.error(t("hr.wizard.error.identity"));
-      } else if (draft.phone.trim() && !isValidVnMobile(draft.phone)) {
-        toast.error(t("hr.wizard.error.phoneInvalid"));
       } else {
         toast.error(t("hr.wizard.error.contact"));
       }
@@ -869,7 +859,13 @@ function EmployeeFormDialogInner({
       onOpenChange(false);
       onSaved?.(saved);
     } catch (e) {
-      toast.error(e instanceof Error ? translateApiError(e.message) : t("hr.saveError"));
+      toast.error(
+        e instanceof ApiClientError
+          ? formatApiClientError(e, t)
+          : e instanceof Error
+            ? e.message
+            : t("hr.saveError"),
+      );
     } finally {
       setSaving(false);
     }
@@ -1251,6 +1247,7 @@ function EmployeeFormDialogInner({
                           value={draft.birthDate}
                           aria-invalid={fieldInvalid("birthDate") || undefined}
                           onChange={(birthDate) => patch({ birthDate })}
+                          clearable={false}
                         />
                       </FormFieldShell>
                       <FormFieldShell id="birthPlace" label={t("field.birthPlace")} layout="third">
@@ -1506,6 +1503,7 @@ function EmployeeFormDialogInner({
                       value={draft.hireDate}
                       aria-invalid={fieldInvalid("hireDate") || undefined}
                       onChange={(hireDate) => patch({ hireDate })}
+                      clearable={false}
                     />
                   </FormFieldShell>
                   <FormFieldShell id="probationEndDate" label={t("field.probationEndDate")} layout="third">
@@ -1575,7 +1573,6 @@ function EmployeeFormDialogInner({
                   <FormSelectField
                     id="shiftId"
                     label={t("field.shiftId")}
-                    required
                     value={draft.shiftId}
                     invalid={fieldInvalid("shiftId")}
                     onValueChange={(v) => patch({ shiftId: v })}

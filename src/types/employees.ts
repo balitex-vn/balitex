@@ -32,8 +32,8 @@ export type Employee = {
   permanentAddress: string | null;
   address: string | null;
   emergencyContact: string | null;
-  orgUnitId: Uuid;
-  department: string;
+  orgUnitId: Uuid | null;
+  department: string | null;
   orgUnitCode?: string;
   orgPlacementLabels?: OrgPlacementLabels;
   educationLevelIds?: Uuid[];

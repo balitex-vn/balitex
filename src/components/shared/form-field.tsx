@@ -129,6 +129,7 @@ export function FormTextField({
           placeholder={placeholder}
           className={dialogFieldControlClass}
           aria-invalid={error ? true : undefined}
+          clearable={!required}
         />
       </FormFieldShell>
     );
@@ -356,6 +357,7 @@ export function RecordFormField({
           className={cn(dialogFieldControlClass, readOnlyInputClass)}
           disabled={readOnly}
           aria-invalid={error ? true : undefined}
+          clearable={!field.required}
         />
       </FormFieldShell>
     );

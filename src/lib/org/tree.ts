@@ -1,3 +1,4 @@
+import { catalogRecordIsActive } from "@/lib/catalog/record-status";
 import type { OrgUnit as ApiOrgUnit, OrgUnitTreeNode } from "@/types/org";
 import type { OrgSegment, OrgUnit, OrgUnitType } from "@/lib/org/types";
 
@@ -22,7 +23,7 @@ export function flattenOrgTreeToUnits(nodes: OrgUnitTreeNode[]): ApiOrgUnit[] {
 
 export function filterActiveOrgTree(nodes: OrgUnitTreeNode[]): OrgUnitTreeNode[] {
   return nodes
-    .filter((n) => n.active !== false)
+    .filter((n) => catalogRecordIsActive(n))
     .map((n) => ({
       ...n,
       children: filterActiveOrgTree(n.children),
