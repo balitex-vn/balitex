@@ -29,6 +29,7 @@ import { mapShiftRows } from "@/lib/catalog/shift-options";
 import type { JobGrade, JobTitle } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
+import { employmentStatusBadge } from "@/lib/ui/format-cell";
 
 const HR_COLUMN_ORDER = [
   "code",
@@ -155,8 +156,13 @@ export default function HrPage() {
         const value = typeof row.department === "string" ? row.department : "";
         return value ? value : <span className="text-muted-foreground/70">—</span>;
       },
+      status: (row: Record<string, unknown>) => {
+        const value = typeof row.status === "string" ? row.status : "";
+        if (!value) return <span className="text-muted-foreground/70">—</span>;
+        return employmentStatusBadge(value, t) ?? value;
+      },
     }),
-    [],
+    [t],
   );
 
   const resetOrgFilter = useCallback(() => setOrgFilterIds([]), []);

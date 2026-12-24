@@ -27,6 +27,7 @@ import {
   type DataTableRowAction,
   DataTableToolbar,
   facetFiltersFromValueSets,
+  augmentFacetValueSets,
   facetValueSetsFromRows,
   type FacetValueSet,
   mergeFacetValueSets,
@@ -330,13 +331,21 @@ export function DataTable({
     const sameDataset =
       !schemaMemory.keys.length || discoveredKeys.some((key) => schemaMemory.keys.includes(key));
     const mergedKeys = mergeColumnKeys(schemaMemory.keys, discoveredKeys, omitColumns);
+    const sample = rows[0] ?? schemaMemory.sample;
     schema = sameDataset
       ? {
           keys: mergedKeys,
-          facets: mergeFacetValueSets(schemaMemory.facets, discoveredFacets, mergedKeys),
-          sample: rows[0] ?? schemaMemory.sample,
+          facets: augmentFacetValueSets(
+            mergeFacetValueSets(schemaMemory.facets, discoveredFacets, mergedKeys),
+            sample,
+          ),
+          sample,
         }
-      : { keys: discoveredKeys, facets: discoveredFacets, sample: rows[0] };
+      : {
+          keys: discoveredKeys,
+          facets: augmentFacetValueSets(discoveredFacets, rows[0]),
+          sample: rows[0],
+        };
   } else if (schemaMemory.keys.length && omitColumns?.length) {
     const omit = new Set(omitColumns);
     schema = { ...schemaMemory, keys: schemaMemory.keys.filter((key) => !omit.has(key)) };

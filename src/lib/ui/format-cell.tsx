@@ -11,25 +11,49 @@ import { documentStatusSchema } from "@/lib/schemas/common";
 
 const tableBadgeClass = "min-w-[4.5rem] px-2 py-0 text-[11px] leading-5";
 
-function statusBadge(value: string, t: Translator): ReactNode | null {
+const employmentOnlyStatusValues = new Set(["probation", "resigned"]);
+
+export function employmentStatusBadge(value: string, t: Translator): ReactNode | null {
+  if (!hasMessage(`enum.employment.${value}`)) return null;
+  const variant = value === "active" ? "success" : value === "probation" ? "warning" : "outline";
+  return (
+    <Badge variant={variant} className={tableBadgeClass}>
+      {enumLabel(t, "employment", value)}
+    </Badge>
+  );
+}
+
+function recordStatusBadge(value: string, t: Translator): ReactNode | null {
+  if (!hasMessage(`enum.record.${value}`)) return null;
+  const variant = value === "active" ? "success" : "outline";
+  return (
+    <Badge variant={variant} className={tableBadgeClass}>
+      {enumLabel(t, "record", value)}
+    </Badge>
+  );
+}
+
+function statusBadge(
+  value: string,
+  t: Translator,
+  fieldKey: "status" | "accountStatus",
+): ReactNode | null {
   if (documentStatusSchema.safeParse(value).success) {
     return <StatusBadge status={value as DocumentStatus} />;
   }
-  if (hasMessage(`enum.employment.${value}`)) {
-    const variant = value === "active" ? "success" : value === "probation" ? "warning" : "outline";
-    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "employment", value)}</Badge>;
+  if (employmentOnlyStatusValues.has(value)) {
+    return employmentStatusBadge(value, t);
   }
   if (hasMessage(`enum.workday.${value}`)) {
     const variant = value === "present" ? "success" : value === "absent" ? "danger" : "warning";
     return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "workday", value)}</Badge>;
   }
-  if (hasMessage(`enum.account.${value}`)) {
+  if (fieldKey === "accountStatus" && hasMessage(`enum.account.${value}`)) {
     const variant = value === "active" ? "success" : "outline";
     return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "account", value)}</Badge>;
   }
-  if (hasMessage(`enum.record.${value}`)) {
-    const variant = value === "active" ? "success" : "outline";
-    return <Badge variant={variant} className={tableBadgeClass}>{enumLabel(t, "record", value)}</Badge>;
+  if (fieldKey === "status") {
+    return recordStatusBadge(value, t);
   }
   return null;
 }
@@ -63,22 +87,18 @@ export function formatCellValue(
     return <span className="text-muted-foreground/70">—</span>;
   }
 
+  if ((key === "status" || key === "accountStatus") && typeof value === "string") {
+    const badge = statusBadge(value, t, key);
+    if (badge) return badge;
+  }
+
   if (typeof value === "string" || typeof value === "number") {
     const mapped = valueLabels?.[key]?.[String(value)];
     if (mapped) return mapped;
   }
 
-  if ((key === "status" || key === "accountStatus") && typeof value === "string") {
-    const badge = statusBadge(value, t);
-    if (badge) return badge;
-    if (key === "status" && hasMessage(`enum.record.${value}`)) {
-      const variant = value === "active" ? "success" : "outline";
-      return (
-        <Badge variant={variant} className={tableBadgeClass}>
-          {enumLabel(t, "record", value)}
-        </Badge>
-      );
-    }
+  if (key === "active" && typeof value === "boolean") {
+    return recordStatusBadge(value ? "active" : "inactive", t);
   }
 
   if (key === "role" && typeof value === "string" && hasMessage(`role.${value}` as MessageKey)) {

@@ -5,6 +5,7 @@ export { DataTablePanelFilter } from "@/components/data-table/panel-filter";
 export {
   facetFiltersFromRows,
   facetFiltersFromValueSets,
+  augmentFacetValueSets,
   facetValueSetsFromRows,
   facetColumnFiltersToListQuery,
   type FacetValueSet,

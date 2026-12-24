@@ -38,9 +38,37 @@ const enumGroups: Record<string, string[]> = {
   cycle: ["cycle"],
 };
 
-export function labelForCellValue(columnId: string, value: string, t: Translator) {
+const employmentOnlyStatusValues = new Set(["probation", "resigned"]);
+
+/** When `active` exists in both employment and record enums, infer from peer facet values. */
+function resolveStatusEnumGroup(value: string, peerValues?: string[]): string | null {
+  if (employmentOnlyStatusValues.has(value)) return "employment";
+  if (value === "inactive") return "record";
+  if (value === "active") {
+    const peers = peerValues ?? [];
+    return peers.some((v) => employmentOnlyStatusValues.has(v)) ? "employment" : "record";
+  }
+  return null;
+}
+
+export function labelForCellValue(
+  columnId: string,
+  value: string,
+  t: Translator,
+  peerValues?: string[],
+) {
   if (columnId === "role" && hasMessage(`role.${value}`)) {
     return t(`role.${value}` as MessageKey);
+  }
+  if (columnId === "status") {
+    const resolved = resolveStatusEnumGroup(value, peerValues);
+    if (resolved && hasMessage(`enum.${resolved}.${value}`)) {
+      return enumLabel(t, resolved, value);
+    }
+    for (const group of ["workday", "document", "approval"] as const) {
+      if (hasMessage(`enum.${group}.${value}`)) return enumLabel(t, group, value);
+    }
+    return value;
   }
   for (const group of enumGroups[columnId] ?? []) {
     if (hasMessage(`enum.${group}.${value}`)) return enumLabel(t, group, value);
@@ -74,7 +102,10 @@ export function facetFiltersFromRows(
         columnId,
         title: columnLabelForField(columnId, labelSample, t, locale),
         options: values
-          .map((value) => ({ value, label: labelForCellValue(columnId, value, t) }))
+          .map((value) => ({
+            value,
+            label: labelForCellValue(columnId, value, t, columnId === "status" ? values : undefined),
+          }))
           .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
       };
       if (!facetFilterSearchable(columnId)) filter.searchable = false;
@@ -95,6 +126,8 @@ export type FacetValueSet = {
 const FACET_MIN_VALUES = 2;
 const FACET_MAX_VALUES = 12;
 const FACET_MAX_FILTERS = 4;
+
+const employmentStatusFacetValues = ["active", "probation", "resigned"] as const;
 
 function jobGradeIdFacetFromRows(rows: Record<string, unknown>[]): FacetValueSet | null {
   const optionLabels: Record<string, string> = {};
@@ -124,6 +157,23 @@ function departmentFacetFromRows(rows: Record<string, unknown>[]): FacetValueSet
   const values = Object.keys(optionLabels);
   if (values.length < FACET_MIN_VALUES || values.length > FACET_MAX_VALUES) return null;
   return { columnId: "department", values, optionLabels };
+}
+
+/** Employee lists: always offer all employment statuses in facets (not only values on the current page). */
+export function augmentFacetValueSets(
+  sets: FacetValueSet[],
+  labelSample?: Record<string, unknown>,
+): FacetValueSet[] {
+  if (!labelSample || !("hireDate" in labelSample)) return sets;
+  const seeded = [...employmentStatusFacetValues];
+  const index = sets.findIndex((set) => set.columnId === "status");
+  if (index === -1) {
+    const next = [...sets, { columnId: "status", values: seeded }];
+    return next.slice(0, FACET_MAX_FILTERS);
+  }
+  const existing = sets[index];
+  const values = [...new Set([...existing.values, ...seeded])].slice(0, FACET_MAX_VALUES);
+  return sets.map((set, i) => (i === index ? { ...set, values } : set));
 }
 
 export function facetValueSetsFromRows(rows: Record<string, unknown>[], columnIds: string[]): FacetValueSet[] {
@@ -209,7 +259,9 @@ export function facetFiltersFromValueSets(
       options: values
         .map((value) => ({
           value,
-          label: optionLabels?.[value] ?? labelForCellValue(columnId, value, t),
+          label:
+            optionLabels?.[value] ??
+            labelForCellValue(columnId, value, t, columnId === "status" ? values : undefined),
         }))
         .sort((a, b) => a.label.localeCompare(b.label, intlLocale(locale))),
     };

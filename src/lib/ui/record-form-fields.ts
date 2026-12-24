@@ -84,6 +84,19 @@ function isShiftForm(formKeys?: ReadonlySet<string>) {
   );
 }
 
+/** Catalog education levels: code + name + rank order + status (no description). */
+function isEducationLevelForm(formKeys?: ReadonlySet<string>) {
+  return Boolean(
+    formKeys?.has("code") &&
+      formKeys?.has("name") &&
+      formKeys?.has("rankOrder") &&
+      formKeys?.has("status") &&
+      !formKeys?.has("description") &&
+      !formKeys?.has("jobGradeId") &&
+      !formKeys?.has("type"),
+  );
+}
+
 /** Catalog labor contract kinds (read-only list): code + name + category + status. */
 function isContractTypeForm(formKeys?: ReadonlySet<string>) {
   return Boolean(
@@ -104,6 +117,7 @@ function namePlaceholderKey(formKeys: ReadonlySet<string>): MessageKey | undefin
   if (isPositionForm(formKeys)) return "placeholder.positionName";
   if (isJobTitleForm(formKeys)) return "placeholder.jobTitleName";
   if (isJobGradeForm(formKeys)) return "placeholder.jobGradeName";
+  if (isEducationLevelForm(formKeys)) return "placeholder.educationLevelName";
   if (isShiftForm(formKeys)) return "placeholder.shiftName";
   return undefined;
 }

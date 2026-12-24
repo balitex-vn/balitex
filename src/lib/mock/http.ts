@@ -133,6 +133,14 @@ function applyListQueryFilters(rows: unknown[], collection: string, query: URLSe
     }
   }
   if (collection === "employees") {
+    if (query.get("activeOnly") === "true") {
+      out = out.filter(
+        (row) =>
+          isRecord(row) &&
+          row.isActive !== false &&
+          String(row.status ?? "") !== "resigned",
+      );
+    }
     const status = query.get("status");
     if (status) {
       const statuses = status.split(",").filter(Boolean);

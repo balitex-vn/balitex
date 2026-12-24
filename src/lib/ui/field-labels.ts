@@ -210,6 +210,9 @@ export function columnLabelForField(
 ): string {
   if (sampleRow) {
     const keys = new Set(Object.keys(sampleRow));
+    if (key === "active" && catalogTableContext(keys)) {
+      return t("field.status");
+    }
     if (key === "status" && (isPositionTableRow(sampleRow) || isJobTitleTableRow(sampleRow))) {
       return t("field.status");
     }
