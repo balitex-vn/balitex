@@ -69,59 +69,12 @@ export type PendingEmployeeDocument = {
   fileName: string;
 };
 
-/** Seed-aligned defaults for new-employee drafts (catalog ids may differ in production). */
-export const EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID = "jg-6";
-export const EMPLOYEE_DRAFT_DEFAULT_JOB_TITLE_ID = "jt-sewer";
-
 const DEFAULT_BASE_SALARY_GROSS = 6_500_000;
-const DEFAULT_WORK_LOCATION = "Nhà máy BL6";
 
 function localTodayIsoDate(): string {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
-type CatalogJobGrade = { id: string; status?: string };
-type CatalogJobTitle = { id: string; jobGradeId: string; name: string; status?: string };
-
-/** Fills empty placement/time fields from reference catalogs (create flow only). */
-export function mergeEmployeeDraftCatalogDefaults(
-  draft: EmployeeCreateDraft,
-  catalogs: {
-    jobGrades: CatalogJobGrade[];
-    jobTitles: CatalogJobTitle[];
-  },
-): EmployeeCreateDraft {
-  const jobGradeId =
-    draft.jobGradeId ||
-    catalogs.jobGrades.find((g) => g.id === EMPLOYEE_DRAFT_DEFAULT_JOB_GRADE_ID)?.id ||
-    catalogs.jobGrades.find((g) => g.status === "active")?.id ||
-    catalogs.jobGrades[0]?.id ||
-    "";
-
-  let jobTitleId = draft.jobTitleId;
-  let managementTitle = draft.managementTitle;
-  if (!jobTitleId && jobGradeId) {
-    const title =
-      catalogs.jobTitles.find((t) => t.id === EMPLOYEE_DRAFT_DEFAULT_JOB_TITLE_ID && t.jobGradeId === jobGradeId) ??
-      catalogs.jobTitles.find((t) => t.jobGradeId === jobGradeId && t.status !== "inactive") ??
-      catalogs.jobTitles.find((t) => t.jobGradeId === jobGradeId);
-    if (title) {
-      jobTitleId = title.id;
-      if (!managementTitle.trim()) managementTitle = title.name;
-    }
-  }
-
-  if (
-    jobGradeId === draft.jobGradeId &&
-    jobTitleId === draft.jobTitleId &&
-    managementTitle === draft.managementTitle
-  ) {
-    return draft;
-  }
-
-  return { ...draft, jobGradeId, jobTitleId, managementTitle };
 }
 
 function formatBankAccountDisplay(bankName: string, bankAccountNo: string, bankBranch: string) {
@@ -169,7 +122,7 @@ export function emptyEmployeeDraft(): EmployeeCreateDraft {
     jobTitleId: "",
     managementTitle: "",
     jobGradeId: "",
-    workLocation: DEFAULT_WORK_LOCATION,
+    workLocation: "",
     employmentType: "fullTime",
     status: "active",
     hireDate,

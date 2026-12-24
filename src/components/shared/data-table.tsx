@@ -96,7 +96,7 @@ const columnClassName: Record<string, string> = {
   phone: "whitespace-nowrap",
   address: "min-w-[16rem] max-w-[20rem]",
   actions:
-    "sticky right-0 z-20 w-10 whitespace-nowrap bg-card px-0.5 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-muted/40",
+    "sticky right-0 z-20 w-10 whitespace-nowrap bg-card px-0.5 shadow-[-10px_0_16px_-10px_rgba(15,23,42,0.14)] group-hover/row:bg-sunk",
 };
 
 /** Optional columns — start hidden; toggle via View Options (not CSS breakpoints). */

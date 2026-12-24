@@ -56,7 +56,6 @@ import {
   draftToCreateBody,
   draftToPersistBody,
   emptyEmployeeDraft,
-  mergeEmployeeDraftCatalogDefaults,
   employeeToDraft,
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
@@ -498,11 +497,6 @@ function EmployeeFormDialogInner({
     const timer = window.setTimeout(() => focusField(fieldId), 120);
     return () => window.clearTimeout(timer);
   }, [activeTab]);
-
-  useEffect(() => {
-    if (isEdit) return;
-    setDraft((prev) => mergeEmployeeDraftCatalogDefaults(prev, { jobGrades, jobTitles }));
-  }, [isEdit, jobGrades, jobTitles]);
 
   const docFrontTitle = t("hr.wizard.docFront");
   const docBackTitle = t("hr.wizard.docBack");
@@ -1112,6 +1106,7 @@ function EmployeeFormDialogInner({
 
   return (
     <form
+      noValidate
       className="flex min-h-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1"
       onSubmit={(e) => {
         e.preventDefault();
@@ -1327,7 +1322,6 @@ function EmployeeFormDialogInner({
                   <FormFieldShell id="personalEmail" label={t("field.personalEmail")} layout="third">
                     <Input
                       id="personalEmail"
-                      type="email"
                       value={draft.personalEmail}
                       onChange={(e) => patch({ personalEmail: e.target.value })}
                     />

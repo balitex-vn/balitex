@@ -61,11 +61,11 @@
   }
 
   .ds-crud-tr {
-    @apply cursor-pointer transition-colors hover:bg-sunk/60;
+    @apply cursor-pointer transition-colors hover:bg-sunk;
   }
 
   .ds-crud-tr:hover .ds-crud-td--actions {
-    @apply bg-sunk/60;
+    @apply bg-sunk;
   }
 
   .ds-crud-badge {
