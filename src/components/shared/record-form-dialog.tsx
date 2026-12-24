@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
@@ -142,17 +142,22 @@ export function RecordFormDialog({
   const fields = useMemo(() => buildFormFields(sample, mode), [sample, mode]);
   const dialogSize = size ?? defaultDialogSize(sample);
   const showContent = useDialogExitPhase(open);
+  const lastInitialRef = useRef(initial);
+  useEffect(() => {
+    if (initial) lastInitialRef.current = initial;
+  }, [initial]);
+  const resolvedInitial = showContent ? (initial ?? lastInitialRef.current) : initial;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent layout="app" className={appDialogContentClass(dialogSize)}>
         {showContent ? (
           <RecordFormInner
-            key={`${mode}:${String(initial?.id ?? "new")}:${formResetKey ?? 0}`}
+            key={`${mode}:${String(resolvedInitial?.id ?? "new")}:${formResetKey ?? 0}`}
             mode={mode}
             title={title}
             fields={fields}
-            initial={initial}
+            initial={resolvedInitial}
             saving={saving}
             fieldOverrides={fieldOverrides}
             omitFormFields={omitFormFields}

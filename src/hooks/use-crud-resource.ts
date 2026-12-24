@@ -10,13 +10,46 @@ import { translateApiError } from "@/lib/i18n/api-errors";
 import { tGlobal } from "@/lib/i18n/translate-global";
 import type { ApiPage, ListQuery } from "@/types/api";
 
+export type CrudMutationOptions = {
+  /** Skip list reload / row merge until `applyLocalMutation` (e.g. after dialog exit). */
+  deferLocalApply?: boolean;
+};
+
+export type CrudReloadOptions = {
+  /** Refresh list data without the full-table initial skeleton (overlay on rows instead). */
+  background?: boolean;
+};
+
+function crudToastLabel(record: Record<string, unknown>, fallback: string): string {
+  const code = record.code;
+  if (code != null && String(code).trim() !== "") return String(code);
+  const username = record.username;
+  if (username != null && String(username).trim() !== "") return String(username);
+  const name = record.name;
+  if (name != null && String(name).trim() !== "") return String(name);
+  return fallback;
+}
+
 export type CrudResourceHandlers = {
   rows: Record<string, unknown>[];
   loading: boolean;
+  refreshing: boolean;
   mutating: boolean;
-  reload: () => Promise<void>;
-  create: (body: Record<string, unknown>) => Promise<Record<string, unknown>>;
-  update: (id: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  reload: (options?: CrudReloadOptions) => Promise<void>;
+  create: (
+    body: Record<string, unknown>,
+    options?: CrudMutationOptions,
+  ) => Promise<Record<string, unknown>>;
+  update: (
+    id: string,
+    body: Record<string, unknown>,
+    options?: CrudMutationOptions,
+  ) => Promise<Record<string, unknown>>;
+  applyLocalMutation: (
+    kind: "create" | "update",
+    record: Record<string, unknown>,
+    id?: string,
+  ) => Promise<void>;
   remove: (id: string) => Promise<void>;
   setRows: (value: Record<string, unknown>[] | ((prev: Record<string, unknown>[]) => Record<string, unknown>[])) => void;
   page?: ApiPage;
@@ -45,6 +78,7 @@ export function useCrudResource(path: string, options?: Options) {
 
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(enabled);
+  const [refreshing, setRefreshing] = useState(false);
   const [mutating, setMutating] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSizeState] = useState(20);
@@ -119,12 +153,17 @@ export function useCrudResource(path: string, options?: Options) {
     });
   }, [enabled, path]);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (options?: CrudReloadOptions) => {
     if (!enabled) {
       setLoading(false);
+      setRefreshing(false);
       return;
     }
-    setLoading(true);
+    if (options?.background) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     try {
       const result = await apiList<Record<string, unknown>>(
         path,
@@ -139,23 +178,40 @@ export function useCrudResource(path: string, options?: Options) {
         );
       }
     } finally {
-      setLoading(false);
+      if (options?.background) {
+        setRefreshing(false);
+      } else {
+        setLoading(false);
+      }
     }
   }, [enabled, path, server, staticQuery, toastOnLoadError]);
 
-  const create = async (body: Record<string, unknown>) => {
+  const applyLocalMutation = useCallback(
+    async (kind: "create" | "update", record: Record<string, unknown>, id?: string) => {
+      if (kind === "update" && id) {
+        setRows((prev) => prev.map((r) => (r.id === id ? record : r)));
+      } else if (kind === "create") {
+        if (server) {
+          await reload({ background: true });
+        } else {
+          setRows((prev) => [...prev, record]);
+        }
+      }
+      notifyApiResourceChanged(path);
+    },
+    [path, reload, server],
+  );
+
+  const create = async (body: Record<string, unknown>, options?: CrudMutationOptions) => {
     setMutating(true);
     try {
       const created = await apiPost<Record<string, unknown>>(path, body);
-      if (server) {
-        await reload();
-      } else {
-        setRows((prev) => [...prev, created]);
+      if (!options?.deferLocalApply) {
+        await applyLocalMutation("create", created);
       }
-      notifyApiResourceChanged(path);
       toast.success(
         tGlobal("toast.createSuccess", {
-          label: String(created.code ?? created.username ?? tGlobal("toast.newRecord")),
+          label: crudToastLabel(created, tGlobal("toast.newRecord")),
         }),
       );
       return created;
@@ -169,19 +225,16 @@ export function useCrudResource(path: string, options?: Options) {
     }
   };
 
-  const update = async (id: string, body: Record<string, unknown>) => {
+  const update = async (id: string, body: Record<string, unknown>, options?: CrudMutationOptions) => {
     setMutating(true);
     try {
       const updated = await apiPatch<Record<string, unknown>>(`${path}/${encodeURIComponent(id)}`, body);
-      if (server) {
-        await reload();
-      } else {
-        setRows((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      if (!options?.deferLocalApply) {
+        await applyLocalMutation("update", updated, id);
       }
-      notifyApiResourceChanged(path);
       toast.success(
         tGlobal("toast.updateSuccess", {
-          label: String(updated.code ?? updated.username ?? id),
+          label: crudToastLabel(updated, id),
         }),
       );
       return updated;
@@ -200,7 +253,7 @@ export function useCrudResource(path: string, options?: Options) {
     try {
       await apiDelete(`${path}/${encodeURIComponent(id)}`);
       if (server) {
-        await reload();
+        await reload({ background: true });
       } else {
         setRows((prev) => prev.filter((r) => r.id !== id));
       }
@@ -219,10 +272,12 @@ export function useCrudResource(path: string, options?: Options) {
   return {
     rows,
     loading: enabled ? loading : false,
+    refreshing: enabled ? refreshing : false,
     mutating,
     reload,
     create,
     update,
+    applyLocalMutation,
     remove,
     setRows,
     page: server ? page : undefined,

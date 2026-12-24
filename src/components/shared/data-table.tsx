@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import {
   flexRender,
   type ColumnFiltersState,
@@ -171,9 +171,25 @@ export type DataTableServerState = {
   onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
 };
 
+function TableDataLoadingOverlay({ active }: { active: boolean }) {
+  const { t } = useI18n();
+  if (!active) return null;
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-card/55 backdrop-blur-[1px]"
+      aria-busy
+      aria-live="polite"
+    >
+      <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden />
+      <span className="sr-only">{t("common.loading")}</span>
+    </div>
+  );
+}
+
 export function DataTable({
   rows,
   loading,
+  refreshing = false,
   searchable = true,
   filterable,
   pageSize = 20,
@@ -197,6 +213,8 @@ export function DataTable({
 }: {
   rows: Record<string, unknown>[];
   loading?: boolean;
+  /** Background refetch — keeps toolbar/headers; overlay on the data region only. */
+  refreshing?: boolean;
   searchable?: boolean;
   filterable?: boolean;
   pageSize?: number;
@@ -487,7 +505,7 @@ export function DataTable({
     },
   });
 
-  if (loading) {
+  if (loading && rows.length === 0) {
     return (
       <div className={cn("space-y-3", className)}>
         <Skeleton className="h-8 w-full max-w-sm" />
@@ -565,7 +583,8 @@ export function DataTable({
       />
 
       {showCards ? (
-        <div className="min-h-[12rem] flex-1 overflow-y-auto">
+        <div className="relative min-h-[12rem] flex-1 overflow-y-auto">
+          <TableDataLoadingOverlay active={refreshing} />
           <DataTableMobileCards
             rows={table.getRowModel().rows}
             columnLabels={columnLabels}
@@ -579,10 +598,11 @@ export function DataTable({
       ) : (
         <div
           className={cn(
-            "min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-lg bg-card",
+            "relative min-h-0 min-w-0 overflow-x-auto overflow-y-auto rounded-lg bg-card",
             embedded ? "max-h-56" : "min-h-[12rem] flex-1 border border-border",
           )}
         >
+          <TableDataLoadingOverlay active={refreshing} />
           <Table wrapperClassName="overflow-visible" className="min-w-max">
             <TableHeader className="sticky top-0 z-10 bg-card [&_th]:bg-muted/60">
               {table.getHeaderGroups().map((headerGroup) => (

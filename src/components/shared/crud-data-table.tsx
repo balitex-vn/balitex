@@ -5,6 +5,7 @@ import type { DataTableRowAction } from "@/components/data-table";
 import { DataTable, type DataTableCrudMode } from "@/components/shared/data-table";
 import { RecordFormDialog, type FieldSelectOption } from "@/components/shared/record-form-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
+import { DIALOG_EXIT_MS } from "@/hooks/use-dialog-exit-phase";
 import { useCrudResource, type CrudResourceHandlers } from "@/hooks/use-crud-resource";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { nextSequentialCatalogCode, usesCatalogCodeConvention } from "@/lib/catalog/reference-codes";
@@ -128,9 +129,11 @@ export function CrudDataTable({
   const {
     rows,
     loading,
+    refreshing,
     mutating,
     create,
     update,
+    applyLocalMutation,
     remove,
     page,
     setPageIndex,
@@ -150,6 +153,22 @@ export function CrudDataTable({
   /** Snapshot when `openCreateSignal` fires so create initial matches the tree action. */
   const [createDefaultsSnapshot, setCreateDefaultsSnapshot] = useState<Record<string, unknown>>({});
   const handledCreateSignalRef = useRef(0);
+  const clearEditingAfterExitRef = useRef<number | null>(null);
+
+  function cancelPendingEditingClear() {
+    if (clearEditingAfterExitRef.current !== null) {
+      window.clearTimeout(clearEditingAfterExitRef.current);
+      clearEditingAfterExitRef.current = null;
+    }
+  }
+
+  function scheduleEditingClearAfterExit() {
+    cancelPendingEditingClear();
+    clearEditingAfterExitRef.current = window.setTimeout(() => {
+      setEditing(null);
+      clearEditingAfterExitRef.current = null;
+    }, DIALOG_EXIT_MS + 50);
+  }
 
   const createFormInitial = useMemo(() => {
     const base = crudFormSamples[apiPath] ? { ...crudFormSamples[apiPath] } : {};
@@ -210,6 +229,7 @@ export function CrudDataTable({
     if (signal === handledCreateSignalRef.current) return;
     handledCreateSignalRef.current = signal;
     const defaults = defaultCreateValues ?? {};
+    cancelPendingEditingClear();
     setCreateDefaultsSnapshot(defaults);
     setFormMode("create");
     setEditing(null);
@@ -219,6 +239,7 @@ export function CrudDataTable({
   useEffect(() => {
     if (!openEditSignal || !externalEditTarget) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-existing signal-driven open; refactor is out of Phase 1 scope
+    cancelPendingEditingClear();
     setFormMode("edit");
     setEditing(externalEditTarget);
     setFormOpen(true);
@@ -245,14 +266,32 @@ export function CrudDataTable({
     return next;
   }, [apiPath, rowSample]);
 
+  function waitForDialogExit() {
+    return new Promise<void>((resolve) => {
+      window.setTimeout(resolve, DIALOG_EXIT_MS + 50);
+    });
+  }
+
   async function handleFormSubmit(values: Record<string, unknown>) {
-    if (formMode === "create") {
-      await create(values);
-    } else if (editing?.id) {
-      await update(String(editing.id), values);
+    const deferListApply = { deferLocalApply: true } as const;
+    try {
+      if (formMode === "create") {
+        const created = await create(values, deferListApply);
+        setFormOpen(false);
+        scheduleEditingClearAfterExit();
+        await waitForDialogExit();
+        await applyLocalMutation("create", created);
+      } else if (editing?.id) {
+        const id = String(editing.id);
+        const updated = await update(id, values, deferListApply);
+        setFormOpen(false);
+        scheduleEditingClearAfterExit();
+        await waitForDialogExit();
+        await applyLocalMutation("update", updated, id);
+      }
+    } catch {
+      // Toast already shown; keep dialog open for correction.
     }
-    setFormOpen(false);
-    setEditing(null);
   }
 
   async function confirmDelete() {
@@ -266,6 +305,7 @@ export function CrudDataTable({
       <DataTable
         rows={visible}
         loading={loading}
+        refreshing={refreshing}
         pageSize={page?.size ?? pageSize}
         searchable={searchable}
         emptyMessage={emptyMessage}
@@ -313,12 +353,14 @@ export function CrudDataTable({
               return;
             }
             onBeforeCreate?.();
+            cancelPendingEditingClear();
             setCreateDefaultsSnapshot({});
             setFormMode("create");
             setEditing(null);
             setFormOpen(true);
           },
           onEdit: (row) => {
+            cancelPendingEditingClear();
             setFormMode("edit");
             setEditing(row);
             setFormOpen(true);
@@ -342,8 +384,12 @@ export function CrudDataTable({
         formResetKey={createFormResetKey}
         onValuesChange={onFormValuesChange}
         onOpenChange={(open) => {
+          if (open) cancelPendingEditingClear();
           setFormOpen(open);
-          if (!open) setCreateDefaultsSnapshot({});
+          if (!open) {
+            setCreateDefaultsSnapshot({});
+            scheduleEditingClearAfterExit();
+          }
           onFormOpenChange?.(open);
         }}
         onSubmit={handleFormSubmit}
