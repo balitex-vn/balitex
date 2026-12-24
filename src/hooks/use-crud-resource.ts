@@ -66,6 +66,8 @@ type Options = {
   enabled?: boolean;
   server?: boolean;
   query?: Record<string, unknown>;
+  /** Initial server list sort (e.g. `-createdAt`). Cleared when the user picks another column. */
+  defaultSort?: string;
   /** When false, failed list/reload does not show a toast (background loads). */
   toastOnLoadError?: boolean;
 };
@@ -74,6 +76,7 @@ export function useCrudResource(path: string, options?: Options) {
   const enabled = options?.enabled !== false;
   const server = options?.server === true;
   const staticQuery = options?.query;
+  const defaultSort = options?.defaultSort;
   const toastOnLoadError = options?.toastOnLoadError !== false;
 
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
@@ -84,7 +87,7 @@ export function useCrudResource(path: string, options?: Options) {
   const [pageSize, setPageSizeState] = useState(20);
   const [search, setSearch] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [sort, setSortState] = useState<string | undefined>(undefined);
+  const [sort, setSortState] = useState<string | undefined>(() => defaultSort);
   const [facetListQuery, setFacetListQuery] = useState<Record<string, string>>({});
   const [page, setPage] = useState<ApiPage>({ number: 1, size: 20, total: 0 });
   const [reloadTick, setReloadTick] = useState(0);
@@ -96,6 +99,7 @@ export function useCrudResource(path: string, options?: Options) {
     setRequestKey(nextKey);
     setPageIndex(0);
     setFacetListQuery({});
+    setSortState(defaultSort);
     setLoading(enabled);
   }
 

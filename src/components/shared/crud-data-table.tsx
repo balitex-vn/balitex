@@ -56,6 +56,7 @@ export function CrudDataTable({
   serverPagination,
   serverQuery,
   sortableColumns,
+  defaultServerSort,
   toolbarFilters,
   extraFiltersActive,
   onResetExtraFilters,
@@ -72,6 +73,8 @@ export function CrudDataTable({
   serverPagination?: boolean;
   serverQuery?: Record<string, unknown>;
   sortableColumns?: readonly string[];
+  /** Default server sort when the list loads (e.g. `-createdAt`). */
+  defaultServerSort?: string;
   searchable?: boolean;
   emptyMessage?: string;
   className?: string;
@@ -128,6 +131,7 @@ export function CrudDataTable({
     enabled: !resource,
     server: serverPagination,
     query: serverPagination ? serverQuery : undefined,
+    defaultSort: serverPagination ? defaultServerSort : undefined,
   });
   const {
     rows,

@@ -68,6 +68,43 @@ const CATALOG_COLLECTIONS = new Set([
   "education-levels",
 ]);
 
+function parseListSortParam(raw: string | null): { field: string; desc: boolean } | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("-")) return { field: trimmed.slice(1), desc: true };
+  if (trimmed.startsWith("+")) return { field: trimmed.slice(1), desc: false };
+  return { field: trimmed, desc: false };
+}
+
+function compareListSortValues(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  const aEmpty = a == null || a === "";
+  const bEmpty = b == null || b === "";
+  if (aEmpty && bEmpty) return 0;
+  if (aEmpty) return 1;
+  if (bEmpty) return -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  const as = String(a);
+  const bs = String(b);
+  const ad = Date.parse(as);
+  const bd = Date.parse(bs);
+  if (!Number.isNaN(ad) && !Number.isNaN(bd)) return ad - bd;
+  return as.localeCompare(bs, undefined, { numeric: true });
+}
+
+function applyListSort(rows: unknown[], sortParam: string | null): unknown[] {
+  const parsed = parseListSortParam(sortParam);
+  if (!parsed) return rows;
+  const { field, desc } = parsed;
+  return [...rows].sort((left, right) => {
+    if (!isRecord(left) || !isRecord(right)) return 0;
+    let cmp = compareListSortValues(left[field], right[field]);
+    if (desc) cmp = -cmp;
+    return cmp;
+  });
+}
+
 function applyListQueryFilters(rows: unknown[], collection: string, query: URLSearchParams): unknown[] {
   let out = rows;
   if (CATALOG_COLLECTIONS.has(collection) && query.get("activeOnly") === "true") {
@@ -182,6 +219,7 @@ export function handleMockApi(
         rows = filterByJobGradeId(rows, query.get("jobGradeId"));
       }
       rows = applyListQueryFilters(rows, key, query);
+      rows = applyListSort(rows, query.get("sort"));
       return { status: 200, body: paginateList(rows, query) };
     }
     return { status: 200, body: successBody(data) };

@@ -1118,25 +1118,14 @@ function EmployeeFormDialogInner({
         iconTone={isEdit ? "muted" : "primary"}
         icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={
-          <div className="flex min-w-0 w-full max-w-full flex-row items-center justify-end gap-2 sm:justify-between">
-            <p className="hidden min-w-0 flex-1 truncate text-sm text-ink-soft sm:block">
-              <span className="font-medium tabular-nums text-foreground">
-                {t("hr.wizard.stepProgress", { current: activeTabIndex + 1, total: WIZARD_TABS.length })}
-              </span>
-              <span className="mx-1.5 text-faint" aria-hidden>
-                ·
-              </span>
-              <span>{t(`hr.wizard.tabLead.${activeTab}`)}</span>
-            </p>
-            <div className="flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-                {t("common.cancel")}
-              </Button>
-              <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
-                {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
-                {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
-              </Button>
-            </div>
+          <div className="flex min-w-0 w-full max-w-full flex-row flex-nowrap items-center justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
+              {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
+              {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
+            </Button>
           </div>
         }
       >

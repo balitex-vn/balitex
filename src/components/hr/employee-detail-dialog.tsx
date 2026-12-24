@@ -276,18 +276,6 @@ export function EmployeeDetailDialog({
     return [{ key: "department", label: t("hr.wizard.placementDept"), value: department }];
   }, [employee, orgUnits, t]);
 
-  const roleDetailRows = useMemo(() => {
-    if (!employee) return [];
-    return (
-      [
-        { key: "jobGrade", label: t("field.jobGradeId"), value: employee.jobGradeName },
-        { key: "jobTitle", label: t("field.jobTitleId"), value: employee.jobTitleName },
-        { key: "managementTitle", label: t("field.managementTitle"), value: employee.managementTitle },
-        { key: "workLocation", label: t("field.workLocation"), value: employee.workLocation },
-      ] as const
-    ).filter((row) => typeof row.value === "string" && row.value.trim() !== "");
-  }, [employee, t]);
-
   function managerLabel(id: string | null | undefined, joinedName?: string | null) {
     if (joinedName) return joinedName;
     if (!id) return "—";
@@ -446,24 +434,25 @@ export function EmployeeDetailDialog({
               </div>
 
               <div hidden={tab !== "placement"} className={cn("space-y-6", tab !== "placement" && "hidden")}>
-                {orgCascadeDetailRows.length > 0 ? (
-                  <InfoSection title={t("hr.wizard.block.org")}>
-                    <InfoGrid>
-                      {orgCascadeDetailRows.map((row) => (
+                <InfoSection title={t("hr.wizard.block.org")}>
+                  <InfoGrid>
+                    {orgCascadeDetailRows.length > 0 ? (
+                      orgCascadeDetailRows.map((row) => (
                         <InfoField key={row.key} label={row.label} value={row.value} />
-                      ))}
-                    </InfoGrid>
-                  </InfoSection>
-                ) : null}
-                {roleDetailRows.length > 0 ? (
-                  <InfoSection title={t("hr.wizard.block.role")}>
-                    <InfoGrid>
-                      {roleDetailRows.map((row) => (
-                        <InfoField key={row.key} label={row.label} value={row.value} />
-                      ))}
-                    </InfoGrid>
-                  </InfoSection>
-                ) : null}
+                      ))
+                    ) : (
+                      <InfoField label={t("hr.wizard.placementDept")} value={employee.department} />
+                    )}
+                  </InfoGrid>
+                </InfoSection>
+                <InfoSection title={t("hr.wizard.block.role")}>
+                  <InfoGrid>
+                    <InfoField label={t("field.jobGradeId")} value={employee.jobGradeName} />
+                    <InfoField label={t("field.jobTitleId")} value={employee.jobTitleName} />
+                    <InfoField label={t("field.managementTitle")} value={employee.managementTitle} />
+                    <InfoField label={t("field.workLocation")} value={employee.workLocation} />
+                  </InfoGrid>
+                </InfoSection>
               </div>
 
               <div hidden={tab !== "labor"} className={cn(tab !== "labor" && "hidden")}>

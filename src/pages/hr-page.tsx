@@ -249,6 +249,7 @@ export default function HrPage() {
         apiPath="employees"
         entityLabel={t("entity.employee")}
         serverPagination
+        defaultServerSort="-createdAt"
         sortableColumns={EMPLOYEE_SORTABLE_COLUMNS}
         crudMode="view"
         omitColumns={["avatarFileName", "avatarDataUrl", "avatarUrl", "avatarStorageKey"]}
