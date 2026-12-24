@@ -18,7 +18,7 @@ function sameIds(a: readonly string[], b: readonly string[]) {
 }
 
 /** Toolbar width — dropdown popup matches anchor via `useDropdownMenu` position.width. */
-export const ORG_TREE_FILTER_WIDTH_CLASS = "w-[17.5rem]";
+export const ORG_TREE_FILTER_WIDTH_CLASS = "w-[14rem]";
 
 /** Toolbar filter: multi-select org units from the org tree. Selecting a node includes its subtree. */
 export function OrgTreeFilter({

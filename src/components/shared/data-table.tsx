@@ -501,10 +501,14 @@ export function DataTable({
   }
 
   const hasActiveQuery =
-    Boolean(String(effectiveGlobalFilter ?? "").trim()) || columnFilters.length > 0;
+    Boolean(String(effectiveGlobalFilter ?? "").trim()) ||
+    columnFilters.length > 0 ||
+    Boolean(extraFiltersActive);
 
-  // Truly empty dataset: keep the simple empty state. Empty *search result*: keep toolbar + headers.
-  if (!rows.length && !(hasActiveQuery && columnKeys.length)) {
+  // Truly empty dataset: keep the simple empty state. Empty *search/filter result*: keep toolbar + headers.
+  const keepTableChrome =
+    hasActiveQuery && (columnKeys.length > 0 || Boolean(toolbarFilters));
+  if (!rows.length && !keepTableChrome) {
     return (
       <div className={cn("space-y-3", className)}>
         {toolbarActions || (crud && (crud.mode !== "view" || crud.showAddInView)) ? (

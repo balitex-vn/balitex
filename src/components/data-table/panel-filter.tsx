@@ -25,8 +25,8 @@ import { cn } from "@/lib/utils";
 import type { RowData } from "@tanstack/react-table";
 import type { DataTableColumn, DataTableFilterOption } from "@/components/data-table/types";
 
-/** Shared trigger + menu width so facet filters align in the toolbar. */
-export const DATA_TABLE_PANEL_FILTER_WIDTH_CLASS = "w-[11.25rem]";
+/** Shared trigger + menu width so facet filters align in the toolbar (single-line layout). */
+export const DATA_TABLE_PANEL_FILTER_WIDTH_CLASS = "w-[9.25rem]";
 
 const menuPanelClass =
   "pointer-events-auto isolate z-[200] max-h-[min(18rem,calc(100vh-16px))] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--shadow-elevated)] ring-1 ring-foreground/[0.06] outline-none";

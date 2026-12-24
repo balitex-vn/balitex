@@ -247,13 +247,13 @@ export function AppSubnav({ block, onOpenSearch, className }: { block: NavBlockI
   const { t, locale } = useI18n();
   const { source } = useTodayInbox();
   const meta = navBlocks.find((b) => b.id === block);
-  const codes =
-    block === "today" && source ? `${weekday(source.asOf, locale, true)}, ${longDate(source.asOf)}` : (meta?.modules ?? "");
+  const subtitle =
+    block === "today" && source ? `${weekday(source.asOf, locale, true)}, ${longDate(source.asOf)}` : null;
 
   return (
     <aside className={cn("w-[236px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 py-4", className)}>
-      <h2 className="px-2 text-lg font-semibold tracking-tight text-foreground">{meta ? t(meta.titleKey) : ""}</h2>
-      <div className="truncate px-2 pb-3 text-[11px] text-faint">{codes || "\u00a0"}</div>
+      <h2 className={cn("px-2 text-lg font-semibold tracking-tight text-foreground", subtitle ? "" : "pb-3")}>{meta ? t(meta.titleKey) : ""}</h2>
+      {subtitle ? <div className="truncate px-2 pb-3 text-[11px] text-faint">{subtitle}</div> : null}
       <button
         type="button"
         onClick={onOpenSearch}

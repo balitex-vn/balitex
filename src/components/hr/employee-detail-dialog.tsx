@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/shared/searchable-select";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
 import { useDialogExitPhase } from "@/hooks/use-dialog-exit-phase";
+import { formatVnMobileDisplay } from "@/lib/phone/vn-mobile";
 import { resolveBankLogoUrl, resolveVietnameseBankName } from "@/lib/reference/vietnamese-banks";
 import {
   clearEmployeeAvatar,
@@ -431,7 +432,10 @@ export function EmployeeDetailDialog({
                 </InfoSection>
                 <InfoSection title="Liên hệ & địa chỉ">
                   <InfoGrid>
-                    <InfoField label={t("field.phone")} value={employee.phone} />
+                    <InfoField
+                      label={t("field.phone")}
+                      value={employee.phone ? formatVnMobileDisplay(employee.phone) : ""}
+                    />
                     <InfoField label={t("field.workEmail")} value={employee.workEmail} />
                     <InfoField label={t("field.personalEmail")} value={employee.personalEmail} />
                     <InfoField label={t("field.permanentAddress")} value={employee.permanentAddress} wide />

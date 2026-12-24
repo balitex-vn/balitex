@@ -46,20 +46,18 @@ export type NavBlock = {
   titleKey: MessageKey;
   /** Short label under the rail icon. */
   railKey: MessageKey;
-  /** Module codes from the technical overview (M01–M13). */
-  modules: string;
   /** Planned blocks with no released screens yet. */
   soon?: boolean;
 };
 
 export const navBlocks: NavBlock[] = [
-  { id: "today", titleKey: "block.today", railKey: "block.today", modules: "", soon: true },
-  { id: "people", titleKey: "block.people", railKey: "block.people", modules: "M04 · M05 · M06" },
-  { id: "production", titleKey: "block.production", railKey: "block.productionShort", modules: "M07 · M08 · M10", soon: true },
-  { id: "stock", titleKey: "block.stock", railKey: "block.stockShort", modules: "M09", soon: true },
-  { id: "finance", titleKey: "block.finance", railKey: "block.finance", modules: "M11 · M12", soon: true },
-  { id: "reports", titleKey: "block.reports", railKey: "block.reports", modules: "M13", soon: true },
-  { id: "system", titleKey: "block.system", railKey: "block.system", modules: "M01 · M02" },
+  { id: "today", titleKey: "block.today", railKey: "block.today", soon: true },
+  { id: "people", titleKey: "block.people", railKey: "block.people" },
+  { id: "production", titleKey: "block.production", railKey: "block.productionShort", soon: true },
+  { id: "stock", titleKey: "block.stock", railKey: "block.stockShort", soon: true },
+  { id: "finance", titleKey: "block.finance", railKey: "block.finance", soon: true },
+  { id: "reports", titleKey: "block.reports", railKey: "block.reports", soon: true },
+  { id: "system", titleKey: "block.system", railKey: "block.system" },
 ];
 
 export function blockForPath(pathname: string): NavBlockId | null {

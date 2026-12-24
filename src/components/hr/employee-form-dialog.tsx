@@ -38,6 +38,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DigitsOnlyInput } from "@/components/ui/digits-only-input";
+import { VnPhoneInput } from "@/components/ui/vn-phone-input";
 import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
@@ -59,6 +60,7 @@ import {
   type EmployeeCreateDraft,
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
+import { isValidVnMobile } from "@/lib/phone/vn-mobile";
 import {
   createEmployeeDocumentMetadata,
   deleteEmployeeDocument,
@@ -671,6 +673,7 @@ function EmployeeFormDialogInner({
     if (block === "contact") {
       if (!draft.nationalId.trim()) return "nationalId";
       if (!draft.phone.trim()) return "phone";
+      if (!isValidVnMobile(draft.phone)) return "phone";
     }
     if (block === "labor") {
       if (!draft.hireDate) return "hireDate";
@@ -730,11 +733,13 @@ function EmployeeFormDialogInner({
     const fieldId = firstInvalidInTab(tab);
     if (!fieldId) return null;
     if (tab === "profile") {
-      toast.error(
-        firstInvalidInBlock("identity")
-          ? t("hr.wizard.error.identity")
-          : t("hr.wizard.error.contact"),
-      );
+      if (firstInvalidInBlock("identity")) {
+        toast.error(t("hr.wizard.error.identity"));
+      } else if (draft.phone.trim() && !isValidVnMobile(draft.phone)) {
+        toast.error(t("hr.wizard.error.phoneInvalid"));
+      } else {
+        toast.error(t("hr.wizard.error.contact"));
+      }
     } else if (tab === "placement") toast.error(t("hr.wizard.error.placement"));
     else if (tab === "employment") toast.error(t("hr.wizard.error.labor"));
     else if (tab === "payroll") toast.error(t("hr.wizard.error.payroll"));
@@ -748,18 +753,6 @@ function EmployeeFormDialogInner({
       if (fieldId) return { section: tab, fieldId };
     }
     return null;
-  }
-
-  function goBack() {
-    if (activeTabIndex <= 0) return;
-    setActiveTab(WIZARD_TABS[activeTabIndex - 1]);
-  }
-
-  function goNext() {
-    setInvalidFieldId(null);
-    if (activeTabIndex < WIZARD_TABS.length - 1) {
-      setActiveTab(WIZARD_TABS[activeTabIndex + 1]);
-    }
   }
 
   function selectTab(next: WizardTabId) {
@@ -1120,7 +1113,6 @@ function EmployeeFormDialogInner({
   }
 
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
-  const isLastWizardStep = activeTabIndex >= WIZARD_TABS.length - 1;
 
   return (
     <form
@@ -1135,24 +1127,25 @@ function EmployeeFormDialogInner({
         iconTone={isEdit ? "muted" : "primary"}
         icon={isEdit ? <Pencil aria-hidden /> : <NotebookPen aria-hidden />}
         footer={
-          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+          <div className="flex min-w-0 w-full max-w-full flex-row items-center justify-end gap-2 sm:justify-between">
+            <p className="hidden min-w-0 flex-1 truncate text-sm text-ink-soft sm:block">
+              <span className="font-medium tabular-nums text-foreground">
+                {t("hr.wizard.stepProgress", { current: activeTabIndex + 1, total: WIZARD_TABS.length })}
+              </span>
+              <span className="mx-1.5 text-faint" aria-hidden>
+                ·
+              </span>
+              <span>{t(`hr.wizard.tabLead.${activeTab}`)}</span>
+            </p>
+            <div className="flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
                 {t("common.cancel")}
               </Button>
-              {activeTabIndex > 0 ? (
-                <Button type="button" variant="ghost" onClick={goBack} disabled={saving}>
-                  {t("hr.wizard.back")}
-                </Button>
-              ) : null}
-              {!isLastWizardStep ? (
-                <Button type="button" variant="outline" onClick={goNext} disabled={saving}>
-                  {t("hr.wizard.next")}
-                </Button>
-              ) : null}
               <Button type="submit" disabled={saving} className="min-w-[7.5rem]">
                 {saving && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
                 {saving ? t("hr.saving") : isEdit ? t("hr.wizard.saveChanges") : t("hr.wizard.submit")}
               </Button>
+            </div>
           </div>
         }
       >
@@ -1326,10 +1319,10 @@ function EmployeeFormDialogInner({
               >
                 <DialogFieldGrid>
                   <FormFieldShell id="phone" label={t("field.phone")} required layout="third">
-                    <DigitsOnlyInput
+                    <VnPhoneInput
                       id="phone"
-                      type="tel"
                       value={draft.phone}
+                      placeholder={t("placeholder.phone")}
                       aria-invalid={fieldInvalid("phone") || undefined}
                       onValueChange={(phone) => patch({ phone })}
                     />
