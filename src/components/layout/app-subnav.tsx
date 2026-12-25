@@ -180,7 +180,7 @@ function SavedViews() {
       ...(lines[0]
         ? [{ id: `unit:${lines[0].id}`, label: lines[0].label, color: viewDots.unit, count: employees.filter((e) => e.orgUnitId === lines[0].id && e.status !== "resigned").length }]
         : []),
-      { id: "recent", label: t("views.recentHires"), color: viewDots.recentHires, count: employees.filter((e) => e.hireDate >= yearAgo && e.status !== "resigned").length },
+      { id: "recent", label: t("views.recentHires"), color: viewDots.recentHires, count: employees.filter((e) => Boolean(e.hireDate && e.hireDate >= yearAgo) && e.status !== "resigned").length },
       {
         id: "late-week",
         label: t("views.lateThisWeek"),

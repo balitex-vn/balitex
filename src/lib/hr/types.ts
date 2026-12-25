@@ -17,7 +17,7 @@ export type Employee = {
   nationalId: string;
   nationalIdIssuedOn: string;
   nationalIdIssuedAt: string;
-  phone: string;
+  phone: string | null;
   workEmail: string;
   personalEmail: string;
   permanentAddress: string;
@@ -34,7 +34,7 @@ export type Employee = {
   workLocation: string;
   employmentType: EmploymentType;
   status: EmploymentStatus;
-  hireDate: string;
+  hireDate: string | null;
   probationEndDate: string;
   officialDate: string;
   lastWorkingDate: string;
@@ -86,8 +86,15 @@ export type EmployeeDocument = {
   title: string | null;
   contractType?: LaborContractType | null;
   contractTypeName?: string | null;
-  fileName: string;
+  fileName: string | null;
   downloadUrl?: string | null;
+  contractNo?: string | null;
+  signedDate?: string | null;
+  effectiveDate?: string | null;
+  expiryDate?: string | null;
+  contractSalary?: number | null;
+  contractStatus?: string | null;
+  notes?: string | null;
 };
 
 /** Sheet «Chức danh - Cấp bậc»: six bands (1–6). */

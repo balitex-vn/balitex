@@ -61,7 +61,8 @@ import {
   type PendingEmployeeDocument,
 } from "@/lib/hr/employee-profile";
 import {
-  createEmployeeDocumentMetadata,
+  createEmployeeContract,
+  updateEmployeeContract,
   deleteEmployeeDocument,
   isMetadataFileUploadMode,
   persistEmployeeAvatarFromDraft,
@@ -82,6 +83,19 @@ import type { JobGrade, JobTitle, Shift } from "@/types/org";
 import { OrgUnitCascadeSelect } from "@/components/org/org-unit-cascade-select";
 import type { OrgUnit } from "@/lib/org/types";
 import { ApiClientError, apiListAll, apiPatch, apiPost } from "@/services/api";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
+import { ContractFormDialog, type ContractModalInitial } from "@/components/hr/contract-form-dialog";
+import { ContractTable, type ContractTableRow } from "@/components/hr/contract-table";
+import {
+  applyModalResultToStaged,
+  contractMetadataBody,
+  emptyContractFields,
+  newStagedContract,
+  sortContractDocs,
+  stagedContractFromDoc,
+  type ContractModalResult,
+  type StagedContract,
+} from "@/lib/hr/contracts";
 import { cn } from "@/lib/utils";
 
 const WIZARD_TABS = ["profile", "placement", "employment", "payroll", "attachments"] as const;
@@ -125,15 +139,6 @@ type DiplomaFormRow = {
   /** Files already saved on the server (edit mode) ? display only. */
   savedFiles: WizardSavedAttachment[];
 };
-type ContractFormRow = {
-  rowId: string;
-  contractType: string;
-  fileNames: string[];
-  files: File[];
-  savedFiles: WizardSavedAttachment[];
-  /** Labor contract row already stored without a file (edit / reload). */
-  persistedMetadata?: boolean;
-};
 type StagedEmployeeDocument = PendingEmployeeDocument & { id: string; file?: File; previewSrc?: string };
 
 const WIZARD_DOC_ACCEPT = "image/*,.pdf";
@@ -145,7 +150,7 @@ function isImageAttachmentName(fileName: string) {
 
 function savedAttachmentPreviewSrc(doc: EmployeeDocument): string | undefined {
   const url = doc.downloadUrl?.trim();
-  if (!url || !isImageAttachmentName(doc.fileName)) return undefined;
+  if (!url || !isImageAttachmentName(doc.fileName ?? "")) return undefined;
   return url;
 }
 
@@ -215,10 +220,10 @@ function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeD
   }
   for (const doc of documents) {
     if (doc.documentType !== "diploma") continue;
-    const title = (doc.title ?? "").trim() || doc.fileName;
+    const title = (doc.title ?? "").trim() || doc.fileName || "";
     addRow(title).savedFiles.push({
       id: doc.id,
-      fileName: doc.fileName,
+      fileName: doc.fileName ?? "",
       previewSrc: savedAttachmentPreviewSrc(doc),
       openUrl: doc.downloadUrl?.trim() || undefined,
     });
@@ -226,53 +231,8 @@ function diplomaRowsFromExisting(employee: Employee | null, documents: EmployeeD
   return rows.length ? rows : [emptyDiplomaRow()];
 }
 
-function emptyContractRow(): ContractFormRow {
-  return { rowId: createFormRowId(), contractType: "", fileNames: [], files: [], savedFiles: [] };
-}
-
-function isMetadataLaborContractDoc(doc: EmployeeDocument): boolean {
-  return doc.byteSize == null && doc.downloadUrl == null;
-}
-
-function compareLaborContractDocs(a: EmployeeDocument, b: EmployeeDocument): number {
-  const at = Date.parse(a.uploadedAt ?? "");
-  const bt = Date.parse(b.uploadedAt ?? "");
-  const aMs = Number.isFinite(at) ? at : 0;
-  const bMs = Number.isFinite(bt) ? bt : 0;
-  if (aMs !== bMs) return aMs - bMs;
-  return a.id.localeCompare(b.id);
-}
-
-/** Edit mode: rows in creation order (each metadata-only doc = one row; files attach to the preceding same-type row). */
-function contractRowsFromExisting(documents: EmployeeDocument[]): ContractFormRow[] {
-  const rows: ContractFormRow[] = [];
-  const laborDocs = documents
-    .filter((doc) => doc.documentType === "labor_contract")
-    .slice()
-    .sort(compareLaborContractDocs);
-  for (const doc of laborDocs) {
-    const code = doc.contractType ?? "";
-    if (isMetadataLaborContractDoc(doc)) {
-      rows.push({ ...emptyContractRow(), contractType: code, persistedMetadata: true });
-      continue;
-    }
-    const last = rows[rows.length - 1];
-    if (last && last.contractType === code) {
-      last.savedFiles.push({
-        fileName: doc.fileName,
-        previewSrc: savedAttachmentPreviewSrc(doc),
-      });
-    } else {
-      rows.push({
-        ...emptyContractRow(),
-        contractType: code,
-        savedFiles: [
-          { fileName: doc.fileName, previewSrc: savedAttachmentPreviewSrc(doc) },
-        ],
-      });
-    }
-  }
-  return rows.length ? rows : [emptyContractRow()];
+function stagedContractsFromExisting(documents: EmployeeDocument[]): StagedContract[] {
+  return sortContractDocs(documents).map(stagedContractFromDoc);
 }
 
 function stagedDocsFromExisting(
@@ -289,7 +249,7 @@ function stagedDocsFromExisting(
           id: doc.id,
           documentType: "national_id_scan",
           title,
-          fileName: doc.fileName,
+          fileName: doc.fileName ?? "",
           previewSrc: savedAttachmentPreviewSrc(doc),
         });
       }
@@ -299,8 +259,8 @@ function stagedDocsFromExisting(
       staged.push({
         id: doc.id,
         documentType: "other",
-        title: (doc.title ?? "").trim() || doc.fileName,
-        fileName: doc.fileName,
+        title: (doc.title ?? "").trim() || doc.fileName || "",
+        fileName: doc.fileName ?? "",
         previewSrc: savedAttachmentPreviewSrc(doc),
       });
     }
@@ -321,7 +281,7 @@ function hydrateWizardDocumentState(
   },
   setters: {
     setDiplomaRows: (rows: DiplomaFormRow[]) => void;
-    setContractRows: (rows: ContractFormRow[]) => void;
+    setContractRows: (rows: StagedContract[]) => void;
     setPendingDocs: (docs: StagedEmployeeDocument[]) => void;
   },
 ) {
@@ -330,7 +290,7 @@ function hydrateWizardDocumentState(
     setters.setDiplomaRows(diplomaRowsFromExisting(editingEmployee, merged));
   }
   if (!flags.contractRowsTouched) {
-    setters.setContractRows(contractRowsFromExisting(merged));
+    setters.setContractRows(stagedContractsFromExisting(merged));
   }
   if (!flags.pendingDocsTouched) {
     setters.setPendingDocs(stagedDocsFromExisting(merged, docFrontTitle, docBackTitle));
@@ -480,10 +440,12 @@ function EmployeeFormDialogInner({
   const diplomaRowsTouchedRef = useRef(false);
   const contractRowsTouchedRef = useRef(false);
   const pendingDocsTouchedRef = useRef(false);
-  const [contractRows, setContractRows] = useState<ContractFormRow[]>(() => {
-    if (!isEdit || !editingEmployee) return [emptyContractRow()];
-    return contractRowsFromExisting(mergePrototypeDocuments(editingEmployee.id, []));
+  const [contractRows, setContractRows] = useState<StagedContract[]>(() => {
+    if (!isEdit || !editingEmployee) return [];
+    return stagedContractsFromExisting(mergePrototypeDocuments(editingEmployee.id, []));
   });
+  const [contractModal, setContractModal] = useState<{ mode: "create" | "edit"; key: string | null } | null>(null);
+  const [contractDeleteKey, setContractDeleteKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WizardTabId>("profile");
@@ -752,13 +714,6 @@ function EmployeeFormDialogInner({
     const docsForSave = docsToPersist().filter((doc): doc is PendingUploadDoc & { file: File } =>
       Boolean(doc.file),
     );
-    const contractMetadataRows = contractRows.filter((row) => {
-      const code = row.contractType.trim();
-      if (!code || row.persistedMetadata || row.files.length > 0 || row.savedFiles.length > 0) {
-        return false;
-      }
-      return true;
-    });
     try {
       let saved: Employee;
       if (isEdit && editingEmployee) {
@@ -774,21 +729,6 @@ function EmployeeFormDialogInner({
       }
 
       const uploadErrors: string[] = [];
-      for (const row of contractMetadataRows) {
-        const typeTitle = contractTypeName(row.contractType);
-        try {
-          await createEmployeeDocumentMetadata({
-            employeeId: saved.id,
-            documentType: "labor_contract",
-            title: typeTitle || null,
-            contractType: row.contractType as LaborContractType,
-          });
-        } catch (err) {
-          uploadErrors.push(
-            `${typeTitle || row.contractType}: ${uploadErrorMessage(err, "L?u lo?i h?p ??ng th?t b?i")}`,
-          );
-        }
-      }
       if (isMetadataFileUploadMode()) {
         if (draft.avatarFileName.trim() || draft.avatarDataUrl.trim()) {
           try {
@@ -819,7 +759,38 @@ function EmployeeFormDialogInner({
           });
         } catch (err) {
           uploadErrors.push(
-            `${doc.fileName}: ${uploadErrorMessage(err, "T?i file th?t b?i")}`,
+            `${doc.fileName}: ${uploadErrorMessage(err, "Tải file thất bại")}`,
+          );
+        }
+      }
+
+      for (const row of contractRows) {
+        try {
+          const meta = contractMetadataBody(row);
+          const typeTitle = row.contractType ? contractTypeName(row.contractType) : "";
+          if (!row.documentId) {
+            if (row.deleted) continue;
+            await createEmployeeContract({
+              employeeId: saved.id,
+              title: typeTitle || null,
+              meta,
+              file: row.file,
+            });
+          } else if (row.deleted) {
+            await deleteEmployeeDocument(saved.id, row.documentId);
+          } else if (row.dirty) {
+            await updateEmployeeContract({
+              employeeId: saved.id,
+              documentId: row.documentId,
+              title: typeTitle || null,
+              meta,
+              file: row.file,
+              clearFile: row.removeFile,
+            });
+          }
+        } catch (err) {
+          uploadErrors.push(
+            (row.contractNo || "Hợp đồng") + ": " + uploadErrorMessage(err, "Lưu hợp đồng thất bại"),
           );
         }
       }
@@ -837,12 +808,8 @@ function EmployeeFormDialogInner({
       notifyApiResourceChanged("employees");
       notifyApiResourceChanged(`employees/${saved.id}/documents`);
       if (uploadErrors.length) {
-        const savedContracts = contractMetadataRows.length > 0;
-        toast.error(
-          savedContracts
-            ? `?� l?u h? s? v� lo?i h?p ??ng; l?i ph?n c�n l?i: ${uploadErrors[0]}`
-            : `?� l?u h? s?, nh?ng t?i file l?i: ${uploadErrors[0]}`,
-        );
+
+        toast.error(`Đã lưu hồ sơ, nhưng có lỗi: ${uploadErrors[0]}`);
       } else {
         toast.success(
           isEdit
@@ -932,19 +899,6 @@ function EmployeeFormDialogInner({
     });
   }
 
-  function contractRowsToDocs(rows: ContractFormRow[]): PendingUploadDoc[] {
-    return rows.flatMap((row) => {
-      const typeTitle = row.contractType ? contractTypeName(row.contractType) : "";
-      return row.files.map((file, index) => ({
-        documentType: "labor_contract" as const,
-        title: typeTitle || row.fileNames[index] || file.name,
-        fileName: row.fileNames[index] || file.name,
-        contractType: (row.contractType || null) as LaborContractType | null,
-        file,
-      }));
-    });
-  }
-
   function docsToPersist(): PendingUploadDoc[] {
     const staged = pendingDocs.map(({ documentType, title, fileName, file }) => ({
       documentType,
@@ -952,7 +906,7 @@ function EmployeeFormDialogInner({
       fileName,
       file,
     }));
-    return [...staged, ...diplomaRowsToDocs(diplomaRows), ...contractRowsToDocs(contractRows)];
+    return [...staged, ...diplomaRowsToDocs(diplomaRows)];
   }
 
   function insertDiplomaRowAfter(rowId: string) {
@@ -1040,68 +994,45 @@ function EmployeeFormDialogInner({
     );
   }
 
-  function insertContractRowAfter(rowId: string) {
-    contractRowsTouchedRef.current = true;
-    setContractRows((rows) => {
-      const index = rows.findIndex((row) => row.rowId === rowId);
-      const next = emptyContractRow();
-      if (index === -1) return [...rows, next];
-      return [...rows.slice(0, index + 1), next, ...rows.slice(index + 1)];
-    });
+  function openContractCreate() {
+    setContractModal({ mode: "create", key: null });
   }
 
-  function removeContractRow(rowId: string) {
+  function handleContractModalSubmit(result: ContractModalResult) {
     contractRowsTouchedRef.current = true;
-    setContractRows((rows) => {
-      const next = rows.filter((row) => row.rowId !== rowId);
-      return next.length ? next : [emptyContractRow()];
-    });
-  }
-
-  function patchContractRow(
-    rowId: string,
-    patch: Partial<Pick<ContractFormRow, "contractType" | "fileNames" | "files">>,
-  ) {
-    contractRowsTouchedRef.current = true;
-    setContractRows((rows) => rows.map((row) => (row.rowId === rowId ? { ...row, ...patch } : row)));
-  }
-
-  function appendContractFiles(rowId: string, files: FileList | null | undefined) {
-    const picked = filesFromInput(files);
-    if (!picked.length) return;
-    for (const file of picked) {
-      const err = validateUploadFile(file, "employee_document");
-      if (err) {
-        toast.error(err);
-        return;
-      }
+    const key = contractModal?.key ?? null;
+    if (contractModal?.mode === "edit" && key) {
+      setContractRows((rows) => rows.map((row) => (row.key === key ? applyModalResultToStaged(row, result) : row)));
+    } else {
+      setContractRows((rows) => [...rows, newStagedContract(result)]);
     }
-    const names = picked.map((file) => file.name);
-    contractRowsTouchedRef.current = true;
-    setContractRows((rows) =>
-      rows.map((row) =>
-        row.rowId === rowId
-          ? { ...row, fileNames: [...row.fileNames, ...names], files: [...row.files, ...picked] }
-          : row,
-      ),
-    );
   }
 
-  function removeContractFile(rowId: string, index: number) {
+  function confirmContractDelete() {
+    const key = contractDeleteKey;
+    if (!key) return;
     contractRowsTouchedRef.current = true;
     setContractRows((rows) =>
-      rows.map((row) =>
-        row.rowId === rowId
-          ? {
-              ...row,
-              fileNames: row.fileNames.filter((_, i) => i !== index),
-              files: row.files.filter((_, i) => i !== index),
-            }
-          : row,
-      ),
+      rows.flatMap((row) => {
+        if (row.key !== key) return [row];
+        return row.documentId ? [{ ...row, deleted: true }] : [];
+      }),
     );
+    setContractDeleteKey(null);
   }
 
+  function viewStagedContractFile(key: string) {
+    const row = contractRows.find((r) => r.key === key);
+    if (!row) return;
+    if (row.file) {
+      const url = URL.createObjectURL(row.file);
+      window.open(url, "_blank", "noopener");
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return;
+    }
+    const url = row.downloadUrl?.trim();
+    if (url) window.open(url, "_blank", "noopener");
+  }
   const title = isEdit ? t("hr.wizard.editTitle") : t("hr.wizard.title");
 
   return (
@@ -1833,61 +1764,40 @@ function EmployeeFormDialogInner({
                 title={t("hr.wizard.step.contracts")}
                 icon={<FileText strokeWidth={1.75} />}
               >
-                <div className="space-y-3">
-                  {contractRows.map((row) => (
-                    <article
-                      key={row.rowId}
-                      className="rounded-md border border-border bg-card p-3 shadow-e1 sm:p-3.5"
-                    >
-                      <WizardAttachmentRowHeader
-                        actions={
-                          <>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              className="size-9"
-                              aria-label={t("hr.wizard.contractAdd")}
-                              onClick={() => insertContractRowAfter(row.rowId)}
-                            >
-                              <Plus className="size-4" aria-hidden />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              className="size-9"
-                              aria-label={t("common.delete")}
-                              onClick={() => removeContractRow(row.rowId)}
-                            >
-                              <Trash2 className="size-4" aria-hidden />
-                            </Button>
-                          </>
-                        }
-                      >
-                        <FormSelectField
-                          id={`contractType-${row.rowId}`}
-                          label={t("entity.contractType")}
-                          value={row.contractType}
-                          onValueChange={(value) => patchContractRow(row.rowId, { contractType: value })}
-                          options={contractTypeOptions}
-                          className="min-w-0"
-                        />
-                      </WizardAttachmentRowHeader>
-                      <WizardMultiFilePickArea
-                        id={`contractFile-${row.rowId}`}
-                        label={t("hr.wizard.contractFile")}
-                        accept={WIZARD_DOC_ACCEPT}
-                        fileNames={row.fileNames}
-                        stagedFiles={row.files}
-                        onAdd={(files) => appendContractFiles(row.rowId, files)}
-                        onRemove={(index) => removeContractFile(row.rowId, index)}
-                        savedFiles={row.savedFiles}
-                        className="mt-3"
-                      />
-                    </article>
-                  ))}
-                </div>
+                <ContractTable
+                  rows={contractRows
+                    .filter((row) => !row.deleted)
+                    .map((row): ContractTableRow => {
+                      const hasLocal = Boolean(row.file);
+                      const hasSaved = row.hasFile && !row.removeFile;
+                      return {
+                        contractNo: row.contractNo,
+                        contractType: row.contractType,
+                        signedDate: row.signedDate,
+                        effectiveDate: row.effectiveDate,
+                        expiryDate: row.expiryDate,
+                        contractSalary: row.contractSalary,
+                        contractStatus: row.contractStatus,
+                        notes: row.notes,
+                        key: row.key,
+                        typeLabel: row.contractType ? contractTypeName(row.contractType) : "",
+                        fileName: hasLocal ? row.file!.name : hasSaved ? row.fileName : null,
+                        hasFile: hasLocal || hasSaved,
+                        canViewFile: hasLocal || Boolean(hasSaved && row.downloadUrl),
+                        isNew: !row.documentId,
+                      };
+                    })}
+                  canManage
+                  onAdd={openContractCreate}
+                  onEdit={(key) => setContractModal({ mode: "edit", key })}
+                  onDelete={(key) => setContractDeleteKey(key)}
+                  onViewFile={viewStagedContractFile}
+                  hint={
+                    isEdit
+                      ? "Thêm / sửa / xóa chỉ áp dụng khi bấm “Lưu thay đổi”."
+                      : "Hợp đồng được lưu cùng hồ sơ khi bấm “Lưu hồ sơ”."
+                  }
+                />
               </ProfileBusinessBlock>
 
               <ProfileBusinessBlock
@@ -1943,7 +1853,47 @@ function EmployeeFormDialogInner({
           </Tabs>
         </DialogFormBody>
       </DialogFormShell>
-    </form>
+          <ContractFormDialog
+        open={contractModal !== null}
+        onOpenChange={(next) => {
+          if (!next) setContractModal(null);
+        }}
+        mode={contractModal?.mode ?? "create"}
+        initial={(() => {
+          const row = contractModal?.key ? contractRows.find((r) => r.key === contractModal.key) : null;
+          if (!row) return { fields: emptyContractFields(), fileName: null };
+          const hasLocal = Boolean(row.file);
+          const hasSaved = row.hasFile && !row.removeFile;
+          const initial: ContractModalInitial = {
+            fields: {
+              contractNo: row.contractNo,
+              contractType: row.contractType,
+              signedDate: row.signedDate,
+              effectiveDate: row.effectiveDate,
+              expiryDate: row.expiryDate,
+              contractSalary: row.contractSalary,
+              contractStatus: row.contractStatus,
+              notes: row.notes,
+            },
+            fileName: hasLocal ? row.file!.name : hasSaved ? row.fileName : null,
+            file: row.file,
+            downloadUrl: hasSaved ? row.downloadUrl : null,
+          };
+          return initial;
+        })()}
+        contractTypeOptions={contractTypeOptions}
+        submitLabel={contractModal?.mode === "edit" ? "Cập nhật" : isEdit ? "Cập nhật" : "Thêm"}
+        onSubmit={handleContractModalSubmit}
+      />
+      <ConfirmDeleteDialog
+        open={contractDeleteKey !== null}
+        label={contractRows.find((r) => r.key === contractDeleteKey)?.contractNo || "hợp đồng"}
+        onOpenChange={(next) => {
+          if (!next) setContractDeleteKey(null);
+        }}
+        onConfirm={confirmContractDelete}
+      />
+</form>
   );
 }
 

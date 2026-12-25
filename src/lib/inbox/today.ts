@@ -95,7 +95,8 @@ export function unitLabel(row: { orgUnitId: string; department: string }, orgUni
   return `${row.department} · ${siteOf(row.orgUnitId, orgUnits) ?? officeLabel}`;
 }
 
-export function tenure(hireDate: string, asOf: string) {
+export function tenure(hireDate: string | null | undefined, asOf: string) {
+  if (!hireDate) return { years: 0, months: 0 };
   const months = Math.max(0, Math.floor(diffDays(hireDate, asOf) / 30.44));
   return { years: Math.floor(months / 12), months: months % 12 };
 }
@@ -162,7 +163,7 @@ export function buildInbox(source: TodaySource): InboxItem[] {
 
   // Sắp đến hạn — probation endings (estimated, see PROBATION_DAYS).
   for (const employee of source.employees) {
-    if (employee.status !== "probation") continue;
+    if (employee.status !== "probation" || !employee.hireDate) continue;
     const endDate = addDays(employee.hireDate, PROBATION_DAYS);
     const daysLeft = diffDays(asOf, endDate);
     if (daysLeft >= 0 && daysLeft <= DUE_WINDOW_DAYS) {

@@ -1,6 +1,7 @@
 import {
   apiDelete,
   apiGet,
+  apiPatch,
   apiPost,
   apiPostForm,
   apiPut,
@@ -16,12 +17,14 @@ import {
 } from "@/lib/files/prototype-storage";
 import type {
   AllowedUploadContentType,
+  ContractMetadataInput,
   CreateEmployeeDocumentRequest,
   Employee,
   EmployeeDocument,
   EmployeeDocumentType,
   PresignUploadPurpose,
   PresignUploadResponse,
+  UpdateEmployeeDocumentRequest,
 } from "@/types/employees";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -204,6 +207,61 @@ export async function createEmployeeDocumentMetadata(params: {
     `employees/${encodeURIComponent(params.employeeId)}/documents`,
     body,
   );
+}
+
+function documentPath(employeeId: string, documentId?: string): string {
+  const base = `employees/${encodeURIComponent(employeeId)}/documents`;
+  return documentId ? `${base}/${encodeURIComponent(documentId)}` : base;
+}
+
+/** Create a labor contract record, with or without a file. */
+export async function createEmployeeContract(params: {
+  employeeId: string;
+  title?: string | null;
+  meta: ContractMetadataInput & { contractType?: CreateEmployeeDocumentRequest["contractType"] };
+  file?: File | null;
+}): Promise<EmployeeDocument> {
+  const { employeeId, meta, file } = params;
+  let uploaded: UploadedFileMeta | null = null;
+  if (file && !isMetadataFileUploadMode()) {
+    uploaded = await uploadEmployeeFile({ employeeId, purpose: "employee_document", file });
+  }
+  const body: CreateEmployeeDocumentRequest = {
+    documentType: "labor_contract",
+    title: params.title ?? null,
+    ...meta,
+    storageKey: uploaded?.storageKey ?? null,
+    ...(uploaded
+      ? { fileName: uploaded.fileName, contentType: uploaded.contentType, byteSize: uploaded.byteSize }
+      : { fileName: file ? file.name : null }),
+  };
+  return apiPost<EmployeeDocument>(documentPath(employeeId), body);
+}
+
+/** Update contract metadata and optionally attach / replace / clear the file. */
+export async function updateEmployeeContract(params: {
+  employeeId: string;
+  documentId: string;
+  title?: string | null;
+  meta: ContractMetadataInput & { contractType?: CreateEmployeeDocumentRequest["contractType"] };
+  /** New file to attach or replace. */
+  file?: File | null;
+  /** Clear the current file (ignored when `file` is set). */
+  clearFile?: boolean;
+}): Promise<EmployeeDocument> {
+  const { employeeId, documentId, meta, file } = params;
+  const body: UpdateEmployeeDocumentRequest = { ...meta };
+  if (params.title !== undefined) body.title = params.title;
+  if (file && !isMetadataFileUploadMode()) {
+    const uploaded = await uploadEmployeeFile({ employeeId, purpose: "employee_document", file });
+    body.storageKey = uploaded.storageKey;
+    body.fileName = uploaded.fileName;
+    body.contentType = uploaded.contentType;
+    body.byteSize = uploaded.byteSize;
+  } else if (params.clearFile) {
+    body.storageKey = null;
+  }
+  return apiPatch<EmployeeDocument>(documentPath(employeeId, documentId), body);
 }
 
 export async function deleteEmployeeDocument(

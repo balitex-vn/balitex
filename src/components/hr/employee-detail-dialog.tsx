@@ -19,6 +19,9 @@ import {
 import { toast } from "sonner";
 import { BankLogoLabel } from "@/components/shared/bank-logo";
 import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
+import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
+import { ContractFormDialog, type ContractModalInitial } from "@/components/hr/contract-form-dialog";
+import { ContractTable, type ContractTableRow } from "@/components/hr/contract-table";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,6 +35,8 @@ import { resolveBankLogoUrl, resolveVietnameseBankName } from "@/lib/reference/v
 import {
   clearEmployeeAvatar,
   deleteEmployeeDocument,
+  createEmployeeContract,
+  updateEmployeeContract,
   uploadAndCreateEmployeeDocument,
   uploadAndSetEmployeeAvatar,
   uploadErrorMessage,
@@ -55,6 +60,14 @@ import { getUnitPath } from "@/lib/org/tree";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
 import { formatMoneyAmount, isMoneyFieldKey } from "@/lib/money";
+import {
+  contractDocHasFile,
+  contractFieldsFromDoc,
+  contractMetadataBody,
+  emptyContractFields,
+  sortContractDocs,
+  type ContractModalResult,
+} from "@/lib/hr/contracts";
 import { cn } from "@/lib/utils";
 
 type TabId =
@@ -134,8 +147,9 @@ export function EmployeeDetailDialog({
   const [uploadingTab, setUploadingTab] = useState<string | null>(null);
   const [diplomaTitle, setDiplomaTitle] = useState("");
   const [diplomaFile, setDiplomaFile] = useState<File | null>(null);
-  const [contractType, setContractType] = useState("");
-  const [contractFile, setContractFile] = useState<File | null>(null);
+  const [contractModal, setContractModal] = useState<{ mode: "create" | "edit"; doc: EmployeeDocument | null } | null>(null);
+  const [contractDelete, setContractDelete] = useState<EmployeeDocument | null>(null);
+  const [contractBusyKey, setContractBusyKey] = useState<string | null>(null);
   const [docType, setDocType] = useState<"national_id_scan" | "other">("national_id_scan");
   const [docTitle, setDocTitle] = useState("");
   const [docFile, setDocFile] = useState<File | null>(null);
@@ -241,7 +255,85 @@ export function EmployeeDetailDialog({
     [employee, employeeDiplomas, educationLevels],
   );
 
-  const contractGroups = useMemo(() => buildContractGroups(employeeContracts), [employeeContracts]);
+  const contractDocs = useMemo(() => sortContractDocs(employeeContracts), [employeeContracts]);
+  const contractTypeName = (code: string | null | undefined) =>
+    (code && contractTypes.find((ct) => ct.code === code)?.name) || "";
+  const contractTableRows: ContractTableRow[] = contractDocs.map((doc) => {
+    const hasFile = contractDocHasFile(doc);
+    return {
+      ...contractFieldsFromDoc(doc),
+      key: doc.id,
+      typeLabel: doc.contractTypeName || contractTypeName(doc.contractType),
+      fileName: hasFile ? doc.fileName : null,
+      hasFile,
+      canViewFile: Boolean(doc.downloadUrl),
+    };
+  });
+
+  async function refreshContractDocs() {
+    if (!employee) return;
+    notifyApiResourceChanged("employees/" + employee.id + "/documents");
+    notifyApiResourceChanged("employees");
+    await reloadDocuments();
+  }
+
+  async function handleContractSubmit(result: ContractModalResult): Promise<boolean> {
+    if (!employee || !contractModal) return false;
+    const meta = contractMetadataBody(result);
+    const typeName = contractTypeName(result.contractType) || null;
+    try {
+      if (contractModal.mode === "create" || !contractModal.doc) {
+        await createEmployeeContract({ employeeId: employee.id, title: typeName, meta, file: result.file });
+        toast.success("Đã thêm hợp đồng");
+      } else {
+        await updateEmployeeContract({
+          employeeId: employee.id,
+          documentId: contractModal.doc.id,
+          title: typeName,
+          meta,
+          file: result.file,
+          clearFile: result.removeFile,
+        });
+        toast.success("Đã cập nhật hợp đồng");
+      }
+      await refreshContractDocs();
+      return true;
+    } catch (e) {
+      toast.error(uploadErrorMessage(e, "Lưu hợp đồng thất bại"));
+      return false;
+    }
+  }
+
+  async function handleContractDelete() {
+    if (!employee || !contractDelete) return;
+    setContractBusyKey(contractDelete.id);
+    try {
+      await deleteEmployeeDocument(employee.id, contractDelete.id);
+      setContractDelete(null);
+      await refreshContractDocs();
+      toast.success("Đã xóa hợp đồng");
+    } catch (e) {
+      toast.error(uploadErrorMessage(e, "Xóa hợp đồng thất bại"));
+    } finally {
+      setContractBusyKey(null);
+    }
+  }
+
+  function viewContractFile(key: string) {
+    const url = contractDocs.find((doc) => doc.id === key)?.downloadUrl?.trim();
+    if (url) window.open(url, "_blank", "noopener");
+  }
+
+  const contractModalInitial: ContractModalInitial | null =
+    contractModal?.doc
+      ? {
+          fields: contractFieldsFromDoc(contractModal.doc),
+          fileName: contractDocHasFile(contractModal.doc) ? contractModal.doc.fileName : null,
+          downloadUrl: contractModal.doc.downloadUrl,
+        }
+      : contractModal
+        ? { fields: emptyContractFields(), fileName: null }
+        : null;
 
   const attachmentGroups = useMemo(() => buildAttachmentGroups(employeeDocs), [employeeDocs]);
 
@@ -615,69 +707,17 @@ export function EmployeeDetailDialog({
               </div>
 
               <div hidden={tab !== "contracts"} className={detailDocPanelClass(tab, "contracts")}>
-                <div className="space-y-3">
-                  {canManage ? (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/20 p-2.5">
-                      <DetailSelect
-                        value={contractType}
-                        onValueChange={setContractType}
-                        placeholder="Chọn loại hợp đồng..."
-                        options={contractTypes.map((ct) => ({ value: ct.code, label: ct.name }))}
-                        className="min-w-[11rem] flex-1"
-                      />
-                      <DetailFilePicker file={contractFile} onChange={setContractFile} />
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="h-8 text-xs"
-                        disabled={uploadingTab === "contracts" || !contractFile}
-                        onClick={() => {
-                          const ctName = contractTypes.find((c) => c.code === contractType)?.name ?? null;
-                          void handleUploadDoc({
-                            tabKey: "contracts",
-                            documentType: "labor_contract",
-                            title: ctName || contractFile?.name || null,
-                            contractType: (contractType || null) as LaborContractType | null,
-                            file: contractFile,
-                            onDone: () => {
-                              setContractType("");
-                              setContractFile(null);
-                            },
-                          });
-                        }}
-                      >
-                        {uploadingTab === "contracts" ? (
-                          <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                          <Upload className="size-3.5" />
-                        )}
-                        Tải lên
-                      </Button>
-                    </div>
-                  ) : null}
-                  {contractGroups.length ? (
-                    <DetailDocGroups
-                      tabKey="contracts"
-                      groups={contractGroups}
-                      canManage={canManage}
-                      busyDocId={busyDocId}
-                      uploadingTab={uploadingTab}
-                      onDelete={(id) => void handleDeleteDoc(id)}
-                      onUpload={(group, file) =>
-                        void handleUploadDoc({
-                          tabKey: "contracts:" + group.key,
-                          documentType: "labor_contract",
-                          title: group.upload.title || file.name,
-                          contractType: group.upload.contractType ?? null,
-                          file,
-                          onDone: () => {},
-                        })
-                      }
-                    />
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t("hr.detail.noContracts")}</p>
-                  )}
-                </div>
+                <ContractTable
+                  rows={contractTableRows}
+                  canManage={canManage}
+                  busyKey={contractBusyKey}
+                  onAdd={() => setContractModal({ mode: "create", doc: null })}
+                  onEdit={(key) =>
+                    setContractModal({ mode: "edit", doc: contractDocs.find((doc) => doc.id === key) ?? null })
+                  }
+                  onDelete={(key) => setContractDelete(contractDocs.find((doc) => doc.id === key) ?? null)}
+                  onViewFile={viewContractFile}
+                />
               </div>
 
               <div hidden={tab !== "documents"} className={detailDocPanelClass(tab, "documents")}>
@@ -788,6 +828,26 @@ export function EmployeeDetailDialog({
           </div>
         </div>
       ) : null}
+      <ContractFormDialog
+        open={contractModal !== null}
+        onOpenChange={(next) => {
+          if (!next) setContractModal(null);
+        }}
+        mode={contractModal?.mode ?? "create"}
+        initial={contractModalInitial}
+        contractTypeOptions={contractTypes.map((ct) => ({ value: ct.code, label: ct.name }))}
+        employeeLabel={employee ? employee.name + " · " + employee.code : undefined}
+        onSubmit={handleContractSubmit}
+      />
+      <ConfirmDeleteDialog
+        open={contractDelete !== null}
+        label={contractDelete?.contractNo || contractDelete?.contractTypeName || "hợp đồng"}
+        deleting={contractBusyKey !== null}
+        onOpenChange={(next) => {
+          if (!next) setContractDelete(null);
+        }}
+        onConfirm={() => void handleContractDelete()}
+      />
     </AppDialog>
   );
 }
@@ -810,11 +870,11 @@ function normalizeGroupKey(value: string | null | undefined) {
 
 function isImageDocument(doc: EmployeeDocument) {
   if (doc.contentType) return doc.contentType.startsWith("image/");
-  return /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(doc.fileName);
+  return /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(doc.fileName ?? "");
 }
 
 function documentExtensionLabel(doc: EmployeeDocument) {
-  const match = /\.([a-z0-9]{1,5})$/i.exec(doc.fileName.trim());
+  const match = /\.([a-z0-9]{1,5})$/i.exec((doc.fileName ?? "").trim());
   if (match) return match[1].toUpperCase();
   if (doc.contentType === "application/pdf") return "PDF";
   return "";
@@ -892,31 +952,6 @@ function buildDiplomaGroups(
   return groups;
 }
 
-function buildContractGroups(contracts: EmployeeDocument[]): DetailDocGroup[] {
-  const groups: DetailDocGroup[] = [];
-  const byKey = new Map<string, DetailDocGroup>();
-  for (const doc of contracts) {
-    const label = (doc.contractTypeName || doc.title || "Hợp đồng").trim();
-    const key = doc.contractType ? "code:" + doc.contractType : "label:" + normalizeGroupKey(label);
-    let group = byKey.get(key);
-    if (!group) {
-      group = {
-        key,
-        label,
-        docs: [],
-        upload: {
-          documentType: "labor_contract",
-          title: doc.contractTypeName || doc.title || null,
-          contractType: doc.contractType ?? null,
-        },
-      };
-      byKey.set(key, group);
-      groups.push(group);
-    }
-    group.docs.push(doc);
-  }
-  return groups;
-}
 
 function buildAttachmentGroups(docs: EmployeeDocument[]): DetailDocGroup[] {
   const groups: DetailDocGroup[] = [];

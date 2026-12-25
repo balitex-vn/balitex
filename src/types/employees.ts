@@ -26,7 +26,7 @@ export type Employee = {
   nationalId: string;
   nationalIdIssuedOn: IsoDate | null;
   nationalIdIssuedAt: string | null;
-  phone: string;
+  phone: string | null;
   workEmail: string | null;
   personalEmail: string | null;
   permanentAddress: string | null;
@@ -50,7 +50,7 @@ export type Employee = {
   workLocation: string | null;
   employmentType: EmploymentType;
   status: EmploymentStatus;
-  hireDate: IsoDate;
+  hireDate: IsoDate | null;
   probationEndDate: IsoDate | null;
   officialDate: IsoDate | null;
   lastWorkingDate: IsoDate | null;
@@ -118,7 +118,7 @@ type EmployeeWritable = Omit<
 >;
 
 export type CreateEmployeeRequest = Partial<EmployeeWritable> &
-  Pick<EmployeeWritable, "name" | "gender" | "birthDate" | "nationalId" | "phone" | "hireDate">;
+  Pick<EmployeeWritable, "name" | "gender" | "birthDate" | "nationalId" | "hireDate">;
 
 export type UpdateEmployeeRequest = Partial<EmployeeWritable>;
 
@@ -143,10 +143,17 @@ export type EmployeeDocument = {
   title: string | null;
   contractType: LaborContractType | null;
   contractTypeName: string | null;
-  fileName: string;
+  fileName: string | null;
   contentType: string | null;
   byteSize: number | null;
   downloadUrl: string | null;
+  contractNo?: string | null;
+  signedDate?: IsoDate | null;
+  effectiveDate?: IsoDate | null;
+  expiryDate?: IsoDate | null;
+  contractSalary?: number | null;
+  contractStatus?: string | null;
+  notes?: string | null;
   uploadedByUserId?: Uuid | null;
   uploadedAt?: IsoDateTime;
 };
@@ -175,7 +182,31 @@ export type CreateEmployeeDocumentRequest = {
   contractType?: LaborContractType | null;
   /** Omit or null = metadata-only labor contract (no file yet). */
   storageKey?: string | null;
-  fileName?: string;
+  fileName?: string | null;
+  contentType?: string | null;
+  byteSize?: number | null;
+} & ContractMetadataInput;
+
+/** Contract columns on `employee_documents` (all optional / nullable). */
+export type ContractMetadataInput = {
+  contractNo?: string | null;
+  signedDate?: IsoDate | null;
+  effectiveDate?: IsoDate | null;
+  expiryDate?: IsoDate | null;
+  contractSalary?: number | null;
+  contractStatus?: string | null;
+  notes?: string | null;
+};
+
+/** `PATCH /employees/:id/documents/:documentId` — only provided fields change. */
+export type UpdateEmployeeDocumentRequest = ContractMetadataInput & {
+  title?: string | null;
+  contractType?: LaborContractType | null;
+  /** New key = attach/replace (send `fileName`); null = clear file. Omit = unchanged. */
+  storageKey?: string | null;
+  fileName?: string | null;
+  contentType?: string | null;
+  byteSize?: number | null;
 };
 
 export type SetAvatarRequest = { storageKey: string };

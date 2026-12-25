@@ -269,7 +269,7 @@ export function draftToPersistBody(draft: EmployeeCreateDraft) {
     nationalId: draft.nationalId.trim(),
     nationalIdIssuedOn: draft.nationalIdIssuedOn || null,
     nationalIdIssuedAt: optionalText(draft.nationalIdIssuedAt),
-    phone: draft.phone.trim(),
+    phone: draft.phone.trim() || null,
     workEmail: optionalText(draft.workEmail),
     personalEmail: optionalText(draft.personalEmail),
     permanentAddress: optionalText(draft.permanentAddress),

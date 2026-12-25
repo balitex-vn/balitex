@@ -559,17 +559,15 @@ export function createSeedData() {
 
   const systemUsers: SystemUser[] = [
     systemUserFor("su-admin", "admin", "e3", "director", "active", "2026-11-26T07:55:00.000Z"),
-    systemUserFor("su-hr", "hr.hatha", "e2", "hr", "active", "2026-11-25T16:20:00.000Z"),
-    systemUserFor("su-mgr", "manager.tuan", "e4", "manager", "active", "2026-11-24T08:10:00.000Z"),
-    systemUserFor("su-emp", "lan.worker", "e1", "employee", "active", "2026-11-23T12:00:00.000Z"),
     {
-      id: "su-locked",
-      username: "inactive.demo",
-      name: "Tài khoản đóng",
-      email: "inactive@balitex.local",
-      role: "employee",
-      accountStatus: "locked",
+      id: "su-trinhdang",
+      username: "trinhdang",
+      name: "Trịnh Đặng",
+      email: "trinhdang@balitex.local",
+      role: "director",
+      accountStatus: "active",
       password: DEMO_SYSTEM_PASSWORD,
+      lastLoginAt: "2026-11-25T10:00:00.000Z",
     },
   ];
 
@@ -815,7 +813,7 @@ export function createSeedData() {
           department: unitName("ou-bl6-ch2"),
           positionId: "p-cn",
           position: "Công nhân may",
-          effectiveFrom: emp.hireDate,
+          effectiveFrom: emp.hireDate ?? "",
           effectiveTo: "2026-01-31",
           reason: "hire",
           note: "",
@@ -844,7 +842,7 @@ export function createSeedData() {
       department: emp.department,
       positionId: emp.positionId,
       position: emp.position,
-      effectiveFrom: emp.hireDate,
+      effectiveFrom: emp.hireDate ?? "",
       effectiveTo: "",
       reason: "hire",
       note: "",

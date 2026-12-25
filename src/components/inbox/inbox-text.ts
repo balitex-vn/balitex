@@ -56,7 +56,7 @@ export function inboxItemText(item: InboxItem, source: TodaySource, t: Translato
         lead: e.name,
         rest: t("inbox.probation.tail", { days: item.daysLeft }),
         meta: t("inbox.probation.meta", {
-          date: `${shortDate(e.hireDate)}/${e.hireDate.slice(0, 4)}`,
+          date: e.hireDate ? `${shortDate(e.hireDate)}/${e.hireDate.slice(0, 4)}` : "—",
           unit: unitLabel(e, source.orgUnits, office),
           end: shortDate(item.endDate),
         }),

@@ -88,7 +88,7 @@ function EmployeeCard({ employee, source, request }: { employee: Employee; sourc
     [
       t("inbox.p.tenure"),
       <>
-        {tenureText} <span className="font-normal text-muted-foreground">· {t("inbox.p.since", { date: longDate(employee.hireDate) })}</span>
+        {tenureText} <span className="font-normal text-muted-foreground">· {employee.hireDate ? t("inbox.p.since", { date: longDate(employee.hireDate) }) : "—"}</span>
       </>,
     ],
   ];
@@ -321,7 +321,7 @@ export function InboxPreview({
             <PreviewCard title={t("inbox.view.due")}>
               <Kv
                 rows={[
-                  [t("inbox.p.hired"), longDate(e.hireDate)],
+                  [t("inbox.p.hired"), e.hireDate ? longDate(e.hireDate) : "—"],
                   [t("inbox.p.probationEnd"), `${longDate(item.endDate)} · ${PROBATION_DAYS}d`],
                   [t("inbox.p.unit"), unitLabel(e, source.orgUnits, office)],
                 ]}
