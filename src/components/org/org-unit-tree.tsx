@@ -123,7 +123,7 @@ function TreeRow({
       >
         <div
           className={cn(
-            "flex w-full min-w-0 items-start gap-1.5 py-2 pr-2",
+            "flex w-full min-w-0 items-center gap-1.5 py-2 pr-2",
             showActions && "max-md:pr-[4.5rem]",
             showActions &&
               "md:group-hover/tree-row:pr-[4.5rem] md:group-focus-within/tree-row:pr-[4.5rem]",
@@ -136,7 +136,7 @@ function TreeRow({
               type="button"
               variant="ghost"
               size="icon-xs"
-              className="mt-0.5 size-7 shrink-0 rounded-md text-muted-foreground shadow-none hover:bg-muted/90"
+              className="size-7 shrink-0 rounded-md text-muted-foreground shadow-none hover:bg-muted/90"
               aria-expanded={isOpen}
               aria-label={isOpen ? t("common.collapse") : t("common.expand")}
               onClick={() => onToggle(node.id)}
@@ -144,32 +144,37 @@ function TreeRow({
               {isOpen ? <ChevronDown className={treeChevronClass} /> : <ChevronRight className={treeChevronClass} />}
             </Button>
           ) : (
-            <span className="mt-0.5 size-7 shrink-0" aria-hidden />
+            <span className="size-7 shrink-0" aria-hidden />
           )}
-          <button
-            type="button"
-            className={cn(
-              "flex min-w-0 flex-1 items-start gap-1.5 rounded-lg text-left",
-              treeLabelClass,
-              selected ? "font-medium text-primary" : "font-normal text-foreground",
-              node.active === false && "opacity-50",
-            )}
-            onClick={() => onSelect(node.id)}
-            onDoubleClick={() => onEdit?.(node.id)}
-            title={node.name}
-          >
-            <TypeIcon
-              type={node.type}
-              className={cn(
-                treeTypeIconClass,
-                "mt-0.5",
-                selected ? "text-primary/75" : "text-muted-foreground/75",
-              )}
-            />
-            <span className="min-w-0 flex-1 hyphens-auto break-words text-pretty [overflow-wrap:anywhere]">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-lg text-left",
+                    treeLabelClass,
+                    selected ? "font-medium text-primary" : "font-normal text-foreground",
+                    node.active === false && "opacity-50",
+                  )}
+                  onClick={() => onSelect(node.id)}
+                  onDoubleClick={() => onEdit?.(node.id)}
+                />
+              }
+            >
+              <TypeIcon
+                type={node.type}
+                className={cn(
+                  treeTypeIconClass,
+                  selected ? "text-primary/75" : "text-muted-foreground/75",
+                )}
+              />
+              <span className="min-w-0 flex-1 truncate whitespace-nowrap">{node.name}</span>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="max-w-xs">
               {node.name}
-            </span>
-          </button>
+            </TooltipContent>
+          </Tooltip>
         </div>
         {showActions ? (
           <div
