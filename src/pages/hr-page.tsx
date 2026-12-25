@@ -1,11 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Pencil } from "lucide-react";
+import { ChevronDown, Download, Pencil, Upload } from "lucide-react";
+import { toast } from "sonner";
 import type { DataTableRowAction } from "@/components/data-table";
 import { EmployeeDetailDialog } from "@/components/hr/employee-detail-dialog";
 import { EmployeeFormDialog } from "@/components/hr/employee-form-dialog";
+import { EmployeeImportDialog } from "@/components/hr/employee-import-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { PageHeader } from "@/components/shared/page-header";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { OrgTreeFilter } from "@/components/hr/org-tree-filter";
@@ -30,6 +39,7 @@ import type { JobGrade, JobTitle } from "@/types/org";
 import type { OrgUnit } from "@/lib/org/types";
 import { useAuthStore } from "@/stores/auth-store";
 import { employmentStatusBadge } from "@/lib/ui/format-cell";
+import { IMPORT_FILE_ACCEPT, downloadEmployeeImportTemplate } from "@/lib/hr/employee-import";
 
 const HR_COLUMN_ORDER = [
   "code",
@@ -80,6 +90,36 @@ export default function HrPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [handledNavKey, setHandledNavKey] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importPickSeq, setImportPickSeq] = useState(0);
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false);
+
+  const openImportPicker = useCallback(() => {
+    importInputRef.current?.click();
+  }, []);
+
+  const handleImportFilePicked = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0] ?? null;
+    // Reset so picking the same file again still fires onChange.
+    event.target.value = "";
+    if (!picked) return;
+    setImportFile(picked);
+    setImportPickSeq((n) => n + 1);
+    setImportOpen(true);
+  }, []);
+
+  const handleDownloadTemplate = useCallback(async () => {
+    setDownloadingTemplate(true);
+    try {
+      await downloadEmployeeImportTemplate();
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : "Không tải được file mẫu");
+    } finally {
+      setDownloadingTemplate(false);
+    }
+  }, []);
 
   const navState = location.state as {
     employeeForm?: EmployeeFormNavState;
@@ -270,6 +310,51 @@ export default function HrPage() {
         onResetExtraFilters={resetOrgFilter}
         onRecordOpen={(row) => openDetail(String(row.id))}
         onCreateClick={canManage ? openCreateForm : undefined}
+        toolbarActions={
+          canManage ? (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" size="sm" className="h-8">
+                    <Upload aria-hidden />
+                    Import Excel
+                    <ChevronDown className="size-3 opacity-60" aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={6}
+                  className="w-auto min-w-[180px] rounded-[10px] border border-border bg-card p-[5px] shadow-e2 ring-0 backdrop-blur-none"
+                >
+                  <DropdownMenuItem
+                    className="h-9 min-h-9 gap-2.5 rounded-[7px] px-2.5 py-0 text-[13px] leading-none font-medium whitespace-nowrap hover:bg-slate-200/75 focus-visible:bg-slate-200/75 data-highlighted:bg-slate-200/75 dark:hover:bg-slate-700/70 dark:focus-visible:bg-slate-700/70 dark:data-highlighted:bg-slate-700/70"
+                    onClick={openImportPicker}
+                  >
+                    <Upload className="size-[15px] shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
+                    <span className="whitespace-nowrap">Import file Excel</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="h-9 min-h-9 gap-2.5 rounded-[7px] px-2.5 py-0 text-[13px] leading-none font-medium whitespace-nowrap hover:bg-slate-200/75 focus-visible:bg-slate-200/75 data-highlighted:bg-slate-200/75 dark:hover:bg-slate-700/70 dark:focus-visible:bg-slate-700/70 dark:data-highlighted:bg-slate-700/70"
+                    disabled={downloadingTemplate}
+                    onClick={() => void handleDownloadTemplate()}
+                  >
+                    <Download className="size-[15px] shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
+                    <span className="whitespace-nowrap">Tải file mẫu</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept={IMPORT_FILE_ACCEPT}
+                className="hidden"
+                tabIndex={-1}
+                aria-hidden
+                onChange={handleImportFilePicked}
+              />
+            </>
+          ) : undefined
+        }
         alwaysRowMenu
         getExtraRowActions={getExtraRowActions}
       />
@@ -305,6 +390,15 @@ export default function HrPage() {
         canManage={canManage}
         onEdit={canManage ? openEditForm : undefined}
       />
+      {canManage ? (
+        <EmployeeImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          file={importFile}
+          pickSeq={importPickSeq}
+          onPickOther={openImportPicker}
+        />
+      ) : null}
     </div>
   );
 }
