@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { DataTableRowAction } from "@/components/data-table";
-import { AppDialog } from "@/components/shared/app-dialog";
+import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
+import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { CrudDataTable } from "@/components/shared/crud-data-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { dialogFieldControlClass, FormFieldShell } from "@/components/shared/form-field";
 import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useOptions } from "@/hooks/use-options";
 import { can, roles } from "@/lib/auth/permissions";
 import { useI18n } from "@/lib/i18n/use-i18n";
@@ -184,89 +184,101 @@ export default function UsersPage() {
           if (!open && !savingPassword) setPasswordTarget(null);
         }}
         size="sm"
+        className="sm:min-h-0"
       >
-        <DialogHeader>
-          <DialogTitle>{t("users.changePassword.title")}</DialogTitle>
-          {passwordTarget ? (
-            <DialogDescription>
-              {t("users.changePassword.account", { account: passwordAccountLabel })}
-            </DialogDescription>
-          ) : null}
-        </DialogHeader>
-        <form onSubmit={handlePasswordSubmit} className="space-y-3 pt-2" noValidate>
-          {isSelfTarget ? (
-            <FormFieldShell
-              id="currentPassword"
-              label={t("users.changePassword.currentPassword")}
-              required
-              error={passwordFieldErrors.currentPassword}
-            >
-              <PasswordInput
-                id="currentPassword"
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => {
-                  setCurrentPassword(e.target.value);
-                  clearPasswordFieldError("currentPassword");
-                }}
-                className={dialogFieldControlClass}
-                aria-invalid={passwordFieldErrors.currentPassword ? true : undefined}
-              />
-            </FormFieldShell>
-          ) : null}
-          <FormFieldShell
-            id="newPassword"
-            label={t("users.changePassword.newPassword")}
-            required
-            error={passwordFieldErrors.newPassword}
+        <form
+          onSubmit={handlePasswordSubmit}
+          className="flex min-h-0 min-w-0 flex-1 flex-col max-sm:min-h-0 max-sm:flex-1"
+          noValidate
+        >
+          <DialogFormShell
+            title={t("users.changePassword.title")}
+            description={
+              passwordTarget
+                ? t("users.changePassword.account", { account: passwordAccountLabel })
+                : undefined
+            }
+            icon={<KeyRound className="text-cham" aria-hidden />}
+            footer={
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={savingPassword}
+                  onClick={() => setPasswordTarget(null)}
+                >
+                  {t("common.cancel")}
+                </Button>
+                <Button type="submit" disabled={savingPassword} className="min-w-[6.75rem]">
+                  {savingPassword ? <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
+                  {savingPassword ? t("common.saving") : t("users.changePassword.submit")}
+                </Button>
+              </>
+            }
           >
-            <PasswordInput
-              id="newPassword"
-              autoComplete="new-password"
-              placeholder={t("placeholder.password")}
-              value={newPassword}
-              onChange={(e) => {
-                setNewPassword(e.target.value);
-                clearPasswordFieldError("newPassword");
-              }}
-              minLength={8}
-              className={dialogFieldControlClass}
-              aria-invalid={passwordFieldErrors.newPassword ? true : undefined}
-            />
-          </FormFieldShell>
-          <FormFieldShell
-            id="confirmPassword"
-            label={t("users.changePassword.confirmPassword")}
-            required
-            error={passwordFieldErrors.confirmPassword}
-          >
-            <PasswordInput
-              id="confirmPassword"
-              autoComplete="new-password"
-              placeholder={t("placeholder.password")}
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                clearPasswordFieldError("confirmPassword");
-              }}
-              minLength={8}
-              className={dialogFieldControlClass}
-              aria-invalid={passwordFieldErrors.confirmPassword ? true : undefined}
-            />
-          </FormFieldShell>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={savingPassword}
-              onClick={() => setPasswordTarget(null)}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" disabled={savingPassword}>
-              {savingPassword ? t("common.saving") : t("users.changePassword.submit")}
-            </Button>
-          </DialogFooter>
+            <DialogFormBody className="space-y-4">
+              {isSelfTarget ? (
+                <FormFieldShell
+                  id="currentPassword"
+                  label={t("users.changePassword.currentPassword")}
+                  required
+                  error={passwordFieldErrors.currentPassword}
+                >
+                  <PasswordInput
+                    id="currentPassword"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => {
+                      setCurrentPassword(e.target.value);
+                      clearPasswordFieldError("currentPassword");
+                    }}
+                    className={dialogFieldControlClass}
+                    aria-invalid={passwordFieldErrors.currentPassword ? true : undefined}
+                  />
+                </FormFieldShell>
+              ) : null}
+              <FormFieldShell
+                id="newPassword"
+                label={t("users.changePassword.newPassword")}
+                required
+                error={passwordFieldErrors.newPassword}
+              >
+                <PasswordInput
+                  id="newPassword"
+                  autoComplete="new-password"
+                  placeholder={t("placeholder.password")}
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearPasswordFieldError("newPassword");
+                  }}
+                  minLength={8}
+                  className={dialogFieldControlClass}
+                  aria-invalid={passwordFieldErrors.newPassword ? true : undefined}
+                />
+              </FormFieldShell>
+              <FormFieldShell
+                id="confirmPassword"
+                label={t("users.changePassword.confirmPassword")}
+                required
+                error={passwordFieldErrors.confirmPassword}
+              >
+                <PasswordInput
+                  id="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder={t("placeholder.password")}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    clearPasswordFieldError("confirmPassword");
+                  }}
+                  minLength={8}
+                  className={dialogFieldControlClass}
+                  aria-invalid={passwordFieldErrors.confirmPassword ? true : undefined}
+                />
+              </FormFieldShell>
+            </DialogFormBody>
+          </DialogFormShell>
         </form>
       </AppDialog>
     </div>
