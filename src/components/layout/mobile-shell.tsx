@@ -1,8 +1,9 @@
 "use client";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
-import { LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { KeyRound, LogOut } from "lucide-react";
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -22,6 +23,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   const authReady = useAuthStore((s) => s.authReady);
   const setUser = useAuthStore((s) => s.setUser);
   const { t } = useI18n();
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   useEffect(() => {
     if (!authReady) return;
@@ -52,6 +54,16 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                 {initials}
               </AvatarFallback>
             </Avatar>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setPasswordOpen(true)}
+              aria-label={t("users.changePassword.action")}
+              title={t("users.changePassword.action")}
+            >
+              <KeyRound className="h-4 w-4" />
+            </Button>
             <Button
               type="button"
               variant="ghost"
@@ -92,6 +104,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
+      <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
     </div>
   );
 }

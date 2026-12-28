@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Box, Inbox, LogOut, Menu, Users } from "lucide-react";
+import { Box, Inbox, KeyRound, LogOut, Menu, Users } from "lucide-react";
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog";
 import { useTodayInbox } from "@/components/inbox/today-inbox";
 import { ThemeSegment } from "@/components/layout/user-menu";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
@@ -25,6 +26,7 @@ export function MobileTabbar({ className }: { className?: string }) {
   const { t } = useI18n();
   const inbox = useTodayInbox();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   if (!user) return null;
   const block = blockForPath(pathname);
   const canToday = blockItems("today", user.role).some((i) => !i.soon);
@@ -127,10 +129,21 @@ export function MobileTabbar({ className }: { className?: string }) {
               type="button"
               onClick={() => {
                 setMoreOpen(false);
+                setPasswordOpen(true);
+              }}
+              className="mt-2 flex h-10 cursor-pointer items-center gap-3 rounded-lg px-1 text-[14px] font-medium text-foreground hover:bg-sunk"
+            >
+              <KeyRound className="size-4" />
+              {t("users.changePassword.action")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false);
                 setUser(null);
                 navigate("/login");
               }}
-              className="mt-2 flex h-10 cursor-pointer items-center gap-3 rounded-lg px-1 text-[14px] font-medium text-destructive hover:bg-destructive-soft"
+              className="flex h-10 cursor-pointer items-center gap-3 rounded-lg px-1 text-[14px] font-medium text-destructive hover:bg-destructive-soft"
             >
               <LogOut className="size-4" />
               {t("common.signOut")}
@@ -138,6 +151,7 @@ export function MobileTabbar({ className }: { className?: string }) {
           </div>
         </SheetContent>
       </Sheet>
+      <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
     </>
   );
 }

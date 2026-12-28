@@ -16,6 +16,10 @@ function parseApiErrorCode(raw: string): { key: MessageKey; vars?: TranslateVars
 }
 
 const LEGACY_ERROR_MAP: Record<string, MessageKey> = {
+  "Mật khẩu hiện tại không đúng": "users.changePassword.wrongCurrent",
+  "Mật khẩu mới phải khác mật khẩu hiện tại": "users.changePassword.samePassword",
+  "Mật khẩu mới phải có ít nhất 8 ký tự": "form.passwordMinLength",
+  "Vui lòng nhập mật khẩu hiện tại": "users.changePassword.currentRequired",
   "Username is required": "api.usernameRequired",
   "Username already exists": "api.usernameExists",
   "jobGradeId is required": "api.jobGradeRequired",

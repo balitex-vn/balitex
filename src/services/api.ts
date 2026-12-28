@@ -323,3 +323,22 @@ export async function deleteApi(path: string, id: string): Promise<void> {
 export async function fetchMe(): Promise<Me> {
   return apiGet<Me>("me");
 }
+
+export async function changeMyPassword(body: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<void> {
+  await apiPost<null>("me/password", {
+    currentPassword: body.currentPassword,
+    newPassword: body.newPassword,
+  });
+}
+
+export async function resetUserPassword(
+  id: string,
+  body: { newPassword: string },
+): Promise<void> {
+  await apiPost<null>(`system-users/${encodeURIComponent(id)}/password`, {
+    newPassword: body.newPassword,
+  });
+}

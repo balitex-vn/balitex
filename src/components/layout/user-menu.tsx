@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Moon, Sun } from "lucide-react";
+import { KeyRound, LogOut, Moon, Sun } from "lucide-react";
+import { ChangePasswordDialog } from "@/components/auth/change-password-dialog";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -76,10 +78,12 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const { t } = useI18n();
   if (!user) return null;
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
@@ -109,6 +113,10 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
             <LocaleSwitcher />
           </div>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setPasswordOpen(true)}>
+            <KeyRound className="size-4" />
+            {t("users.changePassword.action")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
             onClick={() => {
@@ -124,5 +132,7 @@ export function UserMenu({ size = 30, side = "right" }: { size?: number; side?: 
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+    <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
+    </>
   );
 }
