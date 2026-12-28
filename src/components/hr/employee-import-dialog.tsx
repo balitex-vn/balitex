@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { notifyApiResourceChanged } from "@/hooks/api-resource-events";
@@ -50,11 +51,34 @@ type EmployeeImportDialogProps = {
   /** Bumped by the parent each time a file is picked (even the same file again). */
   pickSeq: number;
   onPickOther: () => void;
+  /** True while previewing upload or committing import. */
+  onBusyChange?: (busy: boolean) => void;
 };
 
 type IssueTab = "errors" | "warnings";
 
 const ALL_SHEETS = "__all__";
+
+/** Rows with the same line + employee identity render merged Dòng / Mã NV / Họ tên cells. */
+function importIssueGroupKey(r: ImportRowError | ImportRowWarning): string {
+  return `${r.row}|${r.employeeCode ?? ""}|${r.fullName ?? ""}`;
+}
+
+function annotateImportIssueGroups<T extends ImportRowError | ImportRowWarning>(
+  rows: T[],
+): Array<{ issue: T; showIdentity: boolean; identityRowSpan: number }> {
+  const keys = rows.map(importIssueGroupKey);
+  return rows.map((issue, i) => {
+    const isFirst = i === 0 || keys[i] !== keys[i - 1];
+    let identityRowSpan = 1;
+    if (isFirst) {
+      while (i + identityRowSpan < rows.length && keys[i + identityRowSpan] === keys[i]) {
+        identityRowSpan += 1;
+      }
+    }
+    return { issue, showIdentity: isFirst, identityRowSpan };
+  });
+}
 
 export function EmployeeImportDialog({
   open,
@@ -62,6 +86,7 @@ export function EmployeeImportDialog({
   file,
   pickSeq,
   onPickOther,
+  onBusyChange,
 }: EmployeeImportDialogProps) {
   const [preview, setPreview] = useState<ImportPreviewResult | null>(null);
   const [isPreviewing, setIsPreviewing] = useState(false);
@@ -100,6 +125,15 @@ export function EmployeeImportDialog({
         if (seq === requestSeq.current) setIsPreviewing(false);
       });
   }, [open, file, pickSeq]);
+
+  const importBusy = isPreviewing || isCommitting;
+  useEffect(() => {
+    if (!open) {
+      onBusyChange?.(false);
+      return;
+    }
+    onBusyChange?.(importBusy);
+  }, [open, importBusy, onBusyChange]);
 
   const status = preview?.fileStatus;
   const showCounters = Boolean(preview) && status !== "invalid_file";
@@ -178,7 +212,7 @@ export function EmployeeImportDialog({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto sm:flex-row sm:overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto sm:flex-row sm:overflow-hidden">
           {/* Left sidebar */}
           <aside className="flex shrink-0 flex-col gap-3.5 border-b border-border bg-slate-50 p-4 sm:w-[272px] sm:border-r sm:border-b-0">
             <div>
@@ -214,7 +248,12 @@ export function EmployeeImportDialog({
                         ? ` · ${preview.sheets.length} sheet`
                         : ""}
                     </div>
-                    {status === "invalid_file" ? (
+                    {isPreviewing ? (
+                      <span className="mt-1.5 inline-flex h-5 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 text-[11px] font-medium text-slate-600">
+                        <Loader2 className="size-3 animate-spin" aria-hidden />
+                        Đang tải lên & kiểm tra
+                      </span>
+                    ) : status === "invalid_file" ? (
                       <span className="mt-1.5 inline-flex h-5 items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 text-[11px] font-medium text-rose-700">
                         <span className="size-1.5 rounded-full bg-rose-500" aria-hidden />
                         Không hỗ trợ
@@ -224,7 +263,18 @@ export function EmployeeImportDialog({
                 </div>
               </div>
 
-              {showSheets && preview ? (
+              {isPreviewing && file ? (
+                <div className="mt-2 overflow-hidden rounded-lg border border-border bg-white px-3 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className="ml-auto h-3.5 w-10" />
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
+                    <Skeleton className="h-3.5 w-28" />
+                    <Skeleton className="ml-auto h-3.5 w-10" />
+                  </div>
+                </div>
+              ) : showSheets && preview ? (
                 <div className="mt-2 overflow-hidden rounded-lg border border-border bg-white">
                   {preview.sheets.map((sheet, index) => (
                     <div
@@ -242,7 +292,12 @@ export function EmployeeImportDialog({
               ) : null}
             </div>
 
-            {showCounters && preview ? (
+            {isPreviewing && file ? (
+              <div>
+                <SidebarLabel>Kết quả kiểm tra</SidebarLabel>
+                <ImportSidebarCountersSkeleton />
+              </div>
+            ) : showCounters && preview ? (
               <div>
                 <SidebarLabel>Kết quả kiểm tra</SidebarLabel>
                 <div className="flex flex-col gap-2">
@@ -379,6 +434,18 @@ export function EmployeeImportDialog({
               </div>
             )}
           </section>
+
+          {isCommitting ? (
+            <div
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-background/85 p-6 backdrop-blur-[2px]"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2 className="size-8 animate-spin text-foreground" aria-hidden />
+              <span className="text-sm font-semibold text-foreground">Đang import dữ liệu...</span>
+              <span className="text-xs text-muted-foreground">Vui lòng không đóng cửa sổ</span>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-5 py-3 max-sm:px-4">
@@ -399,12 +466,12 @@ export function EmployeeImportDialog({
               Đóng
             </Button>
             <Button type="button" size="sm" disabled={!canConfirm} onClick={() => void handleConfirm()}>
-              {isCommitting ? (
+              {isCommitting || isPreviewing ? (
                 <Loader2 className="animate-spin" aria-hidden />
               ) : !canConfirm ? (
                 <Lock aria-hidden />
               ) : null}
-              Xác nhận import
+              {isCommitting ? "Đang import..." : isPreviewing ? "Đang kiểm tra..." : "Xác nhận import"}
             </Button>
           </div>
         </div>
@@ -416,6 +483,23 @@ export function EmployeeImportDialog({
 function SidebarLabel({ children }: { children: ReactNode }) {
   return (
     <div className="mb-1.5 text-[10.5px] font-bold tracking-[0.06em] text-slate-400 uppercase">{children}</div>
+  );
+}
+
+function ImportSidebarCountersSkeleton() {
+  return (
+    <div className="flex flex-col gap-2" aria-hidden>
+      {[0, 1, 2].map((index) => (
+        <div
+          key={index}
+          className="flex h-[46px] items-center gap-2.5 rounded-lg border border-border bg-white px-3"
+        >
+          <Skeleton className="size-7 shrink-0 rounded-md" />
+          <Skeleton className="h-3.5 min-w-0 flex-1" />
+          <Skeleton className="h-6 w-9 shrink-0" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -566,18 +650,26 @@ function IssuesPanel({
   }
 
   const rows: (ImportRowError | ImportRowWarning)[] = tab === "errors" ? preview.errors : preview.warnings;
-  const filtered = rows.filter((r) => {
-    if (sheetFilter !== ALL_SHEETS && r.sheet !== sheetFilter) return false;
-    return matchesImportSearch(search, [
-      r.row,
-      r.employeeCode,
-      r.fullName,
-      r.fieldLabel,
-      r.rawValue,
-      r.reason,
-      "savedAs" in r ? r.savedAs : null,
-    ]);
-  });
+  const filtered = rows
+    .filter((r) => {
+      if (sheetFilter !== ALL_SHEETS && r.sheet !== sheetFilter) return false;
+      return matchesImportSearch(search, [
+        r.row,
+        r.employeeCode,
+        r.fullName,
+        r.fieldLabel,
+        r.rawValue,
+        r.reason,
+        "savedAs" in r ? r.savedAs : null,
+      ]);
+    })
+    .sort((a, b) => {
+      const byGroup = importIssueGroupKey(a).localeCompare(importIssueGroupKey(b), undefined, { numeric: true });
+      if (byGroup !== 0) return byGroup;
+      const bySheet = a.sheet.localeCompare(b.sheet);
+      if (bySheet !== 0) return bySheet;
+      return a.fieldLabel.localeCompare(b.fieldLabel);
+    });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -685,11 +777,30 @@ function IssuesPanel({
                     </td>
                   </tr>
                 ) : (
-                  pageRows.map((r, index) => (
-                    <tr key={`${r.sheet}-${r.row}-${pageStart + index}`} className="border-t border-slate-100 align-top">
-                      <td className="px-3 py-2 text-muted-foreground tabular-nums">{r.row || "—"}</td>
-                      <td className="px-3 py-2 font-mono text-[12px]">{r.employeeCode || "—"}</td>
-                      <td className="px-3 py-2 font-medium">{r.fullName || "—"}</td>
+                  annotateImportIssueGroups(pageRows).map(({ issue: r, showIdentity, identityRowSpan }, index) => (
+                    <tr
+                      key={`${r.sheet}-${r.row}-${r.fieldLabel}-${pageStart + index}`}
+                      className="border-t border-slate-100 align-top"
+                    >
+                      {showIdentity ? (
+                        <>
+                          <td
+                            rowSpan={identityRowSpan}
+                            className="border-r border-slate-100/80 px-3 py-2 align-top text-muted-foreground tabular-nums"
+                          >
+                            {r.row || "—"}
+                          </td>
+                          <td
+                            rowSpan={identityRowSpan}
+                            className="border-r border-slate-100/80 px-3 py-2 align-top font-mono text-[12px]"
+                          >
+                            {r.employeeCode || "—"}
+                          </td>
+                          <td rowSpan={identityRowSpan} className="border-r border-slate-100/80 px-3 py-2 align-top font-medium">
+                            {r.fullName || "—"}
+                          </td>
+                        </>
+                      ) : null}
                       <td className="px-3 py-2">{r.fieldLabel}</td>
                       <td className="px-3 py-2 font-mono text-[12px] break-all">
                         {r.rawValue ? r.rawValue : <span className="font-sans text-muted-foreground italic">(trống)</span>}

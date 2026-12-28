@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, Download, Pencil, Upload } from "lucide-react";
+import { ChevronDown, Download, Loader2, Pencil, Upload } from "lucide-react";
 import { toast } from "sonner";
 import type { DataTableRowAction } from "@/components/data-table";
 import { EmployeeDetailDialog } from "@/components/hr/employee-detail-dialog";
@@ -94,6 +94,7 @@ export default function HrPage() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importPickSeq, setImportPickSeq] = useState(0);
+  const [importBusy, setImportBusy] = useState(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
 
   const openImportPicker = useCallback(() => {
@@ -315,8 +316,12 @@ export default function HrPage() {
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="outline" size="sm" className="h-8">
-                    <Upload aria-hidden />
+                  <Button type="button" variant="outline" size="sm" className="h-8" disabled={importBusy}>
+                    {importBusy ? (
+                      <Loader2 className="animate-spin" aria-hidden />
+                    ) : (
+                      <Upload aria-hidden />
+                    )}
                     Import Excel
                     <ChevronDown className="size-3 opacity-60" aria-hidden />
                   </Button>
@@ -328,9 +333,14 @@ export default function HrPage() {
                 >
                   <DropdownMenuItem
                     className="h-9 min-h-9 gap-2.5 rounded-[7px] px-2.5 py-0 text-[13px] leading-none font-medium whitespace-nowrap hover:bg-slate-200/75 focus-visible:bg-slate-200/75 data-highlighted:bg-slate-200/75 dark:hover:bg-slate-700/70 dark:focus-visible:bg-slate-700/70 dark:data-highlighted:bg-slate-700/70"
+                    disabled={importBusy}
                     onClick={openImportPicker}
                   >
-                    <Upload className="size-[15px] shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
+                    {importBusy ? (
+                      <Loader2 className="size-[15px] shrink-0 animate-spin text-muted-foreground" aria-hidden />
+                    ) : (
+                      <Upload className="size-[15px] shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
+                    )}
                     <span className="whitespace-nowrap">Import file Excel</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -397,6 +407,7 @@ export default function HrPage() {
           file={importFile}
           pickSeq={importPickSeq}
           onPickOther={openImportPicker}
+          onBusyChange={setImportBusy}
         />
       ) : null}
     </div>
