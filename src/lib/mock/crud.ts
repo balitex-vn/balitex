@@ -423,6 +423,7 @@ export function updateMockRecord(
     if (record.description === undefined || record.description === null) record.description = "";
   }
   if (apiPath === "system-users") {
+    record.username = String(prev.username ?? record.username ?? "");
     const username = String(record.username ?? "").trim();
     if (!username) return { ok: false, error: "api.usernameRequired" };
     const taken = list.some((row, rowIdx) => rowIdx !== idx && String(row.username).toLowerCase() === username.toLowerCase());

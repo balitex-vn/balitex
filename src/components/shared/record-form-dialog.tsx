@@ -278,7 +278,7 @@ function RecordFormInner({
   }, [visibleFields]);
 
   function renderField(field: FormFieldDef) {
-    const readOnly = readOnlyFormFields?.includes(field.key) ?? false;
+    const readOnly = field.readOnly ?? readOnlyFormFields?.includes(field.key) ?? false;
     const overrideOptions = fieldOverrides?.[field.key];
     if (overrideOptions) {
       return (

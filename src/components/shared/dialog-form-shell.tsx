@@ -66,7 +66,7 @@ export function DialogFormShell({
       </DialogHeader>
 
       {children ? (
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain max-sm:min-h-0 max-sm:max-h-[calc(92dvh-8.25rem)]">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
           {children}
         </div>
       ) : null}

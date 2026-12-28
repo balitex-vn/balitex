@@ -29,6 +29,8 @@ export type FormFieldDef = {
   labelKey?: MessageKey;
   /** Overrides default `placeholder.{key}` when the same field means different things across forms. */
   placeholderKey?: MessageKey;
+  /** Immutable in this form mode (e.g. system username on edit). */
+  readOnly?: boolean;
 };
 
 function isPositionForm(formKeys?: ReadonlySet<string>) {
@@ -609,6 +611,8 @@ export function buildFormFields(
           ? ("field.status" as MessageKey)
           : undefined);
       const placeholderKey = placeholderKeyForField(key, formKeys);
+      const readOnly =
+        mode === "edit" && isSystemUserForm(formKeys) && key === "username";
       return {
         key,
         kind,
@@ -622,6 +626,7 @@ export function buildFormFields(
         layout: layoutForFieldKey(key, kind, formKeys),
         ...(labelKey ? { labelKey } : {}),
         ...(placeholderKey ? { placeholderKey } : {}),
+        ...(readOnly ? { readOnly: true } : {}),
       };
     });
 }

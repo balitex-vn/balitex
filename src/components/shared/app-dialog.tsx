@@ -34,7 +34,7 @@ const dialogSizeStyles: Record<AppDialogSize, { shell: string; height: string }>
 export function appDialogContentClass(size: AppDialogSize = "md", className?: string) {
   const { shell, height } = dialogSizeStyles[size];
   return cn(
-    "flex h-auto min-h-0 w-full flex-col gap-0 overflow-hidden p-0",
+    "flex min-h-0 w-full max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-none",
     height,
     shell,
     className,
@@ -211,17 +211,17 @@ export function DialogDetailField({
     return (
       <div
         className={cn(
-          "border-b border-border px-4 py-3 last:border-b-0",
+          "border-b border-border px-3 py-2.5 last:border-b-0 sm:px-4 sm:py-3",
           multiline
             ? "space-y-1.5"
-            : "grid grid-cols-1 gap-1 sm:grid-cols-[minmax(8rem,31%)_minmax(0,1fr)] sm:items-start sm:gap-x-5 sm:gap-y-0",
+            : "grid grid-cols-1 gap-0.5 sm:gap-1 md:grid-cols-[minmax(7rem,34%)_minmax(0,1fr)] md:items-start md:gap-x-4 md:gap-y-0 lg:gap-x-5",
         )}
       >
-        <dt className="text-[12px] font-medium leading-snug text-muted-foreground sm:pt-0.5">{label}</dt>
+        <dt className="min-w-0 text-[12px] font-medium leading-snug text-muted-foreground md:pt-0.5">{label}</dt>
         <dd
           className={cn(
-            "text-sm leading-snug break-words text-foreground",
-            multiline ? "whitespace-pre-wrap" : "font-medium sm:font-normal",
+            "min-w-0 text-sm leading-snug break-words text-foreground",
+            multiline ? "whitespace-pre-wrap" : "font-medium md:font-normal",
           )}
         >
           {value}

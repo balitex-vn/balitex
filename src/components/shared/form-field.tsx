@@ -318,7 +318,9 @@ export function RecordFormField({
     );
   }
 
-  const readOnlyInputClass = readOnly ? "cursor-not-allowed bg-muted/60 text-muted-foreground" : undefined;
+  const readOnlyInputClass = readOnly
+    ? "cursor-not-allowed bg-muted/60 text-foreground hover:border-input hover:ring-0 focus-visible:ring-0"
+    : undefined;
 
   if (field.layout === "multiline" || field.layout === "multilineWide") {
     const isDescription = field.key === "description";
@@ -335,7 +337,6 @@ export function RecordFormField({
           id={id}
           value={String(value ?? "")}
           readOnly={readOnly}
-          disabled={readOnly}
           onChange={(e) => onChange(field, e.target.value)}
           className={cn("resize-y", dialogFieldControlClass, readOnlyInputClass, textareaClass)}
           placeholder={placeholder ?? t("placeholder.note")}
@@ -371,7 +372,6 @@ export function RecordFormField({
           id={id}
           value={String(value ?? "")}
           readOnly={readOnly}
-          disabled={readOnly}
           onChange={(e) => onChange(field, e.target.value)}
           placeholder={placeholder}
           title={placeholderHint(placeholder, value)}
@@ -391,7 +391,6 @@ export function RecordFormField({
         type={field.kind === "number" ? "number" : "text"}
         value={String(value ?? "")}
         readOnly={readOnly}
-        disabled={readOnly}
         onChange={(e) => onChange(field, e.target.value)}
         placeholder={placeholder}
         title={placeholderHint(placeholder, value)}
