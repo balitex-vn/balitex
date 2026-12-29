@@ -51,15 +51,35 @@ export function OrgUnitCascadeSelect({
   onValueChange,
   required,
   invalid,
+  includeUnitIds,
+  idPrefix = "orgUnitId",
 }: {
   units: OrgUnit[];
   value: string;
   onValueChange: (orgUnitId: string) => void;
   required?: boolean;
   invalid?: boolean;
+  /** Inactive units that stay selectable (e.g. stored historical values). */
+  includeUnitIds?: readonly (string | null | undefined)[];
+  /** Prefix for field ids when several cascades share a form. */
+  idPrefix?: string;
 }) {
   const { t } = useI18n();
-  const active = useMemo(() => units.filter((u) => catalogRecordIsActive(u)), [units]);
+  const active = useMemo(() => {
+    const keep = new Set((includeUnitIds ?? []).filter((id): id is string => Boolean(id)));
+    if (keep.size > 0) {
+      const allById = new Map(units.map((u) => [u.id, u]));
+      for (const id of [...keep]) {
+        let current = allById.get(id);
+        while (current?.parentId) {
+          keep.add(current.parentId);
+          current = allById.get(current.parentId);
+        }
+      }
+    }
+    const list = units.filter((u) => catalogRecordIsActive(u) || keep.has(u.id));
+    return list;
+  }, [units, includeUnitIds]);
   const byParent = useMemo(() => childrenMap(active), [active]);
   const roots = byParent.get("") ?? [];
 
@@ -109,7 +129,7 @@ export function OrgUnitCascadeSelect({
       {levels.map((level, index) => (
         <FormSelectField
           key={`org-cascade-${index}`}
-          id={index === 0 ? "orgUnitId" : `orgUnitId-level-${index}`}
+          id={index === 0 ? idPrefix : `${idPrefix}-level-${index}`}
           label={levelLabel(t, level.options)}
           required={required && (index === 0 || Boolean(levels[index - 1]?.selectedId))}
           value={level.selectedId}

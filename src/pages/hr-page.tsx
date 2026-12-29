@@ -395,6 +395,8 @@ export default function HrPage() {
         onOpenChange={setDetailOpen}
         employeeId={detailId}
         orgUnits={orgUnits}
+        jobGrades={jobGrades}
+        jobTitles={jobTitles}
         contractTypes={contractTypes}
         educationLevels={educationLevels}
         canManage={canManage}

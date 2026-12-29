@@ -9,6 +9,7 @@ import {
   FileText,
   GraduationCap,
   Loader2,
+  ArrowLeftRight,
   Paperclip,
   Pencil,
   Upload,
@@ -22,6 +23,7 @@ import { AppDialog, DialogFormBody } from "@/components/shared/app-dialog";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { ContractFormDialog, type ContractModalInitial } from "@/components/hr/contract-form-dialog";
 import { ContractTable, type ContractTableRow } from "@/components/hr/contract-table";
+import { TransferHistoryPanel } from "@/components/hr/transfer-history-panel";
 import { DialogFormShell } from "@/components/shared/dialog-form-shell";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -56,6 +58,7 @@ import type {
   LaborContractType,
 } from "@/types/employees";
 import type { OrgUnit } from "@/lib/org/types";
+import type { JobGrade, JobTitle } from "@/types/org";
 import { getUnitPath } from "@/lib/org/tree";
 import { avatarStyle, getInitials } from "@/lib/ui/avatar-style";
 import { formatCellValue } from "@/lib/ui/format-cell";
@@ -76,11 +79,12 @@ type TabId =
   | "placement"
   | "labor"
   | "payroll"
+  | "transfers"
   | "diplomas"
   | "contracts"
   | "documents";
 
-const INFO_TABS = ["identity", "contact", "placement", "labor", "payroll"] as const satisfies readonly TabId[];
+const INFO_TABS = ["identity", "contact", "placement", "labor", "payroll", "transfers"] as const satisfies readonly TabId[];
 const DOC_TABS = ["diplomas", "contracts", "documents"] as const satisfies readonly TabId[];
 
 const TAB_META: Record<TabId, { icon: LucideIcon; subtitle: string }> = {
@@ -89,6 +93,7 @@ const TAB_META: Record<TabId, { icon: LucideIcon; subtitle: string }> = {
   placement: { icon: Building2, subtitle: "Bộ phận, chức danh và nơi làm việc" },
   labor: { icon: ClipboardList, subtitle: "Loại lao động, thời gian làm việc và quản lý" },
   payroll: { icon: CreditCard, subtitle: "Lương, phụ cấp, bảo hiểm và ngân hàng" },
+  transfers: { icon: ArrowLeftRight, subtitle: "Lịch sử điều chuyển giữa các nhà máy" },
   diplomas: { icon: GraduationCap, subtitle: "Bằng cấp, chứng chỉ đã tải lên" },
   contracts: { icon: FileText, subtitle: "Hợp đồng lao động đã tải lên" },
   documents: { icon: Paperclip, subtitle: "Ảnh CCCD và tài liệu khác" },
@@ -100,6 +105,7 @@ const TAB_ICON_CLASS: Record<TabId, string> = {
   placement: "text-slate-500 fill-slate-400/20 dark:text-slate-400",
   labor: "text-amber-600 fill-amber-500/20 dark:text-amber-400",
   payroll: "text-amber-500 fill-amber-400/25 dark:text-amber-300",
+  transfers: "text-emerald-600 dark:text-emerald-400",
   diplomas: "text-indigo-600 fill-indigo-500/20 dark:text-indigo-400",
   contracts: "text-sky-600 fill-sky-500/20 dark:text-sky-400",
   documents: "text-teal-600 dark:text-teal-400",
@@ -128,6 +134,8 @@ export function EmployeeDetailDialog({
   orgUnits,
   contractTypes = [],
   educationLevels = [],
+  jobGrades = [],
+  jobTitles = [],
   canManage = false,
   onEdit,
 }: {
@@ -137,6 +145,8 @@ export function EmployeeDetailDialog({
   orgUnits: OrgUnit[];
   contractTypes?: ContractType[];
   educationLevels?: EducationLevel[];
+  jobGrades?: JobGrade[];
+  jobTitles?: JobTitle[];
   canManage?: boolean;
   onEdit?: (id: string) => void;
 }) {
@@ -153,6 +163,11 @@ export function EmployeeDetailDialog({
   const [docType, setDocType] = useState<"national_id_scan" | "other">("national_id_scan");
   const [docTitle, setDocTitle] = useState("");
   const [docFile, setDocFile] = useState<File | null>(null);
+  const [transferCountState, setTransferCountState] = useState<{ employeeId: string; count: number } | null>(
+    null,
+  );
+  const transferCount =
+    transferCountState && transferCountState.employeeId === employeeId ? transferCountState.count : undefined;
 
   const showContent = useDialogExitPhase(open);
   const dataEnabled = showContent && Boolean(employeeId);
@@ -404,7 +419,7 @@ export function EmployeeDetailDialog({
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      className={DETAIL_DIALOG_CHROME}
+      className={cn(DETAIL_DIALOG_CHROME, employeeId && tab === "transfers" && "max-sm:h-[88dvh]")}
     >
       {showContent && open && loading && !employee ? (
         <DialogFormShell
@@ -450,6 +465,7 @@ export function EmployeeDetailDialog({
                 tab={tab}
                 onSelect={setTab}
                 labelFor={(id) => t(`hr.detail.tab.${id}`)}
+                counts={{ transfers: transferCount }}
               />
               <SidebarNavGroup
                 label="Tài liệu đính kèm"
@@ -475,7 +491,13 @@ export function EmployeeDetailDialog({
               </div>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+            <div
+              className={
+                employeeId && tab === "transfers"
+                  ? "flex min-h-0 flex-1 flex-col overflow-hidden"
+                  : "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
+              }
+            >
               <div hidden={tab !== "identity"} className={cn(tab !== "identity" && "hidden")}>
                 <EmployeeAvatarPreview
                   employee={employee}
@@ -643,6 +665,22 @@ export function EmployeeDetailDialog({
                   </InfoGrid>
                 </InfoSection>
               </div>
+              {employeeId ? (
+                <div hidden={tab !== "transfers"} className={tab === "transfers" ? "flex min-h-0 min-w-0 flex-1 flex-col" : "hidden"}>
+                  <TransferHistoryPanel
+                    key={employeeId}
+                    employeeId={employeeId}
+                    employeeLabel={employee.name + " · " + employee.code}
+                    canManage={canManage}
+                    units={orgUnits}
+                    jobGrades={jobGrades}
+                    jobTitles={jobTitles}
+                    onCountChange={(count) => setTransferCountState({ employeeId, count })}
+                    onApplied={() => void reloadEmployee()}
+                  />
+                </div>
+              ) : null}
+
               <div hidden={tab !== "diplomas"} className={detailDocPanelClass(tab, "diplomas")}>
                 <div className="space-y-3">
                   {canManage ? (

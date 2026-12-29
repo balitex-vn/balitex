@@ -2522,7 +2522,7 @@ function WizardIdScanTile({
   );
 }
 
-function ProfileBusinessBlock({
+export function ProfileBusinessBlock({
   tone,
   title,
   icon,
